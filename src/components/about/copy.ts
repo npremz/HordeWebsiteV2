@@ -134,7 +134,7 @@ const en: typeof fr = {
     at: 'At',
     city: 'BXL',
     coordinates: 'Coordinates: (50.85045° N, 4.34878° E)',
-    region: 'Region: Marshland, Belgium',
+    region: 'Region: Brussels-Capital',
     days: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
     mapAlt: 'Map of the 19 municipalities of the Brussels-Capital Region, with our location in the city centre',
     compassLabels: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],

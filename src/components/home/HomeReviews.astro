@@ -17,7 +17,7 @@ const MAX_SCORE = 5;
 <section id="avis" data-header-theme="light" class="home-reviews relative bg-bg" aria-labelledby="home-reviews-title" data-reviews-parallax>
   <span class="home-construction__node hidden md:block" style="left: 50%; top: 4.5rem" aria-hidden="true"></span>
   <div class="home-reviews__stage home-column home-column--wide">
-    <h2 id="home-reviews-title" class="home-reviews__title">
+    <h2 id="home-reviews-title" class:list={["home-reviews__title", lang === "en" && "home-reviews__title--en"]}>
       <span aria-hidden="true">-{copy.reviews.title}-</span>
       <span class="sr-only">{copy.reviews.heading}</span>
     </h2>
@@ -95,6 +95,10 @@ const MAX_SCORE = 5;
     letter-spacing: -0.05em;
     text-align: center;
     white-space: nowrap;
+  }
+
+  .home-reviews__title--en {
+    font-size: 20.8vw;
   }
 
   .home-reviews__more {
@@ -233,6 +237,10 @@ const MAX_SCORE = 5;
       font-size: 27vw;
     }
 
+    .home-reviews__title--en {
+      font-size: 18.1vw;
+    }
+
     .home-reviews__grid {
       grid-template-columns: repeat(2, minmax(0, 18.25rem));
       justify-content: center;
@@ -253,6 +261,10 @@ const MAX_SCORE = 5;
       font-size: min(38vw, 36.5rem);
       top: 37%;
       transform: translate(-50%, -58%);
+    }
+
+    .home-reviews__title--en {
+      font-size: min(25.5vw, 24.5rem);
     }
 
     /* 3 colonnes : 1 et 3 en haut, 2 et 3 en bas. */

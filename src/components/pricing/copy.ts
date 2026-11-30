@@ -81,7 +81,7 @@ const fr = {
     },
     {
       q: 'Combien de temps faut-il pour réaliser un site ?',
-      a: 'Une {creation-landing-page|landing page} simple prend 1 à 2 semaines, une {refonte-site-web|refonte} 3 à 6 semaines et un {creation-mvp-saas|MVP} complet 6 à 10 semaines. En {optimisation-site-web|optimisation}, les premiers gains se règlent en une semaine. Le délai confirmé figure dans notre proposition.',
+      a: 'Une {creation-landing-page|landing page} ou une {refonte-site-web|refonte} prend 1 à 4 semaines selon vos assets, un {creation-ecommerce|e-commerce} 1 à 2 mois et un {creation-mvp-saas|MVP} 2 mois en moyenne. Pour une {optimisation-site-web|optimisation}, une journée suffit généralement. Le délai confirmé figure dans notre proposition.',
     },
     {
       q: 'La rédaction des contenus est-elle comprise ?',
@@ -153,7 +153,7 @@ const en: typeof fr = {
     },
     {
       q: 'How long does it take to build a website?',
-      a: 'A simple {creation-landing-page|landing page} takes 1 to 2 weeks, a {refonte-site-web|redesign} 3 to 6 weeks and a complete {creation-mvp-saas|MVP} 6 to 10 weeks. In {optimisation-site-web|optimization}, the first gains are fixed within a week. The confirmed timeline is in our proposal.',
+      a: 'A {creation-landing-page|landing page} or a {refonte-site-web|redesign} takes 1 to 4 weeks depending on your assets, an {creation-ecommerce|e-commerce website} 1 to 2 months, and an {creation-mvp-saas|MVP} 2 months on average. For an {optimisation-site-web|optimization}, one day is usually enough. The confirmed timeline is in our proposal.',
     },
     {
       q: 'Is copywriting included?',

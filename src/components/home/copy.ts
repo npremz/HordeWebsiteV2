@@ -211,7 +211,7 @@ const en: HomeCopy = {
     ai: 'AI secondly',
   },
   reviews: {
-    title: 'Avis',
+    title: 'Reviews',
     heading: 'Client reviews',
     scoreLabel: 'Rating',
     googleLink: 'See all our reviews on Google',
