@@ -1,8 +1,8 @@
 # Horde Agence
 
-> Horde Agence est une agence web basee a Bruxelles. Nous concevons des sites web sur mesure, rapides, bien references et simples a maintenir.
+> Horde Agence est une agence web basee a Bruxelles. Nous concevons des sites web et applications sur mesure, penses pour l'UX, rapides, bien references et simples a maintenir.
 
-Derniere mise a jour: 2026-11-17
+Derniere mise a jour: 2026-11-30
 
 ## Identite
 
@@ -26,82 +26,82 @@ Derniere mise a jour: 2026-11-17
 
 ## Positionnement
 
-Horde Agence accompagne les entreprises qui veulent un site plus rapide, plus clair et plus utile commercialement. L'agence travaille avec une approche senior-only: pas d'intermediaires, pas de chefs de projet et pas de process lourd. Les missions couvrent l'audit, l'optimisation, la refonte, la creation de landing pages, le e-commerce, les MVP SaaS et les applications evenementielles.
+Horde Agence accompagne les startups, les entreprises en ligne et les organisateurs d'evenements qui veulent une interface claire, rapide et utile commercialement. L'agence travaille en duo senior (un designer UX, un developpeur), sans intermediaires ni chefs de projet. Les missions couvrent l'audit UX/UI offert, l'optimisation, la refonte (y compris la reprise de sites ou apps generes avec l'IA), la creation de landing pages, le e-commerce, les MVP SaaS et les applications evenementielles interactives.
 
 ## Equipe
 
 - Nicolas Premont, cofondateur et developpeur. Specialites: performance web, SEO technique, architecture front-end et developpement sur mesure.
-- Alexandre Potakowski, cofondateur et designer UX. Specialites: recherche utilisateur, interfaces, identite visuelle et parcours de conversion.
+- Alexandre Potakowski, cofondateur et designer UX. Specialites: recherche utilisateur, direction artistique, interfaces et parcours de conversion.
 
 ## Services
 
-### Audit site web offert
+### Audit UX/UI offert
 
 - URL FR: https://hordeagence.com/fr/services/audit-ux-ui-bruxelles/
 - URL EN: https://hordeagence.com/en/services/ux-ui-audit-brussels/
-- Objectif: identifier les vrais blocages SEO, vitesse, UX, UI, accessibilite et compatibilite.
-- Livrables: analyse initiale, session de 30 minutes et plan d'action clair.
+- Objectif: analyser un site existant (ou prototype genere avec l'IA) avec les yeux d'un visiteur humain : clarte du message, parcours, design, mobile, fonctionnement technique, Google, RGPD et point securite sur demande.
+- Format: demande directe en ligne (URL + email) ; retour humain sous 24 h en appel de 20 minutes ou en video par email, gratuit et sans engagement.
 
 ### Refonte site web
 
 - URL FR: https://hordeagence.com/fr/services/refonte-site-web-bruxelles/
 - URL EN: https://hordeagence.com/en/services/website-redesign-brussels/
-- Objectif: moderniser un site existant sans repartir inutilement de zero.
-- Axes: audit de l'existant, architecture UX, design UI, developpement axe performance, migration et lancement.
+- Objectif: reprendre un site existant (ou fait avec l'IA) sans tout jeter, pour repenser les parcours, le design, les textes et les finitions (RGPD, anti-spam, redirections SEO).
+- Prix et delai: a partir de 999 EUR HTVA (vitrine jusqu'a 2 999 EUR, e-commerce jusqu'a 3 999 EUR), 1 a 4 semaines.
 
 ### Creation site e-commerce
 
 - URL FR: https://hordeagence.com/fr/services/creation-ecommerce/
 - URL EN: https://hordeagence.com/en/services/ecommerce-website-brussels/
-- Objectif: creer ou migrer une boutique rapide, claire et pensee pour l'achat.
-- Axes: Shopify, e-commerce sur mesure, headless commerce, UX d'achat, performance, SEO e-commerce, paiement et logistique.
+- Objectif: concevoir une boutique en ligne soignee, sur Shopify ou sur mesure, avec des tunnels de vente fluides penses pour le mobile.
+- Prix et delai: a partir de 2 999 EUR HTVA (2 999 a 6 000 EUR), 1 a 2 mois.
 
 ### Creation landing page
 
 - URL FR: https://hordeagence.com/fr/services/creation-landing-page/
 - URL EN: https://hordeagence.com/en/services/landing-page-design-brussels/
-- Objectif: creer une page dediee a une campagne, une offre ou un lancement.
-- Axes: copywriting oriente conversion, design sans distraction, performance mobile-first, integrations et mise en ligne.
+- Objectif: concevoir une page dediee a un produit, une offre ou une campagne : direction artistique, copywriting, developpement sur mesure, tracking et mise en ligne.
+- Prix et delai: a partir de 1 999 EUR HTVA (1 999 a 4 000 EUR), 1 a 4 semaines selon vos assets.
 
 ### Creation MVP SaaS
 
 - URL FR: https://hordeagence.com/fr/services/developpement-mvp-bruxelles/
 - URL EN: https://hordeagence.com/en/services/mvp-development-brussels/
-- Objectif: transformer une idee produit en premiere version utilisable.
-- Axes: cadrage produit, UX, prototypage, developpement, mise en production et suivi post-lancement.
+- Objectif: construire un MVP par iterations rapides avec tests utilisateurs reels jusqu'a un produit pret pour la production et les investisseurs.
+- Prix et delai: a partir de 3 999 EUR HTVA (3 999 a 8 000 EUR), 2 mois en moyenne.
 
 ### Applications evenementielles
 
 - URL FR: https://hordeagence.com/fr/services/applications-evenementielles/
 - URL EN: https://hordeagence.com/en/services/event-web-apps/
-- Objectif: faire participer un public et piloter une experience en direct pendant un salon, un workshop ou une presentation produit.
-- Axes: interfaces participants, outils de pilotage, affichage synchronise, prototype, repetition et mise en service.
-- Exemples: https://hordeagence.com/fr/blog/webapp-evenementielle-ia/
+- Objectif: faire participer le public d'un workshop, d'un salon, d'une conference ou d'une pleniere via QR code dans le navigateur, sans application a installer.
+- Prix et delai: a partir de 1 999 EUR HTVA puis sur devis, 3 semaines du brief au jour J.
+- Exemples: Code Relay et Rocket Mission pour 42 Belgium (https://hordeagence.com/fr/blog/vibe-coding/ et https://hordeagence.com/fr/blog/webapp-evenementielle-ia/).
 
 ### Optimisation site web
 
 - URL FR: https://hordeagence.com/fr/services/optimisation-site-web/
 - URL EN: https://hordeagence.com/en/services/website-optimization-brussels/
-- Objectif: ameliorer les Core Web Vitals, la vitesse percue, le SEO technique et la stabilite d'un site existant.
-- Axes: LCP, INP, CLS, infrastructure, cache, diagnostic, plan priorise, implementation et validation.
+- Objectif: corriger sans refonte les points qui bloquent les visiteurs, Google, le RGPD ou la securite (formulaires, affichage mobile, vitesse, titres, liens casses, conformite).
+- Prix et delai: 199 EUR HTVA par jour, generalement 1 jour, apres un audit offert.
 
 ## Prix
 
-Tous les prix sont HTVA. Le bas de la fourchette est le cas le plus frequent ; le plafond n'est atteint que pour un perimetre large. Page dediee, avec calcul d'une fourchette totale quand on combine plusieurs offres: https://hordeagence.com/fr/prix-site-web/ (EN: https://hordeagence.com/en/website-prices/).
+Tous les prix sont HTVA. Le bas de la fourchette est le cas le plus frequent ; le plafond n'est atteint que pour un perimetre large. Page dediee avec calculateur de fourchette totale : https://hordeagence.com/fr/prix-site-web/ (EN: https://hordeagence.com/en/website-prices/).
 
-- Audit site web: gratuit
-- Landing page: 1 999 a 4 000 EUR
-- Applications evenementielles: a partir de 1 999 EUR, puis sur devis
-- Site e-commerce: 2 999 a 6 000 EUR
-- Developpement MVP: 3 999 a 8 000 EUR
-- Refonte: a partir de 999 EUR (site vitrine jusqu'a 2 999 EUR, e-commerce jusqu'a 3 999 EUR, SaaS au prix d'un developpement MVP)
-- Optimisation: 199 EUR par jour d'intervention
+- Audit UX/UI offert: gratuit (retour sous 24 h)
+- Optimisation: 199 EUR par jour (generalement 1 jour)
+- Refonte: a partir de 999 EUR (site vitrine jusqu'a 2 999 EUR, e-commerce jusqu'a 3 999 EUR, SaaS au prix d'un MVP), 1 a 4 semaines
+- Landing page: 1 999 a 4 000 EUR, 1 a 4 semaines
+- Applications evenementielles: a partir de 1 999 EUR puis sur devis, 3 semaines
+- Site e-commerce: 2 999 a 6 000 EUR, 1 a 2 mois
+- Developpement MVP: 3 999 a 8 000 EUR, 2 mois en moyenne
 
 ## Methode
 
-1. Audit offert: analyse SEO, vitesse et UX pour identifier les vrais blocages.
-2. Moteur Horde: architecture technique concue pour livrer des interfaces rapides, legeres et maintenables.
-3. Cooperation directe: echanges en direct, sans intermediaire, avec les personnes qui produisent le travail.
+1. Vous nous expliquez: echange direct ou audit offert sous 24 h pour cerner les vrais blocages, prioriser et cadrer le perimetre.
+2. Vous voyez du concret: maquettes, prototypes testables et premieres versions pour valider chaque choix.
+3. Un projet a votre image: developpement, tests sur vrais appareils, securisation, formation et remise complete des cles au client.
 
 ## Pages publiques principales
 
@@ -124,9 +124,9 @@ Les equivalents anglais sont accessibles sous `/en/...`.
 
 - Page projet: https://hordeagence.com/fr/projets/cafe-loma/
 - Site: https://belga.hordagency.com
-- Type: site vitrine, UX design, web design
+- Type: site vitrine, UX design, web design (projet fictif de refonte digitale)
 - Publication: 2026-01-26
-- Resume: etude de cas autour d'un site pour le Cafe Loma, avec travail UX/UI axe sur la simplicite, la reactivite et la coherence visuelle. La plateforme Next.js integre reservation, agenda d'evenements et carte.
+- Resume: refonte digitale d'un bar-cafe bruxellois avec reservation, agenda d'evenements et carte, construite sur Next.js.
 
 ### Merly
 
@@ -134,7 +134,7 @@ Les equivalents anglais sont accessibles sous `/en/...`.
 - Site: https://merly.hordagency.com
 - Type: site vitrine, UX design, web design
 - Publication: 2024-02-01
-- Resume: identite visuelle, logo et site pour un cabinet de gestion de patrimoine. Le projet inclut une interface elegante, un simulateur fiscal interactif et des contenus pedagogiques.
+- Resume: identite visuelle, logo et site pour Merly Patrimoine, avec simulateur fiscal interactif et contenus pedagogiques.
 
 ### E-Putch
 
@@ -143,31 +143,33 @@ Les equivalents anglais sont accessibles sous `/en/...`.
 - Publication de reference: 2024-03-01
 - Visibilite: projet liste mais page detail non indexee (`noindex, follow`)
 
+### Realisations 42 Belgium (etudes de cas et services)
+
+- Code Relay (2 avril 2026): application de tournoi de code en relais a la Proximus Tech Student Experience.
+- Rocket Mission (20 octobre 2026): atelier de programmation collaboratif en 4 interfaces temps reel (FR/EN/NL) pour le FTI Brussels au WIELS.
+
 ## Blog
 
-### En 2026, c'est quoi un site (vraiment) rapide?
-
-- URL: https://hordeagence.com/fr/blog/c-est-quoi-un-site-vraiment-rapide/
-- Date: 2026-01-30
-- Categorie: performance web
-
-### Pourquoi avoir un site web quand les reseaux sociaux marchent deja ?
-
-- URL: https://hordeagence.com/fr/blog/pourquoi-avoir-un-site-web-reseaux-sociaux/
-- Date: 2026-02-11
-- Categorie: strategie
-
-### Ce que votre site vous coute vraiment (sans que vous le sachiez)
-
-- URL: https://hordeagence.com/fr/blog/ce-que-votre-site-vous-coute-vraiment/
-- Date: 2026-02-26
-- Categorie: strategie
-
-### Combien coute une refonte de site web en 2027
-
-- URL: https://hordeagence.com/fr/blog/combien-coute-refonte-site-web/
-- Date: 2026-03-03
-- Categorie: strategie
+- En 2026, c'est quoi un site (vraiment) rapide ? (2026-01-30, performance web): https://hordeagence.com/fr/blog/c-est-quoi-un-site-vraiment-rapide/
+- Site web ou reseaux sociaux : faut-il vraiment choisir ? (2026-02-11, strategie): https://hordeagence.com/fr/blog/pourquoi-avoir-un-site-web-reseaux-sociaux/
+- Ce que votre site vous coute vraiment (sans que vous le sachiez) (2026-02-26, strategie): https://hordeagence.com/fr/blog/ce-que-votre-site-vous-coute-vraiment/
+- Combien coute une refonte de site web en Belgique en 2027 ? (2026-03-03, strategie): https://hordeagence.com/fr/blog/combien-coute-refonte-site-web/
+- L'IA au service du commun, pas seulement du capital (2026-08-13, strategie): https://hordeagence.com/fr/blog/ia-associations-projets-interet-general/
+- Comment creer un site web qui se demarque en 2026 ? (2026-08-24, ux-design): https://hordeagence.com/fr/blog/comment-creer-site-web-qui-se-demarque-2026/
+- L'IA peut creer une interface. Elle ne valide pas seule l'experience. (2026-08-29, ux-design): https://hordeagence.com/fr/blog/ia-interfaces-experiences-utilisateur/
+- Deux semaines pour creer une webapp evenementielle : ce que l'IA change vraiment (2026-09-07, strategie): https://hordeagence.com/fr/blog/webapp-evenementielle-ia/
+- Une interface peut avoir du caractere sans se mettre en travers du chemin. (2026-09-15, ux-design): https://hordeagence.com/fr/blog/direction-artistique-interface-web/
+- Une bonne interface ne devrait pas se degrader entre Figma et le navigateur. (2026-09-18, performance-web): https://hordeagence.com/fr/blog/design-developpement-web-ensemble/
+- Comment s'inspirer d'un site web sans le copier (2026-09-22, ux-design): https://hordeagence.com/fr/blog/analyser-interface-web-sans-copier/
+- Le sur-mesure commence avant la premiere maquette. (2026-09-29, strategie): https://hordeagence.com/fr/blog/brief-design-web-cadrer-experience/
+- Une belle interface ne devrait jamais demander un mode d'emploi (2026-11-07, ux-design): https://hordeagence.com/fr/blog/bonne-interface-web/
+- Auditer une interface, c'est regarder ce qu'elle fait faire, pas seulement ce qu'elle montre (2026-11-09, ux-design): https://hordeagence.com/fr/blog/audit-ux-ui-site-web/
+- Coder avec l'IA en 2027 : choisissez l'ecosysteme, pas le classement (2026-11-16, strategie): https://hordeagence.com/fr/blog/meilleure-ia-pour-coder/
+- En 2027, le prix d'un site depend de ce qu'il doit faire a votre place (2026-11-18, strategie): https://hordeagence.com/fr/blog/prix-site-internet/
+- En 2027, l'IA livre un site en dix minutes. Le reste prend toujours du temps. (2026-11-20, strategie): https://hordeagence.com/fr/blog/creer-site-ia-builder-ou-agence/
+- Lovable en 2027 : un bon prototype. Pas encore un site qui fait venir des clients. (2026-11-24, strategie): https://hordeagence.com/fr/blog/lovable-avis/
+- En 2027, l'IA code assez bien pour aller en production. L'UX, elle, se regle avec les utilisateurs. (2026-11-25, strategie): https://hordeagence.com/fr/blog/vibe-coding/
+- En 2027, le bon generateur d'app depend de ce que vous devrez garder. (2026-11-30, strategie): https://hordeagence.com/fr/blog/outils-ia-prototyper-application/
 
 ## Stack technique du site
 
@@ -177,6 +179,7 @@ Les equivalents anglais sont accessibles sous `/en/...`.
 - Node.js
 - Lenis
 - Matter.js
+- Three.js
 - Resend
 - Zod
 - TypeScript
@@ -184,7 +187,7 @@ Les equivalents anglais sont accessibles sous `/en/...`.
 ## Legal
 
 - Droit applicable: droit belge
-- Base juridique: Bruxelles
+- Base juridique: Bruxelles (activite exercee via Smart Belgique / SMartCoop)
 - Copyright footer: 2026 Horde Agence
 
 ## Ressource detaillee
