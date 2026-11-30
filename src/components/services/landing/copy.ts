@@ -34,7 +34,11 @@ const fr: ServicePageCopy = {
     ],
     noLabel: 'Ce n’est pas pour vous si',
     no: [
-      'il vous faut un site complet de plusieurs pages : regardez plutôt notre offre de refonte ;',
+      [
+        'il vous faut un site complet de plusieurs pages : regardez plutôt notre offre de ',
+        { label: 'refonte', href: '/fr/services/refonte-site-web-bruxelles/' },
+        ' ;',
+      ],
       'un template Squarespace ou Wix suffit à votre besoin : c’est une très bonne option pour démarrer.',
     ],
   },
@@ -210,7 +214,11 @@ const en: ServicePageCopy = {
     ],
     noLabel: 'This is not for you if',
     no: [
-      'you need a full multi-page website: have a look at our redesign offer instead;',
+      [
+        'you need a full multi-page website: have a look at our ',
+        { label: 'redesign', href: '/en/services/website-redesign-brussels/' },
+        ' offer instead;',
+      ],
       'a Squarespace or Wix template covers your needs: it is a very good way to start.',
     ],
   },

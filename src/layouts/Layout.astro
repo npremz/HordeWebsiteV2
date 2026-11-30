@@ -112,6 +112,15 @@ const initialHeaderTheme = headerVariant ?? pageHeaderTheme;
     <!-- Plausible Analytics -->
     <script is:inline defer data-domain="hordeagence.com" src="https://stats.hordeagence.com/js/script.js"></script>
     <script>
+      // Mémorise la page quittée pour adapter l'accueil d'Arthur sur /contact/.
+      document.addEventListener('astro:before-preparation', () => {
+        try {
+          sessionStorage.setItem('horde:prevPath', window.location.pathname);
+        } catch {
+          // Ignore si sessionStorage est bloqué.
+        }
+      });
+
       // Tracker les navigations SPA (Astro view transitions)
       document.addEventListener('astro:page-load', () => {
         if (typeof (window as any).plausible === 'function') {

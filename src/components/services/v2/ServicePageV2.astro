@@ -25,11 +25,14 @@ import type { ServicePageCopy, ServicePhotoKey } from "./types";
 
 interface Props {
   lang: Locale;
+  serviceSlug?: string;
   copy: ServicePageCopy;
 }
 
-const { lang, copy } = Astro.props;
-const contactHref = `/${lang}/contact/`;
+const { lang, serviceSlug, copy } = Astro.props;
+const contactHref = serviceSlug
+  ? `/${lang}/contact/?besoin=${encodeURIComponent(serviceSlug)}`
+  : `/${lang}/contact/`;
 const photos: Record<ServicePhotoKey, ImageMetadata> = {
   relay: relayPhoto,
   relayScreen: relayScreenPhoto,
@@ -75,7 +78,7 @@ const faqSchema = {
       {copy.hero.facts.map((fact) => <li class="ev-mono">{fact}</li>)}
     </ul>
     <div class="ev-hero__actions">
-      <a href={contactHref} class="ev-button ev-button--white">{copy.hero.cta}</a>
+      <a href={copy.hero.ctaHref ?? contactHref} class="ev-button ev-button--white">{copy.hero.cta}</a>
       <HomeLink href={copy.hero.secondaryHref ?? "#projets"} label={copy.hero.secondary} tone="light" />
     </div>
   </div>
@@ -114,7 +117,22 @@ const faqSchema = {
       <div class="ev-fit__col ev-fit__col--no" data-home-reveal style="--reveal-delay: 0.1s">
         <p class="ev-mono ev-fit__label">{copy.fit.noLabel}</p>
         <ul class="ev-fit__list">
-          {copy.fit.no.map((item) => <li><span class="ev-fit__mark" aria-hidden="true">–</span>{item}</li>)}
+          {copy.fit.no.map((item) => (
+            <li>
+              <span class="ev-fit__mark" aria-hidden="true">–</span>
+              <span>
+                {typeof item === "string"
+                  ? item
+                  : item.map((part) =>
+                      typeof part === "string" ? (
+                        part
+                      ) : (
+                        <a href={part.href} class="ev-fit__link">{part.label}</a>
+                      )
+                    )}
+              </span>
+            </li>
+          ))}
         </ul>
       </div>
     </div>
@@ -203,7 +221,7 @@ const faqSchema = {
 </section>
 
 <!-- 7. Le déroulé, semaine par semaine. -->
-<section class:list={["ev-process", bgOf("process")]} data-header-theme="light">
+<section id="process" class:list={["ev-process", bgOf("process")]} data-header-theme="light">
   <div class="home-column home-column--wide">
     <h2 class="ev-h2" data-home-reveal>{copy.process.title}</h2>
     <ol class="ev-process__steps">
@@ -269,7 +287,7 @@ const faqSchema = {
     </h2>
     <p class="ev-cta__text">{copy.cta.text}</p>
     <div class="ev-hero__actions">
-      <a href={contactHref} class="ev-button ev-button--white">{copy.cta.primary}</a>
+      <a href={copy.cta.primaryHref ?? contactHref} class="ev-button ev-button--white">{copy.cta.primary}</a>
       <HomeLink href={BUSINESS.bookingUrl} label={copy.cta.booking} tone="light" icon="arrow" external newTabLabel={copy.cta.newTab} />
     </div>
     <p class="ev-mono ev-cta__reassurance">{copy.cta.reassurance} · <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a></p>
@@ -470,6 +488,25 @@ const faqSchema = {
 
   .ev-fit__col--no {
     color: rgb(15 16 17 / 0.7);
+  }
+
+  .ev-fit__link {
+    color: var(--color-black);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    transition: opacity 0.2s ease;
+  }
+
+  .ev-fit__link:focus-visible {
+    outline: 2px solid var(--color-black);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    .ev-fit__link:hover {
+      opacity: 0.65;
+    }
   }
 
   /* ---------- 4. Projets ---------- */

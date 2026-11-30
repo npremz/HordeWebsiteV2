@@ -17,17 +17,27 @@ const besoinValues = [
 
 const contactSchema = z.object({
   besoin: z.enum(besoinValues).optional(),
-  // Facultatif depuis le formulaire classique de la page contact.
+  // Facultatif depuis le formulaire classique de la page contact ou le formulaire audit.
   objectif: z.string().max(2000).optional().default(''),
-  nom: z.string().min(1).max(100),
+  nom: z.string().max(100).optional().default(''),
   email: z.email().max(254),
   societe: z.string().max(200).optional().default(''),
+  siteUrl: z.string().max(500).optional().default(''),
+  format: z.enum(['video', 'appel']).optional(),
   source: z.object({
     type: z.enum(['contact-page', 'service-page']),
     pagePath: z.string().max(500).optional(),
     serviceSlug: z.string().max(200).optional(),
   }).optional(),
+}).refine((data) => data.nom.trim().length > 0 || data.siteUrl.trim().length > 0, {
+  message: 'Nom ou URL du site requis',
+  path: ['nom'],
 });
+
+const formatLabels: Record<'video' | 'appel', string> = {
+  video: 'Vidéo envoyée par email',
+  appel: 'Appel de 20 min',
+};
 
 const besoinLabels: Record<string, string> = {
   'audit-offert': 'Audit site web (offert)',
@@ -73,9 +83,10 @@ export const POST: APIRoute = async ({ request }) => {
       );
     }
 
-    const { besoin, objectif, societe, nom, email, source } = result.data;
+    const { besoin, objectif, societe, nom, email, siteUrl, format, source } = result.data;
 
     const besoinLabel = besoin ? besoinLabels[besoin] || besoin : null;
+    const formatLabel = format ? formatLabels[format] : null;
     const sourceLabel = source?.type === 'service-page'
       ? `Page service${source.serviceSlug ? ` (${source.serviceSlug})` : ''}`
       : source?.type === 'contact-page'
@@ -101,8 +112,10 @@ export const POST: APIRoute = async ({ request }) => {
       besoinLabel ? `Besoin : ${besoinLabel}` : null,
       `Source : ${sourceLabel}`,
       source?.pagePath ? `Page : ${source.pagePath}` : null,
+      siteUrl ? `Site à auditer : ${siteUrl}` : null,
+      formatLabel ? `Format souhaité : ${formatLabel}` : null,
       objectif ? `Objectif : ${objectif}` : null,
-      `Nom : ${nom}`,
+      nom ? `Nom : ${nom}` : null,
       `Email : ${email}`,
       societe ? `Société : ${societe}` : null,
     ].filter(Boolean).join('\n');
@@ -120,8 +133,10 @@ export const POST: APIRoute = async ({ request }) => {
         ${besoinLabel ? `<p><strong>Besoin :</strong> ${escapeHtml(besoinLabel)}</p>` : ''}
         <p><strong>Source :</strong> ${escapeHtml(sourceLabel)}</p>
         ${source?.pagePath ? `<p><strong>Page :</strong> ${escapeHtml(source.pagePath)}</p>` : ''}
+        ${siteUrl ? `<p><strong>Site à auditer :</strong> ${escapeHtml(siteUrl)}</p>` : ''}
+        ${formatLabel ? `<p><strong>Format souhaité :</strong> ${escapeHtml(formatLabel)}</p>` : ''}
         ${objectif ? `<p><strong>Objectif :</strong> ${escapeHtml(objectif)}</p>` : ''}
-        <p><strong>Nom :</strong> ${escapeHtml(nom)}</p>
+        ${nom ? `<p><strong>Nom :</strong> ${escapeHtml(nom)}</p>` : ''}
         <p><strong>Email :</strong> ${escapeHtml(email)}</p>
         ${societe ? `<p><strong>Société :</strong> ${escapeHtml(societe)}</p>` : ''}
       `,

@@ -128,6 +128,14 @@ export default function ContactForm({
     { value: 'autre', label: t.options.autre },
   ];
 
+  useEffect(() => {
+    if (hideNeedField || typeof window === 'undefined') return;
+    const param = new URLSearchParams(window.location.search).get('besoin');
+    if (param && besoinOptions.some((opt) => opt.value === param)) {
+      setFormData((prev) => ({ ...prev, besoin: param }));
+    }
+  }, [hideNeedField]);
+
   const MAX_LENGTHS = {
     objectif: 2000,
     nom: 100,

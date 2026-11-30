@@ -1,181 +1,156 @@
 import type { Locale } from '../../../i18n';
-import type { ServicePageCopy } from '../v2/types';
 
 /**
- * Page service « Audit offert » (refonte v2).
- * Angle (Nicolas, 27/11/2026) : audit UX/UI d'abord, c'est là que Horde se démarque ; le
- * référencement Google est vérifié mais pas mis en avant (« tous nos concurrents le font en un
- * prompt »). Angle IA : on reprend un site ou une app prototypé avec l'IA et on le rend pro, pensé
- * pour des humains. Pas de jargon. Point sécurité sur demande. RGPD vérifié (demande de Nicolas).
- * Déroulé (relevé, appel, vidéo possible, sous 24 h) : Nicolas, 27/11/2026.
- * Exemples : test Lovable (article lovable-avis) et Rocket Mission (article vibe-coding).
- * « Aucune obligation » : repris de la page en ligne. Prix optimisation/refonte : grille 2026-11.
+ * Page CTA « Audit UX/UI offert » (format capture sans friction, dans la DA v2).
+ * Angle (Nicolas, 27/11/2026) : audit UX/UI d'abord, Google/RGPD vérifiés, sécurité sur demande,
+ * angle reprise de sites faits avec l'IA, retour humain sous 24 h en vidéo ou en appel.
  */
-const fr: ServicePageCopy = {
+export interface AuditFormCopy {
+  urlLabel: string;
+  urlPlaceholder: string;
+  emailLabel: string;
+  emailPlaceholder: string;
+  formatLabel: string;
+  formatVideo: string;
+  formatCall: string;
+  submit: string;
+  submitting: string;
+  reassurance: string;
+  errorRequiredUrl: string;
+  errorInvalidUrl: string;
+  errorRequiredEmail: string;
+  errorInvalidEmail: string;
+  errorGeneric: string;
+  successTitle: string;
+  successTextVideo: string;
+  successTextCall: string;
+  successBookingCta: string;
+  successReset: string;
+}
+
+export interface AuditPageCopy {
+  hero: {
+    eyebrow: string;
+    titleLines: string[];
+    lead: string;
+  };
+  form: AuditFormCopy;
+  sample: {
+    label: string;
+    title: string;
+    intro: string;
+    findings: { tag: string; text: string }[];
+    links: { label: string; href: string }[];
+  };
+  steps: {
+    title: string;
+    items: { index: string; title: string; text: string }[];
+  };
+  faq: {
+    title: string;
+    items: { q: string; a: string }[];
+  };
+  closing: {
+    label: string;
+    titleLines: string[];
+    primary: string;
+    booking: string;
+    newTab: string;
+    reassurance: string;
+  };
+}
+
+const fr: AuditPageCopy = {
   hero: {
     eyebrow: 'Audit UX/UI offert · Bruxelles',
     titleLines: ['Ce qui fait fuir', 'vos visiteurs,', 'en 24 h.'],
     lead:
-      'On regarde votre site avec les yeux de vos visiteurs : est-ce clair, est-ce agréable, trouve-t-on comment vous contacter ou acheter ? On vérifie aussi que tout fonctionne, que rien ne gêne Google et que vous êtes en règle avec le RGPD. Puis on vous explique tout, en appel ou en vidéo. C’est offert.',
-    facts: ['Offert', 'Retour sous 24 h', 'En appel ou en vidéo'],
-    cta: 'Demander mon audit offert',
-    secondary: 'Voir des exemples d’audit',
+      'Envoyez-nous votre site. On le parcourt à la main et on vous présente ce qui bloque lors d’un appel de 20 min, ou en vidéo si vous préférez.',
   },
-  fit: {
-    title: 'Est-ce pour vous ?',
-    yesLabel: 'C’est pour vous si',
-    yes: [
-      'vous avez un site, mais il ne vous apporte presque rien ;',
-      'votre site ou votre app a été fait avec l’IA, il a l’air correct, mais personne ne va au bout ;',
-      'vous hésitez entre corriger votre site et le refaire.',
+  form: {
+    urlLabel: 'Adresse du site',
+    urlPlaceholder: 'votresite.be',
+    emailLabel: 'Votre email',
+    emailPlaceholder: 'vous@entreprise.be',
+    formatLabel: 'Format du retour',
+    formatVideo: 'Vidéo par email',
+    formatCall: 'Appel de 20 min',
+    submit: 'Recevoir mon audit',
+    submitting: 'Envoi en cours…',
+    reassurance: 'Offert · Retour sous 24 h · Sans engagement',
+    errorRequiredUrl: 'Indiquez l’adresse du site à auditer.',
+    errorInvalidUrl: 'Vérifiez l’adresse du site (ex. votresite.be).',
+    errorRequiredEmail: 'Indiquez votre email pour recevoir l’audit.',
+    errorInvalidEmail: 'Cette adresse email semble invalide.',
+    errorGeneric: 'Impossible d’envoyer la demande pour le moment. Écrivez-nous directement par email.',
+    successTitle: 'C’est bien reçu.',
+    successTextVideo:
+      'On passe votre site en revue et on vous envoie la vidéo sous 24 h, avec les points classés par priorité.',
+    successTextCall:
+      'On passe votre site en revue et on revient vers vous sous 24 h. Vous pouvez aussi bloquer un créneau tout de suite.',
+    successBookingCta: 'Choisir un créneau d’appel',
+    successReset: 'Envoyer un autre site',
+  },
+  sample: {
+    label: 'Ce qu’on relève',
+    title: 'À quoi ressemble un retour ?',
+    intro:
+      'Pas un PDF généré en un clic avec des scores abstraits. On parcourt votre site comme un vrai visiteur et on vous pointe concrètement ce qui freine vos demandes, classé par priorité.',
+    findings: [
+      { tag: 'Message', text: 'Des textes génériques qui ne disent pas en cinq secondes ce que vous proposez ni à qui.' },
+      { tag: 'Parcours', text: 'Un formulaire qui ne confirme rien, un bouton difficile à trouver ou trop d’étapes avant de vous contacter.' },
+      { tag: 'Mobile', text: 'Des textes trop peu contrastés, des boutons trop petits au pouce ou une mise en page cassée sur téléphone.' },
+      { tag: 'RGPD', text: 'Bannière cookies absente ou mal réglée, politique de confidentialité manquante ou collecte sans consentement.' },
+      { tag: 'Technique', text: 'Des pages mal lues par Google, des liens cassés ou des formulaires exposés au spam.' },
     ],
-    noLabel: 'Ce n’est pas pour vous si',
-    no: [
-      'vous n’avez pas encore de site : regardez plutôt nos offres de landing page, d’e-commerce ou de MVP ;',
-      'vous voulez seulement une liste de balises à corriger : un outil automatique le fera très bien.',
+    links: [
+      { label: 'Notre méthode d’audit UX/UI', href: '/fr/blog/audit-ux-ui-site-web/' },
     ],
   },
-  projects: {
-    count: '02',
-    title: 'Deux audits publiés',
+  steps: {
+    title: 'En 3 temps',
     items: [
       {
-        name: 'Une app générée avec Lovable',
-        meta: ['Test publié', 'Novembre 2026', 'App de réservation'],
-        text:
-          'On a demandé à Lovable de transformer la landing d’un bar en application de réservation, puis on l’a auditée comme on audite un site client. Le code est propre et la page est rapide. Mais avant de l’ouvrir au public, il manquait l’essentiel.',
-        listLabel: 'Ce qu’on a relevé',
-        list: [
-          'un numéro de téléphone inventé par l’IA',
-          'personne n’est prévenu quand une table est réservée, ni le bar ni le client',
-          'rien n’empêche un robot de remplir l’agenda de fausses réservations',
-          'aucune mention RGPD, alors que l’app collecte noms, emails et téléphones',
-          'des textes trop peu contrastés et des boutons trop petits sur mobile',
-        ],
-        note: null,
-        images: [],
-        link: { label: 'Lire le test complet', href: '/fr/blog/lovable-avis/' },
+        index: '01',
+        title: 'Vous envoyez l’URL',
+        text: 'L’adresse du site, votre email et le format qui vous arrange (vidéo ou appel).',
       },
       {
-        name: 'Rocket Mission',
-        meta: ['Exemple publié', 'App écrite par l’IA', '25 novembre 2026'],
-        text:
-          'L’application d’atelier qu’on a créée pour 42 Belgium a été écrite entièrement par l’IA. Ce qui l’a rendue solide, c’est un regard UX humain et un test avec de vrais participants. On a ensuite audité la version en ligne et publié le résultat.',
-        listLabel: 'Ce qu’on a relevé',
-        list: [
-          'les écrans principaux ne présentent aucun problème d’accessibilité détecté, sur ordinateur comme sur mobile',
-          'sécurité : des protections à ajouter dans la configuration du serveur',
-          'l’écran TV : quelques réglages d’accessibilité mal placés sur les jauges',
-          'Google : l’accueil n’a pas de titre principal qu’il sait lire. Sans gravité pour une app d’atelier, un vrai manque pour un site public',
-        ],
-        note: null,
-        images: [],
-        link: { label: 'Lire l’audit complet', href: '/fr/blog/vibe-coding/' },
+        index: '02',
+        title: 'On le parcourt en 24 h',
+        text: 'On teste votre site sur téléphone et sur ordinateur, puis on classe ce qui freine vos visiteurs.',
+      },
+      {
+        index: '03',
+        title: 'Vous décidez librement',
+        text: 'Corriger vous-même, nous confier une optimisation ou une refonte, ou ne rien faire.',
       },
     ],
-  },
-  formats: {
-    title: 'Ce qu’on regarde',
-    items: [
-      {
-        title: 'L’expérience de vos visiteurs',
-        text: 'Comprend-on tout de suite ce que vous proposez ? Trouve-t-on facilement comment vous contacter ou acheter ? Où est-ce qu’on décroche ?',
-      },
-      {
-        title: 'Le design',
-        text: 'Votre site vous ressemble-t-il ? Donne-t-il confiance et envie d’aller plus loin, ou fait-il « généré » ?',
-      },
-      {
-        title: 'Le bon fonctionnement',
-        text: 'Les pages, les formulaires, l’affichage sur téléphone : on vérifie que tout marche, partout.',
-      },
-      {
-        title: 'Google, RGPD et sécurité',
-        text: 'On vérifie que rien n’empêche Google de bien lire votre site et que vous êtes en règle avec le RGPD : cookies, consentement, politique de confidentialité. Si vous le souhaitez, on fait aussi un point sécurité.',
-      },
-    ],
-    link: { label: 'Notre méthode d’audit UX/UI, en détail', href: '/fr/blog/audit-ux-ui-site-web/' },
-  },
-  process: {
-    title: 'Comment ça se passe',
-    steps: [
-      {
-        when: '01',
-        title: 'Vous nous envoyez votre site',
-        text: 'L’adresse du site et ce qui vous inquiète, en quelques lignes.',
-      },
-      {
-        when: '02',
-        title: 'On relève les points',
-        text: 'On passe votre site en revue comme le ferait un visiteur, et on note ce qui le freine, du plus important au moins important.',
-      },
-      {
-        when: '03',
-        title: 'On en parle',
-        text: 'On vous explique tout en appel, sans jargon. Si vous préférez, on vous envoie une vidéo.',
-      },
-      {
-        when: '04',
-        title: 'Vous décidez',
-        text: 'Corriger vous-même, nous confier une optimisation ou une refonte, ou ne rien faire. Aucune obligation de travailler avec nous.',
-      },
-    ],
-    note: 'Retour sous 24 h après votre demande.',
-  },
-  price: {
-    label: 'Le prix',
-    title: 'L’audit est offert.',
-    titleRest: 'Sans condition.',
-    intro: 'Et si on peut vous aider ensuite, voici ce que ça coûte.',
-    factors: [
-      {
-        title: 'Optimisation',
-        text: '199 € HTVA par jour. Le nombre de jours est estimé à partir de l’audit, pour corriger les points qui bloquent.',
-      },
-      {
-        title: 'Refonte',
-        text: 'À partir de 999 € HTVA, quand il vaut mieux repenser les parcours que corriger des détails.',
-      },
-    ],
-    note: 'Si votre site n’a pas besoin de nous, on vous le dit aussi.',
   },
   faq: {
-    title: 'Les questions qu’on nous pose',
+    title: 'Questions fréquentes',
     items: [
       {
         q: 'Pourquoi c’est gratuit ?',
-        a: 'Parce que c’est notre façon de commencer : on ne propose jamais une solution avant d’avoir compris le problème.',
+        a: 'Parce que c’est notre façon de commencer : on ne propose jamais une solution avant d’avoir vu le problème. Si votre site n’a pas besoin de nous, on vous le dit aussi.',
       },
       {
-        q: 'Mon site a été fait avec l’IA. Vous pouvez l’auditer ?',
-        a: 'Oui, c’est même un cas qu’on voit de plus en plus. L’IA produit des sites qui ont l’air corrects. On regarde ce qu’elle ne voit pas : ce que vos visiteurs comprennent, où ils décrochent, ce qui manque pour qu’ils passent à l’action.',
+        q: 'C’est un outil automatique qui génère le rapport ?',
+        a: 'Non. Un outil automatique vérifie des balises, mais il ne voit pas si votre offre est claire ou pourquoi vos visiteurs quittent la page. On parcourt votre site à la main.',
       },
       {
-        q: 'Sous quelle forme je reçois l’audit ?',
-        a: 'On relève les points, puis on en parle ensemble en appel. On peut aussi vous envoyer une vidéo qui passe tout en revue.',
-      },
-      {
-        q: 'En combien de temps ?',
-        a: 'Sous 24 h après votre demande.',
-      },
-      {
-        q: 'Vous regardez aussi le référencement, le RGPD et la sécurité ?',
-        a: 'Oui. On vérifie que rien ne gêne Google et que votre site respecte le RGPD (cookies, consentement, politique de confidentialité). On ajoute un point sécurité si vous le souhaitez.',
-      },
-      {
-        q: 'Je ne suis pas technique, je vais comprendre ?',
-        a: 'Oui. On vous explique chaque point sans jargon : ce qui se passe, pourquoi c’est gênant et ce qu’on ferait.',
+        q: 'Mon site a été fait avec l’IA. Vous l’auditez ?',
+        a: 'Oui, c’est même un cas fréquent. L’IA produit des écrans qui ont l’air corrects. On relève ce qu’elle oublie : parcours, mobile, RGPD, sécurité et vrais utilisateurs.',
       },
       {
         q: 'Je suis obligé de travailler avec vous ensuite ?',
-        a: 'Non. Ce que vous faites de l’audit vous appartient. Vous pouvez corriger vous-même, avec quelqu’un d’autre, ou avec nous.',
+        a: 'Non. L’audit vous appartient. Si vous voulez qu’on corrige ensuite, une optimisation commence à 199 € HTVA/jour et une refonte à 999 € HTVA, sans aucune obligation.',
       },
     ],
   },
-  cta: {
+  closing: {
     label: 'Audit offert',
-    titleLines: ['Envoyez-nous', 'votre site.'],
-    text: 'Donnez-nous l’adresse de votre site et ce qui vous inquiète. On revient vers vous sous 24 h.',
+    titleLines: ['Envoyez votre site,', 'on s’en occupe sous 24 h.'],
     primary: 'Demander mon audit offert',
     booking: 'Réserver un appel de 30 min',
     newTab: '(nouvel onglet)',
@@ -183,171 +158,97 @@ const fr: ServicePageCopy = {
   },
 };
 
-const en: ServicePageCopy = {
+const en: AuditPageCopy = {
   hero: {
     eyebrow: 'Free UX/UI audit · Brussels',
     titleLines: ['What drives', 'your visitors away,', 'in 24 hours.'],
     lead:
-      'We look at your site through your visitors’ eyes: is it clear, is it pleasant, can people find how to contact you or buy? We also check that everything works, that nothing gets in Google’s way and that you comply with the GDPR. Then we explain it all, on a call or by video. It is free.',
-    facts: ['Free', 'Feedback within 24 hours', 'On a call or by video'],
-    cta: 'Request my free audit',
-    secondary: 'See example audits',
+      'Send us your website. We review it by hand and walk you through what is holding it back on a 20-minute call, or by video if you prefer.',
   },
-  fit: {
-    title: 'Is this for you?',
-    yesLabel: 'This is for you if',
-    yes: [
-      'you have a website, but it brings you almost nothing;',
-      'your site or app was made with AI, it looks fine, but nobody goes all the way;',
-      'you are unsure whether to fix your site or rebuild it.',
+  form: {
+    urlLabel: 'Website address',
+    urlPlaceholder: 'yoursite.com',
+    emailLabel: 'Your email',
+    emailPlaceholder: 'you@company.com',
+    formatLabel: 'Feedback format',
+    formatVideo: 'Video by email',
+    formatCall: '20-minute call',
+    submit: 'Get my free audit',
+    submitting: 'Sending…',
+    reassurance: 'Free · Reply within 24 hours · No obligation',
+    errorRequiredUrl: 'Enter the address of the site to audit.',
+    errorInvalidUrl: 'Check the website address (e.g. yoursite.com).',
+    errorRequiredEmail: 'Enter your email so we can send the audit.',
+    errorInvalidEmail: 'This email address looks invalid.',
+    errorGeneric: 'Could not send your request right now. Email us directly instead.',
+    successTitle: 'We have your request.',
+    successTextVideo:
+      'We are reviewing your site and will send your video within 24 hours, with issues ordered by priority.',
+    successTextCall:
+      'We are reviewing your site and will get back to you within 24 hours. You can also pick a call slot right now.',
+    successBookingCta: 'Pick a call slot',
+    successReset: 'Send another site',
+  },
+  sample: {
+    label: 'What we catch',
+    title: 'What does an audit look like?',
+    intro:
+      'Not a one-click PDF full of abstract scores. We go through your site like a real visitor and point out concretely what is holding back enquiries, ranked by priority.',
+    findings: [
+      { tag: 'Message', text: 'Generic copy that doesn’t tell visitors in five seconds what you offer or who it is for.' },
+      { tag: 'Journey', text: 'A form that confirms nothing, a button that is hard to spot, or too many steps before getting in touch.' },
+      { tag: 'Mobile', text: 'Low-contrast text, buttons too small to tap comfortably, or broken layouts on phones.' },
+      { tag: 'GDPR', text: 'Missing or misconfigured cookie banner, missing privacy policy, or forms collecting data without consent.' },
+      { tag: 'Technical', text: 'Pages Google struggles to read, broken links, or forms left open to spam.' },
     ],
-    noLabel: 'This is not for you if',
-    no: [
-      'you don’t have a website yet: look at our landing page, e-commerce or MVP offers instead;',
-      'you only want a list of tags to fix: an automated tool will do that very well.',
+    links: [
+      { label: 'Our UX/UI audit method', href: '/en/blog/website-ui-ux-audit/' },
     ],
   },
-  projects: {
-    count: '02',
-    title: 'Two published audits',
+  steps: {
+    title: 'In 3 steps',
     items: [
       {
-        name: 'An app generated with Lovable',
-        meta: ['Published test', 'November 2026', 'Booking app'],
-        text:
-          'We asked Lovable to turn a bar’s landing page into a booking app, then audited it the way we audit a client site. The code is clean and the page is fast. But before opening it to the public, the essentials were missing.',
-        listLabel: 'What we found',
-        list: [
-          'a phone number made up by the AI',
-          'nobody is notified when a table is booked, neither the bar nor the customer',
-          'nothing stops a bot from filling the calendar with fake bookings',
-          'no GDPR notices, although the app collects names, emails and phone numbers',
-          'low-contrast text and buttons too small on mobile',
-        ],
-        note: null,
-        images: [],
-        link: { label: 'Read the full test', href: '/en/blog/lovable-review/' },
+        index: '01',
+        title: 'You send your URL',
+        text: 'Your website address, your email and the format you prefer (video or call).',
       },
       {
-        name: 'Rocket Mission',
-        meta: ['Published example', 'App written by AI', '25 November 2026'],
-        text:
-          'The workshop app we built for 42 Belgium was written entirely by AI. What made it solid was a human UX eye and a test with real participants. We then audited the live version and published the results.',
-        listLabel: 'What we found',
-        list: [
-          'no accessibility issues detected on the main screens, on desktop or mobile',
-          'security: protections to add in the server configuration',
-          'the TV screen: a few misplaced accessibility settings on the gauges',
-          'Google: the home screen has no main heading it can read. Harmless for a workshop app, a real gap for a public website',
-        ],
-        note: null,
-        images: [],
-        link: { label: 'Read the full audit', href: '/en/blog/vibe-coding-explained/' },
+        index: '02',
+        title: 'We review it within 24 h',
+        text: 'We test your site on phone and desktop, and rank what slows your visitors down.',
+      },
+      {
+        index: '03',
+        title: 'You decide freely',
+        text: 'Fix it yourself, ask us for an optimisation or a redesign, or do nothing.',
       },
     ],
-  },
-  formats: {
-    title: 'What we look at',
-    items: [
-      {
-        title: 'Your visitors’ experience',
-        text: 'Is it immediately clear what you offer? Is it easy to find how to contact you or buy? Where do people drop off?',
-      },
-      {
-        title: 'The design',
-        text: 'Does your site look like you? Does it build trust and make people want to go further, or does it look “generated”?',
-      },
-      {
-        title: 'Everything working properly',
-        text: 'Pages, forms, display on phones: we check that everything works, everywhere.',
-      },
-      {
-        title: 'Google, GDPR and security',
-        text: 'We check that nothing stops Google from reading your site properly and that you comply with the GDPR: cookies, consent, privacy policy. If you want, we also run a security check.',
-      },
-    ],
-    link: { label: 'Our UX/UI audit method, in detail', href: '/en/blog/website-ui-ux-audit/' },
-  },
-  process: {
-    title: 'How it works',
-    steps: [
-      {
-        when: '01',
-        title: 'You send us your site',
-        text: 'The address of your site and what worries you, in a few lines.',
-      },
-      {
-        when: '02',
-        title: 'We list the issues',
-        text: 'We go through your site the way a visitor would, and note what is holding it back, from most to least important.',
-      },
-      {
-        when: '03',
-        title: 'We talk it through',
-        text: 'We explain everything on a call, without jargon. If you prefer, we send you a video.',
-      },
-      {
-        when: '04',
-        title: 'You decide',
-        text: 'Fix it yourself, hand us an optimisation or a redesign, or do nothing. No obligation to work with us.',
-      },
-    ],
-    note: 'Feedback within 24 hours of your request.',
-  },
-  price: {
-    label: 'Pricing',
-    title: 'The audit is free.',
-    titleRest: 'No strings attached.',
-    intro: 'And if we can help afterwards, here is what it costs.',
-    factors: [
-      {
-        title: 'Optimisation',
-        text: '€199 excl. VAT per day. The number of days is estimated from the audit, to fix the issues that block you.',
-      },
-      {
-        title: 'Redesign',
-        text: 'From €999 excl. VAT, when it is better to rethink the journeys than to fix details.',
-      },
-    ],
-    note: 'If your site doesn’t need us, we will tell you that too.',
   },
   faq: {
-    title: 'Questions we get asked',
+    title: 'Common questions',
     items: [
       {
         q: 'Why is it free?',
-        a: 'Because that is how we start: we never propose a solution before we understand the problem.',
+        a: 'Because that is how we start: we never pitch a solution before seeing the problem. If your site doesn’t need us, we will tell you that too.',
       },
       {
-        q: 'My site was made with AI. Can you audit it?',
-        a: 'Yes, it is a case we see more and more. AI produces sites that look fine. We look at what it doesn’t see: what your visitors understand, where they drop off, what is missing for them to take action.',
+        q: 'Is the report generated by an automated tool?',
+        a: 'No. An automated tool checks tags, but it can’t tell if your offer is clear or why visitors leave. We go through your site by hand.',
       },
       {
-        q: 'What form does the audit take?',
-        a: 'We list the issues, then walk you through them on a call. We can also send you a video that goes over everything.',
-      },
-      {
-        q: 'How long does it take?',
-        a: 'Within 24 hours of your request.',
-      },
-      {
-        q: 'Do you also look at search, GDPR and security?',
-        a: 'Yes. We check that nothing gets in Google’s way and that your site complies with the GDPR (cookies, consent, privacy policy). We add a security check if you want one.',
-      },
-      {
-        q: 'I’m not technical. Will I understand?',
-        a: 'Yes. We explain every point without jargon: what is happening, why it is a problem and what we would do.',
+        q: 'My site was built with AI. Can you audit it?',
+        a: 'Yes, we see this more and more. AI produces screens that look fine. We spot what it misses: journeys, mobile, GDPR, security and real users.',
       },
       {
         q: 'Do I have to work with you afterwards?',
-        a: 'No. What you do with the audit is up to you. You can fix things yourself, with someone else, or with us.',
+        a: 'No. The audit is yours to keep. If you want us to fix things afterwards, optimisation starts at €199 excl. VAT/day and a redesign from €999 excl. VAT, with zero obligation.',
       },
     ],
   },
-  cta: {
+  closing: {
     label: 'Free audit',
-    titleLines: ['Send us', 'your site.'],
-    text: 'Give us the address of your site and what worries you. We get back to you within 24 hours.',
+    titleLines: ['Send us your site,', 'we reply within 24 hours.'],
     primary: 'Request my free audit',
     booking: 'Book a 30-minute call',
     newTab: '(opens in a new tab)',
@@ -355,6 +256,6 @@ const en: ServicePageCopy = {
   },
 };
 
-export function getAuditCopy(lang: Locale) {
+export function getAuditCopy(lang: Locale): AuditPageCopy {
   return lang === 'en' ? en : fr;
 }

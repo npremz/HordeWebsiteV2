@@ -20,6 +20,7 @@ const fr: ServicePageCopy = {
     facts: ['À partir de 999 € HTVA', '1 à 4 semaines', 'Sites faits avec l’IA bienvenus'],
     cta: 'Parlez-nous de votre site',
     secondary: 'Voir comment on travaille',
+    secondaryHref: '#process',
   },
   shot: {
     key: 'postes',
@@ -37,8 +38,20 @@ const fr: ServicePageCopy = {
     ],
     noLabel: 'Ce n’est pas pour vous si',
     no: [
-      'vous partez de zéro : regardez plutôt nos offres de landing page, d’e-commerce ou de MVP ;',
-      'seuls quelques détails coincent : une optimisation, à 199 € HTVA par jour, suffira.',
+      [
+        'vous partez de zéro : regardez plutôt nos offres de ',
+        { label: 'landing page', href: '/fr/services/creation-landing-page/' },
+        ', d’',
+        { label: 'e-commerce', href: '/fr/services/creation-ecommerce/' },
+        ' ou de ',
+        { label: 'MVP', href: '/fr/services/developpement-mvp-bruxelles/' },
+        ' ;',
+      ],
+      [
+        'seuls quelques détails coincent : une ',
+        { label: 'optimisation', href: '/fr/services/optimisation-site-web/' },
+        ', à 199 € HTVA par jour, suffira.',
+      ],
     ],
   },
   projects: {
@@ -193,6 +206,7 @@ const en: ServicePageCopy = {
     facts: ['From €999 excl. VAT', '1 to 4 weeks', 'AI-built sites welcome'],
     cta: 'Tell us about your site',
     secondary: 'See how we work',
+    secondaryHref: '#process',
   },
   shot: {
     key: 'postes',
@@ -210,8 +224,20 @@ const en: ServicePageCopy = {
     ],
     noLabel: 'This is not for you if',
     no: [
-      'you are starting from scratch: look at our landing page, e-commerce or MVP offers instead;',
-      'only a few details are off: an optimisation, at €199 excl. VAT per day, will do.',
+      [
+        'you are starting from scratch: look at our ',
+        { label: 'landing page', href: '/en/services/landing-page-design-brussels/' },
+        ', ',
+        { label: 'e-commerce', href: '/en/services/ecommerce-website-brussels/' },
+        ' or ',
+        { label: 'MVP', href: '/en/services/mvp-development-brussels/' },
+        ' offers instead;',
+      ],
+      [
+        'only a few details are off: an ',
+        { label: 'optimisation', href: '/en/services/website-optimization-brussels/' },
+        ', at €199 excl. VAT per day, will do.',
+      ],
     ],
   },
   projects: {

@@ -73,12 +73,6 @@ const fr: HubCopy = {
         text: 'Il ne vous rapporte rien, il a été fait avec l’IA et personne ne va au bout, ou vous savez qu’il y a des soucis.',
         services: [
           {
-            slug: 'audit-offert',
-            name: 'Audit UX/UI offert',
-            pitch: 'On relève ce qui fait fuir vos visiteurs et on vous l’explique.',
-            facts: ['Offert', 'Sous 24 h'],
-          },
-          {
             slug: 'optimisation-site-web',
             name: 'Optimisation',
             pitch: 'On corrige les détails qui bloquent, sans refaire le site.',
@@ -197,12 +191,6 @@ const en: HubCopy = {
         title: 'Your site exists, but it isn’t working',
         text: 'It brings you nothing, it was made with AI and nobody goes all the way, or you know there are problems.',
         services: [
-          {
-            slug: 'audit-offert',
-            name: 'Free UX/UI audit',
-            pitch: 'We list what drives your visitors away and explain it to you.',
-            facts: ['Free', 'Within 24 hours'],
-          },
           {
             slug: 'optimisation-site-web',
             name: 'Optimisation',

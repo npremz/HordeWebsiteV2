@@ -1400,16 +1400,87 @@ const ticks = Array.from({ length: 22 });
     let arthur: Arthur | null = null;
     let typingFrame = 0;
 
+    type ServiceContextKey = keyof ContactCopy["contexts"]["services"];
+    type PageContextKey = keyof ContactCopy["contexts"]["pages"];
+
+    const SERVICE_URL_MAP: Record<string, ServiceContextKey> = {
+      "applications-evenementielles": "applications-evenementielles",
+      "event-web-apps": "applications-evenementielles",
+      "developpement-mvp-bruxelles": "creation-mvp-saas",
+      "mvp-development-brussels": "creation-mvp-saas",
+      "creation-mvp-saas": "creation-mvp-saas",
+      "creation-landing-page": "creation-landing-page",
+      "landing-page-design-brussels": "creation-landing-page",
+      "creation-ecommerce": "creation-ecommerce",
+      "ecommerce-website-brussels": "creation-ecommerce",
+      "refonte-site-web-bruxelles": "refonte-site-web",
+      "website-redesign-brussels": "refonte-site-web",
+      "refonte-site-web": "refonte-site-web",
+      "optimisation-site-web": "optimisation-site-web",
+      "website-optimization-brussels": "optimisation-site-web",
+      "audit-ux-ui-bruxelles": "audit-offert",
+      "ux-ui-audit-brussels": "audit-offert",
+      "audit-offert": "audit-offert",
+    };
+
+    const getPreviousPath = (): string => {
+      try {
+        const stored = sessionStorage.getItem("horde:prevPath");
+        if (stored && stored !== window.location.pathname) return stored;
+      } catch {
+        // Ignore si sessionStorage est bloqué.
+      }
+      if (document.referrer) {
+        try {
+          const ref = new URL(document.referrer);
+          if (ref.origin === window.location.origin && ref.pathname !== window.location.pathname) {
+            return ref.pathname;
+          }
+        } catch {
+          // Ignore URL invalide.
+        }
+      }
+      return "";
+    };
+
+    const resolveArrival = (): { service?: ServiceContextKey; page?: PageContextKey } => {
+      const besoinParam = new URLSearchParams(window.location.search).get("besoin");
+      if (besoinParam && besoinParam in SERVICE_URL_MAP) {
+        return { service: SERVICE_URL_MAP[besoinParam] };
+      }
+
+      const prevPath = getPreviousPath().replace(/\/+$/, "");
+      if (!prevPath) return {};
+
+      const serviceMatch = prevPath.match(/^\/(?:fr|en)\/services\/([^/]+)$/);
+      if (serviceMatch) {
+        const mapped = SERVICE_URL_MAP[serviceMatch[1]];
+        if (mapped) return { service: mapped };
+      }
+      if (/^\/(?:fr|en)\/services$/.test(prevPath)) return { page: "servicesHub" };
+      if (/^\/(?:fr|en)\/(?:prix-site-web|website-prices)$/.test(prevPath)) return { page: "pricing" };
+      if (/^\/(?:fr|en)\/projets(?:\/|$)/.test(prevPath)) return { page: "projects" };
+      if (/^\/(?:fr|en)\/blog(?:\/|$)/.test(prevPath)) return { page: "blog" };
+      if (/^\/(?:fr|en)\/about$/.test(prevPath)) return { page: "about" };
+
+      return {};
+    };
+
+    const arrival = resolveArrival();
+    const serviceArrival = arrival.service ? copy.contexts.services[arrival.service] : null;
+    const pageArrival = arrival.page ? copy.contexts.pages[arrival.page] : null;
+    let intentQuestion = pageArrival?.question ?? copy.questions.intent;
+
     const state = {
-      intent: null as Intent | null,
-      step: "intent" as StepId,
-      besoin: "",
+      intent: (arrival.service ? "project" : null) as Intent | null,
+      step: (arrival.service ? "objectif" : "intent") as StepId,
+      besoin: arrival.service ?? "",
       answers: { objectif: "", nom: "", societe: "", email: "" } as Record<TextStep, string>,
       societeSeen: false,
       /** Message additionnel, facultatif, saisi à la confirmation. */
       extra: "",
       status: "idle" as "idle" | "sending" | "error" | "done",
-      lastQuestion: copy.greeting,
+      lastQuestion: serviceArrival?.greeting ?? pageArrival?.greeting ?? copy.greeting,
     };
 
     teardown = () => {
@@ -1432,11 +1503,18 @@ const ticks = Array.from({ length: 22 });
       const q = copy.questions;
       switch (step) {
         case "intent":
-          return q.intent;
+          return intentQuestion;
         case "besoin":
           return q.besoin;
-        case "objectif":
-          return state.intent === "team" ? q.objectifTeam : state.intent === "word" ? q.objectifWord : q.objectifProject;
+        case "objectif": {
+          if (state.intent === "team") return q.objectifTeam;
+          if (state.intent === "word") return q.objectifWord;
+          const serviceCtx =
+            state.besoin in copy.contexts.services
+              ? copy.contexts.services[state.besoin as ServiceContextKey]
+              : null;
+          return serviceCtx?.question ?? q.objectifProject;
+        }
         case "nom":
           return q.nom;
         case "societe":
@@ -1986,6 +2064,7 @@ const ticks = Array.from({ length: 22 });
     const restart = () => {
       react("hello");
       transition(() => {
+        intentQuestion = copy.questions.intent;
         state.intent = null;
         state.besoin = "";
         state.answers = { objectif: "", nom: "", societe: "", email: "" };
@@ -2200,7 +2279,7 @@ const ticks = Array.from({ length: 22 });
       { signal },
     );
 
-    render({ focus: false, delay: FIRST_DELAY_MS });
+    render({ focus: true, delay: FIRST_DELAY_MS });
 
     void whenArthurReady(document.getElementById("contact-arthur"))
       .then((instance) => {

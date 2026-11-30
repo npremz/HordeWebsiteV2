@@ -65,7 +65,7 @@ const fr = {
     based: ['Basés à Bruxelles,', 'Belgique'],
     remote: '/ Remote',
     text: 'On accompagne entrepreneurs et startups dans la création de leur présence en ligne, de leurs applications et de leurs outils.',
-    cta: 'Nous contacter',
+    cta: 'Travaillons ensemble',
   },
   map: {
     label: 'Carte_2026',
@@ -127,7 +127,7 @@ const en: typeof fr = {
     based: ['Based in Brussels,', 'Belgium'],
     remote: '/ Remote',
     text: 'We help entrepreneurs and startups build their online presence, their apps and their tools.',
-    cta: 'Get in touch',
+    cta: 'Let’s work together',
   },
   map: {
     label: 'Map_2026',

@@ -35,7 +35,11 @@ const fr: ServicePageCopy = {
     ],
     noLabel: 'Ce n’est pas pour vous si',
     no: [
-      'vous n’avez pas encore de produit ni de marque : commencez par une landing page pour tester l’intérêt ;',
+      [
+        'vous n’avez pas encore de produit ni de marque : commencez par une ',
+        { label: 'landing page', href: '/fr/services/creation-landing-page/' },
+        ' pour tester l’intérêt ;',
+      ],
       'un thème Shopify standard, installé tel quel, vous suffit.',
     ],
   },
@@ -199,7 +203,11 @@ const en: ServicePageCopy = {
     ],
     noLabel: 'This is not for you if',
     no: [
-      'you don’t have a product or a brand yet: start with a landing page to test interest;',
+      [
+        'you don’t have a product or a brand yet: start with a ',
+        { label: 'landing page', href: '/en/services/landing-page-design-brussels/' },
+        ' to test interest;',
+      ],
       'a standard Shopify theme, installed as is, is enough for you.',
     ],
   },

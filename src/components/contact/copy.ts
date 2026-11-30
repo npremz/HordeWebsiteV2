@@ -45,6 +45,61 @@ const fr = {
     done: 'C’est transmis, {name}. Un humain prend le relais.',
     failed: 'Aïe, l’envoi a échoué. Réessaie, ou écris-nous directement.',
   },
+  /** Discours adapté selon le service ou la page d'origine. */
+  contexts: {
+    services: {
+      'applications-evenementielles': {
+        greeting: 'Tu viens de la page événements.',
+        question: 'Raconte-moi ton événement : le format, le nombre de participants et la date ?',
+      },
+      'creation-mvp-saas': {
+        greeting: 'Un MVP dans les cartons ?',
+        question: 'Raconte-moi ton idée : c’est pour qui et qu’est-ce que tu veux tester ?',
+      },
+      'creation-landing-page': {
+        greeting: 'Une landing page à lancer ?',
+        question: 'C’est pour quel produit ou quelle offre, et pour quand ?',
+      },
+      'creation-ecommerce': {
+        greeting: 'Une boutique en ligne en vue ?',
+        question: 'Parle-moi de ta marque, de ton catalogue et de ta boutique actuelle si tu en as une.',
+      },
+      'refonte-site-web': {
+        greeting: 'Un site existant à reprendre ?',
+        question: 'Donne-moi l’adresse de ton site et ce qui te gêne aujourd’hui.',
+      },
+      'optimisation-site-web': {
+        greeting: 'Quelques détails qui coincent ?',
+        question: 'Envoie-moi l’adresse de ton site et ce qui bloque.',
+      },
+      'audit-offert': {
+        greeting: 'Envie d’un regard neuf sur ton site ?',
+        question: 'Donne-moi l’adresse de ton site et ce qui t’inquiète.',
+      },
+    },
+    pages: {
+      servicesHub: {
+        greeting: 'Tu viens de nos services.',
+        question: 'Pas sûr de l’offre qu’il te faut ? Choisis une piste ou écris-moi ta situation.',
+      },
+      pricing: {
+        greeting: 'Les tarifs t’ont donné une idée ?',
+        question: 'Choisis une piste, on affine ensemble selon ton contexte.',
+      },
+      projects: {
+        greeting: 'Nos projets t’ont parlé ?',
+        question: 'Choisis une piste, on regarde ce qu’on peut construire ensemble.',
+      },
+      blog: {
+        greeting: 'Merci pour la lecture.',
+        question: 'Un sujet t’a fait tilt ? Choisis une piste ou écris-moi directement.',
+      },
+      about: {
+        greeting: 'Maintenant tu connais la Horde.',
+        question: 'On travaille ensemble, ou tu veux juste nous laisser un mot ?',
+      },
+    },
+  },
   fields: {
     intent: 'Demande',
     besoin: 'Besoin',
@@ -141,6 +196,60 @@ const en: ContactCopy = {
     sending: 'Passing it on…',
     done: 'Delivered, {name}. A human takes it from here.',
     failed: 'Ouch, sending failed. Try again, or write to us directly.',
+  },
+  contexts: {
+    services: {
+      'applications-evenementielles': {
+        greeting: 'Coming from the events page.',
+        question: 'Tell me about your event: format, headcount and date?',
+      },
+      'creation-mvp-saas': {
+        greeting: 'An MVP in the works?',
+        question: 'Tell me about your idea: who is it for and what do you want to test?',
+      },
+      'creation-landing-page': {
+        greeting: 'Launching a landing page?',
+        question: 'What product or offer is it for, and when do you launch?',
+      },
+      'creation-ecommerce': {
+        greeting: 'An online store in the works?',
+        question: 'Tell me about your brand, your catalogue and your current store if you have one.',
+      },
+      'refonte-site-web': {
+        greeting: 'Reworking an existing site?',
+        question: 'Share your website address and what isn’t working today.',
+      },
+      'optimisation-site-web': {
+        greeting: 'A few things getting in the way?',
+        question: 'Send me your website address and what is getting stuck.',
+      },
+      'audit-offert': {
+        greeting: 'Want fresh eyes on your site?',
+        question: 'Share your website address and what worries you.',
+      },
+    },
+    pages: {
+      servicesHub: {
+        greeting: 'Coming from our services.',
+        question: 'Not sure which offer fits? Pick a path or just tell me where you’re at.',
+      },
+      pricing: {
+        greeting: 'Did the pricing give you a rough idea?',
+        question: 'Pick a path and we’ll narrow it down to your context.',
+      },
+      projects: {
+        greeting: 'Liked what you saw in our projects?',
+        question: 'Pick a path and let’s see what we can build together.',
+      },
+      blog: {
+        greeting: 'Thanks for reading.',
+        question: 'Something sparked an idea? Pick a path or write to me directly.',
+      },
+      about: {
+        greeting: 'Now you know the Horde.',
+        question: 'Shall we work together, or just drop us a quick word?',
+      },
+    },
   },
   fields: {
     intent: 'Request',

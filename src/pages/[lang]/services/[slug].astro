@@ -9,6 +9,7 @@ import ServiceExclusionsSection from '../../../components/services/ServiceExclus
 import ServiceFaqSection from '../../../components/services/ServiceFaqSection.astro';
 import ServiceCtaSection from '../../../components/services/ServiceCtaSection.astro';
 import ServicePageV2 from '../../../components/services/v2/ServicePageV2.astro';
+import AuditCtaPage from '../../../components/services/audit/AuditCtaPage.astro';
 import type { ServicePageCopy } from '../../../components/services/v2/types';
 import { getEventsCopy } from '../../../components/services/events/copy';
 import { getMvpCopy } from '../../../components/services/mvp/copy';
@@ -46,13 +47,15 @@ const switchLang: Locale = lang === 'fr' ? 'en' : 'fr';
 const alternateUrl = localizeServiceEntry(service, switchLang).data.seoUrl;
 
 // Refonte des services : les slugs listés ici utilisent la page v2 (DA de la home), les autres
-// gardent l'ancien gabarit tant qu'ils ne sont pas réécrits.
+// gardent l'ancien gabarit tant qu'ils ne sont pas réécrits. L'audit offert a son propre format CTA.
+const isAuditCta = service.data.slug === 'audit-offert';
+const auditCopy = isAuditCta ? getAuditCopy(lang) : null;
+
 const V2_COPIES: Record<string, (lang: Locale) => ServicePageCopy> = {
   'applications-evenementielles': getEventsCopy,
   'creation-mvp-saas': getMvpCopy,
   'creation-landing-page': getLandingCopy,
   'creation-ecommerce': getEcommerceCopy,
-  'audit-offert': getAuditCopy,
   'refonte-site-web': getRefonteCopy,
   'optimisation-site-web': getOptimisationCopy,
 };
@@ -120,7 +123,7 @@ const serviceSchema = {
 
 <script is:inline type="application/ld+json" set:html={JSON.stringify(serviceSchema)} />
 
-{v2Copy ? (
+{auditCopy || v2Copy ? (
   <Layout
     lang={lang}
     alternateUrl={alternateUrl}
@@ -132,7 +135,11 @@ const serviceSchema = {
   >
     <script is:inline>document.documentElement.classList.add("home-js");</script>
     <article class="home-page relative" data-service-slug={localizedService.data.slug}>
-      <ServicePageV2 lang={lang} copy={v2Copy} />
+      {auditCopy ? (
+        <AuditCtaPage lang={lang} pagePath={localizedService.data.seoUrl} copy={auditCopy} />
+      ) : (
+        <ServicePageV2 lang={lang} serviceSlug={service.data.slug} copy={v2Copy!} />
+      )}
     </article>
     <div slot="footer" class="service-page__footer">
       <Footer lang={lang} />

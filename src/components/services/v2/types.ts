@@ -16,6 +16,8 @@ export type ServicePhotoKey =
   | 'lomaDesktop'
   | 'lomaMobile';
 
+export type FitItem = string | (string | { label: string; href: string })[];
+
 export interface ServicePageCopy {
   hero: {
     eyebrow: string;
@@ -23,6 +25,8 @@ export interface ServicePageCopy {
     lead: string;
     facts: string[];
     cta: string;
+    /** Cible du bouton principal du hero (défaut vers /contact/). */
+    ctaHref?: string;
     secondary: string;
     /** Cible du lien secondaire (défaut « #projets »). */
     secondaryHref?: string;
@@ -34,7 +38,7 @@ export interface ServicePageCopy {
     yesLabel: string;
     yes: string[];
     noLabel: string;
-    no: string[];
+    no: FitItem[];
   };
   /** Preuves : section masquée si absente. */
   projects?: {
@@ -87,6 +91,8 @@ export interface ServicePageCopy {
     titleLines: string[];
     text: string;
     primary: string;
+    /** Cible du bouton principal du CTA final (défaut vers /contact/). */
+    primaryHref?: string;
     booking: string;
     newTab: string;
     reassurance: string;
