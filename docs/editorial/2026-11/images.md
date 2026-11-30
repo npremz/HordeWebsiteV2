@@ -62,3 +62,13 @@ Composition SVG faite à la main (source : docs/editorial/2026-11/vibe-coding-ex
 Un écran de progression (la TV du workshop) et un téléphone ivoire, reliés par un pointillé cobalt à une pastille vert acide figurant un utilisateur : l'app se règle avec ceux qui s'en servent.
 
 Preuve : Rocket Mission (rocket.42belgium.be), app vibe-codée par Nicolas (Codex + GPT-5.6, puis Claude Code + Opus 5.5 en octobre), workshop 42 Belgium du 20/10/2026, 2 × 20 participants. Dépôt privé npremz/rocketMissionWeb lu le 25/11 (historique, specs Spec Kit, docs/ux-workshop-hardening.md, docs/workshop-readiness-2026-09-17.md). Audit de la version en ligne en lecture seule (scripts/a5.cjs : axe, API sans identifiant, en-têtes) ; figures (scripts/a5f.cjs) : accueil poste/mobile, TV de la session de démonstration, chronologie FR/EN tirée des commits.
+
+## ai-app-prototyping-tools
+
+Fichier : src/assets/images/blog/ai-app-prototyping-tools/featuredImage.png
+
+Composition SVG faite à la main (source : docs/editorial/2026-11/ai-app-prototyping-tools-cover.svg), rendue en PNG 1536 × 1024 avec Chromium, vérifiée en recadrage carré. Palette du site, grain papier, aucun texte.
+Quatre tuiles ivoire avec les logos noirs de Lovable, Bolt, v0 et Figma ; trois traits cobalt rejoignent un dossier de code (pastille vert acide), celui de Figma s'arrête en pointillés (code non récupérable dans notre test).
+Logos : Lovable, brand hub officiel (lovablebrand.lovable.app/logos/logomark-black.svg) ; Bolt, favicon officiel de bolt.new (/static/favicon.svg, glyphe « b » seul) ; v0 et Figma, paquet npm simple-icons 16.38.1.
+
+Preuve : même prompt (landing A3 + app A4 en une demande) lancé par Nicolas le 30/11/2026 dans Bolt (~3 min), v0 (mode Pro, Sonnet 5.5, ~10 min) et Figma Make (modèle auto) ; Lovable = app A4. Dépôts privés npremz/loma-bolt et npremz/web-app-development-loma-v0 lus ; Figma Make sans code. Audit en lecture seule (scripts/a6.cjs, a6i.cjs, a6w.cjs), sonde Supabase Bolt (scripts/a6-rls-bolt.py, aucun compte créé), test d'inscription v0 avec une adresse non admin (refusée, rien créé). Figures : scripts/a6f.cjs.

@@ -1,0 +1,42 @@
+slug: ai-app-prototyping-tools
+slug_fr: outils-ia-prototyper-application
+title_fr: 'En 2027, le bon générateur d’app dépend de ce que vous devrez garder.'
+title_en: 'In 2027, the right app generator depends on what you will need to keep.'
+seoTitle_fr: 'Lovable, Bolt, v0 ou Figma Make : quel outil pour prototyper une app en 2027 ?'
+seoTitle_en: 'Lovable, Bolt, v0 or Figma Make: which AI app builder in 2027?'
+excerpt_fr: >-
+  Prototyper une app en 2027 : le même brief dans Lovable, Bolt, v0 et Figma
+  Make. Code récupérable, sécurité testée de l’extérieur, contenus inventés et
+  poids des pages.
+excerpt_en: >-
+  Prototyping an app in 2027: the same brief in Lovable, Bolt, v0 and Figma
+  Make. Retrievable code, security tested from outside, invented content and
+  page weight.
+seoDescription_fr: >-
+  Lovable, Bolt, v0 ou Figma Make en 2027 : même brief, mêmes mesures. Export
+  du code, faille admin, données inventées, accessibilité et poids sur mobile.
+seoDescription_en: >-
+  Lovable, Bolt, v0 or Figma Make in 2027: same brief, same measurements. Code
+  export, admin flaw, invented data, accessibility and mobile page weight.
+featuredImageAlt_fr: >-
+  Les logos de Lovable, Bolt, v0 et Figma sur des tuiles ivoire ; trois traits
+  cobalt rejoignent un dossier de code, celui de Figma s’arrête en pointillés.
+featuredImageAlt_en: >-
+  The Lovable, Bolt, v0 and Figma logos on ivory tiles; three cobalt lines reach
+  a code folder, while Figma’s dotted line stops short.
+featuredImage: /src/assets/images/blog/ai-app-prototyping-tools/featuredImage.png
+author: nicolas-premont
+category: strategie
+publishedDate: 2026-11-30
+readingTime: 11
+keyTakeaways_fr:
+  - Avec le même brief, v0 rend l’app la plus fidèle et la mieux construite ; Figma Make ne permet pas de récupérer le code.
+  - Bolt a inventé un email admin sur un domaine qui ne lui appartient pas, avec des inscriptions ouvertes ; la première personne à l’utiliser devient admin.
+  - Les quatre inventent des prix ; aucun n’ajoute notifications, anti-spam ni mentions RGPD.
+keyTakeaways_en:
+  - With the same brief, v0 delivers the most faithful and best-built app; Figma Make does not let you retrieve the code.
+  - Bolt invented an admin email on a domain it does not own, with sign-up left open; the first person to use it becomes admin.
+  - All four invent prices; none adds notifications, spam protection or GDPR notices.
+featured: false
+draft: false
+seoRobots: index, follow

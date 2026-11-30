@@ -92,3 +92,12 @@ Journal des retours de Nicolas sur les propositions et les articles. À relire a
 - Son avis sur les modèles (régression de GPT-6.1, Opus 5.5 meilleur) gardé hors article : seuls les outils réellement utilisés sont cités, d'après les commits.
 - Validé pour publication le 25 novembre 2026 (« go prod »), sans réponse aux trois questions : date du test laissée à « en septembre », outils d'après les commits.
 - rocket.42belgium.be ajouté à la veille des liens (cron 7be8b1192435).
+
+## 2026-11-30 — « Lovable, Bolt, v0 ou Figma Make » (A6, IA)
+
+- Nicolas a lancé le prompt dans Bolt, v0 et Figma Make et donné ses verdicts (Bolt nul, v0 vraiment bien, Figma Make pas terrible, code inaccessible). A7 (tendances UX) écarté : il s'en charge quand la landing Loma sera en ligne.
+- Citation signée Nicolas ; « nul à chier » adouci en « très faible » / « nul ».
+- Constat majeur : Bolt fixe l'admin sur patrick@loma.club (domaine réel d'un tiers) avec inscriptions ouvertes et sans confirmation d'email. Aucun compte créé pendant le test ; signalé à Nicolas avant publication.
+- v0 : compte admin pas encore créé au moment du test ; adresse réelle (chaussée d'Ixelles 48) dans le JSON-LD ; 13,3 Mo sur mobile.
+- Nicolas a « fixé » Bolt en remplaçant l'email admin par le sien (migration change_admin_email) ; inscriptions toujours ouvertes sans confirmation au moment du push. Phrase ajoutée à l'article (adresse remplacée, correction de fond = fermer les inscriptions).
+- Validé pour publication le 30 novembre 2026 (« tu peux push »), citation adoucie acceptée. Bolt, v0 et Figma Make ajoutés à la veille des liens.
