@@ -99,4 +99,5 @@ Journal des retours de Nicolas sur les propositions et les articles. À relire a
 - Citation signée Nicolas ; « nul à chier » adouci en « très faible » / « nul ».
 - Constat majeur : Bolt fixe l'admin sur patrick@loma.club (domaine réel d'un tiers) avec inscriptions ouvertes et sans confirmation d'email. Aucun compte créé pendant le test ; signalé à Nicolas avant publication.
 - v0 : compte admin pas encore créé au moment du test ; adresse réelle (chaussée d'Ixelles 48) dans le JSON-LD ; 13,3 Mo sur mobile.
-- En attente de relecture.
+- Nicolas a « fixé » Bolt en remplaçant l'email admin par le sien (migration change_admin_email) ; inscriptions toujours ouvertes sans confirmation au moment du push. Phrase ajoutée à l'article (adresse remplacée, correction de fond = fermer les inscriptions).
+- Validé pour publication le 30 novembre 2026 (« tu peux push »), citation adoucie acceptée. Bolt, v0 et Figma Make ajoutés à la veille des liens.
