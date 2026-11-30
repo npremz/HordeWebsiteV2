@@ -1,0 +1,142 @@
+En 2027, Lovable, Bolt, v0 et Figma Make sortent tous une application en quelques minutes. Nous leur avons donné exactement le même brief : un site de bar avec réservation, newsletter et espace admin. Les quatre démos ont l’air prêtes. Ce qui les sépare, c’est ce qui vous reste ensuite : le code, la base de données, la sécurité et le travail à reprendre avant d’ouvrir l’app au public.
+
+Dans notre test, v0 s’en sort le mieux, Lovable donne une base solide mais invente des informations, Bolt va vite mais laisse une faille sérieuse, et Figma Make produit une belle surface dont on ne peut rien vérifier.
+
+*Constats terrain, pas un benchmark. Test réalisé le 30 novembre 2026, une génération par outil ; nous le referons à chaque version majeure de ces outils, tout au long de 2027.*
+
+## Le test : un brief, quatre générateurs
+
+Le brief réunit ceux de nos deux articles précédents : la landing de Loma, un bar à cocktails d’Ixelles que nous concevons, avec sa direction artistique complète, et une vraie application autour. Il ne donne volontairement ni adresse, ni horaires, ni prix :
+
+```prompt
+Application web pour LOMA, bar à cocktails & club fondé en 1978 à Ixelles (Bruxelles) par Patrick Lomastein.
+
+Style magazine éditorial rétro-chic : fond sable #E5DDD2, texte brun-noir #241608, accent orange corail #F26746, grain de film. Titres géants en serif ultra-fin en capitales condensées, petits textes en monospace capitales 11 px, signature manuscrite. Filets de 1 px, puces rondes, beaucoup de vide, aucune ombre ni arrondi. Photos de cocktails en studio sur fonds saturés unis (bleu électrique, rouge, vert canard, bordeaux), lumière dure.
+
+Page d’accueil : hero « THE ORIGINAL & UNTOUCHED » avec photos qui suivent le curseur, « DISCOVER / OUR / SELECTION » sur un tampon orange « 1978 » géant en parallaxe, remerciements « 30 years together », origine « Designed locally, Brussels », cocktails mis en avant avec curseurs de goût LEVEL/SWEET/SOUR, carte numérotée en accordéon, footer taupe « BAR COCKTAIL & CLUB » avec newsletter et monogramme ovale géant.
+
+Fonctionnalités, avec base de données et authentification :
+1. Réservation de table publique : date, heure, nombre de personnes, nom, email, téléphone, message. Statut « en attente » et écran de confirmation après l’envoi.
+2. Newsletter : l’email est enregistré en base, sans doublon, avec un message de confirmation.
+3. Espace admin à l’adresse /admin, réservé à Patrick (email et mot de passe) : confirmer ou refuser les réservations, gérer la carte (nom, description, prix, photo, jauges de goût), modifier l’adresse, les horaires et le texte de remerciement, exporter les inscrits en CSV.
+4. La carte, les prix, l’adresse et les horaires sont lus depuis la base.
+
+Seul l’admin peut lire les réservations et les inscrits, et modifier les contenus. Le site doit être rapide, accessible et bien référencé.
+```
+
+Nicolas, développeur chez Horde, l’a lancé dans chaque outil, sans rien corriger à la main :
+
+- **Bolt** : génération en trois minutes environ, sans indication du modèle utilisé.
+- **v0** (Vercel) : une dizaine de minutes, en mode Pro, qui s’appuie sur Claude Sonnet 5.5.
+- **Figma Make** : modèle réglé sur « automatique », comme le ferait un client.
+- **Lovable** : nous reprenons l’app auditée dans [notre avis sur Lovable](/fr/blog/lovable-avis/), construite à partir du même brief, en plusieurs demandes.
+
+Nous avons ensuite parcouru les quatre apps publiées sur ordinateur et sur mobile, contrôlé leur accessibilité avec axe-core 4.14, lu le code quand il était disponible et testé leur base de données de l’extérieur, comme un inconnu.
+
+![Premiers écrans de la landing Loma sur ordinateur, générée par Lovable, Bolt, v0 et Figma Make à partir du même brief.](/src/assets/images/blog/ai-app-prototyping-tools/premiers-ecrans.png "Le même brief, quatre premiers écrans à 1440 px, le 30 novembre 2026. En haut : Lovable et Bolt. En bas : v0 et Figma Make. Cliquez pour agrandir.")
+
+## Ce que vous gardez : le code et les données
+
+C’est la question à poser avant de choisir un outil : si vous le quittez, que partez-vous avec ?
+
+| | Lovable | Bolt | v0 | Figma Make |
+| --- | --- | --- | --- | --- |
+| Code récupérable | Oui, dépôt GitHub | Oui, dépôt GitHub | Oui, dépôt GitHub | Non, dans notre test |
+| Où vivent les données | Base Supabase (Lovable Cloud) | Base Supabase, interrogée depuis le navigateur | Base PostgreSQL, interrogée par le serveur | Chez Figma, sans accès |
+| Connexion admin | Email et mot de passe | Email et mot de passe | Email et mot de passe | Compte Figma |
+| Sécurité vérifiable | Oui | Oui | Oui | Non |
+
+Trois outils sur quatre livrent un projet standard, que n’importe quel développeur peut reprendre. v0 produit l’architecture la plus classique : une application Next.js où la base n’est jamais exposée au navigateur, tout passe par le serveur. Lovable et Bolt font interroger la base directement par le navigateur, protégée par des règles d’accès : ça fonctionne, à condition que ces règles soient justes.
+
+Figma Make est une boîte noire. Le site est publié, les formulaires fonctionnent, l’admin se connecte avec un compte Figma, mais Nicolas n’a trouvé aucun moyen de récupérer le code. Impossible, donc, de vérifier qui peut lire les réservations, ni de faire reprendre l’app ailleurs.
+
+## La sécurité : une faille née d’une adresse inventée
+
+Le cas le plus instructif vient de Bolt. Ses règles d’accès à la base sont correctes : un visiteur anonyme ne peut ni lire les réservations, ni modifier la carte. Mais pour désigner l’administrateur, Bolt a inventé une adresse email, `patrick@loma.club`, et l’a inscrite en dur dans la base et dans le code. Le domaine `loma.club` existe et appartient à quelqu’un d’autre.
+
+Or la configuration de l’authentification laisse les inscriptions ouvertes, sans confirmation de l’email. Au moment du test, la première personne qui crée un compte avec cette adresse devient donc administrateur : elle lit les réservations (noms, emails, téléphones), les inscrits à la newsletter, et modifie la carte. Nous n’avons évidemment pas créé ce compte : les réglages d’authentification du projet sont lisibles publiquement et suffisent à le constater. Les règles de la base laissent aussi un visiteur créer une réservation déjà « confirmée ».
+
+v0 a fait l’inverse. L’adresse admin n’est pas dans le code : c’est une variable d’environnement que Nicolas a renseignée. Le serveur refuse toute inscription qui ne correspond pas à cette adresse, et n’accepte qu’un seul compte. Nous avons tenté une inscription avec une autre adresse : refusée. Seul point à régler, le compte admin n’était pas encore créé au moment du test. Il faut le créer dès la mise en ligne, avant que quelqu’un ne devine l’adresse.
+
+Lovable, nous l’avions vérifié en détail, tient bien. Figma Make, on ne peut pas le savoir.
+
+## Ce qu’ils inventent
+
+Le brief ne donnait ni adresse, ni horaires, ni téléphone, ni prix. Voici ce que chaque outil a publié quand même :
+
+| | Lovable | Bolt | v0 | Figma Make |
+| --- | --- | --- | --- | --- |
+| Adresse | « Rue du Bailli 78 » | « 12, rue du Chatitiaux », une rue introuvable à Ixelles | « Chaussée d’Ixelles 48 », une adresse réelle | Aucune, seulement « Ixelles, Bruxelles » |
+| Horaires | Inventés | Inventés | Inventés | Aucun |
+| Téléphone | Un vrai format bruxellois | Aucun | « +32 2 000 00 00 », visiblement factice | Aucun |
+| Prix de la carte | Inventés | Inventés | Inventés | Inventés |
+| Repris pour Google | Oui, adresse et téléphone | Non | Oui, l’adresse | Non |
+
+Deux bons réflexes à noter. v0 affiche un numéro manifestement factice, qu’aucun client n’appellera par erreur. Figma Make s’abstient de toute adresse ou horaire. Mais v0 a choisi une adresse réelle d’Ixelles et l’a inscrite dans les données que Google lit pour ses fiches locales : si un commerce occupe ce numéro, c’est lui qui hériterait de la confusion. Comme pour Lovable, chaque information doit être remplacée avant la mise en ligne.
+
+## Interface et performance
+
+![Premiers écrans sur mobile des quatre versions de Loma : Lovable, Bolt, v0 et Figma Make.](/src/assets/images/blog/ai-app-prototyping-tools/mobile.png "Les quatre premiers écrans à 390 px. Les badges « Edit with Lovable » et « Made in Bolt » des offres gratuites restent posés sur le contenu. Cliquez pour agrandir.")
+
+**v0** est le plus fidèle au brief : typographie fine, photos sur fonds saturés, une seule erreur d’accessibilité sur l’accueil. Nicolas a relevé un défaut sur l’animation du premier écran. Le vrai problème est ailleurs : la page pèse 13,3 Mo sur mobile, parce que les photos sont servies en PNG d’environ 1,6 Mo chacune, sans compression ni format adapté.
+
+**Figma Make** produit de belles photos, mais le titre est caché derrière elles sur ordinateur et coupé sur mobile, dans une graisse plus lourde que le serif ultra-fin demandé. La page pèse 10,2 Mo : même quand elle demande une petite version d’une image, le serveur renvoie le fichier complet. Pas de plan du site, pas de fichier robots, pas d’image de partage.
+
+**Bolt** n’a mis aucune photo : les cocktails sont des verres dessinés en CSS sur des aplats de couleur, posés sur le titre. C’est la page la plus légère, faute de contenu, et celle qui compte le plus d’erreurs d’accessibilité : 60, entre contrastes trop faibles et attributs mal placés. Le HTML envoyé fait 1,7 Ko : tant que le JavaScript n’a pas tourné, un moteur de recherche voit une page vide.
+
+**Lovable** reste où nous l’avions laissé : 2,7 Mo, dix erreurs d’accessibilité, un site entièrement en anglais pour un bar bruxellois.
+
+![Graphiques : poids de la page d’accueil sur mobile et nombre d’erreurs d’accessibilité pour Lovable, Bolt, v0 et Figma Make.](/src/assets/images/blog/ai-app-prototyping-tools/mesures-fr.png "Mesures du 30 novembre 2026. Poids transféré après un défilement complet de la page, et éléments en erreur relevés par axe-core sur l’accueil, sur ordinateur. Cliquez pour agrandir.")
+
+## Ce qui manque à tous
+
+Aucun des quatre n’a ajouté, de lui-même, ce qu’une équipe met en place avant d’ouvrir un formulaire au public :
+
+- **Une notification.** Une réservation arrive en base, personne n’est prévenu, et le client ne reçoit aucune confirmation.
+- **Une protection contre le spam.** v0 et Lovable posent un piège à robots dans le formulaire ; Bolt, rien. Aucun ne limite le nombre d’envois.
+- **Le RGPD.** Aucune mention de confidentialité, alors que les quatre collectent nom, email et téléphone.
+- **Les en-têtes de sécurité** qui empêchent d’afficher l’admin dans une autre page.
+
+## Notre avis, outil par outil
+
+> Bolt : son propre site rame déjà, et visuellement c’est très faible. Aucune transparence sur le modèle utilisé. Trois minutes, mais le résultat est nul. v0 s’en est vraiment bien sorti : il montre tout ce qu’il fait, le SQL comme le reste, et les variables d’environnement se règlent naturellement. Mais c’est parce que je connais déjà le développement. Figma Make n’est vraiment pas terrible : le design n’est pas fou, et le code reste inaccessible, contre un dépôt GitHub pour les deux autres.
+> — Nicolas Prémont, développeur chez Horde
+
+Le point sur v0 compte autant que le résultat. L’outil qui s’en sort le mieux est aussi celui qui demande le plus de savoir : comprendre une requête SQL, une variable d’environnement, un compte admin à créer. C’est ce que nous constations dans [notre article sur le vibe coding](/fr/blog/vibe-coding/) : l’outil récompense celui qui sait ce qu’il demande.
+
+## Lequel choisir
+
+| Votre besoin | Notre lecture de ce test |
+| --- | --- |
+| Montrer une idée en quelques minutes, sans l’ouvrir au public | Bolt, ou n’importe lequel des quatre |
+| Une maquette animée quand vous travaillez déjà dans Figma | Figma Make, sans compter sur le code |
+| Une app complète avec base, sans savoir coder | Lovable, avec une relecture des contenus et du RGPD |
+| Une app que vous voulez garder, faire évoluer ou faire reprendre | v0, si quelqu’un dans l’équipe connaît le développement |
+
+Quel que soit l’outil, la démo n’est pas la fin du travail. Les prix des abonnements sont détaillés dans [notre article sur le coût d’un site en 2027](/fr/blog/prix-site-internet/), et la comparaison des builders de sites vitrines dans [IA, builder ou agence](/fr/blog/creer-site-ia-builder-ou-agence/). Pour les assistants qui écrivent le code lui-même, voyez [notre comparatif des IA pour coder](/fr/blog/meilleure-ia-pour-coder/).
+
+## Ce qui va compter en 2027
+
+Nous ne savons pas comment ces outils vont évoluer. Voici ce que nous vérifierons à chaque nouvelle version, avec ce même brief :
+
+- **La réversibilité.** Figma Make permettra-t-il de récupérer le code ? Les autres garderont-ils un export complet, base comprise ?
+- **Les identités inventées.** Un outil qui invente un email admin sur un domaine qui ne vous appartient pas crée une faille. Les générateurs apprendront-ils à demander plutôt qu’inventer ?
+- **Le poids des images générées.** Les photos sont devenues belles ; les servir à 1,6 Mo pièce sur mobile reste un défaut de base.
+- **La transparence.** Savoir quel modèle a écrit votre app, et ce qu’il a exécuté sur votre base, devrait être la norme. v0 le montre, Bolt non.
+
+## Avant de choisir un générateur
+
+1. Vérifiez que vous pouvez récupérer le code et les données, avant d’y mettre la moindre information réelle.
+2. Remplacez chaque information inventée, y compris dans les données lues par Google.
+3. Contrôlez qui peut devenir administrateur, et fermez les inscriptions publiques.
+4. Testez la base de l’extérieur, sans compte : un inconnu ne doit rien lire ni modifier.
+5. Mesurez le poids de la page sur mobile et passez-la dans un outil d’accessibilité, comme dans [notre méthode d’audit](/fr/blog/audit-ux-ui-site-web/).
+
+**En 2027, choisir un générateur d’app, c’est choisir ce que vous pourrez garder.** Si vous avez prototypé avec l’un de ces outils et voulez passer en production, nous reprenons l’app dans le cadre de notre offre [développement de MVP](/fr/services/developpement-mvp-bruxelles/). Pour savoir d’abord ce qui doit changer, demandez notre [audit offert](/fr/services/audit-seo-technique-bruxelles/).
+
+## Sources
+
+- Applications générées le 30 novembre 2026 à partir du même brief : [Bolt](https://loma-cocktail-bar-we-wppp.bolt.host/), [v0](https://web-app-development-loma.vercel.app/), [Figma Make](https://casual-spot-32439448.figma.site/) ; [Lovable](https://loma-brussels-cocktail-club.lovable.app/), app auditée le 24 novembre 2026. Dépôts GitHub privés de Bolt, v0 et Lovable consultés le 30 novembre 2026.
+- Audit du 30 novembre 2026 : Chromium 158 à 1440 × 900 et 390 × 844 pixels, [axe-core 4.14](https://github.com/dequelabs/axe-core) (règles WCAG 2.2 niveaux A et AA), poids mesuré après défilement complet. Bases testées de l’extérieur avec les seules clés publiques ; aucun compte ni aucune donnée créés.
+- [Supabase, configuration de l’authentification](https://supabase.com/docs/guides/auth/general-configuration) : réglages « Allow new users to sign up » et « Confirm email ».
+- Recherche des adresses dans [OpenStreetMap](https://www.openstreetmap.org/search?query=rue%20du%20chatitiaux) : aucune « rue du Chatitiaux » à Ixelles ; le 48 chaussée d’Ixelles existe.
