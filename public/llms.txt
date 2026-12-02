@@ -155,7 +155,7 @@ Les equivalents anglais sont accessibles sous `/en/...`.
 - Ce que votre site vous coute vraiment (sans que vous le sachiez) (2026-02-26, strategie): https://hordeagence.com/fr/blog/ce-que-votre-site-vous-coute-vraiment/
 - Combien coute une refonte de site web en Belgique en 2027 ? (2026-03-03, strategie): https://hordeagence.com/fr/blog/combien-coute-refonte-site-web/
 - L'IA au service du commun, pas seulement du capital (2026-08-13, strategie): https://hordeagence.com/fr/blog/ia-associations-projets-interet-general/
-- Comment creer un site web qui se demarque en 2026 ? (2026-08-24, ux-design): https://hordeagence.com/fr/blog/comment-creer-site-web-qui-se-demarque-2026/
+- Comment creer un site web qui se demarque en 2027 ? (2026-08-24, mis a jour 2026-12-02, ux-design): https://hordeagence.com/fr/blog/comment-creer-site-web-qui-se-demarque-2026/
 - L'IA peut creer une interface. Elle ne valide pas seule l'experience. (2026-08-29, ux-design): https://hordeagence.com/fr/blog/ia-interfaces-experiences-utilisateur/
 - Deux semaines pour creer une webapp evenementielle : ce que l'IA change vraiment (2026-09-07, strategie): https://hordeagence.com/fr/blog/webapp-evenementielle-ia/
 - Une interface peut avoir du caractere sans se mettre en travers du chemin. (2026-09-15, ux-design): https://hordeagence.com/fr/blog/direction-artistique-interface-web/

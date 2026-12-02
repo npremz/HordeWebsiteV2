@@ -101,3 +101,12 @@ Journal des retours de Nicolas sur les propositions et les articles. À relire a
 - v0 : compte admin pas encore créé au moment du test ; adresse réelle (chaussée d'Ixelles 48) dans le JSON-LD ; 13,3 Mo sur mobile.
 - Nicolas a « fixé » Bolt en remplaçant l'email admin par le sien (migration change_admin_email) ; inscriptions toujours ouvertes sans confirmation au moment du push. Phrase ajoutée à l'article (adresse remplacée, correction de fond = fermer les inscriptions).
 - Validé pour publication le 30 novembre 2026 (« tu peux push »), citation adoucie acceptée. Bolt, v0 et Figma Make ajoutés à la veille des liens.
+
+## 2026-12-02 — mise à jour « Comment créer un site web qui se démarque en 2027 » (A-maj)
+
+- Proposition du mercredi acceptée après reconnexion de la Search Console (« fait tes checks puis redis moi tout », puis « tu peux y aller »).
+- Signal faible assumé : 20 impressions FR / 47 EN sur 16 mois, aucune requête visible ; pari sur les requêtes « … 2027 » (déjà visibles sur best-ai-for-coding fin novembre).
+- Preuve : la landing Loma est en ligne (loma.hordeagence.com), la règle du 7/11 ne bloque plus ; planche du site livré face aux six générations (Lovable, Framer, Wix, Bolt, v0, Figma Make). Aucun défaut de notre version cité.
+- Phrase de Nicolas sur Loma reprise en narration Horde (« direction artistique forte… côté premium des cocktails… ambiance funk des concerts »), sans citation signée.
+- Nuance écrite : la ressemblance des six vient aussi du brief (DA détaillée) ; ce qui distingue le site livré n'était pas dans le brief (vraie photo, concert, signature, infos réelles). Constat terrain, pas une mesure du Web (Web Almanac 2025 conservé).
+- Slug `…-2026` conservé ; WebAIM février 2026 gardé avec sa date.
