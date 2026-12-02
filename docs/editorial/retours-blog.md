@@ -110,3 +110,4 @@ Journal des retours de Nicolas sur les propositions et les articles. À relire a
 - Phrase de Nicolas sur Loma reprise en narration Horde (« direction artistique forte… côté premium des cocktails… ambiance funk des concerts »), sans citation signée.
 - Nuance écrite : la ressemblance des six vient aussi du brief (DA détaillée) ; ce qui distingue le site livré n'était pas dans le brief (vraie photo, concert, signature, infos réelles). Constat terrain, pas une mesure du Web (Web Almanac 2025 conservé).
 - Slug `…-2026` conservé ; WebAIM février 2026 gardé avec sa date.
+- Validé le 2 décembre 2026 (« tu peux push ») : poussé directement sur master, sans PR programmée (mécanisme non actif). Date dépassée du concert sur loma.hordeagence.com signalée à Nicolas, hors article.
