@@ -286,7 +286,7 @@ La page A propos presente les fondateurs (Nicolas Premont et Alexandre Potakowsk
 
 - Slug: cafe-loma
 - Page projet: https://hordeagence.com/fr/projets/cafe-loma/
-- Site public: https://belga.hordagency.com
+- Site public: https://loma.hordeagence.com
 - Types: site vitrine, UX design, web design, Bruxelles
 - Date de reference: 2026-01-26
 - Indexation: index, follow

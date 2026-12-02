@@ -123,7 +123,7 @@ Les equivalents anglais sont accessibles sous `/en/...`.
 ### Cafe Loma
 
 - Page projet: https://hordeagence.com/fr/projets/cafe-loma/
-- Site: https://belga.hordagency.com
+- Site: https://loma.hordeagence.com
 - Type: site vitrine, UX design, web design (projet fictif de refonte digitale)
 - Publication: 2026-01-26
 - Resume: refonte digitale d'un bar-cafe bruxellois avec reservation, agenda d'evenements et carte, construite sur Next.js.
