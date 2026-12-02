@@ -73,8 +73,8 @@ Logos : Lovable, brand hub officiel (lovablebrand.lovable.app/logos/logomark-bla
 
 Preuve : même prompt (landing A3 + app A4 en une demande) lancé par Nicolas le 30/11/2026 dans Bolt (~3 min), v0 (mode Pro, Sonnet 5.5, ~10 min) et Figma Make (modèle auto) ; Lovable = app A4. Dépôts privés npremz/loma-bolt et npremz/web-app-development-loma-v0 lus ; Figma Make sans code. Audit en lecture seule (scripts/a6.cjs, a6i.cjs, a6w.cjs), sonde Supabase Bolt (scripts/a6-rls-bolt.py, aucun compte créé), test d'inscription v0 avec une adresse non admin (refusée, rien créé). Figures : scripts/a6f.cjs.
 
-## how-to-make-your-website-stand-out-2026 (mise à jour 2027)
+## how-to-make-your-website-stand-out (mise à jour 2027, ex-how-to-make-your-website-stand-out-2026)
 
-Fichier : src/assets/images/blog/how-to-make-your-website-stand-out-2026/planche-loma.png
+Fichier : src/assets/images/blog/how-to-make-your-website-stand-out/planche-loma.png
 
 Planche (capture, pas d'image générée) : premier écran du site Loma livré par Horde (loma.hordeagence.com) en haut, avec trois pastilles (photo réelle, concert, signature), puis les six générations du même brief en grille 3 × 2. Captures du 2/12/2026, Chromium 158 à 1440 × 900, requêtes non-GET bloquées (scripts/amaj.cjs) ; composition HTML rendue avec playwright-core (scripts/amajf.cjs). Libellés neutres (noms d'outils, « LOMA × HORDE »), une seule image pour FR et EN. La couverture existante est conservée (aucune année dans l'image).

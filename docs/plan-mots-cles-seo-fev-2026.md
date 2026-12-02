@@ -113,7 +113,7 @@ Aucun quatrième territoire ne sera ouvert avant le bilan de mars 2027.
 | Article | Rôle dans la nouvelle architecture | Première évolution prévue |
 | --- | --- | --- |
 | `ia-interfaces-experiences-utilisateur` | Conviction : une interface générée n'est pas encore une expérience | Revue humaine en six dimensions et exemples annotés |
-| `comment-creer-site-web-qui-se-demarque-2026` | Différenciation et identité numérique | Diagnostic visuel fondé sur des choix observables |
+| `comment-creer-site-web-qui-se-demarque` | Différenciation et identité numérique | Diagnostic visuel fondé sur des choix observables |
 | `c-est-quoi-un-site-vraiment-rapide` | Pilier performance | Vitesse perçue, états d'attente et ordre de diagnostic |
 | `webapp-evenementielle-ia` | Cas de fabrication assistée | Captures, arbitrages, limites et résultats réellement disponibles |
 | `pourquoi-avoir-un-site-web-reseaux-sociaux` | Propriété de la présence numérique | Portabilité des contenus, contacts et accès |
@@ -192,7 +192,7 @@ lun. 30, mer. 2/12, ven. 4/12) : sept créations et une mise à jour.
 | A5 | IA | **Publié le 25/11 (slugs `vibe-coding` / `vibe-coding-explained`, preuve Rocket Mission au lieu du petit projet prévu).** **SEO :** Vibe coding : c'est quoi, et où ça casse en production<br>**H1 :** Le vibe coding fait d'excellents brouillons.<br>**Slugs :** `vibe-coding` / `vibe-coding-explained` | vibe coding 18 100 / — (KD 31) · vibe coding c'est quoi ~2 300 cumulé (KD 0) · formation vibe coding 170 · vibe coding en français 140 | Journal d'un petit projet vibe-codé : ce qui a marché, les défauts relevés, ce qu'on a corrigé à la main. Page 1 : infos-it, Reddit, LinkedIn, Scribd. **Seul.** Lien vers A4 et MVP. |
 | A6 | IA | **Publié le 30/11 (slugs `outils-ia-prototyper-application` / `ai-app-prototyping-tools`).** **SEO :** Lovable, Bolt, v0 ou Figma Make : quel outil pour prototyper une app en 2027 ?<br>**H1 :** Le bon générateur dépend de ce que vous devrez garder.<br>**Slugs :** `outils-ia-prototyper-application` / `ai-app-prototyping-tools` | figma make 4 400 / 720 · bolt ai 2 900 / 320 · v0 590 + 480 · ia pour créer une application 140 · créer une application avec l'ia 110 · bolt new avis 70 | La même app prototypée dans les quatre outils ; comparaison de l'export, de la réversibilité et de la reprise du code. **Seul.** Distinct de A1 (assistants pour développeurs) et de A4 (un seul outil en profondeur). Lien vers MVP. |
 | A7 | E | **SEO :** Tendances UX et web design 2027 : ce que l'IA change dans les interfaces<br>**H1 :** Quand tout le monde génère, la différence revient au détail.<br>**Slugs :** `tendances-ux-web-design` / `ux-web-design-trends` | tendance web design 2025 a culminé à 320 (janv. 2025) ; 2026 seulement 50 : demande en baisse, pari de conviction | Interfaces générées comparées à des interfaces dessinées, annotées. **Seul.** Lien vers Refonte. |
-| A-maj | M | **Mise à jour D** de `combien-coute-refonte-site-web` : **publiée le 16/11** (titre 2027, nouveaux prix HTVA, `modifiedDate` 2026-11-16) ; ajouter le lien vers A2 quand A2 sera publié. **`comment-creer-site-web-qui-se-demarque-2026` mise à jour le 02/12** (titre 2027, preuve : le même brief Loma dans six générateurs face au site livré, `modifiedDate` 2026-12-02). PR séparée (`docs/publication-programmee-blog.md`). Même traitement pour `comment-creer-site-web-qui-se-demarque-2026` (titre 2027 ; slug inchangé). | Première source citée par ChatGPT (07/11) | **Équipe** pour les montants. |
+| A-maj | M | **Mise à jour D** de `combien-coute-refonte-site-web` : **publiée le 16/11** (titre 2027, nouveaux prix HTVA, `modifiedDate` 2026-11-16) ; ajouter le lien vers A2 quand A2 sera publié. **`comment-creer-site-web-qui-se-demarque` mise à jour le 02/12** (titre 2027, preuve : le même brief Loma dans six générateurs face au site livré, `modifiedDate` 2026-12-02). PR séparée (`docs/publication-programmee-blog.md`). Même traitement pour `comment-creer-site-web-qui-se-demarque` (titre 2027 ; slug sans année depuis le 02/12, 301 depuis `comment-creer-site-web-qui-se-demarque-2026`). | Première source citée par ChatGPT (07/11) | **Équipe** pour les montants. |
 
 ### Bloc B — Le cœur de l'offre : finir ce que l'IA a commencé (dès décembre)
 
@@ -268,7 +268,7 @@ montre une page proche du top 5 ou une demande non couverte. Ordre indicatif :
   mise à jour plutôt qu'en article séparé.
 - `animation-web-ux-performance` décide quand et comment animer, y compris les
   micro-interactions et le contrôle utilisateur (`prefers-reduced-motion`).
-- `comment-creer-site-web-qui-se-demarque-2026` traite de différenciation ;
+- `comment-creer-site-web-qui-se-demarque` traite de différenciation ;
   `template-ou-design-sur-mesure` traite d'un choix de production.
 - `combien-coute-refonte-site-web` reste la page de référence sur les budgets ;
   les autres articles ne publient pas de fourchettes non sourcées.
@@ -282,7 +282,7 @@ montre une page proche du top 5 ou une demande non couverte. Ordre indicatif :
 - `prix-site-internet` (A2) couvre la création ; `combien-coute-refonte-site-web`
   reste la référence pour la refonte. Les deux se citent.
 - `creer-site-ia-builder-ou-agence` (A3) remplace le sujet « template ou design
-  sur mesure ». `comment-creer-site-web-qui-se-demarque-2026` garde la
+  sur mesure ». `comment-creer-site-web-qui-se-demarque` garde la
   différenciation.
 - `ux-application-generee-ia` (B1) traite des défauts UX d'une app générée ;
   `ia-interfaces-experiences-utilisateur` reste la réflexion générale sur l'IA

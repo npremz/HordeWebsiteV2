@@ -81,6 +81,15 @@ export default defineConfig({
   // In production, Astro permanently redirects /page to /page/.
   trailingSlash: 'always',
   redirects: {
+    // Article « se démarque » : slugs sans année (2026-12).
+    '/fr/blog/comment-creer-site-web-qui-se-demarque-2026/': {
+      status: 301,
+      destination: '/fr/blog/comment-creer-site-web-qui-se-demarque/',
+    },
+    '/en/blog/how-to-make-your-website-stand-out-2026/': {
+      status: 301,
+      destination: '/en/blog/how-to-make-your-website-stand-out/',
+    },
     // Pagination du blog : la page 1 n'existe qu'à l'URL de base.
     '/fr/blog/page/1/': {
       status: 301,

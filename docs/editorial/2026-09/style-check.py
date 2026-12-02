@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[3]
 SLUGS = [
     "art-direction-for-web-interfaces", "design-and-web-development-together",
     "analyse-web-interface-without-copying", "web-design-brief-before-screens",
-    "ai-can-create-interfaces-not-experiences", "how-to-make-your-website-stand-out-2026",
+    "ai-can-create-interfaces-not-experiences", "how-to-make-your-website-stand-out",
 ]
 PHRASES = [
     "it's important to note", "in today's digital landscape", "delve into",

@@ -111,3 +111,9 @@ Journal des retours de Nicolas sur les propositions et les articles. À relire a
 - Nuance écrite : la ressemblance des six vient aussi du brief (DA détaillée) ; ce qui distingue le site livré n'était pas dans le brief (vraie photo, concert, signature, infos réelles). Constat terrain, pas une mesure du Web (Web Almanac 2025 conservé).
 - Slug `…-2026` conservé ; WebAIM février 2026 gardé avec sa date.
 - Validé le 2 décembre 2026 (« tu peux push ») : poussé directement sur master, sans PR programmée (mécanisme non actif). Date dépassée du concert sur loma.hordeagence.com signalée à Nicolas, hors article.
+
+## 2026-12-02 — slugs sans année pour « se démarque »
+
+- Question de Nicolas (« on garde 2026 dans le slug ? ») : non. Nouveaux slugs `comment-creer-site-web-qui-se-demarque` / `how-to-make-your-website-stand-out`, redirections 301 depuis les anciennes URL (`astro.config.mjs`), liens internes, llms.txt et style-check mis à jour. Coût jugé négligeable : 20 impressions FR en 16 mois, EN non indexé.
+- Au passage : les liens vers l'audit offert pointaient vers l'ancienne URL (`audit-seo-technique-bruxelles`, redirigée) ; remplacés par `audit-ux-ui-bruxelles` / `ux-ui-audit-brussels`.
+- Poussé directement sur master (« oui puis push »).

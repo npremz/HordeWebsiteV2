@@ -354,7 +354,7 @@ Projet d'application web en cours de realisation. Le projet est liste dans le po
 
 ### Comment creer un site web qui se demarque en 2027, quand tout le monde le genere ?
 
-- URL: https://hordeagence.com/fr/blog/comment-creer-site-web-qui-se-demarque-2026/
+- URL: https://hordeagence.com/fr/blog/comment-creer-site-web-qui-se-demarque/
 - Publication: 2026-08-24 | Modification: 2026-12-02 | Categorie: ux-design | 18 min
 - Resume: le meme brief (bar Loma) donne a six generateurs IA (Lovable, Framer, Wix, Bolt, v0, Figma Make) face au site concu par Horde ; informations inventees (adresses, horaires, prix) ; methode en huit points, diagnostic visuel, checklist et criteres suivis en 2027.
 
