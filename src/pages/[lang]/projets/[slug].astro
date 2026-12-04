@@ -4,6 +4,7 @@ import Layout from '../../../layouts/Layout.astro';
 import Footer from '../../../components/Footer.astro';
 import HeroStructure from '../../../components/blog/HeroStructure.astro';
 import ProjectsListingPage from '../../../components/projects/ProjectsListingPage.astro';
+import LomaCaseStudy from '../../../components/projects/loma/LomaCaseStudy.astro';
 import { HTML_LOCALE_CODES, SUPPORTED_LOCALES, type Locale, useTranslations } from '../../../i18n';
 import { splitHeadingLines } from '../../../utils/split-heading-lines';
 import {
@@ -185,6 +186,9 @@ if (props.kind === 'project') {
   };
 }
 
+// Études de cas avec une page sur mesure (maquette dédiée) au lieu du gabarit projet.
+const isLomaCaseStudy = pageContent.kind === 'project' && pageContent.project.data.slug === 'cafe-loma';
+
 const siteUrl = (Astro.site?.href || 'https://hordeagence.com/').replace(/\/$/, '');
 const pageUrl = new URL(Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`, `${siteUrl}/`).href;
 const breadcrumbSchema = {
@@ -230,6 +234,29 @@ const projectSchema = {
 
 <script is:inline type="application/ld+json" set:html={JSON.stringify(projectSchema)} />
 
+{isLomaCaseStudy && pageContent.kind === 'project' ? (
+<Layout
+  lang={lang}
+  title={pageTitle}
+  description={pageDescription}
+  alternateUrl={alternateUrl}
+  robots={pageRobots}
+  variant="dark"
+  headerVariant="dark"
+  bare
+>
+  <LomaCaseStudy
+    lang={lang}
+    breadcrumbItems={pageContent.breadcrumbItems}
+    breadcrumbAriaLabel={projectCopy.breadcrumbAriaLabel}
+    year={pageContent.year}
+    externalUrl={pageContent.externalUrl}
+  />
+  <div slot="footer" class="case-study-footer">
+    <Footer lang={lang} variant="dark" />
+  </div>
+</Layout>
+) : (
 <Layout
   lang={lang}
   title={pageTitle}
@@ -430,3 +457,25 @@ const projectSchema = {
 
   <Footer slot="footer" lang={lang} variant="dark" hideOverflow={false} />
 </Layout>
+)}
+
+<style>
+  /* Mêmes marges que le footer de la home, de la page contact et de « L’agence ». */
+  .case-study-footer {
+    padding-inline: 1rem;
+    background: var(--color-black);
+    overflow-x: clip;
+  }
+
+  @media (min-width: 640px) {
+    .case-study-footer {
+      padding-inline: 2rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .case-study-footer {
+      padding-inline: 3.6rem;
+    }
+  }
+</style>

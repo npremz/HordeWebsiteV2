@@ -18,7 +18,8 @@ interface Props {
 
 interface WorkItem {
   name: string;
-  href: string;
+  /** Absent pour un projet en cours : la carte n'est pas cliquable. */
+  href?: string;
   alt: string;
   image?: ImageMetadata;
   Visual?: typeof MerlyConstruction;
@@ -29,9 +30,9 @@ const copy = getHomeCopy(lang);
 const allProjects = await getLocalizedProjects(lang);
 const bySlug = (slug: string) => allProjects.find((project) => project.slug === slug);
 const projectsHref = `/${lang}/projets/`;
-// Projet en cours (pas de fiche publiée) : la carte renvoie vers la liste, pas vers une 404.
+// Projet en cours (pas de fiche publiée) : pas de lien, le bouton affiche « En cours ».
 const hrefFor = (project?: (typeof allProjects)[number]) =>
-  project && !project.inProgress ? getProjectHref(project.slug, lang) : projectsHref;
+  !project ? projectsHref : project.inProgress ? undefined : getProjectHref(project.slug, lang);
 const loma = bySlug("cafe-loma");
 const eputch = bySlug("e-putch");
 const merly = bySlug("merly");
@@ -90,9 +91,11 @@ const nodes: [number, number][] = [
     </h2>
 
     <ul class="home-works__list">
-      {works.map((work, index) => (
+      {works.map((work, index) => {
+        const Card = work.href ? "a" : "div";
+        return (
         <li class="home-works__item">
-          <a href={work.href} class="home-works__card group">
+          <Card href={work.href} class:list={["home-works__card", work.href && "group"]}>
             <span class="home-works__corner home-works__corner--tl" aria-hidden="true"></span>
             <span class="home-works__corner home-works__corner--tr" aria-hidden="true"></span>
             <span class="home-works__corner home-works__corner--bl" aria-hidden="true"></span>
@@ -118,17 +121,29 @@ const nodes: [number, number][] = [
 
             <span class="home-works__footer">
               <h3 class="home-works__name"><span class="max-sm:hidden">(</span>{work.name}<span class="max-sm:hidden">)</span></h3>
-              <span class="home-works__button">
-                <span class="max-sm:hidden">{copy.works.viewProject}</span>
-                <span class="sm:hidden">{copy.works.viewMore}</span>
-                <svg viewBox="0 0 22 22" fill="currentColor" aria-hidden="true">
-                  <path d={HOME_ICONS.spark.paths[0].d} />
-                </svg>
-              </span>
+              {work.href ? (
+                <span class="home-works__button">
+                  <span class="max-sm:hidden">{copy.works.viewProject}</span>
+                  <span class="sm:hidden">{copy.works.viewMore}</span>
+                  <svg viewBox="0 0 22 22" fill="currentColor" aria-hidden="true">
+                    <path d={HOME_ICONS.spark.paths[0].d} />
+                  </svg>
+                </span>
+              ) : (
+                <span class="home-works__button">
+                  {copy.works.inProgress}
+                  <svg viewBox="0 0 22 22" fill="currentColor" aria-hidden="true">
+                    <circle cx="4" cy="11" r="1.9" />
+                    <circle cx="11" cy="11" r="1.9" />
+                    <circle cx="18" cy="11" r="1.9" />
+                  </svg>
+                </span>
+              )}
             </span>
-          </a>
+          </Card>
         </li>
-      ))}
+        );
+      })}
     </ul>
   </div>
 </section>

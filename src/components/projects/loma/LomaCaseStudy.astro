@@ -1,0 +1,1105 @@
+---
+/**
+ * Étude de cas « Loma » (maquette desktop 1512 px et mobile 375 px, novembre 2026).
+ *
+ * Version statique : pas d'animation d'entrée. Les vidéos des écrans tournent en boucle,
+ * lancées seulement quand elles approchent de l'écran (voir le script en bas).
+ *
+ * Unités : `--u` vaut 1 px de la maquette desktop (plafonné à 1512 px de large),
+ * `--m` 1 px de la maquette mobile (plafonné pour les tablettes). Les cartes et les écrans
+ * sont positionnés en pourcentages de leurs visuels, mesurés sur la maquette.
+ */
+import { Image } from "astro:assets";
+import type { Locale } from "../../../i18n";
+import { getProjectServiceHref } from "../../../lib/projectServices";
+import LomaVideo from "./LomaVideo.astro";
+import { getLomaCopy, type LomaNote } from "./copy";
+import heroBg from "../../../assets/images/projects/cafe-loma/hero-bg.png";
+import sinceBg from "../../../assets/images/projects/cafe-loma/since-bg.png";
+import sinceLogo from "../../../assets/images/projects/cafe-loma/since-logo.png";
+import menuBg from "../../../assets/images/projects/cafe-loma/menu-bg.png";
+import almostBg from "../../../assets/images/projects/cafe-loma/almost-bg.png";
+import almostScreen from "../../../assets/images/projects/cafe-loma/almost-screen.png";
+import oval from "../../../assets/images/projects/cafe-loma/oval-1978.png";
+import ovalPortrait from "../../../assets/images/projects/cafe-loma/oval-1978-portrait.png";
+import phoneNav from "../../../assets/images/projects/cafe-loma/phone-nav.png";
+import phoneSelection from "../../../assets/images/projects/cafe-loma/phone-selection.png";
+import phoneFooter from "../../../assets/images/projects/cafe-loma/phone-footer.png";
+import artistsBg from "../../../assets/images/projects/cafe-loma/artists-bg.png";
+import eventsBg from "../../../assets/images/projects/cafe-loma/events-bg.png";
+import featuredBg from "../../../assets/images/projects/cafe-loma/featured-bg.png";
+
+interface Props {
+  lang: Locale;
+  breadcrumbItems: { label: string; href?: string }[];
+  breadcrumbAriaLabel: string;
+  year: string;
+  externalUrl?: string;
+}
+
+const { lang, breadcrumbItems, breadcrumbAriaLabel, year, externalUrl } = Astro.props;
+const copy = getLomaCopy(lang);
+const siteHost = externalUrl ? new URL(externalUrl).host : undefined;
+const contactHref = `/${lang}/contact/`;
+const crumbs = breadcrumbItems.map((item, index) =>
+  index === breadcrumbItems.length - 1 ? { label: copy.title } : item,
+);
+const notes: { key: string; note: LomaNote }[] = [
+  { key: "story", note: copy.notes.story },
+  { key: "process", note: copy.notes.process },
+  { key: "conclusion", note: copy.notes.conclusion },
+];
+const note = (key: string) => notes.find((entry) => entry.key === key)!;
+
+// Largeur affichée des visuels (attribut sizes des images).
+const fullSizes = "(min-width: 1024px) min(84.66vw, 1280px), min(93.6vw, 524px)";
+const halfSizes = "(min-width: 1024px) min(40.08vw, 606px), min(93.6vw, 524px)";
+const fullWidths = [640, 960, 1280];
+const halfWidths = [320, 480, 606];
+---
+
+<article id="page-content" class="lm">
+  <!-- 1. En-tête : fil d'Ariane, titre, lieu, lien vers le site, prestations. -->
+  <header class="lm-hero" aria-labelledby="lm-title">
+    <span class="lm-hero__dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+
+    <nav class="lm-crumbs" aria-label={breadcrumbAriaLabel}>
+      <ol>
+        {crumbs.map((item, index) => (
+          <li>
+            {item.href ? <a href={item.href}>{item.label}</a> : <span aria-current="page">{item.label}</span>}
+            {index < crumbs.length - 1 && <span class="lm-crumbs__sep" aria-hidden="true">/</span>}
+          </li>
+        ))}
+      </ol>
+    </nav>
+
+    <div class="lm-hero__grid">
+      <div class="lm-hero__title">
+        <h1 id="lm-title">{copy.title}</h1>
+        <p class="lm-hero__year">{year.startsWith("©") ? year : `©${year}`}</p>
+      </div>
+      <p class="lm-hero__place">{copy.place}</p>
+      {siteHost && (
+        <p class="lm-hero__site">
+          {copy.siteLabel} <a href={externalUrl} target="_blank" rel="noopener noreferrer">{siteHost}</a>
+        </p>
+      )}
+      <p class="lm-hero__lead">{copy.lead}</p>
+      <ul class="lm-hero__tags" aria-label={copy.tagsLabel}>
+        {copy.tags.map((tag) => (
+          <li>
+            {tag.service ? <a href={getProjectServiceHref(tag.service, lang)}>{tag.label}</a> : <span>{tag.label}</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </header>
+
+  <!-- 2. Le site sur desktop, sur la carte beige ; une ligne passe derrière la carte. -->
+  <div class="lm-hero-media">
+    <span class="lm-hero-media__line" aria-hidden="true"></span>
+    <figure class="lm-card lm-card--hero" data-header-theme="light">
+      <Image src={heroBg} alt="" class="lm-card__bg" widths={fullWidths} sizes={fullSizes} loading="eager" />
+      <div class="lm-screen lm-screen--hero">
+        <LomaVideo name="landing" width={956} height={546} />
+      </div>
+      <figcaption class="sr-only">{copy.media.hero}</figcaption>
+    </figure>
+  </div>
+
+  <!-- 3. Abstract. -->
+  <section class="lm-abstract" aria-labelledby="lm-abstract-title">
+    <div class="lm-abstract__head">
+      <h2 id="lm-abstract-title" class="lm-abstract__title">{copy.abstract.title}</h2>
+      <svg class="lm-abstract__icon" viewBox="0 0 58 40" fill="none" aria-hidden="true">
+        <path d="M0 20.5H58" stroke="currentColor" />
+        <circle cx="29" cy="20" r="17.5" stroke="currentColor" stroke-width="3.6" />
+        <circle cx="29" cy="20" r="9.3" stroke="currentColor" />
+      </svg>
+    </div>
+    <p class="lm-abstract__text">{copy.abstract.text}</p>
+    <div class="lm-abstract__foot">
+      <p class="lm-abstract__generated">{copy.abstract.generated}</p>
+      <a class="lm-abstract__cta" href={contactHref}>{copy.abstract.cta}</a>
+    </div>
+  </section>
+
+  <!-- 4. Since 1978. -->
+  <figure class="lm-card lm-card--since">
+    <Image src={sinceBg} alt="" class="lm-card__bg" widths={fullWidths} sizes={fullSizes} loading="lazy" />
+    <Image src={sinceLogo} alt="" class="lm-since__logo" widths={[442]} sizes="(min-width: 1024px) min(29.2vw, 442px), 63vw" loading="lazy" />
+    <figcaption class="sr-only">{copy.media.since}</figcaption>
+  </figure>
+
+  <!-- 5. La carte des cocktails et la sélection. -->
+  <div class="lm-pair lm-pair--menu">
+    <figure class="lm-card lm-card--menu">
+      <Image src={menuBg} alt="" class="lm-card__bg" widths={halfWidths} sizes={halfSizes} loading="lazy" />
+      <div class="lm-screen lm-screen--menu">
+        <LomaVideo name="menu" width={946} height={570} />
+      </div>
+      <figcaption class="sr-only">{copy.media.menu}</figcaption>
+    </figure>
+    <figure class="lm-card lm-card--selection" data-header-theme="light">
+      <LomaVideo name="selection" width={1170} height={1482} class="lm-card__video" />
+      <figcaption class="sr-only">{copy.media.selection}</figcaption>
+    </figure>
+  </div>
+
+  <!-- 6. The story. -->
+  <section class="lm-note lm-note--story" aria-labelledby="lm-note-story">
+    <h2 id="lm-note-story" class="lm-note__label">{note("story").note.label}</h2>
+    <div class="lm-note__body">
+      <span class="lm-note__rule" aria-hidden="true"></span>
+      <p class="lm-note__text">{note("story").note.text}</p>
+      <svg class="lm-note__quote" viewBox="0 0 10 7.5" fill="currentColor" aria-hidden="true">
+        <path d="M3.3 0.2C1.4 0.7 0.1 2 0.1 4V7.5H2.2V3.7C2.2 2.6 2.6 1.7 3.4 1.2Z" />
+        <path d="M6.7 7.3C8.6 6.8 9.9 5.5 9.9 3.5V0H7.8V3.8C7.8 4.9 7.4 5.8 6.6 6.3Z" />
+      </svg>
+    </div>
+  </section>
+
+  <!-- 7. Almost more than 30 years together. -->
+  <figure class="lm-card lm-card--almost">
+    <Image src={almostBg} alt="" class="lm-card__bg" widths={fullWidths} sizes={fullSizes} loading="lazy" />
+    <div class="lm-screen lm-screen--almost">
+      <Image src={almostScreen} alt="" widths={[450, 899]} sizes="(min-width: 1024px) min(59.46vw, 899px), min(79vw, 442px)" loading="lazy" />
+    </div>
+    <figcaption class="sr-only">{copy.media.almost}</figcaption>
+  </figure>
+
+  <!-- 8. Le site sur mobile, sur l'ovale « 1978 ». -->
+  <figure class="lm-phones">
+    <div class="lm-phones__frame">
+      <Image src={oval} alt="" class="lm-phones__oval lm-phones__oval--wide" widths={[756, 1134, 1512]} sizes="min(100vw, 1512px)" loading="lazy" />
+      <Image src={ovalPortrait} alt="" class="lm-phones__oval lm-phones__oval--tall" widths={[590, 885]} sizes="min(157vw, 880px)" loading="lazy" />
+      <Image src={phoneSelection} alt="" class="lm-phone lm-phone--selection" loading="lazy" />
+      <Image src={phoneNav} alt="" class="lm-phone lm-phone--nav" loading="lazy" />
+      <Image src={phoneFooter} alt="" class="lm-phone lm-phone--footer" loading="lazy" />
+    </div>
+    <figcaption class="sr-only">{copy.media.phones}</figcaption>
+  </figure>
+
+  <!-- 9. The process. -->
+  <section class="lm-note lm-note--process" aria-labelledby="lm-note-process">
+    <h2 id="lm-note-process" class="lm-note__label">{note("process").note.label}</h2>
+    <div class="lm-note__body">
+      <span class="lm-note__rule" aria-hidden="true"></span>
+      <p class="lm-note__text">{note("process").note.text}</p>
+      <svg class="lm-note__quote" viewBox="0 0 10 7.5" fill="currentColor" aria-hidden="true">
+        <path d="M3.3 0.2C1.4 0.7 0.1 2 0.1 4V7.5H2.2V3.7C2.2 2.6 2.6 1.7 3.4 1.2Z" />
+        <path d="M6.7 7.3C8.6 6.8 9.9 5.5 9.9 3.5V0H7.8V3.8C7.8 4.9 7.4 5.8 6.6 6.3Z" />
+      </svg>
+    </div>
+  </section>
+
+  <!-- 10. Les artistes. -->
+  <figure class="lm-card lm-card--artists">
+    <Image src={artistsBg} alt="" class="lm-card__bg" widths={fullWidths} sizes={fullSizes} loading="lazy" />
+    <div class="lm-screen lm-screen--artists">
+      <LomaVideo name="artists" width={952} height={542} />
+    </div>
+    <figcaption class="sr-only">{copy.media.artists}</figcaption>
+  </figure>
+
+  <!-- 11. Un événement et le site sur mobile. -->
+  <div class="lm-pair lm-pair--event">
+    <figure class="lm-card lm-card--event">
+      <div class="lm-card__frame">
+        <Image src={eventsBg} alt="" class="lm-card__bg" widths={halfWidths} sizes={halfSizes} loading="lazy" />
+        <div class="lm-event-screen">
+          <LomaVideo name="event" width={820} height={1482} />
+        </div>
+      </div>
+      <figcaption class="sr-only">{copy.media.event}</figcaption>
+    </figure>
+    <figure class="lm-card lm-card--mobile">
+      <LomaVideo name="mobile" width={1170} height={1482} class="lm-card__video" />
+      <figcaption class="sr-only">{copy.media.mobile}</figcaption>
+    </figure>
+  </div>
+
+  <!-- 12. Conclusion. -->
+  <section class="lm-note lm-note--conclusion" aria-labelledby="lm-note-conclusion">
+    <h2 id="lm-note-conclusion" class="lm-note__label">{note("conclusion").note.label}</h2>
+    <div class="lm-note__body">
+      <span class="lm-note__rule" aria-hidden="true"></span>
+      <p class="lm-note__text">{note("conclusion").note.text}</p>
+      <svg class="lm-note__quote" viewBox="0 0 10 7.5" fill="currentColor" aria-hidden="true">
+        <path d="M3.3 0.2C1.4 0.7 0.1 2 0.1 4V7.5H2.2V3.7C2.2 2.6 2.6 1.7 3.4 1.2Z" />
+        <path d="M6.7 7.3C8.6 6.8 9.9 5.5 9.9 3.5V0H7.8V3.8C7.8 4.9 7.4 5.8 6.6 6.3Z" />
+      </svg>
+    </div>
+  </section>
+
+  <!-- 13. Les cocktails mis en avant. -->
+  <figure class="lm-card lm-card--featured">
+    <Image src={featuredBg} alt="" class="lm-card__bg" widths={fullWidths} sizes={fullSizes} loading="lazy" />
+    <div class="lm-screen lm-screen--featured">
+      <LomaVideo name="featured" width={1170} height={668} />
+    </div>
+    <figcaption class="sr-only">{copy.media.featured}</figcaption>
+  </figure>
+</article>
+
+<style>
+  /* ---------- Base ---------- */
+
+  .lm {
+    /* Mobile : 1 px de la maquette 375, plafonné à 560 px de large (tablettes). */
+    --m: calc(min(100vw, 35rem) / 375);
+    --col: calc(351 * var(--m));
+    --radius: calc(10 * var(--m));
+    --beige: #ebe5de;
+    --dot: #353636;
+    --hairline: #313234;
+    position: relative;
+    overflow-x: clip;
+    padding-bottom: calc(84 * var(--m));
+    color: var(--color-button-white);
+  }
+
+  .lm :global(a) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  .lm-card,
+  .lm-abstract,
+  .lm-note,
+  .lm-pair {
+    width: var(--col);
+    margin-inline: auto;
+  }
+
+  /* ---------- 1. En-tête ---------- */
+
+  .lm-hero {
+    position: relative;
+    /* Sous le header mobile (42 px), titre à la hauteur de la maquette ; même colonne que les cartes. */
+    width: var(--col);
+    margin-inline: auto;
+    padding-top: calc(52 * var(--m));
+  }
+
+  .lm-hero__dots {
+    display: none;
+  }
+
+  .lm-crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: calc(10 * var(--m));
+    font-weight: 300;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .lm-crumbs li {
+    display: inline-flex;
+  }
+
+  .lm-crumbs a {
+    text-decoration: none;
+  }
+
+  .lm-crumbs a:hover {
+    text-decoration: underline;
+  }
+
+  .lm-crumbs__sep {
+    margin-inline: 0.6em;
+  }
+
+  .lm-hero__grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "title place"
+      "lead lead"
+      "site tags";
+    margin-top: calc(29 * var(--m));
+  }
+
+  .lm-hero__title {
+    grid-area: title;
+  }
+
+  .lm-hero__title h1 {
+    margin: 0;
+    font-size: calc(28 * var(--m));
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .lm-hero__year,
+  .lm-hero__place {
+    margin: calc(3 * var(--m)) 0 0;
+    font-size: calc(14 * var(--m));
+    line-height: 1.2;
+  }
+
+  .lm-hero__place {
+    grid-area: place;
+    align-self: end;
+    text-align: right;
+  }
+
+  .lm-hero__lead {
+    grid-area: lead;
+    margin: calc(33 * var(--m)) 0 0;
+    font-size: calc(13 * var(--m));
+    line-height: calc(18 / 13);
+  }
+
+  .lm-hero__site {
+    grid-area: site;
+    margin: calc(41 * var(--m)) 0 0;
+    font-size: calc(14 * var(--m));
+    line-height: calc(19 / 14);
+  }
+
+  .lm-hero__tags {
+    grid-area: tags;
+    margin: calc(41 * var(--m)) 0 0;
+    padding: 0;
+    list-style: none;
+    text-align: right;
+    font-size: calc(14 * var(--m));
+    line-height: calc(19 / 14);
+  }
+
+  /* Prestations sans page dédiée : même trait que les liens, comme sur la maquette. */
+  .lm-hero__tags span {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  /* ---------- Cartes ---------- */
+
+  .lm-card {
+    position: relative;
+    overflow: hidden;
+    margin-block: 0;
+    border-radius: var(--radius);
+    background: var(--beige);
+    isolation: isolate;
+  }
+
+  .lm-card :global(.lm-card__bg),
+  .lm-card :global(.lm-card__video) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Écran du site posé au centre de la carte (vidéo ou capture). */
+  .lm-screen {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--screen-w);
+    aspect-ratio: var(--screen-ratio);
+    overflow: hidden;
+    background: var(--beige);
+    transform: translate(-50%, -50%);
+  }
+
+  .lm-screen :global(img),
+  .lm-screen :global(video) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .lm-screen--hero {
+    --screen-w: 84%;
+    --screen-ratio: 956 / 546;
+  }
+
+  .lm-screen--almost {
+    --screen-w: 84.3%;
+    --screen-ratio: 899 / 519;
+  }
+
+  .lm-screen--artists {
+    --screen-w: 85.2%;
+    --screen-ratio: 952 / 542;
+  }
+
+  .lm-screen--featured {
+    --screen-w: 85.2%;
+    --screen-ratio: 1170 / 668;
+  }
+
+  .lm-screen--menu {
+    --screen-w: 88%;
+    --screen-ratio: 946 / 570;
+  }
+
+  .lm-hero-media {
+    position: relative;
+    margin-top: calc(44 * var(--m));
+  }
+
+  .lm-hero-media__line {
+    position: absolute;
+    top: 43.8%;
+    left: 50%;
+    width: 100vw;
+    height: 1px;
+    background: var(--hairline);
+    transform: translateX(-50%);
+  }
+
+  .lm-card--hero {
+    aspect-ratio: 351 / 454;
+  }
+
+  .lm-card--since {
+    aspect-ratio: 351 / 439;
+    margin-top: calc(57 * var(--m));
+    background: #ff5a2e;
+  }
+
+  .lm-card--since :global(.lm-since__logo) {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 67%;
+    height: auto;
+    transform: translate(-50%, -50%);
+  }
+
+  .lm-pair {
+    display: flex;
+    flex-direction: column;
+    gap: calc(23 * var(--m));
+  }
+
+  .lm-pair--menu {
+    margin-top: calc(23 * var(--m));
+  }
+
+  .lm-card--menu,
+  .lm-card--event {
+    width: 100%;
+    aspect-ratio: 351 / 462;
+  }
+
+  .lm-card--selection,
+  .lm-card--mobile {
+    width: calc(299 * var(--m));
+    margin-left: auto;
+    aspect-ratio: 299 / 407;
+  }
+
+  .lm-card--almost {
+    aspect-ratio: 351 / 454;
+    margin-top: calc(49 * var(--m));
+  }
+
+  .lm-card--artists {
+    aspect-ratio: 351 / 457;
+    margin-top: calc(45 * var(--m));
+  }
+
+  .lm-pair--event {
+    margin-top: calc(20 * var(--m));
+    gap: calc(20 * var(--m));
+  }
+
+  .lm-card--featured {
+    aspect-ratio: 352 / 457;
+    margin-top: calc(49 * var(--m));
+  }
+
+  /*
+   * Événement : la vidéo remplace le contenu du téléphone déjà dessiné sur la photo (sous son
+   * en-tête). L'image et l'écran restent calés ensemble dans un cadre au format de la photo,
+   * qui couvre la carte quel que soit son format.
+   */
+  .lm-card--event {
+    container-type: size;
+  }
+
+  .lm-card__frame {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100cqw, 100cqh * 606 / 983);
+    aspect-ratio: 606 / 983;
+    transform: translate(-50%, -50%);
+  }
+
+  .lm-event-screen {
+    position: absolute;
+    top: 26.25%;
+    left: 27.89%;
+    width: 44.06%;
+    height: 51.58%;
+    overflow: hidden;
+    border-radius: 0 0 6.4% 6.4% / 0 0 3.35% 3.35%;
+    background: var(--beige);
+  }
+
+  .lm-event-screen :global(video) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center bottom;
+  }
+
+  /* ---------- 3. Abstract ---------- */
+
+  .lm-abstract {
+    margin-top: calc(31 * var(--m));
+  }
+
+  .lm-abstract__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .lm-abstract__title {
+    margin: 0;
+    font-size: calc(30 * var(--m));
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .lm-abstract__icon {
+    flex: none;
+    width: calc(31 * var(--m));
+    height: auto;
+    overflow: visible;
+  }
+
+  .lm-abstract__text {
+    margin: calc(27 * var(--m)) 0 0;
+    font-size: calc(17 * var(--m));
+    line-height: calc(20 / 17);
+  }
+
+  .lm-abstract__foot {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: calc(32 * var(--m));
+  }
+
+  .lm-abstract__generated {
+    max-width: 15em;
+    margin: calc(2 * var(--m)) 0 0;
+    font-family: var(--font-mono);
+    font-size: calc(10 * var(--m));
+    font-weight: 300;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .lm .lm-abstract__cta {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    height: calc(32 * var(--m));
+    padding-inline: calc(11 * var(--m));
+    border-radius: calc(9 * var(--m));
+    background: var(--color-button-white);
+    color: var(--color-black);
+    font-size: calc(15 * var(--m));
+    line-height: 1;
+    text-decoration: none;
+    transition: background-color 0.2s ease-out;
+  }
+
+  @media (hover: hover) {
+    .lm .lm-abstract__cta:hover {
+      background: var(--color-bg-light);
+    }
+  }
+
+  /* ---------- Story, process, conclusion ---------- */
+
+  .lm-note {
+    --note-pad: calc(54 * var(--m));
+    --note-gap: calc(41 * var(--m));
+    --note-w: calc(250 * var(--m));
+    --rule: calc(26 * var(--m));
+    --rule-top: calc(8 * var(--m));
+    padding-left: var(--note-pad);
+  }
+
+  .lm-note--story {
+    margin-top: calc(63 * var(--m));
+  }
+
+  .lm-note--process {
+    --note-pad: calc(2 * var(--m));
+    --note-gap: calc(40 * var(--m));
+    --note-w: calc(307 * var(--m));
+    margin-top: calc(67 * var(--m));
+  }
+
+  .lm-note--conclusion {
+    margin-top: calc(55 * var(--m));
+  }
+
+  .lm-note__label {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: calc(11 * var(--m));
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .lm-note__body {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--note-gap) minmax(0, var(--note-w));
+    margin-top: calc(18 * var(--m));
+  }
+
+  .lm-note__rule {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+    width: var(--rule);
+    height: 1px;
+    margin-top: var(--rule-top);
+    background: currentColor;
+  }
+
+  .lm-note__text {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    font-size: calc(17 * var(--m));
+    line-height: calc(22 / 17);
+  }
+
+  /* Guillemets fins de la maquette, calés sur le bas du texte. */
+  .lm-note__quote {
+    position: absolute;
+    bottom: calc(1 * var(--m));
+    left: 0;
+    width: calc(10 * var(--m));
+    height: auto;
+  }
+
+  /* ---------- 8. Téléphones sur l'ovale ---------- */
+
+  .lm-phones {
+    position: relative;
+    height: calc(1079 * var(--m));
+    margin: 0;
+  }
+
+  .lm-phones__frame {
+    position: absolute;
+    inset: 0 auto 0 50%;
+    width: calc(375 * var(--m));
+    transform: translateX(-50%);
+  }
+
+  .lm-phones :global(.lm-phones__oval) {
+    position: absolute;
+    height: auto;
+    max-width: none;
+  }
+
+  .lm-phones :global(.lm-phones__oval--wide) {
+    display: none;
+  }
+
+  .lm-phones :global(.lm-phones__oval--tall) {
+    top: calc(131 * var(--m));
+    left: 50%;
+    width: calc(590 * var(--m));
+    transform: translateX(-50%);
+  }
+
+  .lm-phones :global(.lm-phone) {
+    position: absolute;
+    width: calc(134 * var(--m));
+    height: auto;
+  }
+
+  .lm-phones :global(.lm-phone--selection) {
+    top: calc(86 * var(--m));
+    left: calc(187 * var(--m));
+  }
+
+  .lm-phones :global(.lm-phone--nav) {
+    top: calc(433 * var(--m));
+    left: calc(54 * var(--m));
+  }
+
+  .lm-phones :global(.lm-phone--footer) {
+    top: calc(788 * var(--m));
+    left: calc(185 * var(--m));
+  }
+
+  /* ---------- Desktop : maquette 1512 px ---------- */
+
+  @media (min-width: 1024px) {
+    .lm {
+      /* 1 px de la maquette desktop, plafonné au-delà de 1512 px. */
+      --u: calc(min(100vw, 1512px) / 1512);
+      --col: calc(1280 * var(--u));
+      --radius: calc(16 * var(--u));
+      padding-bottom: calc(150 * var(--u));
+    }
+
+    .lm-hero {
+      width: auto;
+      height: calc(683 * var(--u));
+      padding: calc(109 * var(--u)) calc(26 * var(--u)) 0 calc(24 * var(--u));
+    }
+
+    .lm-hero__dots {
+      position: absolute;
+      inset: 0;
+      display: block;
+      pointer-events: none;
+    }
+
+    .lm-hero__dots i {
+      position: absolute;
+      width: calc(8.5 * var(--u));
+      height: calc(8.5 * var(--u));
+      background: var(--dot);
+      transform: translate(-50%, -50%);
+    }
+
+    .lm-hero__dots i:nth-child(1) { top: calc(153 * var(--u)); left: 50%; }
+    .lm-hero__dots i:nth-child(2) { top: calc(227 * var(--u)); left: 24.14%; }
+    .lm-hero__dots i:nth-child(3) { top: calc(227 * var(--u)); left: 75.99%; }
+    .lm-hero__dots i:nth-child(4) { top: calc(436 * var(--u)); left: 1.72%; }
+    .lm-hero__dots i:nth-child(5) { top: calc(436 * var(--u)); left: 98.28%; }
+
+    .lm-crumbs ol {
+      font-size: max(11px, calc(12 * var(--u)));
+      margin-left: calc(-4 * var(--u));
+    }
+
+    .lm-hero__grid {
+      /* Le titre commence au tiers de la largeur de l'écran. */
+      grid-template-columns: calc(33.4vw - 24 * var(--u)) 1fr auto;
+      grid-template-areas:
+        "place title site"
+        "lead . tags";
+      margin-top: calc(161.4 * var(--u));
+    }
+
+    .lm-hero__title h1 {
+      font-size: calc(74 * var(--u));
+    }
+
+    .lm-hero__year {
+      margin-top: calc(10.85 * var(--u));
+    }
+
+    .lm-hero__year,
+    .lm-hero__place,
+    .lm-hero__site {
+      font-size: max(15px, calc(17 * var(--u)));
+      line-height: 1.2;
+    }
+
+    .lm-hero__place {
+      align-self: end;
+      text-align: left;
+    }
+
+    .lm-hero__site {
+      align-self: end;
+      margin: 0;
+      text-align: right;
+    }
+
+    .lm-hero__lead {
+      max-width: 21.5em;
+      margin: calc(107.45 * var(--u)) 0 0;
+      font-size: max(14px, calc(16 * var(--u)));
+      line-height: calc(22 / 16);
+    }
+
+    .lm-hero__tags {
+      margin-top: calc(102.85 * var(--u));
+      font-size: max(15px, calc(17 * var(--u)));
+      line-height: calc(24 / 17);
+    }
+
+    .lm-hero-media {
+      margin-top: 0;
+    }
+
+    .lm-hero-media__line {
+      top: 41.55%;
+    }
+
+    .lm-card--hero {
+      aspect-ratio: 1280 / 893;
+    }
+
+    .lm-screen--hero,
+    .lm-screen--artists {
+      --screen-w: 70.94%;
+    }
+
+    .lm-screen--featured {
+      --screen-w: 70.94%;
+    }
+
+    .lm-screen--almost {
+      --screen-w: 70.23%;
+    }
+
+    .lm-screen--menu {
+      --screen-w: 88%;
+    }
+
+    /* Abstract : bloc de 1006 px décalé de 142 px dans la colonne de 1280. */
+    .lm-abstract {
+      margin-top: calc(124.3 * var(--u));
+      padding-left: calc(142 * var(--u));
+      padding-right: calc(132 * var(--u));
+    }
+
+    .lm-abstract__title {
+      font-size: calc(58 * var(--u));
+    }
+
+    .lm-abstract__icon {
+      width: calc(58 * var(--u));
+      margin-top: calc(12 * var(--u));
+    }
+
+    .lm-abstract__text {
+      margin-top: calc(53.4 * var(--u));
+      font-size: max(20px, calc(32 * var(--u)));
+      line-height: calc(38 / 32);
+    }
+
+    .lm-abstract__foot {
+      margin-top: calc(53.3 * var(--u));
+    }
+
+    .lm-abstract__generated {
+      max-width: none;
+      margin-top: 0;
+      font-size: max(11px, calc(12 * var(--u)));
+    }
+
+    .lm .lm-abstract__cta {
+      height: calc(58 * var(--u));
+      min-height: 44px;
+      padding-inline: calc(24 * var(--u));
+      border-radius: calc(14 * var(--u));
+      font-size: max(16px, calc(18 * var(--u)));
+    }
+
+    .lm-card--since {
+      aspect-ratio: 1280 / 745;
+      margin-top: calc(124 * var(--u));
+    }
+
+    .lm-card--since :global(.lm-since__logo) {
+      width: 34.53%;
+    }
+
+    /* Paires : deux cartes de 606 px, celle de droite (ou de gauche) décalée vers le bas. */
+    .lm-pair {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      column-gap: calc(68 * var(--u));
+      align-items: start;
+    }
+
+    .lm-pair--menu {
+      margin-top: calc(92 * var(--u));
+    }
+
+    .lm-card--menu,
+    .lm-card--selection,
+    .lm-card--event,
+    .lm-card--mobile {
+      width: 100%;
+      margin: 0;
+      aspect-ratio: 606 / 983;
+    }
+
+    .lm-card--selection {
+      margin-top: calc(216 * var(--u));
+    }
+
+    .lm-pair--event {
+      margin-top: calc(151 * var(--u));
+    }
+
+    .lm-card--event {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .lm-card--mobile {
+      grid-column: 1;
+      grid-row: 1;
+      margin-top: calc(206 * var(--u));
+    }
+
+    .lm-card--almost {
+      aspect-ratio: 1280 / 893;
+      margin-top: calc(128.7 * var(--u));
+    }
+
+    .lm-card--artists {
+      aspect-ratio: 1280 / 893;
+      margin-top: calc(128.2 * var(--u));
+    }
+
+    .lm-card--featured {
+      aspect-ratio: 1280 / 886;
+      margin-top: calc(132.7 * var(--u));
+    }
+
+    /* Notes : label, puis filet et texte décalé de 130 px. */
+    .lm-note {
+      --note-gap: calc(130 * var(--u));
+      --note-w: calc(476 * var(--u));
+      --rule: calc(76 * var(--u));
+      --rule-top: calc(8.5 * var(--u));
+    }
+
+    .lm-note--story {
+      --note-pad: calc(674 * var(--u));
+      margin-top: calc(140.9 * var(--u));
+    }
+
+    .lm-note--process {
+      --note-pad: calc(87 * var(--u));
+      --note-gap: calc(130 * var(--u));
+      --note-w: calc(900 * var(--u));
+      margin-top: calc(265.9 * var(--u));
+    }
+
+    .lm-note--conclusion {
+      --note-pad: 0px;
+      margin-top: calc(175.9 * var(--u));
+    }
+
+    .lm-note__label {
+      font-size: max(11px, calc(12 * var(--u)));
+    }
+
+    .lm-note__body {
+      margin-top: calc(34.4 * var(--u));
+    }
+
+    .lm-note__text {
+      font-size: max(19px, calc(28 * var(--u)));
+      line-height: calc(34 / 28);
+    }
+
+    .lm-note__quote {
+      bottom: calc(-0.5 * var(--u));
+      width: calc(10 * var(--u));
+    }
+
+    /* Téléphones : cadre de 1512 px, positions relevées sur la maquette. */
+    .lm-phones {
+      height: calc(1344 * var(--u));
+    }
+
+    .lm-phones__frame {
+      width: calc(1512 * var(--u));
+    }
+
+    .lm-phones :global(.lm-phones__oval--wide) {
+      display: block;
+      top: calc(314 * var(--u));
+      left: 0;
+      width: 100%;
+    }
+
+    .lm-phones :global(.lm-phones__oval--tall) {
+      display: none;
+    }
+
+    .lm-phones :global(.lm-phone) {
+      width: calc(259 * var(--u));
+    }
+
+    .lm-phones :global(.lm-phone--selection) {
+      top: calc(262 * var(--u));
+      left: calc(631 * var(--u));
+    }
+
+    .lm-phones :global(.lm-phone--nav) {
+      top: calc(638 * var(--u));
+      left: calc(204 * var(--u));
+    }
+
+    .lm-phones :global(.lm-phone--footer) {
+      top: calc(781 * var(--u));
+      left: calc(1060 * var(--u));
+    }
+  }
+</style>
+
+<script>
+  /*
+   * Vidéos des écrans : lecture quand elles approchent de l'écran, pause sinon.
+   * Rien n'est chargé avant (preload="none"). Avec « réduire les animations », le poster reste.
+   */
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let observer: IntersectionObserver | null = null;
+
+  function initLomaVideos() {
+    const videos = document.querySelectorAll<HTMLVideoElement>("video[data-lm-video]");
+    if (videos.length === 0) return;
+
+    observer?.disconnect();
+    observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const video = entry.target as HTMLVideoElement;
+          if (entry.isIntersecting && !reduceMotion.matches) {
+            video.play().catch(() => {
+              // Lecture refusée (économiseur de données, etc.) : le poster reste affiché.
+            });
+          } else {
+            video.pause();
+          }
+        }
+      },
+      { rootMargin: "200px 0px" },
+    );
+    videos.forEach((video) => observer!.observe(video));
+  }
+
+  document.addEventListener("astro:page-load", initLomaVideos);
+  document.addEventListener("astro:before-swap", () => {
+    observer?.disconnect();
+    observer = null;
+  });
+</script>

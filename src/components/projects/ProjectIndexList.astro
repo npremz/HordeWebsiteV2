@@ -27,6 +27,8 @@ function getDisplayType(project: LocalizedProject): string {
   return displayMetaBySlug[project.slug]?.type || project.projectTypes[0] || "";
 }
 
+const inProgressLabel = lang === "fr" ? "En cours" : "In progress";
+
 function getDisplayYear(project: LocalizedProject): string {
   const year = new Date(project.entry.data.publishedDate).getFullYear();
   return Number.isFinite(year) ? String(year) : "";
@@ -55,11 +57,19 @@ function getDisplayYear(project: LocalizedProject): string {
                 {getDisplayType(project)}
               </span>
               <span class="font-display text-[2rem] uppercase leading-none tracking-normal sm:text-center sm:text-[3rem] lg:text-[5rem]">
-                {getDisplayTitle(project)}
+                {project.inProgress ? (
+                  <span class="project-row__curtain">
+                    <span class="project-row__name">{getDisplayTitle(project)}</span>
+                    <span class="project-row__status" aria-hidden="true">{inProgressLabel}</span>
+                  </span>
+                ) : (
+                  getDisplayTitle(project)
+                )}
               </span>
               <span class="hidden justify-self-end font-mono text-[14px] leading-none tracking-[0.08em] md:block">
                 {getDisplayYear(project)}
               </span>
+              {project.inProgress && <span class="sr-only">{inProgressLabel}</span>}
             </RowTag>
           </li>
         );
@@ -98,6 +108,49 @@ function getDisplayYear(project: LocalizedProject): string {
 
     a.project-row:hover::before {
       transform: scaleY(1);
+    }
+
+    /* Projet en cours : pas de fond blanc, le nom laisse place à « En cours » en rideau. */
+    div.project-row:hover .project-row__name {
+      transform: translateY(-120%);
+    }
+
+    div.project-row:hover .project-row__status {
+      transform: translateY(0);
+    }
+  }
+
+  /* Ligne non cliquable : curseur normal, pas le « | » de sélection de texte. */
+  div.project-row {
+    cursor: default;
+    user-select: none;
+  }
+
+  .project-row__curtain {
+    display: inline-grid;
+    overflow: hidden;
+    /* Marge interne pour ne pas rogner les accents et jambages. */
+    padding-block: 0.12em;
+    margin-block: -0.12em;
+    vertical-align: top;
+  }
+
+  .project-row__name,
+  .project-row__status {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+    /* Expo-out : départ sec, arrivée tout en douceur. */
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .project-row__status {
+    transform: translateY(120%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-row__name,
+    .project-row__status {
+      transition: none;
     }
   }
 </style>

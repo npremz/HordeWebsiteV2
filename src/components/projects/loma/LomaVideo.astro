@@ -1,0 +1,34 @@
+---
+/**
+ * Vidéo en boucle de l'étude de cas Loma (sans son, sans contrôles).
+ * Rien n'est téléchargé avant que la vidéo approche de l'écran : le script de LomaCaseStudy
+ * la lance à ce moment-là et la met en pause hors de l'écran. Sans JS, ou si l'utilisateur
+ * préfère réduire les animations, le poster reste affiché.
+ */
+interface Props {
+  /** Nom du fichier dans public/videos/projects/cafe-loma/ (loma-<name>.mp4 et .webp). */
+  name: string;
+  width: number;
+  height: number;
+  class?: string;
+}
+
+const { name, width, height, class: className } = Astro.props;
+const base = `/videos/projects/cafe-loma/loma-${name}`;
+---
+
+<video
+  class:list={["lm-video", className]}
+  width={width}
+  height={height}
+  poster={`${base}.webp`}
+  muted
+  loop
+  playsinline
+  preload="none"
+  disablepictureinpicture
+  aria-hidden="true"
+  data-lm-video
+>
+  <source src={`${base}.mp4`} type="video/mp4" />
+</video>
