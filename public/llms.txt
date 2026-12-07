@@ -170,6 +170,7 @@ Les equivalents anglais sont accessibles sous `/en/...`.
 - Lovable en 2027 : un bon prototype. Pas encore un site qui fait venir des clients. (2026-11-24, strategie): https://hordeagence.com/fr/blog/lovable-avis/
 - En 2027, l'IA code assez bien pour aller en production. L'UX, elle, se regle avec les utilisateurs. (2026-11-25, strategie): https://hordeagence.com/fr/blog/vibe-coding/
 - En 2027, le bon generateur d'app depend de ce que vous devrez garder. (2026-11-30, strategie): https://hordeagence.com/fr/blog/outils-ia-prototyper-application/
+- En 2027, Claude Code accelere le travail. Il ne remplace pas la competence. (2026-12-07, strategie): https://hordeagence.com/fr/blog/claude-code-avis/
 
 ## Stack technique du site
 

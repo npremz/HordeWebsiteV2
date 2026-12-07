@@ -442,6 +442,12 @@ Projet d'application web en cours de realisation. Le projet est liste dans le po
 - Publication: 2026-11-30 | Categorie: strategie | 11 min
 - Resume: comparatif de Lovable, Bolt, v0 et Figma Make sur le meme brief : export du code, faille admin, donnees inventees, accessibilite et poids mobile.
 
+### En 2027, Claude Code accelere le travail. Il ne remplace pas la competence.
+
+- URL: https://hordeagence.com/fr/blog/claude-code-avis/
+- Publication: 2026-12-07 | Categorie: strategie | 9 min
+- Resume: prix de Claude Code verifies en Belgique (Pro, Max, Ultra, Team, TVAC et HTVA), usage reel chez Horde (implementation front depuis une maquette, relecture des PR, tests sur appareils, reglages Opus et effort), defauts de design, et le brief Loma confie a Claude Code.
+
 ## Ressources techniques exposees
 
 - Sitemap XML: https://hordeagence.com/sitemap-index.xml

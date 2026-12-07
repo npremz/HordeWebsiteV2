@@ -1,0 +1,42 @@
+slug: claude-code-review
+slug_fr: claude-code-avis
+title_fr: 'En 2027, Claude Code accélère le travail. Il ne remplace pas la compétence.'
+title_en: 'In 2027, Claude Code speeds up the work. It does not replace the skill.'
+seoTitle_fr: 'Claude Code : prix, avis et usage réel en 2027'
+seoTitle_en: 'Claude Code review 2027: pricing and real-world use'
+excerpt_fr: >-
+  Claude Code en 2027 : prix vérifiés en Belgique (Pro, Max, Ultra, Team),
+  notre usage réel en production, ses défauts, et le brief Loma confié à
+  Claude Code.
+excerpt_en: >-
+  Claude Code in 2027: prices checked in Belgium (Pro, Max, Ultra, Team), how
+  we really use it in production, its flaws, and the Loma brief handed to
+  Claude Code.
+seoDescription_fr: >-
+  Claude Code en 2027 : prix en Belgique, formule à choisir, usage réel d’un
+  studio web, relecture, défauts de design et test sur un vrai brief.
+seoDescription_en: >-
+  Claude Code in 2027: Belgian prices, which plan to pick, how a web studio uses
+  it, how we review it, its design flaws and a test on a real brief.
+featuredImageAlt_fr: >-
+  Le logo de Claude sur une tuile ivoire, posé sur une fenêtre de terminal
+  « claude » ; un trait cobalt la relie à une coche sur un disque vert acide.
+featuredImageAlt_en: >-
+  The Claude logo on an ivory tile, over a “claude” terminal window; a cobalt
+  line links it to a check mark on an acid-green disc.
+featuredImage: /src/assets/images/blog/claude-code-review/featuredImage.png
+author: nicolas-premont
+category: strategie
+publishedDate: 2026-12-07
+readingTime: 9
+keyTakeaways_fr:
+  - 'En Belgique, Claude Code est inclus dans Pro à 21,78 € TVAC par mois (18 € hors TVA) ; Max coûte 108,90 € et Ultra 217,80 € TVAC.'
+  - Avec une maquette, il implémente presque au pixel près ; avec un brief en texte, il produit un design générique et surchargé.
+  - Chez Horde, chaque pull request est relue et testée sur tous les appareils avant la mise en ligne.
+keyTakeaways_en:
+  - 'In Belgium, Claude Code comes with Pro at €21.78 a month including VAT (€18 excluding VAT); Max costs €108.90 and Ultra €217.80 including VAT.'
+  - Given a mockup, it builds almost pixel for pixel; given a written brief, it produces a generic, overloaded design.
+  - At Horde, every pull request is read and tested on every device before going live.
+featured: false
+draft: false
+seoRobots: index, follow

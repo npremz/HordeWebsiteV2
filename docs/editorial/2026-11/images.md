@@ -78,3 +78,9 @@ Preuve : même prompt (landing A3 + app A4 en une demande) lancé par Nicolas le
 Fichier : src/assets/images/blog/how-to-make-your-website-stand-out/planche-loma.png
 
 Planche (capture, pas d'image générée) : premier écran du site Loma livré par Horde (loma.hordeagence.com) en haut, avec trois pastilles (photo réelle, concert, signature), puis les six générations du même brief en grille 3 × 2. Captures du 2/12/2026, Chromium 158 à 1440 × 900, requêtes non-GET bloquées (scripts/amaj.cjs) ; composition HTML rendue avec playwright-core (scripts/amajf.cjs). Libellés neutres (noms d'outils, « LOMA × HORDE »), une seule image pour FR et EN. La couverture existante est conservée (aucune année dans l'image).
+
+## claude-code-review (D1, décembre 2026)
+
+- Couverture : composition SVG (docs/editorial/2026-12/claude-code-review-cover.svg), fenêtre de terminal « > claude », tuile ivoire avec le logo Claude (simple-icons 16.38, `siClaude`, marque d'Anthropic, usage éditorial), trait cobalt vers une coche sur disque lime. Recadrage carré vérifié.
+- premiers-ecrans-{fr,en}.png : premier écran de loma.hordeagence.com (en ligne) à côté de la génération Claude Code du brief Loma (dépôt privé LomaClaude servi en local), 1440 px, 7/12/2026, pastilles 1-3. Scripts docs/editorial/2026-12/scripts/d1loma.cjs et d1fig.cjs (non-GET bloqués).
+- infos-{fr,en}.png : liste des soirées et pied de page de la version Claude Code (en-tête fixe masqué pour la capture).

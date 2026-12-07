@@ -129,3 +129,11 @@ Journal des retours de Nicolas sur les propositions et les articles. À relire a
 - Après les tendances mensuelles (Claude Code pique de janvier à avril, design system stable, Bolt en baisse), ordre revu et validé (« oui ») : D1 Claude Code, D2 design system, D3 Bolt avis.
 - Gemini : relevé de demande accepté puis article voulu par Nicolas (« Gemini a fort la cote en ce moment »). Ajouté en D2, avant le design system (D3) et Bolt (D4), parce que la demande prix/abonnement culmine de décembre à février et que « gemini 4 » est au pic de sortie. Mise à jour L de `meilleure-ia-pour-coder` (Gemini 4, Claude vs Gemini) après sa publication. Gemini vs ChatGPT écarté (grand public).
 - Gemini CLI et Antigravity : Nicolas travaille avec les deux (« oui je travaille avec ») ; pas de mention « non testé », son verdict sur chacun est à recueillir à la rédaction.
+
+## 2026-12-07 — D1 Claude Code (`claude-code-avis` / `claude-code-review`)
+
+- Proposition du lundi acceptée implicitement : Nicolas a répondu aux six questions (Pro, limites 5 h rarement, hebdo jamais ; implémentation front depuis une capture Figma « pratiquement pixel perfect » ; relit toutes les PR, teste sur tous les appareils, audits sur données réelles ; défaut principal = « slop », trop d'éléments et surexplication, « less is more » ; Opus 5.5 en medium, xhigh pour la correspondance de maquette ; verdict signé).
+- Preuve supplémentaire fournie : dépôt privé `npremz/LomaClaude`, le brief Loma (+ dossier de photos) dans Claude Code, une génération le 3/12. Verdict de Nicolas : « okish », design générique, réplicable par un concurrent avec 20 € et un prompt. Mesures confirmées (Fraunces comme Lovable, fond et arrondis hors brief, 5 pages au lieu d'une, 594 mots vs 312 sur l'accueil) et nuances écrites : technique propre (≈550 Ko, 4 erreurs axe), adresse laissée « à compléter » au lieu d'être inventée, mais horaires et concerts fictifs affichés comme réels.
+- Prix vérifiés le 7/12 sur claude.com/fr/pricing (fr-BE, TVAC 21 %) ; « 20 euros » de Nicolas = 21,78 € TVAC / 18 € HTVA en mensuel, gardé tel quel dans sa citation.
+- Commits cosignés Claude (Rocket Mission 6/39) non utilisés : le dépôt montre surtout Codex pour Rocket Mission.
+- Lien retour ajouté depuis `meilleure-ia-pour-coder` (FR/EN, une phrase ; modifiedDate inchangée).

@@ -1,0 +1,116 @@
+En 2027, Claude Code est l’outil de code IA que nous utilisons tous les jours chez Horde, et il coûte une vingtaine d’euros par mois. Cet article donne les prix vérifiés en Belgique, notre usage réel en production, ses défauts, et un test : le même brief que celui de notre site pour le bar Loma.
+
+## La réponse courte
+
+**Claude Code** est l’assistant de programmation d’Anthropic. Il travaille dans le terminal ou l’éditeur, lit le projet, modifie les fichiers, lance les commandes et vérifie son travail. Il est inclus dans toutes les formules payantes de Claude, à partir de la formule Pro.
+
+* **Prix :** 21,78 € TVAC par mois en Belgique avec Pro, soit 18 € hors TVA. Max coûte 108,90 € TVAC, Ultra 217,80 € TVAC.
+* **Notre formule :** Pro. Nous atteignons rarement la limite des cinq heures, et jamais la limite hebdomadaire.
+* **Ce qu’il fait très bien :** l’implémentation front. À partir d’une capture de maquette, il produit une page statique presque au pixel près.
+* **Ce qu’il fait mal :** livré à lui-même sur un design, il ajoute trop d’éléments et surexplique.
+* **Notre verdict :** il accélère beaucoup le travail d’une personne compétente. Il ne remplace pas la compétence.
+
+*Prix relevés le 7 décembre 2026 depuis la Belgique. Article revu à chaque changement de formule ou sortie majeure.*
+
+## Combien coûte Claude Code en Belgique ?
+
+Claude Code n’a pas d’abonnement séparé. Il fait partie des formules Claude, et son usage puise dans le même quota que le chat. Voici les prix affichés le 7 décembre 2026 sur la [page des tarifs](https://claude.com/fr/pricing), TVA belge de 21 % comprise :
+
+| Formule | Prix affiché (TVAC) | Hors TVA | Claude Code | Utilisation |
+| --- | --- | --- | --- | --- |
+| Free | 0 € | 0 € | Non | Limitée |
+| Pro | 21,78 € par mois, ou 217,80 € par an | 18 € par mois, ou 180 € par an | Oui | La référence |
+| Max | 108,90 € par mois | 90 € par mois | Oui | 5 fois Pro, par tranche de 5 heures et par semaine |
+| Ultra | 217,80 € par mois | 180 € par mois | Oui | 10 fois Pro par semaine, sans limite de 5 heures pour les comptes vérifiés |
+| Team | 22 € par siège et par mois, en annuel | 18,18 € | Oui | Sièges Standard : plus que Pro |
+
+Quatre points ne se voient pas au premier coup d’œil :
+
+* **Le quota est commun.** Le chat sur le web, l’application et Claude Code consomment les mêmes limites.
+* **Les limites tournent sur deux fenêtres :** une fenêtre glissante de cinq heures, et une limite hebdomadaire. Anthropic ne donne pas de nombre de messages fixe : tout dépend du modèle, de la taille du projet et de la longueur des sessions.
+* **Quand la limite tombe,** vous pouvez attendre, passer à la formule du dessus ou activer des crédits d’utilisation facturés au tarif de l’API ([aide Claude](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan)).
+* **Les crédits API inclus avec Max et Ultra** (100 et 200 dollars par mois) ne servent pas dans Claude Code. Ils sont réservés à la plateforme développeurs.
+
+Pour du code client, regardez aussi le cadre contractuel. Anthropic n’entraîne pas ses modèles sur le code envoyé sous conditions commerciales (Team, Enterprise, API). Sur Free, Pro et Max, cela dépend d’un réglage du compte ([documentation](https://code.claude.com/docs/en/data-usage)). Nous détaillons ce point dans notre [comparatif des IA pour coder](/fr/blog/meilleure-ia-pour-coder/).
+
+### Pro ou Max : laquelle choisir ?
+
+Commencez par Pro. Chez Horde, Nicolas travaille avec Claude Code tous les jours sur Pro. Il atteint rarement la limite des cinq heures et n’a jamais atteint la limite hebdomadaire. Max se justifie si vous butez sur les limites plusieurs fois par semaine, ou si vous lancez de longues sessions autonomes sur de gros dépôts.
+
+Le bon calcul n’est pas le prix de l’abonnement, c’est le temps rendu. À une vingtaine d’euros par mois, Pro est rentabilisé dès la première heure gagnée.
+
+## Comment nous l’utilisons en production
+
+### Ce que nous lui confions
+
+Sa tâche la plus rentable chez nous, c’est l’implémentation front. Nous lui donnons une capture de la maquette Figma, il en tire une page statique pratiquement au pixel près. C’est la partie la plus longue et la moins créative du développement d’un site, et c’est là qu’il fait gagner le plus d’heures.
+
+Le reste suit la même logique : des tâches dont le résultat attendu est clair, que nous savons vérifier. Corriger, refactoriser, écrire des scripts de mesure, adapter un composant existant. Le site sur lequel vous lisez cet article a été en partie construit ainsi. Claude Code a aussi fait les derniers ajustements de [Rocket Mission](/fr/blog/vibe-coding/), une app que nous avons vibe-codée pour 42 Belgium.
+
+### Nos réglages
+
+Nous utilisons Opus 5.5, le modèle le plus capable compris dans le quota de Pro (Fable, le modèle du dessus, s’y paie en crédits d’utilisation). L’effort reste sur medium, le réglage par défaut de ce modèle ([documentation](https://code.claude.com/docs/en/model-config)), pour le travail courant. Nous montons en xhigh pour les opérations purement visuelles, comme faire correspondre une page à sa maquette. L’effort plus élevé consomme davantage de quota, mais c’est là que la précision se voit.
+
+### Comment nous relisons
+
+Rien de ce qu’il écrit ne part en ligne sans nous :
+
+* nous lisons chaque pull request, ligne par ligne ;
+* nous testons sur tous les appareils, pas seulement sur l’écran du développeur ;
+* nous auditons sur des données réelles que nous calculons : accessibilité, poids des pages, temps de chargement, plutôt qu’une impression à l’œil.
+
+Cette relecture n’est pas une formalité. C’est elle qui transforme un code plausible en un site livrable.
+
+## Ce qu’il fait mal : trop, partout
+
+Son défaut principal n’est pas le code. C’est le jugement de design. Laissé en autonomie sur une interface, Claude Code ajoute des éléments qui ne servent à rien, et surexplique ce que le visiteur a déjà compris. Un badge de plus, un sous-titre de plus, un paragraphe d’aide de plus. En UX, moins c’est souvent mieux, et c’est justement ce qu’il ne sait pas faire seul.
+
+Pour le montrer, Nicolas lui a donné le brief que nous avions déjà soumis à six générateurs dans notre article sur [les sites qui se démarquent](/fr/blog/comment-creer-site-web-qui-se-demarque/) : la landing de Loma, un bar à cocktails d’Ixelles dont nous avons dessiné le site. Même texte, avec le dossier de photos du bar, une seule génération, le 3 décembre 2026.
+
+![À gauche, le premier écran du site de Loma conçu par Horde. À droite, celui produit par Claude Code avec le même brief.](/src/assets/images/blog/claude-code-review/premiers-ecrans-fr.png "Premiers écrans à 1440 px, décembre 2026. À droite, Claude Code : 1. Fraunces en italique, la police choisie aussi par Lovable ; 2. photo en arche et boutons arrondis, alors que le brief demandait « aucun arrondi » ; 3. « jazz », absent du brief. Cliquez pour agrandir.")
+
+Le résultat est propre, et techniquement meilleur que la plupart des générateurs testés :
+
+* la page d’accueil pèse environ 550 Ko, contre plusieurs mégaoctets pour certains générateurs d’app ;
+* axe-core relève 4 éléments en erreur sur l’accueil, et toutes les images ont un texte alternatif ;
+* le site est en français, avec ses données structurées et son image de partage ;
+* il livre même un guide pour que le bar modifie seul ses prix, ses horaires et ses soirées.
+
+Mais le design est générique. Il a remplacé la typographie demandée par Fraunces, la même police que Lovable avait choisie. Il a changé la couleur de fond, arrondi les boutons, posé une photo en arche : des codes vus sur des centaines de sites de restaurants. Le brief demandait une page unique, il en a livré cinq, avec deux fois plus de texte sur l’accueil que notre version (594 mots contre 312). C’est exactement le travers que nous voyons en production.
+
+Notre verdict sur ce test : correct, mais remplaçable. Un concurrent qui paie le même abonnement et écrit le même prompt obtient un site équivalent.
+
+### Les informations : mieux que les générateurs, pas encore assez
+
+Claude Code s’en sort mieux que les générateurs sur un point : il n’a pas inventé d’adresse. Il a laissé « adresse à compléter » bien en vue, et ses fichiers de contenu signalent les exemples à remplacer. Mais ces avertissements restent dans le code. À l’écran, le visiteur voit des horaires d’exemple et quatre concerts avec des noms de musiciens, présentés comme réels.
+
+![Deux extraits de la version Claude Code de Loma : la liste des prochaines soirées et le pied de page avec adresse et horaires.](/src/assets/images/blog/claude-code-review/infos-fr.png "Version Claude Code, décembre 2026. 1. Quatre concerts fictifs, avec noms de musiciens. 2. Adresse laissée « à compléter », visible. 3. Horaires d’exemple affichés comme réels. Cliquez pour agrandir.")
+
+Si personne ne relit avant la mise en ligne, ces informations partent telles quelles.
+
+## Avec une maquette, il exécute. Avec un brief, il remplit.
+
+Les deux constats ne se contredisent pas. Avec une maquette précise, Claude Code n’a rien à décider : il exécute, et il exécute très bien. Avec un brief en texte, il doit faire des choix de design, et il choisit ce qu’il a vu le plus souvent. Le résultat ressemble à tout le monde.
+
+C’est pour cela qu’il ne remplace pas la compétence. La direction artistique, la hiérarchie de l’information, le choix de ce qu’on enlève restent du travail humain. Claude Code accélère ce qui vient après.
+
+> Claude Code est un excellent outil, et accessible : 20 euros, très rapidement rentabilisés vu les dizaines, si pas centaines d’heures qu’il me fait économiser par mois. Mais dans les mains de monsieur tout le monde, il ne fait pas encore de miracles. Claude accélère, mais ne remplace pas la compétence.
+> — Nicolas Prémont, développeur chez Horde
+
+## Pour qui Claude Code vaut-il le coup ?
+
+* **Un développeur ou une équipe produit :** oui, sans hésiter. Pro suffit pour commencer.
+* **Un designer qui veut implémenter ses maquettes :** oui, à condition de savoir relire le code ou de travailler avec quelqu’un qui le sait.
+* **Une entreprise sans profil technique qui veut son site :** il produira quelque chose de propre, mais générique, avec des contenus à vérifier un par un. Notre [avis sur Lovable](/fr/blog/lovable-avis/) et notre [comparatif des générateurs d’app](/fr/blog/outils-ia-prototyper-application/) montrent les mêmes limites.
+
+Si vous avez commencé un produit avec Claude Code et qu’il faut maintenant le rendre fiable, c’est notre métier : nous finissons ce que l’IA a commencé, avec notre [développement de MVP](/fr/services/developpement-mvp-bruxelles/). Vous pouvez aussi demander notre [audit offert](/fr/services/audit-ux-ui-bruxelles/).
+
+## Sources
+
+* [Anthropic, tarifs Claude](https://claude.com/fr/pricing), relevés le 7 décembre 2026 depuis la Belgique, locale fr-BE.
+* [Anthropic, page produit Claude Code](https://claude.com/fr/product/claude-code), formule Team.
+* [Aide Claude, utiliser Claude Code avec Pro, Max ou Ultra](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan)
+* [Documentation Claude Code, configuration des modèles et niveaux d’effort](https://code.claude.com/docs/en/model-config)
+* [Documentation Claude Code, utilisation des données](https://code.claude.com/docs/en/data-usage)
+* Test Horde du 3 décembre 2026 : le brief Loma publié dans notre article [IA, builder ou agence](/fr/blog/creer-site-ia-builder-ou-agence/), une génération Claude Code. Mesures du 7 décembre 2026 avec Chromium 158 et axe-core 4.14, requêtes non-GET bloquées.
+* [Site de Loma](https://loma.hordeagence.com/), conçu par Horde.
