@@ -124,4 +124,5 @@ Journal des retours de Nicolas sur les propositions et les articles. À relire a
 - Nouvel ordre validé : D1 Claude Code (prix, avis, usage réel), D2 Bolt avis (« pk pas »), D3 design system, puis mise à jour K de `vibe-coding` pour « vibe coder » (« oui »).
 - Claude Code : ne pas parler de Cursor, Nicolas ne l'utilise pas ; Claude Code se suffit à lui-même. Mention de Grok à clarifier avec lui.
 - Design system : Nicolas a une grosse preuve client, un design system utilisé sur une dizaine d'apps métier ; reste à savoir ce qui est citable.
-
+- Grok : Nicolas ne l'a pas et ne le testera pas ; hors article, comme Cursor.
+- Design system : client non nommable (travail interne). On peut décrire la structure ; gain important en tokens et en temps (« gros gain de tokens et de temps »), à chiffrer seulement si Nicolas donne des ordres de grandeur.
