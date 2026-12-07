@@ -172,3 +172,28 @@ impressions, « optimisation application existante agence » 1.
 
 Conséquence : bloc D du plan (section 5), avant B et C.
 
+### Tendances mensuelles (relevé du 7 décembre 2026, données jusqu'à octobre 2026)
+
+Deux appels `get_keyword_metrics` avec tendances (30 requêtes, FR et BE).
+Google Trends n'est pas accessible en automatique depuis cette machine (429).
+Volume mensuel FR, sept. 2025 → déc. 2025 → pic → oct. 2026.
+
+| Requête | Sept. 25 | Déc. 25 | Pic | Oct. 26 | Lecture |
+| --- | --- | --- | --- | --- | --- |
+| claude code | 33 100 | 40 500 | 165 000 (mars-avril) | 110 000 | ×3 en janvier, creux l'été, remonte |
+| claude code prix | 140 | 210 | 1 000 (mars-mai) | 1 000 | même saison, déjà au pic en octobre |
+| claude code tarif | 40 | 110 | 1 300 (avril) | 590 | idem |
+| utiliser claude code / tuto | 10 / 20 | 20 / 40 | 260 / 260 (mars) | 170 / 90 | idem |
+| claude code vs cursor | 390 | 480 | 1 000 (janv.) | 110 | s'effondre : ne pas viser |
+| design system | 2 900 | 2 400 | 3 600 (mars-juin) | 2 900 | stable, intemporel |
+| bolt avis | 590 | 480 | 590 | 320 | baisse lente (bolt new 5 400 → 2 900) |
+| vibe coding | 12 100 | 22 200 | 22 200 | 18 100 | stable haut |
+| lovable | 49 500 | 60 500 | 90 500 | 90 500 | stable haut |
+| formation vibe coding | 50 | 70 | 390 (févr.) | 210 | en hausse, petit |
+| windsurf / cursor ai / figma make / v0 vercel / shadcn | | | | | tous en baisse depuis le printemps 2026 |
+
+Belgique : même forme pour claude code (5 400 → 33 100 en mars → 18 100) et
+claude code prix (10 → 140 en avril → 110). Conséquence : D1 doit être en
+ligne et indexé avant janvier ; design system peut attendre ; Bolt perd de la
+demande.
+
