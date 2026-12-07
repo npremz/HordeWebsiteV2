@@ -197,3 +197,32 @@ claude code prix (10 → 140 en avril → 110). Conséquence : D1 doit être en
 ligne et indexé avant janvier ; design system peut attendre ; Bolt perd de la
 demande.
 
+### Gemini (relevé du 7 décembre 2026, données jusqu'à octobre 2026)
+
+Deux appels `get_keyword_metrics` avec tendances (25 requêtes, FR et BE).
+Volume FR, sept. 2025 → pic → oct. 2026 ; BE entre parenthèses quand mesurable.
+
+| Requête | Sept. 25 | Pic | Oct. 26 | KD |
+| --- | --- | --- | --- | --- |
+| google ai pro | 4 400 | 12 100 (oct. 25) | 6 600 (BE 1 300) | 21 |
+| gemini abonnement | 480 | 1 900 (déc.-mars) | 1 600 | 17 |
+| gemini prix / gemini pro prix | 390 / 260 | 1 600 (janv.) / 1 300 (déc.) | 590 / 480 | 2 / 0 |
+| google ai ultra | 480 | 1 600 (févr.) | 1 000 (BE 210) | 22 |
+| gemini 4 | 170 | 18 100 (oct. 26, sortie) | 18 100 (BE 2 900) | 3 |
+| gemini 3 | 1 600 | 165 000 (nov. 25, sortie) | 14 800 | 43 |
+| antigravity / google antigravity | 880 / 10 | 40 500 / 27 100 (nov. 25) | 27 100 / 6 600 | 24 / 41 |
+| gemini cli | 6 600 | 12 100 (mai) | 5 400 | 39 |
+| gemini code / code assist | 880 / 1 300 | 1 900 / 2 400 | 1 600 / 880 | 44 / 27 |
+| jules google | 1 000 | 1 600 | 590 (BE 90) | 43 |
+| claude vs gemini / gemini vs claude | 50 / 70 | 1 000 / 590 (mars) | 390 / 320 | 0 |
+| gemini ou chatgpt / gemini vs chatgpt | 1 300 / 1 300 | 2 900 (déc.-janv.) | 1 000 / 590 | 0 |
+| gemini avis | 320 | 480 | 210 | 0 |
+| gemini gratuit | 22 200 | 74 000 | 60 500 | 23 |
+| gemini pour coder | 20 | 40 | 30 | 44 |
+
+« gemini » seul (11 M, mélangé avec l'astrologie) est inutilisable. Une sortie
+de modèle fait exploser la requête versionnée puis elle retombe en quelques
+mois (gemini 3 : ×100 puis ÷11). Les requêtes prix et abonnement culminent de
+décembre à février. Conséquence : article D2 (prix, abonnements, outils de
+code), mise à jour L de `meilleure-ia-pour-coder` ensuite.
+
