@@ -117,3 +117,11 @@ Journal des retours de Nicolas sur les propositions et les articles. À relire a
 - Question de Nicolas (« on garde 2026 dans le slug ? ») : non. Nouveaux slugs `comment-creer-site-web-qui-se-demarque` / `how-to-make-your-website-stand-out`, redirections 301 depuis les anciennes URL (`astro.config.mjs`), liens internes, llms.txt et style-check mis à jour. Coût jugé négligeable : 20 impressions FR en 16 mois, EN non indexé.
 - Au passage : les liens vers l'audit offert pointaient vers l'ancienne URL (`audit-seo-technique-bruxelles`, redirigée) ; remplacés par `audit-ux-ui-bruxelles` / `ux-ui-audit-brussels`.
 - Poussé directement sur master (« oui puis push »).
+
+## 2026-12-07 — révision du plan après le relevé de demande
+
+- Proposition B1 (UX d'une app générée par IA) du 4/12 restée sans réponse. Question de Nicolas : y a-t-il du trafic FR sur la reprise d'une app IA / vibe-codée ? Réponse : non (Search Console et relevé DataForSEO du 7/12, accepté par Nicolas).
+- Nouvel ordre validé : D1 Claude Code (prix, avis, usage réel), D2 Bolt avis (« pk pas »), D3 design system, puis mise à jour K de `vibe-coding` pour « vibe coder » (« oui »).
+- Claude Code : ne pas parler de Cursor, Nicolas ne l'utilise pas ; Claude Code se suffit à lui-même. Mention de Grok à clarifier avec lui.
+- Design system : Nicolas a une grosse preuve client, un design system utilisé sur une dizaine d'apps métier ; reste à savoir ce qui est citable.
+

@@ -130,3 +130,45 @@ security 90. Des acheteurs chers, mais encore peu nombreux.
 scénario « AI 2027 », hors cible. « tendances web design 2026 » ne fait que 50 :
 les tendances de design sont en baisse. « prix site internet 2026 » : non
 mesurable (on met quand même l'année dans le titre, pour la fraîcheur).
+
+## Relevé du 7 décembre 2026
+
+Deux appels `get_keyword_metrics` (France 2250/fr, Belgique 2056/fr), 106
+requêtes, sans tendances mensuelles ; quelques centimes. Volume mensuel
+FR / BE, KD entre parenthèses.
+
+**Reprendre ou mettre en production une app IA : pas de demande mesurable.**
+Aucune donnée, même en France : développeur / freelance / expert / consultant /
+agence lovable, reprendre application lovable, améliorer application lovable,
+mettre en production lovable, déployer lovable, lovable sécurité, quitter /
+migrer lovable, agence vibe coding, développeur / freelance vibe coding, vibe
+coding sécurité / limites / production, code généré par ia, audit ux
+application, refonte application web, reprendre une application web, sortir de
+bubble, no code vers code. Restes mesurés : lovable supabase 50, lovable bug
+20, lovable export code 20, lovable github 40, audit de code 50, refonte
+application 20 / 10. Search Console (3 mois) confirme : « lovable ou agence » 5
+impressions, « optimisation application existante agence » 1.
+
+**Ce qui a du volume :**
+
+| Requête | FR / BE | KD FR |
+| --- | --- | --- |
+| vibe coder | 18 100 / — | 0 |
+| windsurf | 18 100 / 2 400 | 13 |
+| shadcn / shadcn ui | 12 100 / — · 4 400 / — | 29 / 91 |
+| cursor ai | 9 900 / 2 400 | 27 |
+| figma make | 4 400 / 720 | 18 |
+| design system | 2 900 / 320 | 5 (BE 48) |
+| claude code prix / tarif | 720 / 70 · 590 / 30 | 0 |
+| ui kit | 590 / 90 | 19 |
+| v0 vercel | 480 / — | 21 |
+| bolt avis | 390 / 20 | 0 |
+| claude code vs cursor | 390 / 110 | 3 |
+| design system figma | 210 / 20 | 41 |
+| formation vibe coding | 210 / — | 0 |
+| utiliser claude code / claude code tuto | 140 · 110 | 0 · 8 |
+| application web sur mesure / développement application web | 140 / 10 | 0 (CPC 26 $ / 12 $) |
+| claude code avis / cursor prix / lovable alternative | 90 · 110 · 110 | 0–6 |
+
+Conséquence : bloc D du plan (section 5), avant B et C.
+

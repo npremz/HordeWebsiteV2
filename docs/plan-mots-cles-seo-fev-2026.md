@@ -194,6 +194,22 @@ lun. 30, mer. 2/12, ven. 4/12) : sept créations et une mise à jour.
 | A7 | E | **SEO :** Tendances UX et web design 2027 : ce que l'IA change dans les interfaces<br>**H1 :** Quand tout le monde génère, la différence revient au détail.<br>**Slugs :** `tendances-ux-web-design` / `ux-web-design-trends` | tendance web design 2025 a culminé à 320 (janv. 2025) ; 2026 seulement 50 : demande en baisse, pari de conviction | Interfaces générées comparées à des interfaces dessinées, annotées. **Seul.** Lien vers Refonte. |
 | A-maj | M | **Mise à jour D** de `combien-coute-refonte-site-web` : **publiée le 16/11** (titre 2027, nouveaux prix HTVA, `modifiedDate` 2026-11-16) ; ajouter le lien vers A2 quand A2 sera publié. **`comment-creer-site-web-qui-se-demarque` mise à jour le 02/12** (titre 2027, preuve : le même brief Loma dans six générateurs face au site livré, `modifiedDate` 2026-12-02). PR séparée (`docs/publication-programmee-blog.md`). Même traitement pour `comment-creer-site-web-qui-se-demarque` (titre 2027 ; slug sans année depuis le 02/12, 301 depuis `comment-creer-site-web-qui-se-demarque-2026`). | Première source citée par ChatGPT (07/11) | **Équipe** pour les montants. |
 
+### Bloc D — Demande mesurée en décembre (prioritaire, révision du 7 décembre 2026)
+
+Relevé DataForSEO du 7/12 (`docs/editorial/donnees-2026-11.md`, section
+« Relevé du 7 décembre 2026 ») : les requêtes « reprendre / mettre en
+production / agence » autour des apps IA restent **non mesurables** en France
+comme en Belgique. B1 et B2 ne servent donc qu'à la conversion et attendent la
+page d'offre « Votre app IA → production ». Le bloc D passe avant B et C : le
+cron prend le premier sujet non publié de D, dans l'ordre, puis reprend
+l'alternance B, C.
+
+| # | Terr. | Entrée SEO, H1 et slugs | Demande FR / BE | Preuve principale et suite utile |
+| --- | --- | --- | --- | --- |
+| D1 | IA | (remplace B3) **SEO :** Claude Code : prix, avis et usage réel en 2027<br>**H1 :** à fixer avec Nicolas<br>**Slugs :** `claude-code-avis` / `claude-code-review` | claude code prix 720 / 70 · claude code tarif 590 / 30 · utiliser claude code 140 · claude code tuto 110 · claude code avis 90 · KD 0 à 8 | Workflow réel de Nicolas (tâches confiées, relecture, erreurs typiques), formules et prix vérifiés sur claude.com/pricing en Belgique. **Pas de comparaison avec Cursor** (non utilisé chez Horde, décision du 7/12) ; Grok : en attente de la réponse de Nicolas. **Équipe.** Distinct de `meilleure-ia-pour-coder` (choix d'écosystème, pas de prix Claude Code). |
+| D2 | IA | **SEO :** Bolt avis 2027 : ce qu'il livre vraiment<br>**Slugs :** `bolt-avis` / `bolt-review` | bolt avis 390 / 20 · KD 0 · bolt new alternative 10 | Audit de l'app Loma Bolt de A6 (admin fixé sur l'email d'un tiers, inscriptions ouvertes sans confirmation), sur le modèle de `lovable-avis`. **Seul** ; verdict de Nicolas déjà donné le 30/11 (« nul »). |
+| D3 | E | (remplace C1) **SEO :** Design system : à quoi ça sert, exemple réel<br>**Slugs :** `design-system` / `design-system` | design system 2 900 / 320 (KD 5 / 48) · ui kit 590 / 90 · design system figma 210 / 20 · shadcn 12 100 (piste d'angle) | Design system livré pour un client et utilisé sur une dizaine d'apps métier. **Équipe** : nom du client citable ou non, captures autorisées, chiffres (nombre d'apps, composants, gain). |
+
 ### Bloc B — Le cœur de l'offre : finir ce que l'IA a commencé (dès décembre)
 
 Peu ou pas de volume mesuré en France : ces articles servent la conversion, la
@@ -204,7 +220,7 @@ articles du bloc A.
 | --- | --- | --- | --- | --- |
 | B1 | IA | **SEO :** UX d'une app générée par IA : les défauts qu'on retrouve à chaque fois<br>**H1 :** Une app générée ressemble à une app. Elle ne se comporte pas encore comme une.<br>**Slugs :** `ux-application-generee-ia` / `ai-generated-app-ux` | ia ux design 40 / 10 · conviction (cœur d'expertise) | Audit de trois apps générées (Lovable, Bolt, v0), défauts classés par sévérité, avant/après. **Seul.** Lien vers l'offre « App IA → production » quand elle existe, sinon MVP. |
 | B2 | IA | **SEO :** Mettre en production une app Lovable ou Bolt : la checklist<br>**H1 :** Un prototype qui marche n'est pas un produit qu'on peut ouvrir au public.<br>**Slugs :** `mettre-en-production-app-ia` / `ship-ai-built-app-to-production` | FR — · US : lovable supabase 140, vibe coding security 90 (CPC 26 $), vibe coding agency 30 (CPC 93 $) : petits volumes, acheteurs chers | Checklist appliquée à l'app de A4 : authentification, RLS, secrets, erreurs, accessibilité, SEO, monitoring. **Seul.** |
-| B3 | IA | **SEO :** Claude Code avis : comment un studio web l'utilise en production<br>**H1 :** L'assistant écrit le code. L'équipe garde les décisions.<br>**Slugs :** `claude-code-avis` / `claude-code-review` | claude code 90 500 / 14 800 · claude code avis 90 | Notre workflow réel : tâches confiées, revues, erreurs typiques, temps gagné mesuré. **Équipe.** |
+| B3 | IA | **→ D1 (7/12).** **SEO :** Claude Code avis : comment un studio web l'utilise en production<br>**H1 :** L'assistant écrit le code. L'équipe garde les décisions.<br>**Slugs :** `claude-code-avis` / `claude-code-review` | claude code 90 500 / 14 800 · claude code avis 90 | Notre workflow réel : tâches confiées, revues, erreurs typiques, temps gagné mesuré. **Équipe.** |
 | B4 | T | (ancien n° 14) **SEO :** Code généré par IA : sécurité, qualité et maintenance<br>**H1 :** Le code arrive plus vite. La responsabilité, non.<br>**Slugs :** `code-genere-ia-qualite-maintenance` / `ai-generated-code-quality-maintenance` | ia développement web 50 / — · vibe coding sécurité — | Même composant avant et après revue humaine, audité. **Seul.** Lien vers MVP. |
 | B5 | IA | (ancien n° 16) **SEO :** Prototypage UX avec l'IA : méthode et limites<br>**H1 :** L'IA raccourcit le chemin vers le test. Elle ne remplace pas le test.<br>**Slugs :** `prototypage-ux-avec-ia` / `ai-assisted-ux-prototyping` | prototype ia 10 · conviction | Journal réel de l'hypothèse aux variantes, puis à la sélection humaine. **Équipe.** Lien vers MVP. |
 
@@ -215,7 +231,7 @@ demande France du 7 novembre.
 
 | # | Terr. | Sujet (titres et slugs : voir `git show 9be6d7e:docs/plan-mots-cles-seo-fev-2026.md`, ancien numéro) | Demande FR / BE | Preuve |
 | --- | --- | --- | --- | --- |
-| C1 | E | Design system pour un site web (ancien n° 5) — angle : le design system qui rend un code généré cohérent | design system 2 400 / 210 | Mini-système Horde. **Seul.** |
+| C1 | E | **→ D3 (7/12).** Design system pour un site web (ancien n° 5) — angle : le design system qui rend un code généré cohérent | design system 2 400 / 210 | Mini-système Horde. **Seul.** |
 | C2 | E | Accessibilité et design web (ancien n° 3) | wcag 1 900 / 590 · rgaa 8 100 (FR, page 1 = gouvernement et spécialistes certifiés) | Composants avant/après au clavier. **Seul.** |
 | C3 | T | Animation web : UX et performance (ancien n° 2, proposé le 16/11) | animation site web 1 600 / — · animation web 320 / 70 | Trois versions manipulables. **Seul.** |
 | C4 | M | Choisir un CMS pour rester autonome (ancien n° 8) | cms headless 880 / 170 | Scénarios d'édition. **Seul.** |
@@ -248,6 +264,7 @@ montre une page proche du top 5 ou une demande non couverte. Ordre indicatif :
 | H | `direction-artistique-interface-web` | Application complète à un projet Horde documenté | **Équipe.** |
 | I | `design-developpement-web-ensemble` | Composant final en production, écarts avec la maquette, journal des arbitrages | **Équipe.** |
 | J | `bonne-interface-web` | Auto-audit interactif et questions observées depuis la publication | Pas avant février 2027. |
+| K | `vibe-coding` | Couvrir « vibe coder » (le verbe et le profil) : H2 dédié, titre SEO et excerpt | vibe coder 18 100 / — · KD 0 (relevé du 7/12). Validé par Nicolas le 7/12. **Seul.** |
 
 ## 6. Règles anti-cannibalisation
 
