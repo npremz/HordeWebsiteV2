@@ -137,3 +137,4 @@ Journal des retours de Nicolas sur les propositions et les articles. À relire a
 - Prix vérifiés le 7/12 sur claude.com/fr/pricing (fr-BE, TVAC 21 %) ; « 20 euros » de Nicolas = 21,78 € TVAC / 18 € HTVA en mensuel, gardé tel quel dans sa citation.
 - Commits cosignés Claude (Rocket Mission 6/39) non utilisés : le dépôt montre surtout Codex pour Rocket Mission.
 - Lien retour ajouté depuis `meilleure-ia-pour-coder` (FR/EN, une phrase ; modifiedDate inchangée).
+- Validé le 2026-12-07 (« good. go prod ») : H1 et figures acceptés, poussé directement sur master.
