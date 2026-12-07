@@ -126,3 +126,4 @@ Journal des retours de Nicolas sur les propositions et les articles. À relire a
 - Design system : Nicolas a une grosse preuve client, un design system utilisé sur une dizaine d'apps métier ; reste à savoir ce qui est citable.
 - Grok : Nicolas ne l'a pas et ne le testera pas ; hors article, comme Cursor.
 - Design system : client non nommable (travail interne). On peut décrire la structure ; gain important en tokens et en temps (« gros gain de tokens et de temps »), à chiffrer seulement si Nicolas donne des ordres de grandeur.
+- Après les tendances mensuelles (Claude Code pique de janvier à avril, design system stable, Bolt en baisse), ordre revu et validé (« oui ») : D1 Claude Code, D2 design system, D3 Bolt avis.
