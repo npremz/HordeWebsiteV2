@@ -3,10 +3,10 @@ const { chromium } = require('playwright-core'); const fs = require('fs');
 const OUT = 'd1/fig/'; fs.mkdirSync(OUT, { recursive: true });
 const L = {
   fr: { horde: 'LOMA × HORDE · EN LIGNE', cc: 'CLAUDE CODE · MÊME BRIEF', cap1: 'Premier écran à 1440 px, décembre 2026',
-    a: ['Fraunces en italique, la police choisie aussi par Lovable', 'Photo en arche, boutons arrondis : le brief demandait « aucun arrondi »', '« Jazz » : absent du brief, et Loma programme du funk'],
+    a: ['Fraunces en italique, la police choisie aussi par Lovable', 'Photo en arche et boutons arrondis, des codes vus partout', '« Jazz », alors que Loma programme du funk'],
     soirees: 'PROCHAINES SOIRÉES', footer: 'PIED DE PAGE', b: ['Quatre concerts fictifs, avec noms de musiciens', 'Adresse laissée « à compléter », visible', 'Horaires d’exemple affichés comme réels'] },
   en: { horde: 'LOMA × HORDE · LIVE', cc: 'CLAUDE CODE · SAME BRIEF', cap1: 'First screen at 1440 px, December 2026',
-    a: ['Fraunces italic, the typeface Lovable picked too', 'Arched photo, rounded buttons: the brief asked for “no rounding”', '“Jazz”: not in the brief, and Loma books funk'],
+    a: ['Fraunces italic, the typeface Lovable picked too', 'Arched photo and rounded buttons, codes seen everywhere', '“Jazz”, while Loma books funk'],
     soirees: 'UPCOMING NIGHTS', footer: 'FOOTER', b: ['Four fictional concerts, with musicians’ names', 'Address left “to be completed”, in plain sight', 'Sample opening hours shown as real'] } };
 (async () => {
   const b = await chromium.launch({ executablePath: fs.readFileSync(__dirname + '/chpath', 'utf8').trim(), args: ['--no-sandbox'] });
