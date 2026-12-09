@@ -1,0 +1,118 @@
+En 2027, Gemini 4 Neon est un excellent modèle pour coder, et Google AI Pro le donne pour 21,99 € par mois en Belgique. C’est l’offre autour qui se complique : plusieurs formules, des modèles qui changent selon l’outil, et un abonnement qui ne fonctionne que chez Google. Voici les prix vérifiés, ce que chaque formule permet vraiment, notre usage au quotidien et un test sur un vrai brief.
+
+## La réponse courte
+
+* **Prix :** Google AI Pro coûte 21,99 € par mois en Belgique, soit 18,17 € hors TVA. Ultra coûte 99,99 € ou 219,99 € selon le niveau de limites.
+* **Le modèle :** Gemini 4 Neon est inclus dans Pro. Dans Antigravity, l’outil de code de Google, Pro donne aussi accès à Gemini 4 Carbon, que l’application Gemini et AI Studio réservent à Ultra.
+* **Les outils :** l’abonnement fonctionne dans Antigravity (application, éditeur et ligne de commande `agy`). Gemini CLI ne l’accepte plus depuis le 18 juin 2026. Pour utiliser Gemini dans un autre outil de code, il faut une clé API payée à l’usage.
+* **Notre usage :** Nicolas l’utilise en ligne de commande, avec Neon en effort high. Sur Pro, les limites tombent après une heure à une heure et demie de travail.
+* **Notre verdict :** un excellent modèle, qui apporte un regard neuf. Le harnais et l’offre restent les moins aboutis des trois grands.
+
+*À jour au 9 décembre 2026, prix relevés depuis la Belgique. Revu à chaque sortie majeure et à chaque changement de formule.*
+
+## Combien coûte Gemini pour coder en Belgique ?
+
+Google ne vend pas Gemini pour coder à part. Tout passe par les formules Google AI, les mêmes que pour l’application Gemini. Voici les prix affichés le 9 décembre 2026 sur la [page belge des abonnements](https://gemini.google/be/subscriptions/?hl=fr). En Belgique, les prix affichés aux particuliers s’entendent TVA comprise ; nous donnons aussi le montant hors TVA à 21 %.
+
+| Formule | Prix affiché | Hors TVA | Modèles pour coder dans Antigravity | Crédits API inclus |
+| --- | --- | --- | --- | --- |
+| Gratuit | 0 € | 0 € | Gemini 4 Hydrogen | Aucun |
+| Google AI Plus | 4,99 € par mois | 4,12 € | Gemini 4 Hydrogen | Aucun |
+| Google AI Pro | 21,99 € par mois | 18,17 € | Neon, Carbon, Hydrogen, et Claude Opus 5.5 et Sonnet 5.5 | 10 dollars par mois |
+| Google AI Ultra 5x | 99,99 € par mois | 82,64 € | Les mêmes, avec des limites 5 fois plus hautes que Pro selon Google | 40 dollars par mois |
+| Google AI Ultra 20x | 219,99 € par mois | 181,81 € | Les mêmes, avec des limites 20 fois plus hautes que Pro selon Google | 100 dollars par mois |
+
+Sources : [modèles par formule dans Antigravity](https://antigravity.google/docs/models), [crédits API par formule](https://aistudio.google.com/docs/google-ai-plans).
+
+Trois points ne se voient pas sur la page de prix :
+
+* **Les limites tournent sur deux fenêtres.** Dans Antigravity, le quota de Pro se recharge toutes les cinq heures, jusqu’à une limite hebdomadaire ([plans Antigravity](https://antigravity.google/docs/plans)). Google ne donne aucun chiffre : tout dépend de la quantité de travail demandée à l’agent.
+* **Le modèle disponible dépend de l’outil.** Gemini 4 Carbon est compris dans Pro dans Antigravity, mais l’application Gemini et AI Studio le réservent à Ultra. Pour une même formule, la réponse à « quel modèle ai-je ? » change selon l’écran.
+* **Les crédits API ne sont pas automatiques.** Pro et Ultra donnent des crédits Google Cloud chaque mois, mais il faut les réclamer dans AI Studio, et un nouveau compte de facturation demande un premier dépôt de 5 dollars pour les activer.
+
+Pour du code client, lisez aussi les conditions. Antigravity enregistre vos échanges et Google peut les utiliser pour améliorer ses produits ; des personnes peuvent les relire, sauf si vous changez le réglage dans les paramètres ([conditions d’Antigravity](https://antigravity.google/terms)). Le même point se pose chez Anthropic, comme nous l’expliquons dans notre [avis sur Claude Code](/fr/blog/claude-code-avis/).
+
+## Un abonnement qui ne sort pas des outils de Google
+
+C’est le principal défaut de l’offre. Votre abonnement Gemini fonctionne dans les outils de Google, et presque nulle part ailleurs.
+
+* **Gemini CLI** ne sert plus les comptes Pro et Ultra depuis le 18 juin 2026. Google renvoie ces utilisateurs vers la ligne de commande d’Antigravity, `agy` ([annonce Google](https://developers.google.com/gemini-code-assist/docs/deprecations/code-assist-individuals)).
+* **Les autres outils de code** (OpenCode, Claude Code, Hermes) ne peuvent pas utiliser votre connexion Antigravity. Les conditions l’interdisent et prévoient la suspension de l’accès à Antigravity. Depuis début décembre, elles autorisent seulement à faire tourner `agy` tel quel : appelé comme outil ou sous-agent, ou derrière une autre interface ([conditions d’Antigravity](https://antigravity.google/terms)).
+* **La solution officielle** est une clé API Gemini, facturée à l’usage. Les crédits inclus dans votre formule peuvent la financer en partie.
+* **Ultra commence à s’ouvrir.** Début décembre, OpenClaw a ajouté une connexion avec un abonnement Ultra ([journal des modifications d’OpenClaw](https://github.com/openclaw/openclaw/blob/main/CHANGELOG/2026.12.1.md)). L’accès reste réservé à une partie des abonnés Ultra au moment où nous écrivons, et Pro n’est pas concerné.
+
+Nicolas le résume sans détour : Google s’est longtemps acharné à empêcher l’usage de Gemini dans les harnais tiers avec l’abonnement grand public. Ouvrir Ultra est un premier pas, mais il laisse sur le carreau la plupart des gens, qui sont sur Pro.
+
+## Comment nous l’utilisons
+
+### En ligne de commande, pour les mêmes tâches que Claude
+
+Nicolas utilise Gemini dans `agy`, la ligne de commande d’Antigravity, pour les mêmes tâches que [Claude Code](/fr/blog/claude-code-avis/) : implémentation, corrections, refactorisation. Le choix entre les deux dépend parfois simplement de l’humeur du jour.
+
+Une différence se sent à l’usage. Gemini pousse plus loin, avec moins de garde-fous : il insiste là où Claude s’arrête. C’est un avantage quand on cherche une optimisation poussée, et un risque quand personne ne relit.
+
+### Pour un regard neuf
+
+Gemini sert surtout à deux choses chez nous : l’optimisation extrême et les nouvelles idées de design. Il n’est pas forcément meilleur que Claude sur ces sujets. Mais c’est un modèle récent, entraîné autrement, et il pose un regard neuf sur ce que nous avions déjà demandé à Claude.
+
+> Neon n’est pas forcément meilleur que Claude. Mais c’est un modèle récent, et il me donne un regard neuf sur tout ce que j’ai déjà demandé à Claude. Je l’utilise en effort high, et sur Pro, je tiens une heure, une heure et demie avant d’atteindre la limite.
+> — Nicolas Prémont, développeur chez Horde
+
+### Les réglages et les limites
+
+Nous utilisons Gemini 4 Neon en effort high, le niveau juste en dessous du maximum ([documentation Antigravity](https://antigravity.google/docs/models)). Avec Pro, Nicolas travaille une heure à une heure et demie, puis le quota est épuisé. Avec Claude Pro, il atteint rarement la limite des cinq heures. Nous utilisons uniquement l’abonnement, sans clé API.
+
+### Antigravity, le harnais
+
+Le modèle est bon. L’outil autour l’est beaucoup moins. Antigravity est le harnais le moins abouti des trois grands que nous utilisons, et son fonctionnement reste opaque. C’est le défaut que nous relevions déjà dans notre [comparatif des IA pour coder](/fr/blog/meilleure-ia-pour-coder/), et il n’a pas changé depuis.
+
+## Le test : notre brief Loma dans Antigravity
+
+Comme pour Claude Code, Nicolas a confié à Antigravity le brief de Loma, un bar à cocktails d’Ixelles dont nous avons dessiné le site, avec le dossier de photos du bar. Une génération, début décembre 2026. Nous avons mesuré le résultat le 9 décembre.
+
+![À gauche, le premier écran du site de Loma conçu par Horde. À droite, celui produit par Antigravity avec le même brief.](/src/assets/images/blog/gemini-for-coding/premiers-ecrans-fr.png "Premiers écrans à 1440 px, décembre 2026. À droite, Antigravity : 1. Cormorant, la famille de police choisie aussi par v0 ; 2. la même photo que notre version, en demi-écran, une mise en page vue sur mille sites de bar ; 3. une offre en carte flottante, posée sur la photo. Cliquez pour agrandir.")
+
+Le site est soigné et complet : quatre pages, une carte filtrable, des fiches cocktail, un programme de concerts, un menu mobile propre et une page d’accueil d’environ 580 Ko. Mais sur la même photo que la nôtre, il pose une mise en page qu’on a vue partout : écran coupé en deux, grand titre en serif fin, boutons et cartes attendus. Et il en dit beaucoup : 923 mots sur l’accueil, contre 312 sur notre version.
+
+Techniquement, il fait un peu moins bien que Claude Code sur le même brief. axe-core relève 26 éléments en erreur sur l’accueil, contre 4 pour Claude Code, surtout des rôles et des noms de boutons mal déclarés. Il n’ajoute ni données structurées ni image de partage, que Claude Code avait prévues.
+
+![Deux extraits de la version Antigravity de Loma : le pied de page avec adresse et horaires, et une fiche cocktail sur mobile.](/src/assets/images/blog/gemini-for-coding/infos-fr.png "Version Antigravity, décembre 2026. 1. « Rue du Bailli 42 », la même rue que celle inventée par Lovable ; 2. la mention « indicatifs, à confirmer » reste visible ; 3. un compte Instagram, @leloma.brussels, sorti de nulle part ; 4. sur mobile, la photo s’arrête avant le bord droit. Cliquez pour agrandir.")
+
+Sur les informations, il fait un choix intermédiaire. Il invente une adresse, « Rue du Bailli 42 », la même rue que Lovable avait choisie, et des horaires. Mais il les signale à l’écran comme « indicatifs, à confirmer ». C’est plus honnête qu’une fausse adresse sans avertissement, et moins propre que le « à compléter » de Claude Code. Dans les deux cas, ce texte ne doit jamais arriver en ligne.
+
+Sur mobile, Nicolas a relevé des bugs. Le plus visible : dans les fiches cocktail et concert, la photo s’arrête une quarantaine de pixels avant le bord droit de l’écran.
+
+Notre verdict rejoint celui sur Claude Code : un design générique, donc remplaçable, et des détails à reprendre. C’est correct pour une solution à petit budget. Ce n’est pas un site qui distingue un lieu.
+
+## Gemini ou Claude Code ?
+
+Les deux. Chez Horde, Claude Code reste l’outil principal : son harnais est plus abouti, et sa formule Pro tient une journée de travail là où celle de Google tient une heure ou deux. Gemini 4 Neon sert de second regard, quand on veut une autre approche ou pousser une optimisation plus loin.
+
+Si vous ne devez en prendre qu’un pour coder, prenez celui dont l’outil vous convient. Le modèle ne fait qu’une partie du travail, comme nous l’expliquons dans notre [comparatif des IA pour coder](/fr/blog/meilleure-ia-pour-coder/).
+
+## Ce que nous surveillerons en 2027
+
+* **L’ouverture de l’abonnement.** Ultra s’ouvre aux outils tiers, en pilote. Nous regarderons si Pro suit, et dans quels outils.
+* **Le harnais.** Antigravity change vite. Nous referons le test Loma à chaque version majeure.
+* **Les limites de Pro.** Une heure et demie de travail par fenêtre, c’est peu. Nous noterons si Google les relève.
+
+## Pour qui Gemini vaut-il le coup ?
+
+* **Un développeur qui utilise déjà Claude Code ou un autre assistant :** oui, Pro à 21,99 € comme second avis. Le regard neuf vaut l’abonnement.
+* **Un développeur qui veut un seul outil :** Gemini peut suffire, mais attendez-vous à des limites courtes sur Pro et à un harnais moins mûr.
+* **Une entreprise sans profil technique :** comme avec [Claude Code](/fr/blog/claude-code-avis/) ou [les générateurs d’app](/fr/blog/outils-ia-prototyper-application/), le résultat sera propre mais générique, avec des informations à vérifier une par une.
+
+Si vous avez lancé un produit avec Gemini, Claude Code ou du [vibe coding](/fr/blog/vibe-coding/) et qu’il faut maintenant le rendre fiable, c’est notre métier : nous finissons ce que l’IA a commencé, avec notre [développement de MVP](/fr/services/developpement-mvp-bruxelles/). Vous pouvez aussi demander notre [audit offert](/fr/services/audit-ux-ui-bruxelles/).
+
+## Sources
+
+* [Google, abonnements Google AI en Belgique](https://gemini.google/be/subscriptions/?hl=fr), relevés le 9 décembre 2026, locale fr-BE.
+* [Antigravity, modèles par formule](https://antigravity.google/docs/models)
+* [Antigravity, plans et limites](https://antigravity.google/docs/plans)
+* [Antigravity, conditions d’utilisation](https://antigravity.google/terms)
+* [Antigravity, FAQ (outils tiers et clé API)](https://antigravity.google/docs/faq)
+* [Google AI Studio, formules Google AI et crédits API](https://aistudio.google.com/docs/google-ai-plans)
+* [Google, fin de Gemini CLI pour les comptes Pro et Ultra](https://developers.google.com/gemini-code-assist/docs/deprecations/code-assist-individuals)
+* [OpenClaw, journal des modifications 2026.12.1](https://github.com/openclaw/openclaw/blob/main/CHANGELOG/2026.12.1.md)
+* Test Horde de début décembre 2026 : le brief Loma publié dans notre article [IA, builder ou agence](/fr/blog/creer-site-ia-builder-ou-agence/), une génération Antigravity. Mesures du 9 décembre 2026 avec Chromium 158 et axe-core 4.14, requêtes non-GET bloquées.
+* [Site de Loma](https://loma.hordeagence.com/), conçu par Horde.

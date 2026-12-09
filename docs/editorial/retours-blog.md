@@ -138,3 +138,12 @@ Journal des retours de Nicolas sur les propositions et les articles. À relire a
 - Commits cosignés Claude (Rocket Mission 6/39) non utilisés : le dépôt montre surtout Codex pour Rocket Mission.
 - Lien retour ajouté depuis `meilleure-ia-pour-coder` (FR/EN, une phrase ; modifiedDate inchangée).
 - Validé le 2026-12-07 (« good. go prod ») : H1 et figures acceptés, poussé directement sur master.
+
+## 2026-12-09 — D2 Gemini pour coder (`gemini-pour-coder` / `gemini-for-coding`)
+
+- Proposition du mercredi acceptée implicitement : Nicolas a répondu aux questions. Usage : Gemini dans agy (CLI d'Antigravity), mêmes tâches que Claude « selon l'humeur », va plus loin avec moins de garde-fous ; Pro, limites atteintes après 1 h à 1 h 30 ; Neon en high pour l'optimisation extrême et les nouvelles idées de design (« regard neuf ») ; abonnement seul, pas de clé API. Antigravity : « harnais vraiment louche, le moins abouti du big 3 » ; reproche principal = l'acharnement de Google contre l'usage de l'abonnement dans les harnais tiers ; « ils viennent d'ouvrir Ultra ».
+- Vérifié : Gemini CLI ne sert plus Pro/Ultra depuis le 18/06/2026 ; conditions Antigravity réécrites début décembre (agy tel quel autorisé comme outil/sous-agent ou via ACP, jetons OAuth interdits ailleurs) ; pilote Ultra (OpenClaw 2026.12.1, accès limité aux testeurs, OpenCode derrière un drapeau), Pro exclu. Écrit comme « Ultra commence à s'ouvrir ».
+- Correction factuelle par rapport à `meilleure-ia-pour-coder` : dans Antigravity, Pro inclut Gemini 4 Carbon (et Claude Opus/Sonnet 5.5) ; Carbon n'est réservé à Ultra que dans l'app Gemini et AI Studio. À corriger dans la mise à jour L.
+- Hors article : la remarque de Nicolas sur un « scandale » de sabotage de projets ML par Claude (contesté, démenti par Anthropic, non vérifiable proprement) ; le vocabulaire « autisme » reformulé en « va plus loin, avec moins de garde-fous ».
+- Preuve : dépôt privé `npremz/LomaGoogle` (commit du 05/12), brief Loma + photos dans Antigravity. Verdict de Nicolas : même critique que Claude, bugs mobile, DA générique, « ok pour une solution lowcost ». Mesures : 4 pages, 923 mots sur l'accueil (vs 312), ≈580 Ko, 26 éléments en erreur axe (vs 4 pour Claude Code), ni JSON-LD ni og ; Cormorant ; même photo de hero que la version Horde ; adresse inventée « Rue du Bailli 42 » (même rue que Lovable) signalée « indicatifs, à confirmer » à l'écran ; bug mobile mesuré : photo des fiches à 351 px sur 390.
+- Citation signée reconstruite à partir de ses phrases (regard neuf, high, 1 h–1 h 30) : à valider.

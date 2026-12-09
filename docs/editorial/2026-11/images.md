@@ -84,3 +84,9 @@ Planche (capture, pas d'image générée) : premier écran du site Loma livré p
 - Couverture : composition SVG (docs/editorial/2026-12/claude-code-review-cover.svg), fenêtre de terminal « > claude », tuile ivoire avec le logo Claude (simple-icons 16.38, `siClaude`, marque d'Anthropic, usage éditorial), trait cobalt vers une coche sur disque lime. Recadrage carré vérifié.
 - premiers-ecrans-{fr,en}.png : premier écran de loma.hordeagence.com (en ligne) à côté de la génération Claude Code du brief Loma (dépôt privé LomaClaude servi en local), 1440 px, 7/12/2026, pastilles 1-3. Scripts docs/editorial/2026-12/scripts/d1loma.cjs et d1fig.cjs (non-GET bloqués).
 - infos-{fr,en}.png : liste des soirées et pied de page de la version Claude Code (en-tête fixe masqué pour la capture).
+
+## gemini-for-coding (D2, décembre 2026)
+
+- Couverture : composition SVG (docs/editorial/2026-12/gemini-for-coding-cover.svg), fenêtre de terminal « > agy », tuile ivoire avec le logo Gemini (simple-icons 16.38, `siGooglegemini`, marque de Google, usage éditorial), trait cobalt vers un cadenas sur disque lime (abonnement enfermé dans les outils Google). Recadrage carré vérifié.
+- premiers-ecrans-{fr,en}.png : loma.hordeagence.com (en ligne) à côté de la génération Antigravity du brief Loma (dépôt privé LomaGoogle servi en local), 1440 px, 9/12/2026, pastilles 1-3.
+- infos-{fr,en}.png : pied de page de la version Antigravity (en-tête fixe masqué) et fiche cocktail sur mobile (390 px). Scripts docs/editorial/2026-12/scripts/d2loma.cjs, d2fig.cjs, d2int.cjs, mobsheet.cjs (non-GET bloqués).

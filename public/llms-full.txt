@@ -448,6 +448,12 @@ Projet d'application web en cours de realisation. Le projet est liste dans le po
 - Publication: 2026-12-07 | Categorie: strategie | 9 min
 - Resume: prix de Claude Code verifies en Belgique (Pro, Max, Ultra, Team, TVAC et HTVA), usage reel chez Horde (implementation front depuis une maquette, relecture des PR, tests sur appareils, reglages Opus et effort), defauts de design, et le brief Loma confie a Claude Code.
 
+### En 2027, Gemini est un excellent modele. L'offre autour l'est moins.
+
+- URL: https://hordeagence.com/fr/blog/gemini-pour-coder/
+- Publication: 2026-12-09 | Categorie: strategie | 10 min
+- Resume: prix Google AI verifies en Belgique (Plus, Pro, Ultra 5x et 20x, TVAC et HTVA, credits API), modeles par formule selon l'outil (Carbon inclus dans Pro dans Antigravity), abonnement limite aux outils Google (fin de Gemini CLI pour Pro/Ultra, conditions Antigravity, pilote Ultra), usage reel chez Horde (agy, Neon en high, limites de Pro) et brief Loma confie a Antigravity.
+
 ## Ressources techniques exposees
 
 - Sitemap XML: https://hordeagence.com/sitemap-index.xml
