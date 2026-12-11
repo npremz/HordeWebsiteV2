@@ -22,6 +22,7 @@ featuredImage: /src/assets/images/blog/design-and-web-development-together/featu
 author: nicolas-premont
 category: performance-web
 publishedDate: 2026-09-18
+modifiedDate: 2026-12-11
 readingTime: 7
 keyTakeaways_fr:
   - Une maquette décrit un état ; une interface doit aussi répondre aux variations de contenu, de largeur et de saisie.

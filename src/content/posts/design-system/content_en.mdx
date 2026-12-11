@@ -1,0 +1,119 @@
+A design system is not there to make things look nice. It is there so nobody has to decide again, on every screen, the size of a button, the colour of an error or where an action goes. Now that AI writes much of the code, it has a second job: giving the agent a frame precise enough to produce consistent screens without reinventing everything. Here is what a design system is for, how it is built, and a real example: the design system we built for the 42 Belgium Hub.
+
+## The short answer
+
+* **A design system** is a set of shared rules, values and components, with documentation that says when to use what. It is not a mock-up, nor a library of nice-looking buttons.
+* **It is built in layers:** foundations (the principles), tokens (the values), components (the reusable pieces) and rules (how to put them together).
+* **With AI, it becomes a productivity tool.** On the 42 Belgium Hub, moving a whole application onto the design system uses less than half of a 5-hour Claude Pro window. According to the team, the cost of building a front end has been divided by four.
+* **It pays off** as soon as several screens, several applications or several people (or agents) work on the same interface. For a five-page brochure site, a brand guide and a few components are enough.
+
+## Design system, UI kit, brand guidelines: what is the difference?
+
+The three terms are often mixed up. They do not answer the same question.
+
+| Term | What it is | The question it answers |
+| --- | --- | --- |
+| Brand guidelines | Logo, colours, typefaces, tone | How do people recognise the brand? |
+| UI kit | A library of visual components, often in Figma | What does a button, a field, a card look like? |
+| Design system | Foundations, tokens, coded components, usage rules and documentation | Which component goes here, why, and how do I put it together? |
+
+The difference is in the last column. A UI kit shows pieces. A design system also says when not to use them and what to use instead. That part, the one most often left out, is what makes a system useful to a team, and now to an AI.
+
+## A real example: the 42 Belgium Hub
+
+42 Belgium is a coding school in Brussels and Antwerp ([42 Belgium website](https://42belgium.be/)). Its Hub brings together the school’s internal platforms: tools for students and staff, such as evaluations, requests and statistics. Each application had its own front end, with its own buttons, its own lists and its own way of showing an error.
+
+Nicolas built the design system that brings them together. The first commit dates from late September 2026. Two and a half months later, the system is at version 0.59, and six Hub applications already run on it.
+
+The stack is deliberately plain: a Django package, installed in the Hub as a dependency. Screens are Django templates, components are template tags (`{% ds_button %}`, `{% ds_table %}`…), and interactions go through [htmx](https://htmx.org/) and a little JavaScript. No React, no Tailwind: the system fits the platform that exists, not the other way round.
+
+![The four layers of the 42 Belgium Hub design system: foundations, tokens, components, rules for the agent.](/src/assets/images/blog/design-system/structure-en.png "The four layers of the 42 Belgium design system, version 0.59.1, December 2026. Each layer builds on the previous one. Click to enlarge.")
+
+### Foundations: a few non-negotiable principles
+
+The foundations fit in one file, `FOUNDATIONS.md`. They are decisions made once and for all:
+
+* **A single type family**, Roboto Flex, in three weights. A monospaced face, IBM Plex Mono, is kept for identifiers and technical data.
+* **Every size in `rem`**, so that browser zoom and the user’s chosen text size are respected.
+* **A light theme and a dark theme**, with at least 4.5:1 contrast for every text colour, the minimum set by accessibility guidelines ([WCAG, contrast minimum](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)).
+* **Colour never speaks alone.** A red state always comes with a word (“Refused”) or a label ([WCAG, use of colour](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)).
+
+### Tokens: the values, in one place
+
+Tokens are the system’s named values: colours, spacing, radii, text sizes, control heights, modal widths. The Hub has 105 of them in its foundation file, all prefixed `--ds42-`, as CSS variables. A standard format is being worked on ([Design Tokens Community Group](https://www.designtokens.org/)), but a well-named CSS variable is enough for most projects.
+
+The rule that matters: no component writes a hard-coded value. A button does not say “36 pixels high and dark grey”. It says “control height and ink colour”. The dark theme redefines the same tokens, and every component follows without knowing which theme is on.
+
+### Components, and when to use them
+
+The Hub has 38 component tags: buttons, fields, filterable lists, tables, modals, alerts, empty states, steps, statistics… Plus 45 icons drawn on a 12 × 12 pixel grid. A catalogue shows them all, with made-up data.
+
+But the most useful part is not the component itself. It is the guidance that comes with it. For each component and each variant, a file says what it is for, when to use it, when not to, and what to use instead.
+
+![Catalogue page for the button component: when to use it, when not, what to use instead, then the same guidance for each variant.](/src/assets/images/blog/design-system/guide-en.png "42 Belgium design system catalogue (in French), “Button” page, December 2026. 1. When to use it, when not, and what to use instead; 2. the same guidance for every variant. Click to enlarge.")
+
+An example: a button triggers an action; it does not take you to another page (that is a link’s job). The primary variant appears once per view. The “danger” variant is always followed by a confirmation. These are design decisions. Once written down, they stop being preferences that everyone reinterprets.
+
+The code itself keeps this guidance up to date: a test fails if a new tag or variant arrives without its guidance.
+
+### Rules written for the agent
+
+This is the newest layer, and the one that changes everything when AI writes the code. The repository has an `AGENTS.md` file, the convention most coding agents read ([agents.md](https://agents.md/)), and a dedicated skill for building Hub screens. They set an order of priority:
+
+1. use an existing component;
+2. otherwise, extend an existing variant;
+3. otherwise, compose existing components;
+4. as a last resort, create a new component, after explaining why.
+
+The agent then follows four steps: understand what the screen is for and who uses it, decide which action lives on which page, build the screen on one of three validated page patterns, then check that nothing was duplicated. Nineteen rules frame the whole, sixteen of them mandatory: one page per object, identifiers in a monospaced face, three screen sizes to check (the school’s large screens, a laptop and a phone).
+
+One sentence in `AGENTS.md` sums up the spirit: do not optimise for the shortest local implementation, optimise for consistency with the repository.
+
+## What changes when AI writes the code
+
+An agent like [Claude Code](/en/blog/claude-code-review/) writes fast. Without a frame, it also writes a lot: it rebuilds a button, a list or a modal on every screen, with slightly different values each time. You can see the result (an interface that drifts) and you pay for it (tokens spent rewriting what already exists).
+
+With the design system, the agent assembles instead of writing. The components exist, the guidance tells it which one to use, and the rules stop it from improvising.
+
+> Front ends are expensive: good UX takes a lot of code. Before, the team blew through its quotas whenever we built a front end. Now, migrating an application doesn’t even take half of a 5-hour Claude Pro quota, because the components already exist. The cost of a front end has been divided by four, and the design stays rigid where it has to.
+> — Nicolas Prémont, developer at Horde
+
+![Filterable list from the catalogue: filters with their counts, states in words and colour, aligned actions.](/src/assets/images/blog/design-system/liste-en.png "42 Belgium design system catalogue (in French), “Lists” page, made-up data, December 2026. 1. Filters with their counts, no reload; 2. states in words and colour, never colour alone; 3. aligned actions, the risky one flagged. Click to enlarge.")
+
+A list like this one, with its filters, counters, states and a confirmation before refusing, stands for hundreds of lines of code and many UX decisions. Without a design system, an agent rewrites it for every application. With one, it calls it in a few lines, and it behaves the same way everywhere.
+
+The rigidity is intended. A design system does not hold quality back. It prevents drift, the kind that means that after six applications, nothing looks alike any more.
+
+## Do you need a design system in Figma?
+
+Not necessarily. On the Hub, the code is the only source: no Figma file to keep in sync, no double maintenance. The catalogue, generated from the real components, plays the part of the library you would browse in Figma, and it can never lag behind the code.
+
+That choice works because the same person designs and builds. In a team where a designer works in Figma, a Figma library is still useful for exploring. You then have to decide which of the two is the reference, and it is almost always the code that wins in the end, since that is what users see. We cover that collaboration in our article on [design and web development working together](/en/blog/design-and-web-development-together/).
+
+## When is a design system worth it?
+
+* **Yes:** several applications or products that must look alike, a front-end team of more than two people, or a product largely built by AI.
+* **Yes, in a light version:** a single application that is meant to grow, such as an [MVP](/en/services/mvp-development-brussels/). A few tokens and a dozen documented components avoid debt from day one.
+* **No:** a brochure site of a few pages. A [clear art direction](/en/blog/art-direction-for-web-interfaces/) and a few components are enough. A full design system would cost more than it returns.
+
+## Where to start
+
+1. **List what repeats** in your interface: buttons, fields, lists, error messages. Those are your first components.
+2. **Fix the values** in tokens: colours, spacing, text sizes. Remove hard-coded values as you go.
+3. **Write the guidance**: for each component, when to use it, when not, and what to use instead. One sentence per rule is enough.
+4. **Give it to the agent** in an `AGENTS.md`, with the order of priority: existing, variant, composition, new.
+5. **Let the code enforce the rules**: a failing test is worth more than a rule everyone forgets.
+
+The qualities of a good interface, which a design system should serve, are in our article [what makes a good web interface](/en/blog/what-makes-a-good-web-interface/).
+
+If your product was launched with AI or through [vibe coding](/en/blog/vibe-coding-explained/) and every screen has ended up with its own logic, that is exactly what we put back in order: we finish what AI started, through our [MVP development](/en/services/mvp-development-brussels/). You can also start with our [free audit](/en/services/ux-ui-audit-brussels/).
+
+## Sources
+
+* 42 Belgium Hub design system, version 0.59.1 (December 2026): `FOUNDATIONS.md`, `AGENTS.md`, component guidance and catalogue, read in the project repository. Catalogue captures taken locally with its made-up data.
+* [42 Belgium](https://42belgium.be/)
+* [W3C, WCAG 2.2, contrast minimum](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+* [W3C, WCAG 2.2, use of colour](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)
+* [Design Tokens Community Group](https://www.designtokens.org/)
+* [AGENTS.md, an open format of instructions for coding agents](https://agents.md/)
+* [htmx](https://htmx.org/)

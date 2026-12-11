@@ -1,0 +1,43 @@
+slug: design-system
+slug_fr: design-system
+title_fr: 'Un design system ne sert pas à faire joli. Il évite de tout redécider à chaque écran.'
+title_en: 'A design system is not there to look nice. It stops you deciding everything again on every screen.'
+seoTitle_fr: 'Design system : à quoi ça sert, avec un exemple réel'
+seoTitle_en: 'Design system: what it is for, with a real example'
+excerpt_fr: >-
+  Design system, UI kit ou charte : à quoi sert un design system, comment il se
+  construit (fondations, tokens, composants, règles) et ce qu’il change quand
+  l’IA code, avec l’exemple du Hub de 42 Belgium.
+excerpt_en: >-
+  Design system, UI kit or brand guidelines: what a design system is for, how it
+  is built (foundations, tokens, components, rules) and what it changes when AI
+  writes the code, with the 42 Belgium Hub as an example.
+seoDescription_fr: >-
+  À quoi sert un design system : fondations, tokens, composants et règles, et
+  pourquoi il divise le coût d’un front codé par l’IA. Exemple réel, 42 Belgium.
+seoDescription_en: >-
+  What a design system is for: foundations, tokens, components and rules, and
+  why it cuts the cost of AI-built front ends. A real example from 42 Belgium.
+featuredImageAlt_fr: >-
+  Quatre plaques ivoire empilées ; sur celle du dessus, des pastilles de couleur,
+  deux boutons et une ligne de liste ; une étiquette noire « > claude » y est
+  reliée par un trait cobalt.
+featuredImageAlt_en: >-
+  Four stacked ivory plates; the top one holds colour swatches, two buttons and
+  a list row; a black “> claude” label is linked to it by a cobalt line.
+featuredImage: /src/assets/images/blog/design-system/featuredImage.png
+author: nicolas-premont
+category: ux-design
+publishedDate: 2026-12-11
+readingTime: 9
+keyTakeaways_fr:
+  - Un design system empile des fondations, des tokens, des composants et des règles d’usage ; c’est la consigne « quand, quand pas, quoi à la place » qui le distingue d’un UI kit.
+  - Sur le Hub de 42 Belgium, migrer une application vers le design system prend moins de la moitié d’une fenêtre de 5 heures de Claude Pro ; le coût d’un front a été divisé par quatre.
+  - Il vaut le coup dès que plusieurs écrans, applications ou agents touchent la même interface ; pour un site vitrine, une charte et quelques composants suffisent.
+keyTakeaways_en:
+  - A design system stacks foundations, tokens, components and usage rules; the “when, when not, what instead” guidance is what sets it apart from a UI kit.
+  - On the 42 Belgium Hub, moving an application onto the design system takes less than half of a 5-hour Claude Pro window; the cost of a front end has been divided by four.
+  - It pays off once several screens, applications or agents work on the same interface; for a brochure site, brand guidelines and a few components are enough.
+featured: false
+draft: false
+seoRobots: index, follow

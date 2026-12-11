@@ -172,6 +172,7 @@ Les equivalents anglais sont accessibles sous `/en/...`.
 - En 2027, le bon generateur d'app depend de ce que vous devrez garder. (2026-11-30, strategie): https://hordeagence.com/fr/blog/outils-ia-prototyper-application/
 - En 2027, Claude Code accelere le travail. Il ne remplace pas la competence. (2026-12-07, strategie): https://hordeagence.com/fr/blog/claude-code-avis/
 - En 2027, Gemini est un excellent modele. L'offre autour l'est moins. (2026-12-09, strategie): https://hordeagence.com/fr/blog/gemini-pour-coder/
+- Un design system ne sert pas a faire joli. Il evite de tout redecider a chaque ecran. (2026-12-11, ux-design): https://hordeagence.com/fr/blog/design-system/
 
 ## Stack technique du site
 

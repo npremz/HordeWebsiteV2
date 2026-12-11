@@ -150,3 +150,12 @@ Journal des retours de Nicolas sur les propositions et les articles. À relire a
 - Validé le 9 décembre 2026 (« tu peux push »), citation reconstruite acceptée. Poussé directement sur master avec deux corrections demandées :
   - `meilleure-ia-pour-coder` (FR/EN, modifiedDate 09/12) : Carbon compris dans Pro dans Antigravity, réservé à Ultra seulement dans l'app Gemini et AI Studio (« tout de suite »).
   - `claude-code-avis` (modifiedDate 09/12) : prompt exact de LomaClaude/LomaGoogle indisponible (« je l'ai pas sous la main »), donc les comparaisons au brief (« absent du brief », « aucun arrondi », « typographie demandée », « page unique demandée ») sont retirées du texte et de la figure, remplacées par des constats ; sources D1/D2 : « dans la version utilisée par Nicolas ».
+
+## 2026-12-11 — D3 Design system (`design-system`)
+
+- Proposition du vendredi acceptée implicitement : Nicolas a donné le dépôt `npremz/42DS` puis répondu aux questions.
+- Client nommable (« c'est que du front, je contrôlerai avant de publier ») : 42 Belgium, Hub. Projet de Nicolas (pas d'Alexandre) : il signe. Pas de Figma, le code est la seule source.
+- Stack réelle : package Django (balises de gabarit, htmx), ni React ni shadcn ni Tailwind ; l'angle shadcn du plan est abandonné.
+- Chiffres du dépôt (v0.59.1, 79 commits depuis le 28/09) : 105 tokens de fondation, 38 balises, 45 icônes, 19 règles (16 must) dans le skill hub-front, guidance.py imposé par un test E2E.
+- Gain dicté par Nicolas : 6 apps migrées ; « avant, la team explosait les quotas » ; migrer une app < moitié d'un quota 5 h Claude Pro ; coût d'un front divisé par 4 ; « tout en permettant la rigidité du design ». Citation signée reconstruite : à valider.
+- Preuve : catalogue servi en local (Django runserver, tests.settings), captures avec ses données fictives (Camille Martin, logins génériques), schéma des quatre couches.

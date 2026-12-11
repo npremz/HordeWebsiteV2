@@ -379,7 +379,7 @@ Projet d'application web en cours de realisation. Le projet est liste dans le po
 ### Une bonne interface ne devrait pas se degrader entre Figma et le navigateur.
 
 - URL: https://hordeagence.com/fr/blog/design-developpement-web-ensemble/
-- Publication: 2026-09-18 | Categorie: performance-web | 7 min
+- Publication: 2026-09-18 | Modification: 2026-12-11 | Categorie: performance-web | 7 min
 - Resume: faire travailler design et developpement autour de comportements verifiables : responsive, clavier, contenu long et etats d'erreur.
 
 ### Comment s'inspirer d'un site web sans le copier
@@ -453,6 +453,12 @@ Projet d'application web en cours de realisation. Le projet est liste dans le po
 - URL: https://hordeagence.com/fr/blog/gemini-pour-coder/
 - Publication: 2026-12-09 | Categorie: strategie | 10 min
 - Resume: prix Google AI verifies en Belgique (Plus, Pro, Ultra 5x et 20x, TVAC et HTVA, credits API), modeles par formule selon l'outil (Carbon inclus dans Pro dans Antigravity), abonnement limite aux outils Google (fin de Gemini CLI pour Pro/Ultra, conditions Antigravity, pilote Ultra), usage reel chez Horde (agy, Neon en high, limites de Pro) et brief Loma confie a Antigravity.
+
+### Un design system ne sert pas a faire joli. Il evite de tout redecider a chaque ecran.
+
+- URL: https://hordeagence.com/fr/blog/design-system/
+- Publication: 2026-12-11 | Categorie: ux-design | 9 min
+- Resume: difference design system / UI kit / charte, structure en quatre couches (fondations, tokens, composants avec consignes quand / quand pas / a la place, regles pour l'agent dans AGENTS.md), exemple reel du design system du Hub de 42 Belgium (package Django, 105 tokens, 38 composants, 6 applications migrees), gain avec Claude Code (migration d'une app en moins d'une demi-fenetre de 5 h de Claude Pro, cout d'un front divise par quatre), Figma ou code comme source, quand un design system vaut le coup.
 
 ## Ressources techniques exposees
 

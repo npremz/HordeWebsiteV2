@@ -90,3 +90,9 @@ Planche (capture, pas d'image générée) : premier écran du site Loma livré p
 - Couverture : composition SVG (docs/editorial/2026-12/gemini-for-coding-cover.svg), fenêtre de terminal « > agy », tuile ivoire avec le logo Gemini (simple-icons 16.38, `siGooglegemini`, marque de Google, usage éditorial), trait cobalt vers un cadenas sur disque lime (abonnement enfermé dans les outils Google). Recadrage carré vérifié.
 - premiers-ecrans-{fr,en}.png : loma.hordeagence.com (en ligne) à côté de la génération Antigravity du brief Loma (dépôt privé LomaGoogle servi en local), 1440 px, 9/12/2026, pastilles 1-3.
 - infos-{fr,en}.png : pied de page de la version Antigravity (en-tête fixe masqué) et fiche cocktail sur mobile (390 px). Scripts docs/editorial/2026-12/scripts/d2loma.cjs, d2fig.cjs, d2int.cjs, mobsheet.cjs (non-GET bloqués).
+
+## design-system (D3, décembre 2026)
+
+- Couverture : composition SVG (docs/editorial/2026-12/design-system-cover.svg), quatre plaques empilées (fondations, tokens, composants, règles), la plaque du dessus porte pastilles de couleur, boutons et ligne de liste ; étiquette « > claude » reliée par un trait cobalt. Recadrage carré vérifié.
+- structure-{fr,en}.png : schéma des quatre couches (chiffres du dépôt 42DS v0.59.1).
+- guide-{fr,en}.png, liste-{fr,en}.png : catalogue du design system 42 Belgium servi en local (`DJANGO_SETTINGS_MODULE=tests.settings python -m django runserver`), données fictives, 1440 px, pastilles. Scripts docs/editorial/2026-12/scripts/d3shots.cjs, d3fig.cjs (non-GET bloqués).
