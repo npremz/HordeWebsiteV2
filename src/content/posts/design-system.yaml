@@ -29,13 +29,15 @@ featuredImage: /src/assets/images/blog/design-system/featuredImage.png
 author: nicolas-premont
 category: ux-design
 publishedDate: 2026-12-11
-readingTime: 9
+readingTime: 12
 keyTakeaways_fr:
   - Un design system empile des fondations, des tokens, des composants et des règles d’usage ; c’est la consigne « quand, quand pas, quoi à la place » qui le distingue d’un UI kit.
+  - Un skill guide l’agent en quatre étapes (intention, parcours, écrans, vérifications) et encadre chaque migration avec l’inventaire des anciennes actions.
   - Sur le Hub de 42 Belgium, migrer une application vers le design system prend moins de la moitié d’une fenêtre de 5 heures de Claude Pro ; le coût d’un front a été divisé par quatre.
   - Il vaut le coup dès que plusieurs écrans, applications ou agents touchent la même interface ; pour un site vitrine, une charte et quelques composants suffisent.
 keyTakeaways_en:
   - A design system stacks foundations, tokens, components and usage rules; the “when, when not, what instead” guidance is what sets it apart from a UI kit.
+  - A skill guides the agent through four steps (intent, flows, screens, checks) and frames each migration with an inventory of the old actions.
   - On the 42 Belgium Hub, moving an application onto the design system takes less than half of a 5-hour Claude Pro window; the cost of a front end has been divided by four.
   - It pays off once several screens, applications or agents work on the same interface; for a brochure site, brand guidelines and a few components are enough.
 featured: false

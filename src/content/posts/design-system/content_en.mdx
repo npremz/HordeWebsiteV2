@@ -4,6 +4,7 @@ A design system is not there to make things look nice. It is there so nobody has
 
 * **A design system** is a set of shared rules, values and components, with documentation that says when to use what. It is not a mock-up, nor a library of nice-looking buttons.
 * **It is built in layers:** foundations (the principles), tokens (the values), components (the reusable pieces) and rules (how to put them together).
+* **For AI, it also needs a written method:** on the Hub, a skill takes Claude Code from the screen’s intent through to the checks, and frames the migration of old applications.
 * **With AI, it becomes a productivity tool.** On the 42 Belgium Hub, moving a whole application onto the design system uses less than half of a 5-hour Claude Pro window. According to the team, the cost of building a front end has been divided by four.
 * **It pays off** as soon as several screens, several applications or several people (or agents) work on the same interface. For a five-page brochure site, a brand guide and a few components are enough.
 
@@ -58,16 +59,48 @@ The code itself keeps this guidance up to date: a test fails if a new tag or var
 
 ### Rules written for the agent
 
-This is the newest layer, and the one that changes everything when AI writes the code. The repository has an `AGENTS.md` file, the convention most coding agents read ([agents.md](https://agents.md/)), and a dedicated skill for building Hub screens. They set an order of priority:
+This is the newest layer, and the one that changes everything when AI writes the code. The repository has an `AGENTS.md` file, the convention most coding agents read ([agents.md](https://agents.md/)). It sets an order of priority:
 
 1. use an existing component;
 2. otherwise, extend an existing variant;
 3. otherwise, compose existing components;
 4. as a last resort, create a new component, after explaining why.
 
-The agent then follows four steps: understand what the screen is for and who uses it, decide which action lives on which page, build the screen on one of three validated page patterns, then check that nothing was duplicated. Nineteen rules frame the whole, sixteen of them mandatory: one page per object, identifiers in a monospaced face, three screen sizes to check (the school’s large screens, a laptop and a phone).
+One sentence in the file sums up the spirit: do not optimise for the shortest local implementation, optimise for consistency with the repository.
 
-One sentence in `AGENTS.md` sums up the spirit: do not optimise for the shortest local implementation, optimise for consistency with the repository.
+## The skill that builds a screen or migrates an application
+
+An order of priority is not enough to build a whole screen. For that, the repository ships a skill, a set of instructions Claude Code loads as soon as a task touches the Hub’s interface: a new screen, a form, an admin page, or moving an old application onto the design system. It kicks in even when the request only mentions the back end (“I added this model, build the front”).
+
+Its starting point: the person asking is often a back-end developer. They know the feature, the data and the users, not interface design. So the skill forbids the agent from asking them visual questions (layout, colours, “which version do you prefer?”). It asks what they know, and makes the visual decisions itself, from the rules.
+
+It works in four steps. Each one produces a deliverable, and the next step does not start without it.
+
+### 1. Intent: what the screen is for, and for whom
+
+The agent first reads the feature’s code: models, views, access rights, irreversible actions (an email sent, an account closed). It then asks only what the code cannot tell, as concrete situations: who comes to this screen, to do what, how often, on which screen, and what a mistake costs.
+
+The result is a brief of a few lines, written into the application’s repository and confirmed by the developer, with their name and the date. No confirmation, no step 2.
+
+### 2. Flows: which action lives on which page
+
+The agent lists objects and actions from the code, then fills in a table: object, action, who, how often, which page, and why. Design decisions already made settle the usual cases: one page per object rather than a “View” menu next to an “Add” menu, a single filterable list per set of objects, a single file per person. A rare, intense task, such as a day when a hundred students come through one after the other, leaves the daily screen and gets a screen of its own.
+
+### 3. Screens: a validated pattern, then the components
+
+Every page starts from one of three validated patterns: the desk (a list with the selected file beside it), the person page, or statistics. Each pattern comes with a skeleton ready to copy and a list of what must stay. The agent then picks each component by querying the guidance (“when, when not, what instead”), not by taking whichever looks closest. Not using an existing component must be a choice justified in its report.
+
+### 4. Checks: scripts first, then a human look
+
+Two scripts review the work. The first reads the code: a token that does not exist, a hard-coded colour, a hand-made control. The second logs into the development Hub and opens each page on a large screen, on a laptop in light and dark themes, and on a phone. It flags JavaScript errors, pages wider than the screen, motion on load and contrast that is too low. The agent fixes every error, looks at the screenshots itself (the scripts do not judge hierarchy or wording), then writes a plain-language report: what it built, which rules it did not apply and why, and what it could not check.
+
+### Migrating an existing application
+
+Migration is the riskiest case, and the skill handles it separately. Before touching anything, the agent takes stock of the old screens: the menu, the pages reachable only by URL, every button and every form. Each old action must find a place in the new table, or appear on a list of dropped actions confirmed by the developer. The rule comes from an incident: during one migration, an application’s only “Validate” and “Invalidate” buttons had disappeared along with the old templates.
+
+Two more rules frame the transition. Old and new never mix: a migrated page no longer loads the old CSS, and a menu entry whose screen is not migrated yet points to the old screen. Finally, each migration proposes the application’s widgets for the Hub’s home page, one per major feature, which the owner picks before a line is written.
+
+This skill is what explains the gain. The agent does not guess: it follows a written method, and it assembles pieces that already exist.
 
 ## What changes when AI writes the code
 
@@ -101,7 +134,7 @@ That choice works because the same person designs and builds. In a team where a 
 1. **List what repeats** in your interface: buttons, fields, lists, error messages. Those are your first components.
 2. **Fix the values** in tokens: colours, spacing, text sizes. Remove hard-coded values as you go.
 3. **Write the guidance**: for each component, when to use it, when not, and what to use instead. One sentence per rule is enough.
-4. **Give it to the agent** in an `AGENTS.md`, with the order of priority: existing, variant, composition, new.
+4. **Give it to the agent** in an `AGENTS.md`, with the order of priority: existing, variant, composition, new. Then write the method down: a skill that starts from the screen’s intent and ends with checks.
 5. **Let the code enforce the rules**: a failing test is worth more than a rule everyone forgets.
 
 The qualities of a good interface, which a design system should serve, are in our article [what makes a good web interface](/en/blog/what-makes-a-good-web-interface/).
@@ -110,7 +143,7 @@ If your product was launched with AI or through [vibe coding](/en/blog/vibe-codi
 
 ## Sources
 
-* 42 Belgium Hub design system, version 0.59.1 (December 2026): `FOUNDATIONS.md`, `AGENTS.md`, component guidance and catalogue, read in the project repository. Catalogue captures taken locally with its made-up data.
+* 42 Belgium Hub design system, version 0.59.1 (December 2026): `FOUNDATIONS.md`, `AGENTS.md`, component guidance, screen-building and migration skill, and catalogue, read in the project repository. Catalogue captures taken locally with its made-up data.
 * [42 Belgium](https://42belgium.be/)
 * [W3C, WCAG 2.2, contrast minimum](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
 * [W3C, WCAG 2.2, use of colour](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)

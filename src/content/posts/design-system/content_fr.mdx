@@ -4,6 +4,7 @@ Un design system ne sert pas à faire joli. Il sert à ne pas redécider, à cha
 
 * **Un design system**, c’est un ensemble de règles, de valeurs et de composants partagés, avec la documentation qui dit quand utiliser quoi. Ce n’est pas une maquette ni une bibliothèque de jolis boutons.
 * **Il se construit en couches :** des fondations (les principes), des tokens (les valeurs), des composants (les pièces réutilisables) et des règles (comment les assembler).
+* **Pour l’IA, il faut une méthode écrite en plus :** sur le Hub, un skill guide Claude Code de l’intention de l’écran jusqu’aux vérifications, et encadre la migration des anciennes applications.
 * **Avec l’IA, il devient un outil de productivité.** Sur le Hub de 42 Belgium, migrer une application complète vers le design system consomme moins de la moitié d’une fenêtre de 5 heures de Claude Pro. D’après l’équipe, le coût d’un front a été divisé par quatre.
 * **Il vaut le coup** dès que plusieurs écrans, plusieurs applications ou plusieurs personnes (ou agents) touchent la même interface. Pour un site vitrine de cinq pages, une charte et quelques composants suffisent.
 
@@ -58,16 +59,48 @@ Ces consignes sont tenues à jour par le code lui-même : un test échoue si une
 
 ### Les règles écrites pour l’agent
 
-C’est la couche la plus récente, et celle qui change tout quand l’IA code. Le dépôt contient un fichier `AGENTS.md`, la convention que lisent la plupart des agents de code ([agents.md](https://agents.md/)), et une compétence dédiée pour construire les écrans du Hub. Elles fixent un ordre de priorité :
+C’est la couche la plus récente, et celle qui change tout quand l’IA code. Le dépôt contient un fichier `AGENTS.md`, la convention que lisent la plupart des agents de code ([agents.md](https://agents.md/)). Il fixe un ordre de priorité :
 
 1. utiliser un composant existant ;
 2. sinon, étendre une variante existante ;
 3. sinon, composer avec les composants existants ;
 4. en dernier recours, créer un nouveau composant, après avoir expliqué pourquoi.
 
-L’agent suit ensuite quatre étapes : comprendre à quoi sert l’écran et pour qui, décider quelle action vit sur quelle page, construire l’écran sur l’un des trois modèles de page validés, puis vérifier qu’il n’a rien dupliqué. Dix-neuf règles encadrent le tout, dont seize obligatoires : une page par objet, les identifiants en police à chasse fixe, trois tailles d’écran à vérifier (les grands écrans de l’école, un portable et un téléphone).
+Une phrase du fichier résume l’esprit : ne pas chercher l’implémentation locale la plus courte, chercher la cohérence avec le dépôt.
 
-Une phrase de `AGENTS.md` résume l’esprit : ne pas chercher l’implémentation locale la plus courte, chercher la cohérence avec le dépôt.
+## Le skill qui crée un écran ou migre une application
+
+L’ordre de priorité ne suffit pas pour construire un écran entier. Pour ça, le dépôt fournit un skill, un mode d’emploi que Claude Code charge dès qu’une tâche touche l’interface du Hub : un nouvel écran, un formulaire, une page d’administration, ou la migration d’une ancienne application vers le design system. Il se déclenche même quand la demande ne parle que du back-end (« j’ai ajouté ce modèle, fais le front »).
+
+Son point de départ : la personne qui demande est souvent un développeur back-end. Elle connaît la fonctionnalité, les données et les utilisateurs, pas le design d’interface. Le skill interdit donc à l’agent de lui poser des questions visuelles (mise en page, couleurs, « quelle version préférez-vous ? »). Il lui demande ce qu’elle sait, et prend les décisions visuelles lui-même, à partir des règles.
+
+Il avance en quatre étapes. Chacune produit un livrable, et l’étape suivante ne commence pas sans lui.
+
+### 1. L’intention : à quoi sert l’écran, pour qui
+
+L’agent lit d’abord le code de la fonctionnalité : les modèles, les vues, les droits d’accès, les actions irréversibles (un e-mail envoyé, un compte fermé). Il ne pose ensuite que les questions auxquelles le code ne répond pas, sous forme de situations concrètes : qui vient sur cet écran, pour faire quoi, à quelle fréquence, sur quel écran, et ce que coûte une erreur.
+
+Le résultat est un brief de quelques lignes, écrit dans le dépôt de l’application et confirmé par le développeur, avec son nom et la date. Pas de confirmation, pas d’étape 2.
+
+### 2. Les parcours : quelle action vit sur quelle page
+
+L’agent liste les objets et les actions à partir du code, puis remplit un tableau : objet, action, qui, à quelle fréquence, sur quelle page, et pourquoi. Des décisions de design déjà prises tranchent les cas courants : une page par objet plutôt qu’un menu « Voir » à côté d’un menu « Ajouter », une seule liste filtrable par ensemble d’objets, un seul dossier par personne. Une tâche rare et intense, comme une journée où une centaine d’étudiants passent à la suite, sort de l’écran quotidien et reçoit son propre écran.
+
+### 3. Les écrans : un modèle validé, puis les composants
+
+Chaque page part d’un des trois modèles validés : le bureau (une liste et le dossier sélectionné à côté), la fiche d’une personne, ou les statistiques. Chaque modèle vient avec un squelette prêt à copier et la liste de ce qui doit rester. L’agent choisit ensuite chaque composant en interrogeant les consignes (« quand, quand pas, quoi à la place »), pas en prenant celui qui ressemble le plus. Ne pas utiliser un composant existant doit être un choix justifié dans son rapport.
+
+### 4. Les vérifications : des scripts, puis un regard
+
+Deux scripts relisent le travail. Le premier analyse le code : un token qui n’existe pas, une couleur écrite en dur, un contrôle fait à la main. Le second se connecte au Hub de développement et ouvre chaque page en grand écran, sur un portable en thème clair et sombre, et sur un téléphone. Il signale les erreurs JavaScript, les pages plus larges que l’écran, les animations au chargement et les contrastes trop faibles. L’agent corrige chaque erreur, regarde lui-même les captures (les scripts ne jugent ni la hiérarchie ni les mots), puis rend un rapport en langage clair : ce qu’il a construit, les règles qu’il n’a pas appliquées et pourquoi, ce qu’il n’a pas pu vérifier.
+
+### La migration d’une application existante
+
+Migrer, c’est le cas le plus risqué, et le skill le traite à part. Avant de toucher à quoi que ce soit, l’agent fait l’inventaire des anciens écrans : le menu, les pages accessibles seulement par une adresse, chaque bouton et chaque formulaire. Chaque ancienne action doit retrouver une place dans le nouveau tableau, ou figurer dans une liste d’actions abandonnées, confirmée par le développeur. La règle vient d’un incident : lors d’une migration, les seuls boutons « Valider » et « Invalider » d’une application avaient disparu avec les anciens gabarits.
+
+Deux autres règles encadrent la transition. L’ancien et le nouveau ne se mélangent jamais : une page migrée ne charge plus l’ancien CSS, et une entrée de menu dont l’écran n’est pas encore migré pointe vers l’ancien écran. Enfin, chaque migration propose les widgets de l’application pour la page d’accueil du Hub, un par fonctionnalité majeure, que le responsable choisit avant qu’une ligne soit écrite.
+
+C’est ce skill qui explique le gain. L’agent ne devine pas, il suit une méthode écrite, et il assemble des pièces qui existent déjà.
 
 ## Ce que ça change quand l’IA code
 
@@ -101,7 +134,7 @@ Ce choix tient parce que la même personne conçoit et développe. Dans une équ
 1. **Listez ce qui se répète** dans votre interface : boutons, champs, listes, messages d’erreur. Ce sont vos premiers composants.
 2. **Fixez les valeurs** dans des tokens : couleurs, espacements, tailles de texte. Supprimez les valeurs en dur au fur et à mesure.
 3. **Écrivez les consignes** : pour chaque composant, quand le prendre, quand pas, et quoi prendre à la place. Une phrase par règle suffit.
-4. **Donnez-les à l’agent** dans un `AGENTS.md`, avec l’ordre de priorité : existant, variante, composition, nouveau.
+4. **Donnez-les à l’agent** dans un `AGENTS.md`, avec l’ordre de priorité : existant, variante, composition, nouveau. Puis écrivez la méthode : un skill qui part de l’intention de l’écran et finit par des vérifications.
 5. **Faites respecter les règles par le code** : un test qui échoue vaut mieux qu’une règle que tout le monde oublie.
 
 Les critères d’une bonne interface, que le design system doit servir, sont dans notre article [qu’est-ce qu’une bonne interface web](/fr/blog/bonne-interface-web/).
@@ -110,7 +143,7 @@ Si votre produit a été lancé avec l’IA ou en [vibe coding](/fr/blog/vibe-co
 
 ## Sources
 
-* Design system du Hub de 42 Belgium, version 0.59.1 (décembre 2026) : `FOUNDATIONS.md`, `AGENTS.md`, consignes des composants et catalogue, consultés dans le dépôt du projet. Captures du catalogue faites en local avec ses données fictives.
+* Design system du Hub de 42 Belgium, version 0.59.1 (décembre 2026) : `FOUNDATIONS.md`, `AGENTS.md`, consignes des composants, skill de création d’écran et de migration, et catalogue, consultés dans le dépôt du projet. Captures du catalogue faites en local avec ses données fictives.
 * [42 Belgium](https://42belgium.be/)
 * [W3C, WCAG 2.2, contraste minimum](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
 * [W3C, WCAG 2.2, utilisation de la couleur](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)

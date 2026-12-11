@@ -397,7 +397,7 @@ Projet d'application web en cours de realisation. Le projet est liste dans le po
 ### Une belle interface ne devrait jamais demander un mode d'emploi
 
 - URL: https://hordeagence.com/fr/blog/bonne-interface-web/
-- Publication: 2026-11-07 | Categorie: ux-design | 9 min
+- Publication: 2026-11-07 | Categorie: ux-design | 12 min
 - Resume: six criteres observables d'une bonne interface web, de la tache principale a l'usage mobile.
 
 ### Auditer une interface, c'est regarder ce qu'elle fait faire, pas seulement ce qu'elle montre
@@ -458,7 +458,7 @@ Projet d'application web en cours de realisation. Le projet est liste dans le po
 
 - URL: https://hordeagence.com/fr/blog/design-system/
 - Publication: 2026-12-11 | Categorie: ux-design | 9 min
-- Resume: difference design system / UI kit / charte, structure en quatre couches (fondations, tokens, composants avec consignes quand / quand pas / a la place, regles pour l'agent dans AGENTS.md), exemple reel du design system du Hub de 42 Belgium (package Django, 105 tokens, 38 composants, 6 applications migrees), gain avec Claude Code (migration d'une app en moins d'une demi-fenetre de 5 h de Claude Pro, cout d'un front divise par quatre), Figma ou code comme source, quand un design system vaut le coup.
+- Resume: difference design system / UI kit / charte, structure en quatre couches (fondations, tokens, composants avec consignes quand / quand pas / a la place, regles pour l'agent dans AGENTS.md), skill de creation d'ecran et de migration (intention confirmee, tableau des parcours, trois modeles de page, scripts de verification, inventaire des anciennes actions), exemple reel du design system du Hub de 42 Belgium (package Django, 105 tokens, 38 composants, 6 applications migrees), gain avec Claude Code (migration d'une app en moins d'une demi-fenetre de 5 h de Claude Pro, cout d'un front divise par quatre), Figma ou code comme source, quand un design system vaut le coup.
 
 ## Ressources techniques exposees
 
