@@ -86,7 +86,7 @@ const MAX_SCORE = 5;
     margin-bottom: -0.36em;
     font-family: var(--font-sans);
     font-size: 31vw;
-    font-weight: 300; /* PP Neue Montreal Light */
+    font-weight: 300;
     /* Parallax : --reviews-shift (-1 → 1) posé en JS ; le titre descend pendant que la page monte,
        il défile donc plus lentement que les avis, comme un fond. `translate` se cumule avec `transform`. */
     translate: 0 calc(var(--reviews-shift, 0) * clamp(3rem, 10vw, 9rem));
@@ -162,6 +162,7 @@ const MAX_SCORE = 5;
     height: 2.25em;
     border-radius: 999px;
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: 1em;
     font-weight: 700;
     line-height: 1;
@@ -182,6 +183,7 @@ const MAX_SCORE = 5;
     top: 3.25em;
     right: 1.3em;
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: 0.8125em;
     font-weight: 700;
     line-height: 1;
@@ -198,6 +200,7 @@ const MAX_SCORE = 5;
   .home-reviews__score {
     margin-top: auto;
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: 0.8125em;
     font-weight: 700;
     line-height: 1;

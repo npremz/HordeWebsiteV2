@@ -13,8 +13,7 @@ import { getServiceSummaries } from "../lib/content/services";
 import { getHomeCopy } from "./home/copy";
 import { getPricingHref } from "./pricing/copy";
 import { BUSINESS } from "../lib/business-info";
-import HomeIcon from "./home/svg/HomeIcon.astro";
-import headerMark from "../assets/svg/header-mark.svg?raw";
+import HordeLogo from "./ui/decor/HordeLogo.astro";
 
 export type HeaderTheme = "dark" | "light";
 
@@ -64,13 +63,11 @@ const languages = [
     >
       <span class="home-header__id">
         <span class="home-header__name">{copy.brand.name}</span>
-        <span class="home-header__tagline">
-          <span class="home-header__dots" aria-hidden="true"><i></i><i></i><i></i></span>
-          {copy.brand.tagline}
-        </span>
       </span>
-      <HomeIcon name="origin" class="home-header__origin" />
-      <span class="home-header__mark" aria-hidden="true"><Fragment set:html={headerMark} /></span>
+      <span class="home-header__tagline">{copy.brand.tagline}</span>
+      <span class="home-header__mark" aria-hidden="true">
+        <HordeLogo class="home-header__logo" />
+      </span>
     </a>
 
     <nav class="home-header__nav hidden md:block" aria-label={copy.nav.menu} data-header-probe>
@@ -87,21 +84,6 @@ const languages = [
             </a>
           </li>
         ))}
-        <li class="home-header__langs">
-          {languages.map((language, index) => (
-            <>
-              {index > 0 && <span class="home-header__slash">/</span>}
-              <a
-                href={language.href}
-                hreflang={language.locale}
-                class:list={["home-header__lang", language.locale === lang && "is-active"]}
-                aria-current={language.locale === lang ? "true" : undefined}
-              >
-                {language.label}
-              </a>
-            </>
-          ))}
-        </li>
       </ul>
     </nav>
 
@@ -177,10 +159,6 @@ const languages = [
     transition: color 0.3s ease;
   }
 
-  .home-header__slash {
-    color: rgb(var(--nav-fg) / 0.3);
-  }
-
   /* Mesures de la maquette (écran 1512 px) : carte 451 × 84, bordure #686868, logo 142 × 83 collé à droite. */
   .home-header__row {
     display: flex;
@@ -222,56 +200,31 @@ const languages = [
 
   .home-header__tagline {
     display: none;
-    align-items: center;
-    gap: 0.4rem;
-    color: rgb(244 241 248 / 0.55);
+    color: rgb(244 241 248 / 0.8);
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    -webkit-text-stroke: 0.2px currentColor;
+    font-size: 0.6875rem;
     line-height: 1;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
     white-space: nowrap;
-  }
-
-  .home-header__brand :global(.home-header__origin) {
-    width: 0.8rem;
-    flex: none;
   }
 
   .home-header__mark {
     display: none;
   }
 
-  .home-header__dots {
-    display: inline-flex;
-    gap: 1px;
-  }
-
-  .home-header__dots i {
-    width: 0.6rem;
-    height: 0.6rem;
-    border: 1px solid currentColor;
-    border-radius: 999px;
-  }
-
   .home-header__list {
     display: flex;
     align-items: center;
-    gap: clamp(1rem, 1.75vw, 1.65rem);
+    gap: clamp(1rem, 2.6vw, 3.2rem);
     padding: 0.5rem 1rem 0 0;
-    font-size: clamp(0.9375rem, 1.4vw, 1.3125rem);
+    font-size: clamp(0.875rem, 1.05vw, 1.0625rem);
     line-height: 1;
   }
 
   .home-header__count {
     font-size: 0.55em;
-  }
-
-  .home-header__langs {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-    padding-left: clamp(1rem, 1.75vw, 1.65rem);
-    border-left: 1px solid rgb(var(--nav-fg) / 0.2);
   }
 
   .home-header__link {
@@ -304,16 +257,6 @@ const languages = [
   .home-header__link:hover::after {
     transform: scaleX(1);
     transform-origin: left center;
-  }
-
-  .home-header__lang {
-    color: rgb(var(--nav-fg) / 0.35);
-    transition: color 0.3s ease;
-  }
-
-  .home-header__lang.is-active,
-  .home-header__lang:hover {
-    color: rgb(var(--nav-fg));
   }
 
   .home-header__toggle {
@@ -410,54 +353,83 @@ const languages = [
     }
   }
 
-  /* Carte complète dès 1280 px : en dessous, elle ne tient pas à côté de la nav. */
+  /* Home : tant que le hero (et son grand logo) est visible, la carte est repliée ; quand elle
+     revient, elle s'agrandit de haut en bas (pas de fondu), coins arrondis conservés. */
+  @media (min-width: 1024px) {
+    .home-header__brand {
+      clip-path: inset(0 0 0 0 round 1.875rem);
+      transition: clip-path 0.6s cubic-bezier(0.77, 0, 0.18, 1);
+    }
+
+    .home-header[data-brand="hidden"] .home-header__brand {
+      pointer-events: none;
+      clip-path: inset(0 0 100% 0 round 1.875rem);
+    }
+  }
+
+  /* Carte complète dès 1280 px (maquette 1512 : 586 × 87, coins 24 px, sans bordure). */
   @media (min-width: 1280px) {
     .home-header__row {
-      padding: 2px;
+      padding: 0.5rem 1.25rem;
     }
 
     .home-header__brand {
       gap: 0;
-      width: 28.25rem;
-      height: 5.25rem;
-      padding: 0 0 0 0.875rem;
-      border-color: #686868;
-      border-radius: 10px;
+      /* + 40 px demandés sur la maquette. */
+      width: calc(clamp(30rem, 38.6vw, 36.5rem) + 2.5rem);
+      height: 5.4rem;
+      padding: 0 1.75rem 0 1.25rem;
+      border: 0;
+      /* Maquette : rayon 30 px, nom en 24 px. */
+      border-radius: 1.875rem;
     }
 
     .home-header__name {
-      font-size: 1.375rem;
+      font-size: 1.5rem;
+    }
+
+    /* Maquette : menu de 780 px de large, liens répartis sur toute la largeur ; réduit sur les
+       écrans plus étroits pour ne pas toucher la carte. */
+    .home-header__list {
+      justify-content: space-between;
+      width: min(48.75rem, 100vw - 38.6vw - 7.5rem);
+      gap: 0;
     }
 
     .home-header__tagline {
-      display: flex;
-    }
-
-    /* ⊖ centré entre l'identité et le logo, comme sur la maquette. */
-    .home-header__brand :global(.home-header__origin) {
+      display: block;
       position: absolute;
-      left: 14.6rem;
+      left: 47%;
       top: 50%;
-      transform: translate(-50%, -50%);
+      transform: translateY(-50%);
     }
 
     .home-header__mark {
-      position: absolute;
-      top: -1px;
-      right: -1px;
-      bottom: -1px;
-      display: block;
-      color: #d9d9d9;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-left: auto;
+      color: var(--color-white);
     }
 
-    .home-header__mark :global(svg) {
-      display: block;
-      width: auto;
-      height: 100%;
+    .home-header__mark :global(.home-header__logo) {
+      width: 6.75rem;
+      height: auto;
     }
 
     .home-header__list {
-      padding: 0.6rem 1.25rem 0 0;
+      padding: 0.35rem 0 0 0;
+    }
+  }
+
+  /* Échelle typographique desktop : 72 / 56 / 32 / 16 px, mono 12 px. */
+  @media (min-width: 1024px) {
+    .home-header__list {
+      font-size: var(--fs-16);
+    }
+
+    .home-header__tagline {
+      font-size: var(--fs-mono);
     }
   }
 </style>
@@ -510,6 +482,11 @@ const languages = [
       if (rect.height > 0 && rect.top <= y && rect.bottom > y) theme = el.dataset.headerTheme || theme;
     });
     if (header.dataset.theme !== theme) header.dataset.theme = theme;
+    // Carte masquée tant qu'une section `data-header-brand-hide` (hero de la home) occupe le haut.
+    const hideZone = document.querySelector<HTMLElement>("[data-header-brand-hide]");
+    const hideBrand = !!hideZone && hideZone.getBoundingClientRect().bottom > window.innerHeight * 0.45;
+    if (hideBrand) header.dataset.brand = "hidden";
+    else delete header.dataset.brand;
   };
   const scheduleHeaderTheme = () => {
     if (!themeFrame) themeFrame = requestAnimationFrame(updateHeaderTheme);

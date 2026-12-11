@@ -1,14 +1,17 @@
 ---
 /**
- * Page « Prix d'un site web » (maquette Prix) : hero clair à lignes de construction avec la
- * fourchette totale des offres cochées, bandeau défilant de la home, liste des offres sur fond
- * noir (chaque ligne se coche), puis la FAQ des pages services.
+ * Page « Prix d'un site web » (maquette Prix 2027) : titre sur fond lilas, carte noire avec le
+ * nombre d'offres cochées, le cadran et la fourchette totale ; bandeau défilant ; liste des offres
+ * sur fond noir (chaque ligne se coche) ; puis la FAQ des pages services (absente de la maquette,
+ * gardée pour le contenu et le référencement).
  */
 import type { Locale } from "../../i18n";
 import { getServiceSummaries } from "../../lib/content/services";
 import { getHomeCopy } from "../home/copy";
 import { HOME_ICONS } from "../home/svg/icons";
 import HomeMarquee from "../home/ui/HomeMarquee.astro";
+import ServiceDial from "../home/svg/ServiceDial.astro";
+import PageCrumbs from "../ui/navigation/PageCrumbs.astro";
 import ServiceFaqSection from "../services/ServiceFaqSection.astro";
 import { getPricingCopy } from "./copy";
 import { formatTotal, type TotalLabels } from "./format";
@@ -21,9 +24,11 @@ interface Props {
 const { lang } = Astro.props;
 const copy = getPricingCopy(lang);
 const rows = await getPricingRows(lang);
-// Par défaut, seule la première offre (l'audit, gratuit) est cochée.
+// Par défaut, seule l'offre gratuite (l'audit) est cochée.
 const labels: TotalLabels = copy.price;
-const initialTotal = formatTotal([rows[0].pricing], labels);
+const isDefault = (row: (typeof rows)[number]) => row.pricing.from === 0;
+const initialTotal = formatTotal(rows.filter(isDefault).map((row) => row.pricing), labels, true);
+const home = getHomeCopy(lang);
 // FAQ : `{slug|texte}` devient un lien vers la page du service (maillage interne).
 const serviceUrls = new Map((await getServiceSummaries(lang)).map((service) => [service.slug, service.url]));
 const withServiceLinks = (text: string) =>
@@ -43,54 +48,53 @@ const faq = {
 };
 ---
 
-<!-- 1. Hero -->
+<!-- 1. Hero : titre, puis carte noire (compteur, cadran, fourchette totale). -->
 <section class="pr-hero" data-header-theme="light" data-pricing data-labels={JSON.stringify(labels)}>
-  <div class="pr-figure">
-    <!-- Lignes de construction : losange et rayons, axes, carré arrondi et astérisque. -->
-    <svg class="pr-figure__lines" viewBox="0 0 608 365" fill="none" aria-hidden="true">
-      <!-- Traits fins : 1px à toutes les tailles. -->
-      <g stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke">
-        <path d="M0 182.5H608M182 0V365M426 0V365" vector-effect="non-scaling-stroke" />
-        <path d="M54 54.5 304 304.5M54 310.5 304 60.5M554 54.5 304 304.5M554 310.5 304 60.5" vector-effect="non-scaling-stroke" />
-      </g>
-      <rect x="228.25" y="106.75" width="151.5" height="151.5" rx="38.5" stroke="currentColor" stroke-width="21" transform="rotate(45 304 182.5)" />
-      <g stroke="currentColor" stroke-width="3.2">
-        <path d="M304 113V136M294 118.75 314 130.25M314 118.75 294 130.25" />
-      </g>
-    </svg>
-    <span class="pr-figure__pct pr-figure__pct--tl" aria-hidden="true">%</span>
-    <span class="pr-figure__pct pr-figure__pct--tr" aria-hidden="true">%</span>
-    <span class="pr-figure__pct pr-figure__pct--bl" aria-hidden="true">%</span>
-    <span class="pr-figure__pct pr-figure__pct--br" aria-hidden="true">%</span>
-    <p class="pr-figure__vat">{copy.hero.vat}</p>
+  <PageCrumbs items={[{ label: home.nav.home, href: `/${lang}/` }, { label: home.nav.pricing }]} />
+
+  <div class="pr-hero__head">
+    <h1 class="pr-hero__title">
+      <span class="pr-hero__muted">{copy.hero.titleLines[0].split(" ")[0]}</span>{" "}
+      {copy.hero.titleLines[0].split(" ").slice(1).join(" ")}<br />
+      {copy.hero.titleLines[1]}
+    </h1>
+    <p class="pr-hero__lead">{copy.hero.lead}</p>
   </div>
 
-  <span class="pr-hero__target" aria-hidden="true"></span>
-
-  <div class="pr-hero__bottom">
-    <div class="pr-hero__intro">
-      <h1 class="pr-hero__title">
-        {copy.hero.titleLines.map((line, index) => (
-          <>{index > 0 && " "}<span class="block">{line}</span></>
-        ))}
-      </h1>
-      <p class="pr-hero__lead">{copy.hero.lead}</p>
+  <div class="pr-card" data-header-theme="dark">
+    <!-- Losange du compteur, sur ses lignes de construction. -->
+    <div class="pr-card__counter">
+      <svg class="pr-card__diamond" viewBox="0 0 120 190" fill="none" aria-hidden="true">
+        <g stroke="#3a3b3e">
+          <path d="M0 95H120M60 0V190M14 49 106 141M106 49 14 141" />
+        </g>
+        <rect x="36" y="71" width="48" height="48" rx="11" transform="rotate(45 60 95)" stroke="#5c5d61" stroke-width="2" fill="#111212" />
+        <rect x="41" y="76" width="38" height="38" rx="8" transform="rotate(45 60 95)" stroke="#3a3b3e" fill="none" />
+        <g fill="#5c5d61"><circle cx="60" cy="66" r="1.6" /><circle cx="60" cy="124" r="1.6" /><circle cx="89" cy="95" r="1.6" /></g>
+      </svg>
+      <span class="pr-card__count" data-pricing-count>(01)</span>
     </div>
 
-    <div class="pr-total">
-      <p class="pr-total__chip">
-        <span>{copy.hero.total}</span>
-        <span class="pr-total__index" data-pricing-count>(01)</span>
-        <span class="pr-total__radio" aria-hidden="true"></span>
-      </p>
-      <div class="pr-total__row">
-        <span class="pr-info">
-          <button type="button" class="pr-info__button" aria-label={copy.hero.infoLabel} aria-describedby="pr-info-text">i</button>
-          <span id="pr-info-text" class="pr-info__text" role="tooltip">{copy.hero.info}</span>
-        </span>
-        <p class="pr-total__price" aria-live="polite" data-pricing-total>{initialTotal}</p>
-      </div>
+    <p class="pr-card__label pr-card__label--count">
+      <span>{copy.hero.count[0]}</span><span>{copy.hero.count[1]}</span>
+    </p>
+    <span class="pr-card__radio" aria-hidden="true"></span>
+
+    <div class="pr-card__dial" aria-hidden="true">
+      <svg class="pr-card__rays" viewBox="0 0 520 260" fill="none">
+        <path d="M0 130H520M155 0 365 260M365 0 155 260" stroke="#2c2d30" />
+      </svg>
+      <ServiceDial class="pr-card__dial-svg" />
     </div>
+
+    <p class="pr-card__label pr-card__label--total">
+      <span>{copy.hero.totalLines[0]}</span><span>{copy.hero.totalLines[1]}</span>
+    </p>
+    <span class="pr-info">
+      <button type="button" class="pr-info__button" aria-label={copy.hero.infoLabel} aria-describedby="pr-info-text">i</button>
+      <span id="pr-info-text" class="pr-info__text" role="tooltip">{copy.hero.info}</span>
+    </span>
+    <p class="pr-card__price" aria-live="polite" data-pricing-total>{initialTotal}</p>
   </div>
 </section>
 
@@ -101,13 +105,13 @@ const faq = {
   <h2 id="pr-offers-title" class="pr-offers__title">{copy.offersTitle}</h2>
   <fieldset class="pr-offers__list">
     <legend class="sr-only">{copy.chooseLabel}</legend>
-    {rows.map((row, index) => (
+    {rows.map((row) => (
       <label class="pr-offer">
         <input
           type="checkbox"
           name="pricing-offer"
           class="pr-offer__input sr-only"
-          checked={index === 0}
+          checked={isDefault(row)}
           data-from={row.pricing.from}
           data-to={row.pricing.to}
           data-unit={row.pricing.unit}
@@ -137,130 +141,106 @@ const faq = {
 
   .pr-hero {
     position: relative;
-    padding: 3.75rem 0.625rem 1.15rem;
+    padding: 7.5rem 0.375rem 0;
     background: var(--color-bg);
     color: var(--color-black);
   }
 
-  .pr-figure {
-    position: relative;
-    width: calc(100% - 0.875rem);
-    max-width: 38rem;
-    margin-inline: auto;
-    aspect-ratio: 608 / 365;
+  .pr-hero__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0 0.4rem 1.6rem;
   }
 
-  .pr-figure__lines {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  .pr-figure__pct,
-  .pr-figure__vat {
-    position: absolute;
-    font-family: var(--font-mono);
-    font-size: 0.5625rem;
+  .pr-hero__title {
+    font-size: 1.75rem;
+    font-weight: 400;
     line-height: 1;
+    letter-spacing: -0.035em;
+  }
+
+  .pr-hero__muted {
+    color: #7d7a85;
+  }
+
+  .pr-hero__lead {
+    max-width: 11rem;
+    font-size: 0.875rem;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  /* Carte noire : arrondie en haut, posée sur le bandeau défilant. */
+  .pr-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(7.5rem, 0.8fr) minmax(0, 1.2fr);
+    grid-template-areas:
+      "count radio"
+      "dial dial"
+      "total price";
+    align-items: start;
+    gap: 0.5rem 1rem;
+    min-height: 14rem;
+    padding: 0.9rem 0.85rem 0.85rem;
+    overflow: hidden;
+    border-radius: 0.75rem 0.75rem 0 0;
+    background: var(--color-black);
+    color: var(--color-white);
+  }
+
+  /* Mobile : le losange est masqué, seul le compteur « (03) » reste, en haut au centre. */
+  .pr-card__counter {
+    position: absolute;
+    top: 0.9rem;
+    left: 52%;
+    z-index: 1;
+  }
+
+  .pr-card__diamond {
+    display: none;
+  }
+
+  .pr-card__label {
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
+    font-size: 0.6875rem;
+    line-height: 1.45;
     letter-spacing: 0.04em;
     text-transform: uppercase;
   }
 
-  /* Mobile : « % » à l'extérieur des axes verticaux ; desktop : à l'intérieur. */
-  .pr-figure__pct--tl,
-  .pr-figure__pct--bl {
-    left: 24.5%;
-  }
-
-  .pr-figure__pct--tr,
-  .pr-figure__pct--br {
-    right: 24.5%;
-  }
-
-  .pr-figure__pct--tl,
-  .pr-figure__pct--tr {
-    top: 0.2rem;
-  }
-
-  .pr-figure__pct--bl,
-  .pr-figure__pct--br,
-  .pr-figure__vat {
-    bottom: 0;
-  }
-
-  .pr-figure__vat {
-    left: 50%;
-    transform: translateX(-50%);
-    white-space: nowrap;
-  }
-
-  .pr-hero__target {
-    display: none;
-  }
-
-  .pr-hero__bottom {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    align-items: end;
-    gap: 0.75rem;
-    margin-top: 2.6rem;
-  }
-
-  .pr-hero__title {
-    font-size: 1.3125rem;
-    font-weight: 400;
-    line-height: 1.02;
-    letter-spacing: -0.03em;
-  }
-
-  .pr-hero__lead {
-    margin-top: 1rem;
-    font-size: 0.8125rem;
-    line-height: 1.12;
-  }
-
-  .pr-total {
-    --pr-price-size: 1.25rem;
-    --pr-info-size: 1.375rem;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 1rem;
-  }
-
-  .pr-total__chip {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    height: 1.875rem;
-    padding: 0 0.25rem 0 0.35rem;
-    border-radius: 4px;
-    background: var(--color-bg-light);
-    font-size: 0.75rem;
-    line-height: 1;
-  }
-
-  .pr-total__chip > span:first-child {
-    flex: 1;
-    white-space: nowrap;
-  }
-
-  .pr-total__index {
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-  }
-
-  .pr-total__radio {
+  .pr-card__label--count {
+    grid-area: count;
     position: relative;
-    width: 1.375rem;
-    height: 1.375rem;
-    flex: none;
+    z-index: 1;
+  }
+
+  /* Compteur « (03) » : à côté du libellé sur mobile, dans le losange sur desktop. */
+  .pr-card__count {
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+  }
+
+  .pr-card__radio {
+    grid-area: radio;
+    justify-self: end;
+    position: relative;
+    z-index: 1;
+    width: 1.6rem;
+    height: 1.6rem;
     border-radius: 999px;
     background: var(--color-white);
   }
 
-  .pr-total__radio::before,
-  .pr-total__radio::after {
+  .pr-card__radio::before,
+  .pr-card__radio::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -268,30 +248,55 @@ const faq = {
     border-radius: 999px;
   }
 
-  .pr-total__radio::before {
-    width: 54%;
-    height: 54%;
-    border: 1px solid #3ee06b;
+  .pr-card__radio::before {
+    width: 58%;
+    height: 58%;
+    border: 1.5px solid #3ee06b;
   }
 
-  .pr-total__radio::after {
-    width: 30%;
-    height: 30%;
+  .pr-card__radio::after {
+    width: 32%;
+    height: 32%;
     background: #3ee06b;
   }
 
-  /* ⓘ calé sur la dernière ligne du prix (un total sur deux lignes ne le remonte pas). */
-  .pr-total__row {
-    display: flex;
-    align-items: flex-end;
-    justify-content: flex-end;
-    gap: 0.6rem;
+  .pr-card__dial {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 9rem;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
   }
 
-  .pr-total__price {
-    font-size: var(--pr-price-size);
-    line-height: 1.05;
-    letter-spacing: -0.035em;
+  .pr-card__rays {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 300%;
+    height: auto;
+    transform: translate(-50%, -50%);
+  }
+
+  .pr-card__dial :global(.pr-card__dial-svg) {
+    position: relative;
+  }
+
+  .pr-card__label--total {
+    grid-area: total;
+    align-self: end;
+    position: relative;
+    z-index: 1;
+  }
+
+  .pr-card__price {
+    grid-area: price;
+    align-self: end;
+    position: relative;
+    z-index: 1;
+    font-size: 1.75rem;
+    line-height: 1;
+    letter-spacing: -0.04em;
     text-align: right;
     text-wrap: balance;
     transition:
@@ -299,28 +304,31 @@ const faq = {
       transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .pr-total__price.is-swapping {
+  .pr-card__price.is-swapping {
     opacity: 0;
     transform: translateY(0.3em);
     transition: none;
   }
 
   .pr-info {
+    grid-area: price;
+    justify-self: end;
+    align-self: start;
     position: relative;
-    flex: none;
-    /* Centré sur la hauteur d'une ligne de prix (line-height 1.05). */
-    margin-bottom: max(0px, calc((1.05 * var(--pr-price-size) - var(--pr-info-size)) / 2));
+    z-index: 2;
+    margin-top: -3.4rem;
   }
 
   .pr-info__button {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: var(--pr-info-size);
-    height: var(--pr-info-size);
+    width: 1.6rem;
+    height: 1.6rem;
     border: 1px solid currentColor;
     border-radius: 999px;
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: 0.625rem;
     line-height: 1;
     cursor: help;
@@ -328,19 +336,19 @@ const faq = {
 
   .pr-info__text {
     position: absolute;
-    right: -0.5rem;
-    bottom: calc(100% + 0.6rem);
+    right: 0;
+    top: calc(100% + 0.6rem);
     z-index: 5;
     width: min(16rem, 70vw);
     padding: 0.7rem 0.8rem;
     border-radius: 6px;
-    background: var(--color-black);
-    color: var(--color-white);
+    background: var(--color-white);
+    color: var(--color-black);
     font-size: 0.8125rem;
     line-height: 1.35;
     opacity: 0;
     visibility: hidden;
-    transform: translateY(0.25rem);
+    transform: translateY(-0.25rem);
     transition:
       opacity 0.2s ease,
       transform 0.25s ease,
@@ -408,7 +416,7 @@ const faq = {
     min-height: 2.125rem;
     padding: 0.2rem 1.15rem 0.2rem 0.75rem;
     border-radius: 0.5rem;
-    background: var(--color-bg-light);
+    background: var(--color-white);
     font-size: 1.125rem;
     line-height: 1.1;
     letter-spacing: -0.03em;
@@ -490,6 +498,7 @@ const faq = {
     height: 0.4375rem;
     border: 1px solid #9c99a1;
     border-radius: 999px;
+    background: var(--color-white);
     transition:
       background-color 0.2s ease,
       border-color 0.2s ease;
@@ -507,7 +516,7 @@ const faq = {
 
   @media (hover: hover) {
     .pr-offer:hover {
-      background: var(--color-white);
+      background: #fff;
     }
   }
 
@@ -552,51 +561,28 @@ const faq = {
 
   @media (min-width: 640px) {
     .pr-hero {
-      padding: 5rem 2rem 1.75rem;
+      padding: 9rem 0.75rem 0;
+    }
+
+    .pr-hero__head {
+      padding: 0 0.5rem 1.75rem;
     }
 
     .pr-hero__title {
-      font-size: 1.75rem;
+      font-size: 2.25rem;
     }
 
     .pr-hero__lead {
+      max-width: 17rem;
       font-size: 1rem;
     }
 
-    .pr-hero__bottom {
-      grid-template-columns: minmax(11rem, 1fr) auto;
-      margin-top: 3rem;
+    .pr-card__dial {
+      width: 11rem;
     }
 
-    .pr-total {
-      --pr-price-size: 1.75rem;
-      --pr-info-size: 1.65rem;
-      min-width: 14rem;
-    }
-
-    .pr-total__chip {
-      height: 2.5rem;
-      padding-inline: 0.75rem 0.4rem;
-      font-size: 1rem;
-    }
-
-    .pr-total__index {
-      font-size: 0.6875rem;
-    }
-
-    .pr-total__radio {
-      width: 1.65rem;
-      height: 1.65rem;
-    }
-
-    /* Une ligne pour une offre ; plusieurs offres (« … + 199 € / jour ») passent sur deux. */
-    .pr-total__price {
-      max-width: 19rem;
-    }
-
-    .pr-figure__pct,
-    .pr-figure__vat {
-      font-size: 0.6875rem;
+    .pr-card__price {
+      font-size: 2.5rem;
     }
 
     .pr-offers {
@@ -605,15 +591,15 @@ const faq = {
 
     .pr-offer {
       gap: 1rem;
-      min-height: 3.375rem;
+      min-height: 3.5rem;
       padding: 0.35rem 1.3rem 0.35rem 0.875rem;
       border-radius: 0.95rem;
-      font-size: 1.75rem;
+      font-size: 1.45rem;
     }
 
     .pr-offer__dot {
-      top: 0.75rem;
-      right: 0.875rem;
+      top: 0.55rem;
+      right: 0.55rem;
     }
 
     .pr-offer__link {
@@ -621,138 +607,122 @@ const faq = {
     }
 
     .pr-offers__list {
-      gap: 0.3rem;
+      gap: 0.2rem;
     }
   }
 
-  /* ---------- Desktop : figure au centre, titre et fourchette en bas de part et d'autre ---------- */
+  /* ---------- Desktop : carte en trois zones (compteur, cadran, fourchette) ---------- */
 
   @media (min-width: 1024px) {
-    /* Contenu du hero limité à la largeur de la maquette (1512 − 2 × 2rem) : au-delà, titre,
-       fourchette et cible restent groupés au lieu de partir vers les bords de l'écran. */
     .pr-hero {
-      --pr-inset: max(2rem, calc((100% - 90.5rem) / 2));
-      height: 36.25rem;
-      padding: 0;
+      --pr-inset: max(1.25rem, calc((100% - 92rem) / 2));
+      padding: 13rem var(--pr-inset) 0;
     }
 
-    .pr-figure {
-      position: absolute;
-      top: 10rem;
-      left: 50%;
-      width: min(38rem, 56vw);
-      transform: translateX(-50%);
+    .pr-hero__head {
+      padding: 0 0 2.2rem;
     }
 
-    .pr-figure__pct--tl,
-    .pr-figure__pct--bl {
-      left: 35.2%;
-    }
-
-    .pr-figure__pct--tr,
-    .pr-figure__pct--br {
-      right: 35.2%;
-    }
-
-    .pr-hero__target {
-      position: absolute;
-      top: calc(10rem + min(38rem, 56vw) * 365 / 608 / 2);
-      right: var(--pr-inset);
-      display: block;
-      width: 1.7rem;
-      height: 1.7rem;
-      border: 3px solid currentColor;
-      border-radius: 999px;
-      transform: translateY(-50%);
-    }
-
-    .pr-hero__target::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      width: 0.55rem;
-      height: 0.55rem;
-      margin: auto;
-      border-radius: 999px;
-      background: currentColor;
-    }
-
-    .pr-hero__bottom {
-      position: absolute;
-      right: var(--pr-inset);
-      bottom: 3.45rem;
-      left: var(--pr-inset);
-      display: flex;
-      justify-content: space-between;
-      margin: 0;
-    }
-
-    .pr-hero__intro {
-      max-width: 14rem;
+    .pr-hero__title {
+      font-size: 2.1rem;
     }
 
     .pr-hero__lead {
-      margin-top: 2rem;
+      max-width: 23.5rem;
+      margin-right: 0.25rem;
+      font-size: 1.0625rem;
     }
 
-    .pr-total {
-      width: 14rem;
-      gap: 1.35rem;
-      margin-bottom: -0.3rem;
+    .pr-card {
+      display: block;
+      height: 17.6rem;
+      padding: 0;
+      border-radius: 1.6rem 1.6rem 0 0;
     }
 
-    .pr-total__row {
-      width: max-content;
-      align-self: flex-end;
+    .pr-card__counter {
+      top: 50%;
+      left: 2.3rem;
+      width: 9.5rem;
+      transform: translateY(-50%);
     }
 
-    /* Assez étroit pour ne jamais croiser les lignes de la figure quand tout est coché. */
-    .pr-total__price {
-      max-width: 20rem;
+    .pr-card__diamond {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .pr-card__counter .pr-card__count {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #c9c6cf;
+    }
+
+    .pr-card__label--count {
+      position: absolute;
+      top: 2.1rem;
+      left: 13.9rem;
+      align-items: flex-end;
+      text-align: right;
+    }
+
+    .pr-card__radio {
+      position: absolute;
+      top: 10.3rem;
+      left: 17.5rem;
+      width: 1.45rem;
+      height: 1.45rem;
+    }
+
+    .pr-card__dial {
+      width: 10.5rem;
+    }
+
+    .pr-card__rays {
+      width: 330%;
+    }
+
+    .pr-card__label--total {
+      position: absolute;
+      top: 2.1rem;
+      left: 75.5%;
+    }
+
+    .pr-info {
+      position: absolute;
+      top: 1.9rem;
+      right: 1.9rem;
+      margin: 0;
+    }
+
+    /* Un total long (« Dès €17k + €199 / jour ») passe sur deux lignes sans sortir de la carte. */
+    .pr-card__price {
+      position: absolute;
+      left: 75.5%;
+      right: 1.5rem;
+      bottom: 2.6rem;
+      font-size: clamp(2.1rem, 3.2vw, 3.25rem);
+      text-align: left;
     }
 
     .pr-offers {
-      padding-bottom: 14.5rem;
+      padding-bottom: 9rem;
     }
 
     .pr-offers__title {
       position: absolute;
-      top: 5.25rem;
+      top: 3.5rem;
       left: 50%;
       margin: 0;
       font-size: 23.5vw;
       transform: translateX(-50%);
     }
 
-    /* Points espacés comme sur la maquette (1136px à 1512), sans s'écarter au-delà. */
     .pr-offers__dots {
-      position: absolute;
-      bottom: 3rem;
-      left: 50%;
-      width: min(75.2%, 71rem);
-      transform: translateX(-50%);
-      height: 2rem;
-      margin: 0;
-    }
-
-    .pr-offers__dots i:nth-child(1) {
-      left: 0;
-    }
-
-    .pr-offers__dots i:nth-child(3) {
-      right: 0;
-    }
-  }
-
-  @media (min-width: 1280px) {
-    .pr-total {
-      --pr-price-size: 2.4rem;
-    }
-  }
-
-  @media (min-width: 1440px) {
-    .pr-total__price {
-      max-width: 24rem;
+      display: none;
     }
   }
 
@@ -763,9 +733,41 @@ const faq = {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .pr-total__price,
+    .pr-card__price,
     .pr-info__text {
       transition: none;
+    }
+  }
+
+  /* Échelle typographique desktop : 72 / 56 / 32 / 16 px, mono 12 px. */
+  @media (min-width: 1024px) {
+    .pr-hero__title {
+      font-size: var(--fs-32);
+    }
+
+    .pr-hero__lead {
+      font-size: var(--fs-16);
+    }
+
+    .pr-card__label {
+      font-size: var(--fs-mono);
+    }
+
+    .pr-card__count {
+      font-size: var(--fs-mono);
+    }
+
+    .pr-info__text {
+      font-size: var(--fs-16);
+    }
+
+    .pr-offer {
+      font-size: var(--fs-16);
+    }
+  }
+  @media (min-width: 1280px) {
+    .pr-card__price {
+      font-size: var(--fs-56);
     }
   }
 </style>
@@ -792,7 +794,7 @@ const faq = {
         unit: input.dataset.unit === "day" ? "day" : undefined,
       }));
       count.textContent = `(${String(checked.length).padStart(2, "0")})`;
-      const text = formatTotal(items, labels);
+      const text = formatTotal(items, labels, true);
       if (text === total.textContent) return;
       total.textContent = text;
       if (!animate) return;

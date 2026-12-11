@@ -1,14 +1,5 @@
 /* Styles partagés de la nouvelle page d'accueil. */
 
-/* Graisse "Regular" de Neue Montreal, plus dense que Book pour les grands textes. */
-@font-face {
-  font-family: "PP Neue Montreal";
-  src: url("../../assets/fonts/PPNeueMontreal-Regular.woff2") format("woff2");
-  font-weight: 450;
-  font-style: normal;
-  font-display: swap;
-}
-
 .home-page {
   --home-gutter: 10px;
   background: var(--color-bg);
@@ -64,6 +55,7 @@
   left: 0;
   width: 8.5rem;
   font-family: var(--font-mono);
+  -webkit-text-stroke: 0.2px currentColor;
   font-size: 0.6875rem;
   line-height: 1.15;
   letter-spacing: 0.04em;

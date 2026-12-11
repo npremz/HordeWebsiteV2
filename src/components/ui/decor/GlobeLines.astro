@@ -1,0 +1,62 @@
+---
+/**
+ * Globe en fil de fer (refonte 2027), d'après le SVG fourni : cercles, méridiens et parallèles
+ * en currentColor (le parent choisit la teinte). Cadre 1472 × 1472 centré sur le globe (l'export
+ * faisait 1457 de large et coupait le cercle extérieur) : le grand cercle touche les deux bords.
+ * Les masques reproduisent les traits « intérieurs » de l'export ; leurs id sont uniques par
+ * instance (hero et footer sur la même page).
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const uid = `globe-${Math.random().toString(36).slice(2, 8)}`;
+const masks = [
+  {
+    id: `${uid}-a`,
+    path: "M736 989.293C338.907 989.293 17 875.797 17 735.793C17 595.789 338.907 482.293 736 482.293C1133.09 482.293 1455 595.789 1455 735.793C1455 875.797 1133.09 989.293 736 989.293Z",
+    ellipse: { cx: 736, cy: 735.793, rx: 719, ry: 253.5 },
+  },
+  {
+    id: `${uid}-b`,
+    path: "M1250 735.793C1250 1132.61 1019.87 1454.29 736 1454.29C452.126 1454.29 222 1132.61 222 735.793C222 338.976 452.126 17.293 736 17.293C1019.87 17.293 1250 338.976 1250 735.793Z",
+    ellipse: { cx: 736, cy: 735.793, rx: 514, ry: 718.5 },
+  },
+  {
+    id: `${uid}-c`,
+    path: "M1010 735.793C1010 1132.61 887.326 1454.29 736 1454.29C584.674 1454.29 462 1132.61 462 735.793C462 338.976 584.674 17.293 736 17.293C887.326 17.293 1010 338.976 1010 735.793Z",
+    ellipse: { cx: 736, cy: 735.793, rx: 274, ry: 718.5 },
+  },
+  {
+    id: `${uid}-d`,
+    path: "M736.034 1201.4C339.055 1201.4 17.2398 992.942 17.2398 735.794C17.2399 478.647 339.055 270.187 736.034 270.187C1133.01 270.187 1454.83 478.647 1454.83 735.794C1454.83 992.942 1133.01 1201.4 736.034 1201.4Z",
+    ellipse: { cx: 736.034, cy: 735.794, rx: 718.794, ry: 465.607 },
+  },
+];
+---
+
+<svg
+  class={className}
+  viewBox="0 0 1472 1472"
+  fill="none"
+  stroke="currentColor"
+  preserveAspectRatio="xMidYMid meet"
+  aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <defs>
+    {masks.map((mask) => (
+      <mask id={mask.id} fill="white">
+        <path d={mask.path} />
+      </mask>
+    ))}
+  </defs>
+  {masks.map((mask) => (
+    <ellipse {...mask.ellipse} stroke-width="2" mask={`url(#${mask.id})`} />
+  ))}
+  <circle cx="736.13" cy="735.794" r="718.294" />
+  <circle cx="736" cy="736" r="733" stroke-width="6" style="vector-effect: none" />
+  <line x1="737.5" y1="17.293" x2="737.5" y2="1454.29" />
+  <line x1="1455" y1="736.793" x2="18" y2="736.793" />
+</svg>

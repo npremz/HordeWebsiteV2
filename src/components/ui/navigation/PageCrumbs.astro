@@ -1,0 +1,97 @@
+---
+/**
+ * Fil d'Ariane de la refonte 2027 (« ACCUEIL / PRIX ») : petites capitales mono, posé juste
+ * sous la carte du header, en haut de page (il défile avec elle). La couleur suit le fond du haut
+ * de la page : `tone="light"` sur fond sombre.
+ */
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  items: Crumb[];
+  tone?: "dark" | "light";
+  label?: string;
+}
+
+const { items, tone = "dark", label = "Fil d’Ariane" } = Astro.props;
+---
+
+<nav class:list={["page-crumbs", tone === "light" && "page-crumbs--light"]} aria-label={label}>
+  <ol>
+    {items.map((item, index) => (
+      <li>
+        {index > 0 && <span class="page-crumbs__slash" aria-hidden="true">/</span>}
+        {item.href && index < items.length - 1 ? (
+          <a href={item.href}>{item.label}</a>
+        ) : (
+          <span aria-current={index === items.length - 1 ? "page" : undefined}>{item.label}</span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .page-crumbs {
+    position: absolute;
+    z-index: 5;
+    top: 3.4rem;
+    left: 0.75rem;
+    color: var(--color-black);
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
+    font-size: 0.6875rem;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .page-crumbs--light {
+    color: var(--color-white);
+  }
+
+  .page-crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .page-crumbs li {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  .page-crumbs a {
+    transition: opacity 0.2s ease;
+  }
+
+  .page-crumbs a:hover {
+    opacity: 0.55;
+  }
+
+  .page-crumbs__slash {
+    opacity: 0.8;
+  }
+
+  @media (min-width: 1024px) {
+    .page-crumbs {
+      top: 4.4rem;
+      left: 1.25rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .page-crumbs {
+      top: 7.3rem;
+    }
+  }
+
+  /* Échelle typographique desktop : 72 / 56 / 32 / 16 px, mono 12 px. */
+  @media (min-width: 1024px) {
+    .page-crumbs {
+      font-size: var(--fs-mono);
+    }
+  }
+</style>

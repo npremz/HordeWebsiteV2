@@ -1,0 +1,107 @@
+---
+/**
+ * Grand mot en filigrane derrière un bloc noir (« Nos Projets », « L'agence »…) : Neue Montreal
+ * Light, dégradé de sa couleur vers le noir du bloc, taille ajustée à toute la largeur du bloc et
+ * léger parallaxe au défilement.
+ *
+ * À poser en premier enfant d'une section `position: relative; isolation: isolate;
+ * overflow: clip` (clip et non hidden, pour ne pas en faire un conteneur de défilement).
+ */
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+---
+
+<div class="ghost-track" aria-hidden="true">
+  <p class="ghost-text" data-ghost-text>{text}</p>
+</div>
+
+<style>
+  .ghost-track {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .ghost-text {
+    position: relative;
+    top: 0.25rem;
+    width: max-content;
+    margin-inline: auto;
+    font-size: 22vw;
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    white-space: nowrap;
+    /* Dégradé vertical : sa couleur en haut, fondu dans le noir du bloc en bas. */
+    color: transparent;
+    background: linear-gradient(to bottom, rgb(244 241 248 / 0.1) 0%, var(--color-black) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    user-select: none;
+    will-change: transform;
+  }
+
+  @media (min-width: 1024px) {
+    .ghost-track {
+      padding-top: 1.25rem;
+    }
+
+    .ghost-text {
+      top: 1.25rem;
+      font-size: 17vw;
+    }
+  }
+</style>
+
+<script>
+  // Taille : le mot couvre toute la largeur du bloc, quel qu'il soit (FR/EN…).
+  function fitGhosts() {
+    document.querySelectorAll<HTMLElement>("[data-ghost-text]").forEach((ghost) => {
+      const section = ghost.parentElement?.parentElement;
+      if (!section) return;
+      ghost.style.fontSize = "";
+      const size = parseFloat(getComputedStyle(ghost).fontSize);
+      const width = ghost.getBoundingClientRect().width;
+      if (width > 0) ghost.style.fontSize = `${(size * section.clientWidth) / width}px`;
+    });
+  }
+
+  let fitFrame = 0;
+  const scheduleFit = () => {
+    cancelAnimationFrame(fitFrame);
+    fitFrame = requestAnimationFrame(fitGhosts);
+  };
+
+  // Parallaxe : il bouge dès que le bloc entre à l'écran (au repos à ce moment-là), à 20 % de la
+  // vitesse de la page ; il traîne un peu derrière le contenu sans descendre jusqu'en bas.
+  const PARALLAX = 0.2;
+  let parallaxFrame = 0;
+  function updateParallax() {
+    parallaxFrame = 0;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    document.querySelectorAll<HTMLElement>("[data-ghost-text]").forEach((ghost) => {
+      const section = ghost.parentElement?.parentElement;
+      if (!section) return;
+      const rect = section.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+      ghost.style.transform = `translate3d(0, ${(window.innerHeight - rect.top) * PARALLAX}px, 0)`;
+    });
+  }
+  const scheduleParallax = () => {
+    if (!parallaxFrame) parallaxFrame = requestAnimationFrame(updateParallax);
+  };
+
+  const refresh = () => {
+    scheduleFit();
+    scheduleParallax();
+  };
+  refresh();
+  document.fonts?.ready.then(refresh);
+  window.addEventListener("scroll", scheduleParallax, { passive: true });
+  window.addEventListener("resize", refresh);
+  document.addEventListener("astro:page-load", refresh);
+</script>

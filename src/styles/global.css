@@ -1,25 +1,29 @@
 @import "tailwindcss";
 
+/* Neue Montreal : Regular pour tout le site (elle couvre 400 à 900 pour que le navigateur ne
+   fabrique pas de faux gras) ; Light (300 et moins) seulement pour les grands textes fantômes. */
 @font-face {
   font-family: 'PP Neue Montreal';
+  src: url('../assets/fonts/PPNeueMontreal-Light.woff') format('woff');
+  font-weight: 100 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PP Neue Montreal';
+  src: url('../assets/fonts/PPNeueMontreal-Regular.woff2') format('woff2');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Neue Montreal Book : gardée seulement pour le carrousel de services de la page « L'agence »,
+   tel qu'il était avant la refonte 2027. */
+@font-face {
+  font-family: 'PP Neue Montreal Book';
   src: url('../assets/fonts/PPNeueMontreal-Book.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'PP Neue Montreal';
-  src: url('../assets/fonts/PPNeueMontreal-Medium.woff2') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'PP Neue Montreal';
-  src: url('../assets/fonts/PPNeueMontreal-Bold.woff2') format('woff2');
-  font-weight: 700;
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
@@ -27,14 +31,6 @@
 @font-face {
   font-family: 'PP Fraktion Mono';
   src: url('../assets/fonts/PPFraktionMono-Light.woff2') format('woff2');
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'PP Neue Montreal';
-  src: url('../assets/fonts/PPNeueMontreal-Light.woff') format('woff');
   font-weight: 300;
   font-style: normal;
   font-display: swap;
@@ -90,7 +86,7 @@
   --color-bg: #C5C1CD;
   --color-bg-light: #E3DEE3;
   --color-button-white: #FFFFFF;
-  --color-black: #0F1011;
+  --color-black: #111212;
   --color-lines: #9E9AA4;
   --color-lines-dark: #4C4B4B;
   --color-err: #FF5858;
@@ -101,6 +97,26 @@
   --font-mono: 'PP Fraktion Mono', monospace;
   --font-display: 'PP Neue Montreal', system-ui, sans-serif;
   --tracking-display: -0.03em;
+}
+
+/* Échelle typographique desktop (maquettes 2027) : Neue Montreal en 72 / 56 / 32 / 16 px,
+   Fraktion Mono en 12 px. Appliquée à partir de 1024 px dans les composants. */
+:root {
+  --fs-72: 4.5rem;
+  --fs-56: 3.5rem;
+  --fs-32: 2rem;
+  --fs-16: 1rem;
+  --fs-mono: 0.75rem;
+}
+
+/* Fraktion Mono : contour de 0,2 px de la couleur du texte, partout (maquettes 2027).
+   Les règles en font-family: var(--font-mono) portent la même ligne dans leur composant. */
+.font-mono,
+code,
+kbd,
+samp,
+pre {
+  -webkit-text-stroke: 0.2px currentColor;
 }
 
 @layer base {
@@ -117,7 +133,7 @@
 
     /* Scrollbar normalisée - Firefox */
     scrollbar-width: thin;
-    scrollbar-color: var(--color-lines) transparent;
+    scrollbar-color: var(--color-lines) var(--color-black);
   }
 
   /* Scrollbar normalisée - Webkit (Chrome, Safari, Edge) */
@@ -126,7 +142,7 @@
   }
 
   html::-webkit-scrollbar-track {
-    background: transparent;
+    background: var(--color-black);
   }
 
   html::-webkit-scrollbar-thumb {
@@ -135,7 +151,7 @@
   }
 
   html::-webkit-scrollbar-thumb:hover {
-    background-color: var(--color-black);
+    background-color: var(--color-bg);
   }
 
   /* Focus styles for accessibility (WCAG 2.1 AA) */
@@ -210,6 +226,7 @@ body:not(.is-homepage) h1 {
   /* Section headers - monospace uppercase labels */
   .section-label {
     @apply font-mono text-[0.875rem] uppercase text-black;
+    -webkit-text-stroke: 0.2px currentColor;
   }
 
   /* Dark variant for dark backgrounds */

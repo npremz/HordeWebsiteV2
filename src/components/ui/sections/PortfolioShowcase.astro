@@ -1,0 +1,204 @@
+---
+/**
+ * Bloc portfolio de la refonte 2027 (home « Nos Projets », page services, pages service) :
+ * bandeau défilant, grand titre en filigrane, petite étiquette, puis la vidéo de Café Loma
+ * en grand (lien vers l'étude de cas) et sa légende.
+ * La vidéo ne se charge qu'à l'approche de l'écran et se met en pause hors écran ;
+ * avec « réduire les animations », le poster reste affiché.
+ */
+import { Image } from "astro:assets";
+import type { Locale } from "../../../i18n";
+import { getProjectHref } from "../../../lib/projectServices";
+import HomeMarquee from "../../home/ui/HomeMarquee.astro";
+
+interface Props {
+  lang: Locale;
+  /** Grand texte en filigrane (« Nos Projets », « Portfolio »…). */
+  ghost: string;
+  /** Petite étiquette au-dessus de la vidéo (facultative). */
+  label?: string;
+  /** Légende sous la vidéo (facultative). */
+  caption?: string;
+  marquee: string[];
+  id?: string;
+  /** Titre lu par les lecteurs d'écran (h2). */
+  heading?: string;
+  /** Photo à la place de la vidéo Loma (ex. page événementiel), sans lien. */
+  image?: { src: ImageMetadata; alt: string };
+}
+
+const { lang, ghost, label, caption, marquee, id, heading, image } = Astro.props;
+const href = getProjectHref("cafe-loma", lang);
+const base = "/videos/projects/cafe-loma/loma-landing";
+const linkLabel = lang === "fr" ? "Voir l’étude de cas Café Loma" : "See the Café Loma case study";
+import GhostText from "../decor/GhostText.astro";
+---
+
+<HomeMarquee items={marquee} variant="dark" class="pf-marquee" />
+<section id={id} class="pf" data-header-theme="dark" aria-label={heading ?? ghost}>
+  <GhostText text={ghost} />
+  <svg class="pf__star" viewBox="0 0 14 13" fill="currentColor" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <path d="M13.92 5.44L8.32 7.32L11.96 11.88L10.64 12.84L6.92 8.08L3.28 12.84L2 11.88L5.56 7.32L0 5.44L0.52 4.08L6.08 5.88V0H7.76V5.88L13.36 4.08L13.92 5.44Z" />
+  </svg>
+  {label && <p class="pf__label">{label}</p>}
+  {image ? (
+    <div class="pf__media">
+      <Image src={image.src} alt={image.alt} widths={[480, 760, 1100, 1520]} sizes="(max-width: 1024px) 94vw, 940px" class="pf__video" loading="lazy" decoding="async" />
+    </div>
+  ) : (
+  <a href={href} class="pf__media" aria-label={linkLabel}>
+    <video
+      class="pf__video"
+      width="956"
+      height="546"
+      poster={`${base}.webp`}
+      muted
+      loop
+      playsinline
+      preload="none"
+      disablepictureinpicture
+      aria-hidden="true"
+      data-pf-video
+    >
+      <source src={`${base}.mp4`} type="video/mp4" />
+    </video>
+  </a>
+  )}
+  {caption && <p class="pf__caption">{caption}</p>}
+</section>
+
+<style>
+  .pf {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2.25rem 0.75rem 3rem;
+    /* clip (et non hidden) : hidden ferait de la section un conteneur de défilement et
+       empêcherait le filigrane de rester collé. */
+    overflow: clip;
+    isolation: isolate;
+    background: var(--color-black);
+    color: var(--color-white);
+  }
+
+  /* Astérisque au-dessus de la vidéo (SVG fourni, 14 × 13). */
+  .pf__star {
+    position: relative;
+    width: 0.875rem;
+    height: auto;
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+    color: var(--color-white);
+  }
+
+  .pf__star + .pf__media {
+    margin-top: 0;
+  }
+
+  .pf__label {
+    position: relative;
+    margin-bottom: 0.75rem;
+    font-size: 0.875rem;
+    letter-spacing: -0.01em;
+  }
+
+  .pf__media {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 47rem;
+    margin-top: 2.5rem;
+    overflow: hidden;
+    border-radius: 0.35rem;
+  }
+
+  .pf__label + .pf__media {
+    margin-top: 0;
+  }
+
+  .pf__video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 956 / 546;
+    object-fit: cover;
+    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .pf__media:hover .pf__video {
+    transform: scale(1.02);
+  }
+
+  .pf__caption {
+    position: relative;
+    margin-top: 1.1rem;
+    font-size: 0.9375rem;
+    letter-spacing: -0.02em;
+    color: rgb(244 241 248 / 0.75);
+  }
+
+  @media (min-width: 1024px) {
+    .pf {
+      padding: 3.5rem 2rem 7rem;
+    }
+
+    .pf__label {
+      margin-bottom: 1rem;
+    }
+
+    /* Vidéo remontée de 20 px dans le bloc noir. */
+    .pf__star {
+      margin-top: 1.25rem;
+    }
+
+    /* Maquette : vidéo de 940 px de large sur desktop. */
+    .pf__media {
+      max-width: min(58.75rem, 100%);
+      margin-top: 5rem;
+    }
+
+    .pf__caption {
+      margin-top: 1.75rem;
+    }
+  }
+
+  /* Échelle typographique desktop : 72 / 56 / 32 / 16 px, mono 12 px. */
+  @media (min-width: 1024px) {
+    .pf__label {
+      font-size: var(--fs-16);
+    }
+
+    /* Maquette : nom du projet (« Loma ») en 24 px. */
+    .pf__caption {
+      font-size: 1.5rem;
+    }
+  }
+</style>
+
+<script>
+  // Lecture à l'approche de l'écran, pause hors écran (vidéo chargée seulement à ce moment-là).
+  function initPortfolioVideos() {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const videos = document.querySelectorAll<HTMLVideoElement>("video[data-pf-video]");
+    if (!videos.length || reduce || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const video = entry.target as HTMLVideoElement;
+          if (entry.isIntersecting) video.play().catch(() => {});
+          else video.pause();
+        });
+      },
+      { rootMargin: "200px 0px" },
+    );
+    videos.forEach((video) => {
+      if (video.dataset.pfReady) return;
+      video.dataset.pfReady = "true";
+      observer.observe(video);
+    });
+  }
+
+  initPortfolioVideos();
+  document.addEventListener("astro:page-load", initPortfolioVideos);
+</script>

@@ -1,15 +1,13 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import HomeHero from "../../components/home/HomeHero.astro";
-import HomeIntro from "../../components/home/HomeIntro.astro";
-import HomeWorks from "../../components/home/HomeWorks.astro";
-import HomeServices from "../../components/home/HomeServices.astro";
+import HomeHero2027 from "../../components/home/HomeHero2027.astro";
+import HomeServices2027 from "../../components/home/HomeServices2027.astro";
 import HomeMethod from "../../components/home/HomeMethod.astro";
-import HomeTeam from "../../components/home/HomeTeam.astro";
-import HomeTalk from "../../components/home/HomeTalk.astro";
+import HomeAgency2027 from "../../components/home/HomeAgency2027.astro";
 import HomeReviews from "../../components/home/HomeReviews.astro";
 import Footer from "../../components/Footer.astro";
-import PixelTransitionCanvas from "../../components/ui/effects/PixelTransitionCanvas.astro";
+import PortfolioShowcase from "../../components/ui/sections/PortfolioShowcase.astro";
+import { getHomeCopy } from "../../components/home/copy";
 import "../../components/home/home.css";
 import { SUPPORTED_LOCALES, type Locale, useTranslations } from "../../i18n";
 import { getSiteSettings } from "../../lib/site-data";
@@ -28,6 +26,7 @@ const siteSettings = await getSiteSettings(lang);
 
 const title = siteSettings.homepageTitle || "Horde";
 const description = siteSettings.defaultDescription || t.homepage.fallbackDescription;
+const copy = getHomeCopy(lang);
 ---
 
 <Layout
@@ -36,30 +35,23 @@ const description = siteSettings.defaultDescription || t.homepage.fallbackDescri
   description={description}
   siteNameAsPrefix={true}
   isHomepage
-  headerVariant="dark"
+  headerVariant="light"
   bare
 >
   <script is:inline>document.documentElement.classList.add("home-js");</script>
   <div class="home-page relative">
-    <!-- Même transition que l’ancienne home : pixels noirs qui recouvrent l’écran avant les services. -->
-    <PixelTransitionCanvas
-      color="rgb(15, 16, 17)"
-      triggerDistance={500}
-      topOffset={600}
-      targetId="services"
-      stopTargetId="demarche"
-      stopWhenTargetCoversViewport
-      columns={16}
-      class="z-10"
+    <HomeHero2027 lang={lang} />
+    <PortfolioShowcase
+      id="projets"
+      lang={lang}
+      ghost={copy.works2027.ghost}
+      caption="Loma"
+      marquee={copy.works2027.marquee}
     />
-    <HomeHero lang={lang} />
-    <HomeIntro lang={lang} />
-    <HomeWorks lang={lang} />
-    <HomeServices lang={lang} />
+    <HomeServices2027 lang={lang} />
     <HomeMethod lang={lang} />
-    <HomeTeam lang={lang} />
+    <HomeAgency2027 lang={lang} />
     <HomeReviews lang={lang} />
-    <HomeTalk lang={lang} />
   </div>
   <div slot="footer" class="home-page__footer">
     <Footer lang={lang} />

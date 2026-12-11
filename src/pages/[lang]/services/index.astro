@@ -1,7 +1,8 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
 import Footer from '../../../components/Footer.astro';
-import ServicesHub from '../../../components/services/hub/ServicesHub.astro';
+import ServicesHub2027 from '../../../components/services/hub/ServicesHub2027.astro';
+import '../../../components/home/home.css';
 import { SUPPORTED_LOCALES, type Locale, useTranslations } from '../../../i18n';
 import { getServiceSummaries } from '../../../lib/content/services';
 
@@ -52,10 +53,10 @@ const servicesSchema = {
 <Layout lang={lang} title={pageCopy.title} description={pageCopy.description} headerVariant="dark" bare>
   <script is:inline>document.documentElement.classList.add("home-js");</script>
   <article id="page-content" class="home-page relative">
-    <ServicesHub lang={lang} />
+    <ServicesHub2027 lang={lang} />
   </article>
   <div slot="footer" class="services-hub__footer">
-    <Footer lang={lang} />
+    <Footer lang={lang} variant="dark" />
   </div>
 </Layout>
 
@@ -63,7 +64,7 @@ const servicesSchema = {
   /* Mêmes marges que le footer de la home, de la page contact et des pages services v2. */
   .services-hub__footer {
     padding-inline: 1rem;
-    background: var(--color-bg);
+    background: var(--color-black);
     overflow-x: clip;
   }
 

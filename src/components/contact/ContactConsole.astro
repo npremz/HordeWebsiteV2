@@ -112,7 +112,7 @@ const ticks = Array.from({ length: 22 });
               <circle cx="93" cy="93" r="80" stroke="#3f4245" />
               <circle cx="93" cy="93" r="73" stroke="#5c5e5f" stroke-width="4" />
               <circle class="cc__dial-progress" cx="93" cy="93" r="73" stroke="currentColor" stroke-width="4" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 93 93)" data-cc-dial-progress />
-              <circle cx="93" cy="93" r="34" fill="#0F1011" stroke="#3f4245" />
+              <circle cx="93" cy="93" r="34" fill="#111212" stroke="#3f4245" />
             </svg>
             <span data-cc-dial-text>(1/7)</span>
           </div>
@@ -253,6 +253,7 @@ const ticks = Array.from({ length: 22 });
   .cc__name,
   .cc__rail {
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: 0.75rem;
     line-height: 1.35;
     letter-spacing: 0.06em;
@@ -411,6 +412,7 @@ const ticks = Array.from({ length: 22 });
     background: var(--color-button-white);
     color: var(--color-black);
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: 0.875rem;
     line-height: 1.1;
     letter-spacing: 0.02em;
@@ -483,6 +485,7 @@ const ticks = Array.from({ length: 22 });
 
   .cc__row-key {
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: 0.6875rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -501,6 +504,7 @@ const ticks = Array.from({ length: 22 });
 
   .cc__row-edit {
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: 0.6875rem;
     letter-spacing: 0.04em;
     color: var(--cc-mute);
@@ -518,6 +522,7 @@ const ticks = Array.from({ length: 22 });
     top: calc(100% + 0.9rem);
     right: var(--cc-note-right, 0.75rem);
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: 0.75rem;
     line-height: 1.35;
     letter-spacing: 0.06em;
@@ -650,6 +655,7 @@ const ticks = Array.from({ length: 22 });
     gap: 0.2rem 0.75rem;
     padding-top: 0.2rem;
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -690,6 +696,7 @@ const ticks = Array.from({ length: 22 });
     align-items: center;
     justify-content: center;
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: 0.6875rem;
     font-weight: 600;
     letter-spacing: 0.04em;
@@ -729,6 +736,7 @@ const ticks = Array.from({ length: 22 });
     background: transparent;
     color: var(--color-white);
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: 1rem;
     line-height: 1.4;
     letter-spacing: 0;
@@ -792,9 +800,10 @@ const ticks = Array.from({ length: 22 });
     border-radius: 999px;
     background: #fff;
     box-shadow:
-      inset 0 2px 5px rgb(15 16 17 / 0.16),
-      inset 0 -1px 0 rgb(15 16 17 / 0.04);
+      inset 0 2px 5px rgb(17 18 18 / 0.16),
+      inset 0 -1px 0 rgb(17 18 18 / 0.04);
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: 0.875rem;
     letter-spacing: 0.02em;
     white-space: nowrap;
@@ -810,8 +819,8 @@ const ticks = Array.from({ length: 22 });
 
   .cc__pill:hover {
     box-shadow:
-      inset 0 3px 9px rgb(15 16 17 / 0.3),
-      inset 0 -1px 0 rgb(15 16 17 / 0.04);
+      inset 0 3px 9px rgb(17 18 18 / 0.3),
+      inset 0 -1px 0 rgb(17 18 18 / 0.04);
   }
 
   .cc__sight {
@@ -848,6 +857,7 @@ const ticks = Array.from({ length: 22 });
     background: var(--color-button-white);
     color: var(--color-black);
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: 0.9375rem;
     letter-spacing: 0.02em;
     cursor: pointer;

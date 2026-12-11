@@ -4,6 +4,7 @@
  * « L’agence ») :
  * - `data-days` : JSON des 7 jours abrégés, dimanche en premier ;
  * - `[data-home-clock-time]` reçoit « MAR_15:44:22 », `[data-home-clock-temp]` la température ;
+ *   si le bloc a aussi un `[data-home-clock-day]`, le jour y va seul et l'heure reste sans jour ;
  * - `[data-home-weather]` (pictos météo, facultatifs) : seul celui du temps actuel reste affiché.
  */
 
@@ -27,7 +28,11 @@ function tick() {
     const days = JSON.parse(clock.dataset.days || "[]") as string[];
     const target = clock.querySelector<HTMLElement>("[data-home-clock-time]");
     if (!target) return;
-    target.textContent = `${days[now.getDay()] ?? ""}_${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    const day = days[now.getDay()] ?? "";
+    const time = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    const dayTarget = clock.querySelector<HTMLElement>("[data-home-clock-day]");
+    if (dayTarget) dayTarget.textContent = day;
+    target.textContent = dayTarget ? time : `${day}_${time}`;
   });
 }
 

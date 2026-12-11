@@ -1,0 +1,390 @@
+---
+/**
+ * Hero de la home (maquette 2027) : fond lilas et globe en fil de fer, grand logo X—X
+ * (desktop : il remplace la carte du header tant que le hero est visible), ligne d'infos
+ * (h1, horloge et météo de Bruxelles), texte d'intro et appel « Commencer ».
+ */
+import type { Locale } from "../../i18n";
+import { getHomeCopy } from "./copy";
+import HomeIcon from "./svg/HomeIcon.astro";
+import HordeLogo from "../ui/decor/HordeLogo.astro";
+import GlobeLines from "../ui/decor/GlobeLines.astro";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const copy = getHomeCopy(lang);
+const hero = copy.hero2027;
+const weatherIcons = [
+  { kind: "sun", name: "sun" },
+  { kind: "cloud", name: "weatherCloud" },
+  { kind: "rain", name: "weatherRain" },
+  { kind: "snow", name: "weatherSnow" },
+  { kind: "storm", name: "weatherStorm" },
+] as const;
+// Jours en toutes lettres pour l'horloge du hero (« Vendredi »), dimanche en premier.
+const fullDays = Array.from({ length: 7 }, (_, day) =>
+  new Intl.DateTimeFormat(lang, { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2024, 0, 7 + day))),
+);
+---
+
+<section id="hero" class="hh" data-header-theme="light" data-header-brand-hide>
+  <GlobeLines class="hh__globe" />
+
+  <a href={`/${lang}/`} class="hh__logo" aria-label={copy.brand.name}>
+    <HordeLogo />
+  </a>
+
+  <div class="hh__row" data-home-clock data-days={JSON.stringify(fullDays)}>
+    <h1 class="hh__tagline">{copy.hero.tagline}</h1>
+    <span class="hh__cell hh__cell--day"><span data-home-clock-day>---</span></span>
+    <span class="hh__cell hh__cell--time"><span data-home-clock-time>--:--:--</span></span>
+    <span class="hh__cell hh__cell--temp"><span data-home-clock-temp>--</span>°</span>
+    <span class="hh__cell hh__cell--weather" role="img" aria-label={copy.hero.weatherLabel}>
+      {weatherIcons.map((icon) => (
+        <HomeIcon
+          name={icon.name}
+          class="hh__weather"
+          data-home-weather={icon.kind}
+          style={icon.kind === "sun" ? undefined : "display: none"}
+        />
+      ))}
+    </span>
+    <a href="#projets" class="hh__arrow" aria-label={hero.scroll}>
+      <svg viewBox="0 0 30 26" fill="currentColor" aria-hidden="true">
+        <path d="M16.9916 1.48545e-06L16.9916 21.4924L27.7125 11.53L29.3308 13.2494L15.6768 25.892L2.02281 13.2494L3.64106 11.53L14.362 21.4924L14.362 2.37681L0 2.37681L2.07787e-07 0L16.9916 1.48545e-06Z" />
+      </svg>
+    </a>
+  </div>
+
+  <div class="hh__bottom">
+    <p class="hh__text">
+      <span class="hh__brand">{hero.brand}</span> {hero.text}
+    </p>
+    <div class="hh__cta">
+      <p class="hh__cta-text">{hero.cta}</p>
+      <a href={`/${lang}/contact/`} class="hh__button">
+        <span class="hh__button-label">
+          <span class="hh__button-text">{hero.start}</span>
+          <span class="hh__button-text hh__button-text--hover" aria-hidden="true">{hero.start}</span>
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+
+<style>
+  .hh {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "row logo"
+      "bottom bottom";
+    align-content: start;
+    gap: 0;
+    padding: 3.6rem 0.75rem 1.5rem;
+    overflow: hidden;
+    background: var(--color-bg);
+    color: var(--color-black);
+  }
+
+  .hh :global(.hh__globe) {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 0;
+    width: 150%;
+    height: auto;
+    color: var(--color-lines);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .hh > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .hh__logo {
+    grid-area: logo;
+    display: block;
+    width: 5.25rem;
+  }
+
+  .hh__logo :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Ligne d'infos. Mobile : tagline sur deux lignes à côté du logo, horloge dessous. */
+  .hh__row {
+    grid-area: row;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2.25rem 0.6rem;
+  }
+
+  .hh__tagline {
+    flex-basis: 100%;
+    max-width: 10rem;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .hh__cell {
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
+    font-size: 0.6875rem;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .hh__cell--weather {
+    display: inline-flex;
+  }
+
+  .hh :global(.hh__weather) {
+    width: 0.8rem;
+  }
+
+  .hh__arrow {
+    display: none;
+    width: 1.4rem;
+  }
+
+  .hh__arrow svg {
+    display: block;
+    width: 100%;
+  }
+
+  .hh__bottom {
+    grid-area: bottom;
+    display: flex;
+    flex-direction: column;
+    gap: 3.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .hh__text {
+    font-size: 1.1875rem;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+  }
+
+  .hh__brand {
+    color: #807d88;
+  }
+
+  .hh__cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .hh__cta-text {
+    max-width: 10.5rem;
+    font-size: 0.75rem;
+    line-height: 1.15;
+  }
+
+  /* Survol : le fond noir monte du bas, le texte part vers le haut et le texte blanc arrive
+     par le bas ; tout est coupé par le bouton (overflow hidden). */
+  .hh__button {
+    --hh-ease: cubic-bezier(0.77, 0, 0.18, 1);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 2.4rem;
+    padding: 0 1.1rem;
+    overflow: hidden;
+    border-radius: 0.6rem;
+    background: #fff;
+    font-size: 0.9375rem;
+    letter-spacing: -0.02em;
+    isolation: isolate;
+  }
+
+  .hh__button::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-black);
+    transform: translateY(101%);
+    transition: transform 0.22s var(--hh-ease);
+  }
+
+  .hh__button-label {
+    position: relative;
+    display: block;
+    overflow: hidden;
+  }
+
+  .hh__button-text {
+    display: block;
+    transition: transform 0.22s var(--hh-ease);
+  }
+
+  .hh__button-text--hover {
+    position: absolute;
+    inset: 0;
+    color: var(--color-white);
+    transform: translateY(110%);
+  }
+
+  .hh__button:hover::before,
+  .hh__button:focus-visible::before {
+    transform: translateY(0);
+  }
+
+  .hh__button:hover .hh__button-text,
+  .hh__button:focus-visible .hh__button-text {
+    transform: translateY(-110%);
+  }
+
+  .hh__button:hover .hh__button-text--hover,
+  .hh__button:focus-visible .hh__button-text--hover {
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hh__button::before,
+    .hh__button-text {
+      transition-duration: 0.01s;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .hh {
+      padding-inline: 1.5rem;
+    }
+
+    .hh__logo {
+      width: 7rem;
+    }
+
+    .hh__text {
+      font-size: 1.5rem;
+    }
+  }
+
+  /* Desktop : logo en haut à gauche, ligne d'infos sur un filet, texte et appel en bas. */
+  @media (min-width: 1024px) {
+    .hh {
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        "logo"
+        "row"
+        "bottom";
+      min-height: 0;
+      /* Fond noir remonté de 10 % : hauteur du hero × 0,9. */
+      height: calc(0.9 * max(41rem, min(100svh - 1.25rem, 48rem)));
+      padding: 2.25rem 1.6rem 2.6rem;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    .hh :global(.hh__globe) {
+      /* Ligne centrale du globe juste sous la rangée « Agence de site web… ». */
+      top: 52%;
+      /* Largeur du contenu du hero (1.6rem de marge de chaque côté), agrandie de 2 %. */
+      width: calc((100% - 3.2rem) * 1.02);
+    }
+
+    .hh__logo {
+      width: 17.5rem;
+    }
+
+    .hh__row {
+      align-self: center;
+      display: grid;
+      grid-template-columns: 1.9fr 1fr 1fr 1fr 1fr auto;
+      align-items: end;
+      gap: 0;
+      margin-inline: -1.6rem;
+      padding: 0 1.6rem 0.75rem;
+    }
+
+    .hh__tagline {
+      max-width: none;
+      font-size: 0.875rem;
+    }
+
+    /* Flèche fournie (30 × 26), à sa taille d'origine. */
+    .hh__arrow {
+      display: block;
+      grid-column: -2;
+      justify-self: end;
+      width: 1.875rem;
+    }
+
+    .hh__bottom {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 3rem;
+      margin: 0;
+    }
+
+    .hh__text {
+      max-width: 54rem;
+      font-size: clamp(1.5rem, 1.85vw, 1.8rem);
+      line-height: 1.08;
+    }
+
+    .hh__cta {
+      flex: none;
+      gap: 2.5rem;
+    }
+
+    .hh__cta-text {
+      max-width: 10rem;
+      font-size: 0.8125rem;
+    }
+
+    /* Maquette : texte 18 px, padding 20 px (haut/bas) et 30 px (côtés), rayon 20 px. */
+    .hh__button {
+      height: auto;
+      padding: 1.25rem 1.875rem;
+      border-radius: 1.25rem;
+      font-size: 1.125rem;
+      line-height: 1;
+    }
+  }
+
+  /* Échelle typographique desktop : 72 / 56 / 32 / 16 px, mono 12 px. */
+  @media (min-width: 1024px) {
+    .hh__tagline {
+      font-size: var(--fs-16);
+    }
+
+    .hh__cell {
+      font-size: var(--fs-mono);
+    }
+
+    .hh__text {
+      font-size: var(--fs-32);
+    }
+
+    .hh__cta-text {
+      font-size: var(--fs-16);
+    }
+
+  }
+</style>
+
+<script>
+  import { initHomeClock } from "../../lib/home-clock";
+
+  initHomeClock();
+  document.addEventListener("astro:after-swap", initHomeClock);
+</script>

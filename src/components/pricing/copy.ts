@@ -31,7 +31,9 @@ const fr = {
     'Prix d’un site web en 2027 chez Horde : audit offert, refonte dès 999 €, landing page, e-commerce et MVP. Fourchettes indicatives HTVA, sans surprise.',
   hero: {
     titleLines: ['Prix d’un site', 'web en 2027'],
-    lead: 'Nos fourchettes indicatives, pour chaque type de projet',
+    lead: 'Nos fourchettes indicatives, pour chaque type de projet que nous proposons dans notre agence',
+    count: ['Nombre services', 'sélectionnés'],
+    totalLines: ['Fourchette totale', '(prix hors TVA)'],
     vat: 'Prix hors TVA',
     total: 'Fourchette totale',
     infoLabel: 'Comment lire ces prix',
@@ -50,8 +52,7 @@ const fr = {
     fromShort: 'dès',
   },
   rows: [
-    // L'audit (gratuit) en tête et coché par défaut : la fourchette totale démarre à « Gratuit ».
-    { service: 'audit-offert', name: 'Audit' },
+    // Ordre de la maquette 2027 ; l’audit (gratuit) en dernier, coché par défaut.
     { service: 'creation-landing-page', name: 'Landing page' },
     { service: 'applications-evenementielles', name: 'Événementiel interactif' },
     { service: 'creation-ecommerce', name: 'Site e-commerce' },
@@ -60,6 +61,7 @@ const fr = {
     { service: 'refonte-site-web', name: 'Refonte e-commerce', to: 3999 },
     { service: 'refonte-site-web', name: 'Refonte site vitrine', to: 2999 },
     { service: 'optimisation-site-web', name: 'Optimisation de site web' },
+    { service: 'audit-offert', name: 'Audit' },
   ] as PricingRowCopy[],
   faqTitle: 'Questions fréquentes',
   /**
@@ -109,7 +111,9 @@ const en: typeof fr = {
     'Website prices in 2027 at Horde: free audit, redesign from €999, landing page, e-commerce and MVP. Indicative ranges excl. VAT, no surprises.',
   hero: {
     titleLines: ['Website prices', 'in 2027'],
-    lead: 'Our indicative ranges, for each type of project',
+    lead: 'Our indicative ranges, for each type of project our agency offers',
+    count: ['Number of services', 'selected'],
+    totalLines: ['Total range', '(excl. VAT)'],
     vat: 'Prices excl. VAT',
     total: 'Price range',
     infoLabel: 'How to read these prices',
@@ -126,8 +130,7 @@ const en: typeof fr = {
     fromShort: 'from',
   },
   rows: [
-    // L'audit (gratuit) en tête et coché par défaut : la fourchette totale démarre à « Gratuit ».
-    { service: 'audit-offert', name: 'Audit' },
+    // Ordre de la maquette 2027 ; l’audit (gratuit) en dernier, coché par défaut.
     { service: 'creation-landing-page', name: 'Landing page' },
     { service: 'applications-evenementielles', name: 'Interactive events' },
     { service: 'creation-ecommerce', name: 'E-commerce website' },
@@ -136,6 +139,7 @@ const en: typeof fr = {
     { service: 'refonte-site-web', name: 'E-commerce redesign', to: 3999 },
     { service: 'refonte-site-web', name: 'Showcase site redesign', to: 2999 },
     { service: 'optimisation-site-web', name: 'Website optimization' },
+    { service: 'audit-offert', name: 'Audit' },
   ],
   faqTitle: 'Frequently asked questions',
   faq: [

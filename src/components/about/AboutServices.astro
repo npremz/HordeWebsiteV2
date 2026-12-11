@@ -94,6 +94,8 @@ const copies = [0, 1, 2];
     position: relative;
     padding-block: 0.25rem;
     background: #16191b;
+    /* Police d'avant la refonte (Book) pour ce carrousel. */
+    font-family: "PP Neue Montreal Book", var(--font-sans);
   }
 
   .about-services__snap {
@@ -448,15 +450,58 @@ const copies = [0, 1, 2];
     let velocity = 0;
     let blockClickUntil = 0;
 
+    // ---- Animations lissées (suivi pendant le glisser, glissement final vers la carte) ----
+    let dragTarget = 0;
+    let followFrame = 0;
+    let glideFrame = 0;
+    const SMOOTHING = 0.22;
+
+    const follow = () => {
+      followFrame = 0;
+      const delta = dragTarget - scroller.scrollLeft;
+      if (Math.abs(delta) < 0.5) {
+        scroller.scrollLeft = dragTarget;
+        return;
+      }
+      scroller.scrollLeft += delta * (reduceMotion.matches ? 1 : SMOOTHING);
+      followFrame = requestAnimationFrame(follow);
+    };
+
+    const stopAnimations = () => {
+      cancelAnimationFrame(followFrame);
+      cancelAnimationFrame(glideFrame);
+      followFrame = glideFrame = 0;
+    };
+
+    // Glissement final : courbe « ease-out » (démarre à la vitesse du geste et ralentit en douceur).
+    const glideTo = (target: number, onDone: () => void) => {
+      const from = scroller.scrollLeft;
+      const distance = target - from;
+      const duration = Math.min(1100, Math.max(450, Math.abs(distance) * 1.4));
+      const startTime = performance.now();
+      const easeOut = (t: number) => 1 - Math.pow(1 - t, 4);
+      const step = (now: number) => {
+        const t = Math.min(1, (now - startTime) / duration);
+        scroller.scrollLeft = from + distance * easeOut(t);
+        if (t < 1) glideFrame = requestAnimationFrame(step);
+        else {
+          glideFrame = 0;
+          onDone();
+        }
+      };
+      glideFrame = requestAnimationFrame(step);
+    };
+
     scroller.addEventListener("dragstart", (event) => event.preventDefault());
 
     scroller.addEventListener("pointerdown", (event) => {
       if (event.pointerType !== "mouse" || event.button !== 0) return;
       if ((event.target as Element).closest("button")) return;
+      stopAnimations();
       pointerId = event.pointerId;
       dragging = false;
       startX = lastX = event.clientX;
-      startLeft = scroller.scrollLeft;
+      startLeft = dragTarget = scroller.scrollLeft;
       lastTime = performance.now();
       velocity = 0;
     });
@@ -475,7 +520,9 @@ const copies = [0, 1, 2];
       velocity = 0.8 * ((event.clientX - lastX) / dt) + 0.2 * velocity;
       lastX = event.clientX;
       lastTime = now;
-      scroller.scrollLeft = startLeft - dx;
+      // Suivi lissé : la piste rattrape le pointeur image par image au lieu de sauter.
+      dragTarget = startLeft - dx;
+      if (!followFrame) followFrame = requestAnimationFrame(follow);
     });
 
     const release = (event: PointerEvent) => {
@@ -485,13 +532,19 @@ const copies = [0, 1, 2];
       dragging = false;
       blockClickUntil = performance.now() + 80;
       // Élan : on projette le geste, puis on s'aimante sur la carte la plus proche.
-      const target = nearestSnap(scroller.scrollLeft - velocity * 280);
-      if (Math.abs(target - scroller.scrollLeft) < 1) {
+      cancelAnimationFrame(followFrame);
+      followFrame = 0;
+      const target = nearestSnap(dragTarget - velocity * 320);
+      const finish = () => {
         root.classList.remove("is-dragging");
         recenter();
+      };
+      if (Math.abs(target - scroller.scrollLeft) < 1 || reduceMotion.matches) {
+        scroller.scrollLeft = target;
+        finish();
         return;
       }
-      scroller.scrollTo({ left: target, behavior: reduceMotion.matches ? "auto" : "smooth" });
+      glideTo(target, finish);
     };
 
     scroller.addEventListener("pointerup", release);
@@ -508,7 +561,7 @@ const copies = [0, 1, 2];
     );
 
     onScrollSettled(scroller, () => {
-      if (pointerId !== null) return;
+      if (pointerId !== null || glideFrame || followFrame) return;
       root.classList.remove("is-dragging");
       recenter();
     });

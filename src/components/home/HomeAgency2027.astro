@@ -1,0 +1,276 @@
+---
+/**
+ * « L'agence » sur la home (maquette 2027) : fond noir, grand titre en filigrane, pièce argentée
+ * frappée du logo, texte de présentation entre parenthèses, lien « Notre culture » et deux photos.
+ */
+import { Image } from "astro:assets";
+import type { Locale } from "../../i18n";
+import teamPhoto from "../../assets/images/nous-opti.jpg";
+import deskPhoto from "../../assets/images/keyboard_a.jpg";
+import { getHomeCopy } from "./copy";
+import HomeMarquee from "./ui/HomeMarquee.astro";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const copy = getHomeCopy(lang);
+const text = copy.agency2027;
+import Paren from "../ui/decor/Paren.astro";
+import GhostText from "../ui/decor/GhostText.astro";
+---
+
+<HomeMarquee items={copy.marquee2027} variant="dark" reverse />
+<section id="us" class="ha" data-header-theme="dark">
+  <GhostText text={text.ghost} />
+
+  <!-- Forme fournie (237 × 268, rayon 109) traitée en verre dépoli, avec le logo fourni (181 × 78) au centre. -->
+  <div class="ha__glass" aria-hidden="true">
+    <svg class="ha__glass-logo" viewBox="0 0 181 78" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g filter="url(#ha-glass-logo-shadow)">
+        <path d="M174.519 13.7134L152.369 30.1862C149.576 32.2633 145.573 31.1082 144.315 27.8627L134.503 2.53374L129.53 4.72522L138.708 29.3656C139.994 32.8176 137.429 36.4894 133.745 36.4706L46.729 36.026C43.0682 36.0073 40.5426 32.3517 41.8205 28.9211L51.0275 4.2032L46.0545 2.01172L36.2419 27.3407C34.9846 30.5862 30.9809 31.7413 28.188 29.6642L6.03795 13.1914L2.25 17.7935L25.4353 34.5451C28.3539 36.6538 28.3431 41.0041 25.4141 43.0983L2.25 59.6602L6.03795 63.8241L28.1964 47.5202C30.9909 45.4641 34.9754 46.6247 36.2287 49.8598L46.0545 75.2229L51.0275 73.2505L41.872 48.8406C40.5766 45.3867 43.1414 41.7056 46.8302 41.7244L133.81 42.1687C137.476 42.1875 140.002 45.8524 138.714 49.2849L129.53 73.7727L134.503 75.745L144.328 50.3818C145.582 47.1467 149.566 45.9861 152.361 48.0423L174.519 64.3462L178.307 60.1824L155.143 43.6203C152.214 41.5261 152.203 37.1758 155.122 35.0671L178.307 18.3156L174.519 13.7134Z" fill="white" />
+      </g>
+      <path d="M46.3574 1.32324L51.3311 3.51465L51.9805 3.80078L51.7324 4.46582L42.5254 29.1836C41.4301 32.124 43.5948 35.2571 46.7324 35.2734L133.749 35.7178C136.906 35.7339 139.105 32.5868 138.003 29.6279L128.824 4.98828L128.577 4.32324L129.227 4.03711L134.199 1.8457L134.92 1.52734L135.204 2.26172L145.017 27.5908C146.094 30.3727 149.526 31.3624 151.92 29.582L174.07 13.1094L174.645 12.6826L175.101 13.2354L178.888 17.8379L179.397 18.4561L178.748 18.9258L155.562 35.6768C153.061 37.4842 153.07 41.2128 155.581 43.0078L178.745 59.5703L179.434 60.0625L178.863 60.6885L175.076 64.8525L174.619 65.3545L174.073 64.9521L151.915 48.6484C149.52 46.8861 146.105 47.8806 145.03 50.6533L135.204 76.0166L134.931 76.7236L134.226 76.4443L129.252 74.4717L128.565 74.2002L128.825 73.5088L138.01 49.0205C139.113 46.0785 136.948 42.937 133.806 42.9209L46.8262 42.4766C43.6646 42.4605 41.4661 45.6159 42.5762 48.5762L51.7314 72.9863L51.9912 73.6777L51.3047 73.9502L46.332 75.9219L45.627 76.2021L45.3525 75.4951L35.5273 50.1318C34.4531 47.359 31.0378 46.3639 28.6426 48.126L6.4834 64.4297L5.9375 64.832L5.48145 64.3301L1.69336 60.167L1.12402 59.54L1.8125 59.0479L24.9766 42.4863C27.487 40.6914 27.4963 36.9629 24.9951 35.1553L1.80957 18.4033L1.16016 17.9346L1.66895 17.3154L5.45703 12.7129L5.91211 12.1602L6.4873 12.5879L28.6367 29.0605C31.0305 30.8408 34.4621 29.8508 35.54 27.0693L45.3525 1.74023L45.6377 1.00586L46.3574 1.32324Z" stroke="white" stroke-width="1.50476" style="vector-effect: none" />
+      <defs>
+        <filter id="ha-glass-logo-shadow" x="0" y="0" width="180.562" height="80.7126" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feFlood flood-opacity="0" result="BackgroundImageFix" />
+          <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape" />
+          <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha" />
+          <feOffset dy="3.00952" />
+          <feGaussianBlur stdDeviation="1.50476" />
+          <feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1" />
+          <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0" />
+          <feBlend mode="normal" in2="shape" result="effect1_innerShadow_9604_2996" />
+        </filter>
+      </defs>
+    </svg>
+  </div>
+
+  <p class="ha__brand" aria-hidden="true">
+    <span>{text.brandLeft}</span>
+    <span>{text.brandRight}</span>
+  </p>
+  <h2 class="ha__label">{text.label}</h2>
+
+  <div class="ha__text-row">
+    <Paren class="ha__paren" />
+    <p class="ha__text">{text.text}</p>
+    <Paren side="right" class="ha__paren" />
+  </div>
+
+  <div class="ha__gallery">
+    <a href={`/${lang}/about/`} class="ha__link">{text.link}</a>
+    <div class="ha__photo ha__photo--main">
+      <Image src={teamPhoto} alt={copy.team.photo1Alt} widths={[360, 560, 820, 1112]} sizes="(max-width: 1024px) 50vw, 556px" loading="lazy" decoding="async" />
+    </div>
+    <div class="ha__photo ha__photo--side">
+      <Image src={deskPhoto} alt={copy.team.photo2Alt} widths={[300, 440, 595, 870]} sizes="(max-width: 1024px) 45vw, 434px" loading="lazy" decoding="async" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .ha {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem 0.75rem 3.5rem;
+    /* clip + isolate : le filigrane (GhostText) reste coupé par le bloc, derrière le contenu. */
+    overflow: clip;
+    isolation: isolate;
+    background: var(--color-black);
+    color: var(--color-white);
+  }
+
+  /* Verre dépoli : fond #111212 à 10 %, flou de l'arrière-plan, liseré fin et reflet en haut,
+     comme une plaque de verre posée sur le filigrane. */
+  .ha__glass {
+    position: relative;
+    width: 6.5rem;
+    aspect-ratio: 237 / 268;
+    margin-top: 1.5rem;
+    border-radius: 46% / 40.7%;
+    /* Fond de la maquette : #111212 à 10 %. */
+    background: rgb(17 18 18 / 0.1);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.25),
+      inset 0 0 0 1px rgb(255 255 255 / 0.1),
+      inset 0 -12px 24px rgb(0 0 0 / 0.25),
+      0 24px 50px rgb(0 0 0 / 0.45);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    display: grid;
+    place-items: center;
+  }
+
+  /* Logo à sa proportion de la maquette : 181 px dans une forme de 237. */
+  .ha__glass-logo {
+    width: 76.4%;
+    height: auto;
+  }
+
+  .ha__brand {
+    display: flex;
+    justify-content: space-between;
+    width: 12rem;
+    margin-top: 1rem;
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
+    font-size: 0.625rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .ha__label {
+    margin-top: 0.35rem;
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
+    font-size: 0.625rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .ha__text-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    margin-top: 2rem;
+  }
+
+  /* Maquette : parenthèses de 50 px de haut. */
+  .ha__text-row :global(.ha__paren) {
+    display: none;
+    height: 3.125rem;
+  }
+
+  .ha__text {
+    grid-column: 2;
+    max-width: 52rem;
+    margin-inline: auto;
+    font-size: 1.25rem;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    text-align: center;
+  }
+
+  .ha__gallery {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    align-items: end;
+    gap: 0.6rem;
+    width: 100%;
+    margin-top: 2.5rem;
+  }
+
+  .ha__link {
+    grid-column: 1 / -1;
+    justify-self: end;
+    display: inline-flex;
+    align-items: center;
+    height: 2.2rem;
+    padding: 0 1rem;
+    border-radius: 0.5rem;
+    background: #fff;
+    color: var(--color-black);
+    font-size: 0.875rem;
+    letter-spacing: -0.02em;
+    transition: opacity 0.2s ease;
+  }
+
+  .ha__link:hover {
+    opacity: 0.8;
+  }
+
+  .ha__photo {
+    overflow: hidden;
+    border-radius: 0.4rem;
+  }
+
+  .ha__photo :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ha__photo--main {
+    aspect-ratio: 556 / 420;
+  }
+
+  .ha__photo--side {
+    aspect-ratio: 434 / 380;
+  }
+
+  @media (min-width: 1024px) {
+    .ha {
+      padding: 2.5rem 2.5rem 6rem;
+    }
+
+    /* Taille de la maquette : 237 × 268. */
+    .ha__glass {
+      width: 14.8125rem;
+      margin-top: 2rem;
+    }
+
+    .ha__brand {
+      width: clamp(18rem, 26vw, 24rem);
+      margin-top: 1.25rem;
+    }
+
+    .ha__text-row :global(.ha__paren) {
+      display: block;
+    }
+
+    .ha__text {
+      font-size: clamp(1.4rem, 1.85vw, 1.8rem);
+    }
+
+    .ha__gallery {
+      grid-template-columns: minmax(0, 556fr) minmax(0, 434fr);
+      gap: 1rem;
+      width: min(100%, 64rem);
+      margin-top: 3.5rem;
+    }
+
+    .ha__link {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 2.6rem;
+      padding: 0 1.4rem;
+    }
+
+    .ha__photo--main {
+      margin-top: 4rem;
+    }
+
+    .ha__photo--side {
+      width: 78%;
+    }
+  }
+
+  /* Échelle typographique desktop : 72 / 56 / 32 / 16 px, mono 12 px. */
+  @media (min-width: 1024px) {
+    .ha__brand {
+      font-size: var(--fs-mono);
+    }
+
+    .ha__label {
+      font-size: var(--fs-mono);
+    }
+
+    .ha__text {
+      font-size: var(--fs-32);
+    }
+
+    .ha__link {
+      font-size: var(--fs-16);
+    }
+  }
+</style>

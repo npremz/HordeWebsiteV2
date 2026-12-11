@@ -1,0 +1,197 @@
+---
+/**
+ * « Encore des questions à poser ? » (refonte 2027, page services et pages service) :
+ * titre et phrase à gauche, cible et mention « Retour sous 24 h » à droite, deux boutons blancs
+ * (appel Calendly, page contact).
+ */
+import type { Locale } from "../../../i18n";
+import { BUSINESS } from "../../../lib/business-info";
+
+interface Props {
+  lang: Locale;
+  title?: string;
+  text?: string;
+}
+
+const COPY = {
+  fr: {
+    title: "Encore des questions à poser ?",
+    text: "Décrivez votre situation en deux lignes. On vous répond sous 24 h avec la bonne piste.",
+    reassurance: ["Retour sous 24h,", "sans engagement"],
+    booking: "Réserver un appel de 30 min",
+    contact: "Parlez-nous de votre projet",
+    newTab: "(nouvel onglet)",
+  },
+  en: {
+    title: "Still have questions?",
+    text: "Describe your situation in two lines. We reply within 24 hours with the right lead.",
+    reassurance: ["Reply within 24h,", "no commitment"],
+    booking: "Book a 30-min call",
+    contact: "Tell us about your project",
+    newTab: "(new tab)",
+  },
+} as const;
+
+const { lang } = Astro.props;
+const copy = COPY[lang];
+const title = Astro.props.title ?? copy.title;
+const text = Astro.props.text ?? copy.text;
+---
+
+<section class="qc" data-header-theme="light">
+  <div class="qc__left">
+    <h2 class="qc__title">{title}</h2>
+    <p class="qc__text">{text}</p>
+  </div>
+  <div class="qc__right">
+    <p class="qc__note">
+      <span class="qc__target" aria-hidden="true"></span>
+      <span class="qc__note-text"><span>{copy.reassurance[0]}</span><span>{copy.reassurance[1]}</span></span>
+    </p>
+    <div class="qc__actions">
+      <a href={BUSINESS.bookingUrl} class="qc__button" target="_blank" rel="noopener noreferrer">
+        {copy.booking}<span class="sr-only"> {copy.newTab}</span>
+      </a>
+      <a href={`/${lang}/contact/`} class="qc__button">{copy.contact}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .qc {
+    display: grid;
+    gap: 2.25rem;
+    padding: 3rem 1rem 3.5rem;
+    background: var(--color-bg);
+    color: var(--color-black);
+  }
+
+  .qc__title {
+    font-size: 1.625rem;
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+  }
+
+  .qc__text {
+    max-width: 16rem;
+    margin-top: 1.25rem;
+    font-size: 0.875rem;
+    line-height: 1.2;
+  }
+
+  .qc__note {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .qc__target {
+    position: relative;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex: none;
+    border: 2.5px solid currentColor;
+    border-radius: 999px;
+  }
+
+  .qc__target::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 0.45rem;
+    height: 0.45rem;
+    margin: auto;
+    border-radius: 999px;
+    background: currentColor;
+  }
+
+  .qc__note-text {
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
+    font-size: 0.625rem;
+    line-height: 1.35;
+    letter-spacing: 0.04em;
+    text-align: right;
+    text-transform: uppercase;
+  }
+
+  .qc__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+
+  .qc__button {
+    display: inline-flex;
+    align-items: center;
+    height: 2.5rem;
+    padding: 0 1.1rem;
+    border-radius: 0.6rem;
+    background: #fff;
+    font-size: 0.9375rem;
+    letter-spacing: -0.02em;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .qc__button:hover {
+    background: var(--color-black);
+    color: var(--color-white);
+  }
+
+  @media (min-width: 1024px) {
+    .qc {
+      grid-template-columns: 1fr auto;
+      align-items: start;
+      gap: 3rem;
+      width: min(100%, 72rem);
+      margin-inline: auto;
+      padding: 5rem 2.5rem 6rem;
+    }
+
+    .qc__title {
+      font-size: 2.1rem;
+    }
+
+    .qc__text {
+      max-width: 21rem;
+      margin-top: 3.5rem;
+    }
+
+    .qc__right {
+      width: 18rem;
+    }
+
+    .qc__actions {
+      align-items: flex-end;
+      gap: 0.9rem;
+      margin-top: 1.5rem;
+    }
+  }
+
+  /* Échelle typographique desktop : 72 / 56 / 32 / 16 px, mono 12 px. */
+  @media (min-width: 1024px) {
+    .qc__title {
+      font-size: var(--fs-32);
+    }
+
+    .qc__text {
+      font-size: var(--fs-16);
+    }
+
+    .qc__note-text {
+      font-size: var(--fs-mono);
+    }
+
+    .qc__button {
+      font-size: var(--fs-16);
+    }
+  }
+</style>

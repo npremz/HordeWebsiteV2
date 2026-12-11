@@ -1,0 +1,304 @@
+---
+/**
+ * Page services (maquette 2027) : haut noir avec l'offre, l'appel « Demander un audit » et le
+ * filtre « J'ai besoin de » (trois situations) qui trie les cartes du carrousel ; méthode en
+ * 3 étapes ; « Encore des questions à poser ? » ; portfolio. Les offres et leurs accroches
+ * viennent des situations du hub (copy.ts), les prix des fiches services.
+ */
+import type { Locale } from "../../../i18n";
+import { getServiceSummaries } from "../../../lib/content/services";
+import { getHomeCopy } from "../../home/copy";
+import PageCrumbs from "../../ui/navigation/PageCrumbs.astro";
+import MethodSteps from "../../ui/sections/MethodSteps.astro";
+import QuestionsCta from "../../ui/sections/QuestionsCta.astro";
+import PortfolioShowcase from "../../ui/sections/PortfolioShowcase.astro";
+import ServiceCarousel, { type ServiceCardItem } from "../ServiceCarousel.astro";
+import { getHubCopy } from "./copy";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const copy = getHubCopy(lang);
+const text = copy.v2027;
+const home = getHomeCopy(lang);
+const summaries = await getServiceSummaries(lang);
+const auditUrl = summaries.find((service) => service.slug === "audit-offert")?.url ?? `/${lang}/contact/`;
+
+// Les trois groupes de situations du hub donnent les cartes et leur filtre.
+const items: ServiceCardItem[] = copy.situations.groups.flatMap((group, index) =>
+  group.services.map((service) => {
+    const summary = summaries.find((entry) => entry.slug === service.slug);
+    if (!summary) throw new Error(`Service introuvable pour le hub : ${service.slug}`);
+    return {
+      slug: service.slug,
+      title: service.name,
+      url: summary.url,
+      pricing: summary.entry.data.pricing,
+      pitch: service.pitch,
+      situations: [text.needs[index]?.id ?? "existing"],
+    };
+  }),
+);
+const firstNeed = text.needs[0].id;
+---
+
+<section class="sh" data-header-theme="dark" data-services-hub>
+  <PageCrumbs items={[{ label: home.nav.home, href: `/${lang}/` }, { label: home.nav.services }]} tone="light" />
+
+  <div class="sh__top">
+    <h1 class="sh__title">{text.title}</h1>
+    <p class="sh__text">{text.text}</p>
+    <a href={auditUrl} class="sh__audit">{text.audit}</a>
+
+    <fieldset class="sh__needs">
+      <legend class="sh__needs-label">{text.needLabel}</legend>
+      {text.needs.map((need) => (
+        <label class="sh__need">
+          <input type="radio" name="service-need" value={need.id} checked={need.id === firstNeed} class="sh__need-input" />
+          <span>{need.label}</span>
+          <span class="sh__need-radio" aria-hidden="true"></span>
+        </label>
+      ))}
+    </fieldset>
+  </div>
+
+  <ServiceCarousel
+    lang={lang}
+    items={items.map((item) => item)}
+    variant="arcs"
+    class="sh__carousel"
+    labels={text.cards}
+  />
+</section>
+
+<MethodSteps
+  title={text.methodTitle}
+  labels={text.methodLabels}
+  steps={copy.principles.items.map((item, index) => ({ label: text.methodSteps[index] ?? item.title, text: item.text }))}
+/>
+
+<QuestionsCta lang={lang} />
+
+<PortfolioShowcase lang={lang} ghost={text.portfolioGhost} label={text.portfolioLabel} marquee={text.marquee} />
+
+<style>
+  .sh {
+    position: relative;
+    padding: 5.5rem 0 2rem;
+    background: var(--color-black);
+    color: var(--color-white);
+  }
+
+  .sh__top {
+    display: grid;
+    gap: 1.5rem;
+    padding: 0 0.75rem 2rem;
+  }
+
+  .sh__title {
+    font-size: 1.75rem;
+    font-weight: 400;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+
+  .sh__text {
+    max-width: 17rem;
+    justify-self: end;
+    font-size: 0.875rem;
+    line-height: 1.2;
+  }
+
+  .sh__audit {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    height: 2.5rem;
+    padding: 0 1.1rem;
+    border-radius: 0.6rem;
+    background: #fff;
+    color: var(--color-black);
+    font-size: 0.9375rem;
+    letter-spacing: -0.02em;
+    transition: opacity 0.2s ease;
+  }
+
+  .sh__audit:hover {
+    opacity: 0.8;
+  }
+
+  .sh__needs {
+    margin: 0.5rem 0 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .sh__needs-label {
+    margin-bottom: 0.9rem;
+    font-size: 1.125rem;
+    letter-spacing: -0.02em;
+  }
+
+  .sh__need {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid rgb(244 241 248 / 0.25);
+    font-size: 0.875rem;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+
+  .sh__need:first-of-type {
+    border-top: 1px solid rgb(244 241 248 / 0.25);
+  }
+
+  .sh__need-input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .sh__need-radio {
+    position: relative;
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+  }
+
+  .sh__need-radio::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 0.45rem;
+    height: 0.45rem;
+    margin: auto;
+    border-radius: 999px;
+    background: currentColor;
+    transform: scale(0);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .sh__need:has(:checked) .sh__need-radio::after {
+    transform: scale(1);
+  }
+
+  .sh__need:has(:focus-visible) {
+    outline: 2px solid var(--color-white);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    .sh__need:hover span:first-of-type {
+      opacity: 0.7;
+    }
+  }
+
+  .sh :global(.sh__carousel) {
+    color: var(--color-white);
+  }
+
+  @media (min-width: 1024px) {
+    .sh {
+      padding: 13.5rem 0 3rem;
+    }
+
+    .sh__top {
+      grid-template-columns: 1.15fr 1fr 1.25fr;
+      grid-template-areas:
+        "title text needs"
+        "audit . needs";
+      align-items: start;
+      gap: 3.5rem 3rem;
+      padding: 0 1rem 4rem;
+    }
+
+    .sh__title {
+      grid-area: title;
+      font-size: 1.75rem;
+    }
+
+    .sh__text {
+      grid-area: text;
+      justify-self: start;
+      max-width: 19rem;
+      font-size: 0.875rem;
+    }
+
+    .sh__audit {
+      grid-area: audit;
+      align-self: end;
+    }
+
+    .sh__needs {
+      grid-area: needs;
+      margin-top: 1rem;
+    }
+
+    .sh__needs-label {
+      margin-bottom: 2.25rem;
+      font-size: 1.375rem;
+    }
+
+    .sh__need {
+      padding: 0.75rem 0;
+      font-size: 0.8125rem;
+    }
+  }
+
+  /* Échelle typographique desktop : 72 / 56 / 32 / 16 px, mono 12 px. */
+  @media (min-width: 1024px) {
+    .sh__title {
+      font-size: var(--fs-32);
+    }
+
+    .sh__text {
+      font-size: var(--fs-16);
+    }
+
+    .sh__audit {
+      font-size: var(--fs-16);
+    }
+
+    .sh__needs-label {
+      font-size: var(--fs-16);
+    }
+
+    .sh__need {
+      font-size: var(--fs-16);
+    }
+  }
+</style>
+
+<script>
+  // Filtre « J'ai besoin de » : seules les cartes de la situation choisie restent visibles.
+  function initServicesHub() {
+    const root = document.querySelector<HTMLElement>("[data-services-hub]");
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = "true";
+    const carousel = root.querySelector<HTMLElement>("[data-svc-carousel]");
+    const track = root.querySelector<HTMLElement>("[data-svc-track]");
+    const cards = [...root.querySelectorAll<HTMLElement>(".svc-card")];
+    const apply = () => {
+      const value = root.querySelector<HTMLInputElement>('input[name="service-need"]:checked')?.value;
+      cards.forEach((card) => {
+        card.hidden = !!value && !(card.dataset.situations ?? "").split(" ").includes(value);
+      });
+      track?.scrollTo({ left: 0 });
+      carousel?.dispatchEvent(new CustomEvent("svc:filter"));
+    };
+    root.querySelectorAll<HTMLInputElement>('input[name="service-need"]').forEach((input) => {
+      input.addEventListener("change", apply);
+    });
+    apply();
+  }
+
+  initServicesHub();
+  document.addEventListener("astro:page-load", initServicesHub);
+</script>
