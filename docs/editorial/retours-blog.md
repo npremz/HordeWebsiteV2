@@ -159,3 +159,4 @@ Journal des retours de Nicolas sur les propositions et les articles. À relire a
 - Chiffres du dépôt (v0.59.1, 79 commits depuis le 28/09) : 105 tokens de fondation, 38 balises, 45 icônes, 19 règles (16 must) dans le skill hub-front, guidance.py imposé par un test E2E.
 - Gain dicté par Nicolas : 6 apps migrées ; « avant, la team explosait les quotas » ; migrer une app < moitié d'un quota 5 h Claude Pro ; coût d'un front divisé par 4 ; « tout en permettant la rigidité du design ». Citation signée reconstruite : à valider.
 - Preuve : catalogue servi en local (Django runserver, tests.settings), captures avec ses données fictives (Camille Martin, logins génériques), schéma des quatre couches.
+- Validé le 11 décembre 2026 (« c'est good tu peux push ») avec la section skill (création d'écran et migration) ajoutée à sa demande ; citation et présentation 42 Belgium acceptées.
