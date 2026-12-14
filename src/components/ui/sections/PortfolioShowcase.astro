@@ -36,7 +36,7 @@ import GhostText from "../decor/GhostText.astro";
 
 <HomeMarquee items={marquee} variant="dark" class="pf-marquee" />
 <section id={id} class="pf" data-header-theme="dark" aria-label={heading ?? ghost}>
-  <GhostText text={ghost} />
+  <GhostText text={ghost} split />
   <svg class="pf__star" viewBox="0 0 14 13" fill="currentColor" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <path d="M13.92 5.44L8.32 7.32L11.96 11.88L10.64 12.84L6.92 8.08L3.28 12.84L2 11.88L5.56 7.32L0 5.44L0.52 4.08L6.08 5.88V0H7.76V5.88L13.36 4.08L13.92 5.44Z" />
   </svg>

@@ -1,0 +1,880 @@
+---
+/**
+ * Onglets services de l'accueil : une rangée d'onglets étroits et colorés (icône, numéro, nom à
+ * la verticale). Un clic ouvre l'onglet à la taille d'une carte (titre, ⓘ, illustration, prix,
+ * comme le carrousel de « L'agence ») ; un seul onglet ouvert à la fois. La rangée ne défile plus
+ * toute seule mais se glisse toujours à la souris (et au doigt / trackpad), en boucle.
+ *
+ * Boucle infinie : la liste est rendue 3 fois et le même onglet est ouvert dans les 3 copies, donc
+ * elles gardent la même largeur et on peut sauter d'une copie entière sans que ça se voie.
+ */
+import type { Locale } from "../../i18n";
+import { getServiceSummaries } from "../../lib/content/services";
+import { formatEuro } from "../pricing/format";
+import { getAboutCopy, type AboutServiceSlug } from "../about/copy";
+import { getServiceIcon, getServiceIconMarkup, getServiceNumber } from "../../lib/service-icons";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const copy = getAboutCopy(lang).services;
+const services = new Map((await getServiceSummaries(lang)).map((service) => [service.slug, service]));
+
+/** Couleur de fond de chaque onglet. */
+const COLORS: Record<AboutServiceSlug, string> = {
+  "creation-mvp-saas": "#BFA4EA",
+  "refonte-site-web": "#E07E5D",
+  "creation-landing-page": "#EEC0E1",
+  "applications-evenementielles": "#639E82",
+  "creation-ecommerce": "#92B8EB",
+  "optimisation-site-web": "#B8806F",
+  "audit-offert": "var(--color-button-white)",
+};
+
+/** Nom court sur l'onglet fermé (à la verticale), avec ses retours à la ligne. */
+const TAB_NAMES: Record<Locale, Record<AboutServiceSlug, string>> = {
+  fr: {
+    "creation-mvp-saas": "Développement\nSaaS",
+    "refonte-site-web": "Refonte de\nSite Web",
+    "creation-landing-page": "Landing\nPage",
+    "applications-evenementielles": "Événementiel\nInteractif",
+    "creation-ecommerce": "E-Commerce",
+    "optimisation-site-web": "Optimisation",
+    "audit-offert": "Audit (Gratuit)",
+  },
+  en: {
+    "creation-mvp-saas": "SaaS\nDevelopment",
+    "refonte-site-web": "Website\nRedesign",
+    "creation-landing-page": "Landing\nPage",
+    "applications-evenementielles": "Interactive\nEvents",
+    "creation-ecommerce": "E-Commerce",
+    "optimisation-site-web": "Optimization",
+    "audit-offert": "Audit (Free)",
+  },
+};
+
+/** Onglet ouvert : il garde sa couleur, sauf l'audit qui passe en blanc. */
+const openColor = (slug: AboutServiceSlug) => (slug === "audit-offert" ? "var(--color-button-white)" : COLORS[slug]);
+
+const cards = copy.cards.map((card) => {
+  const service = services.get(card.slug);
+  const pricing = service?.entry.data.pricing;
+  if (!service || !pricing) throw new Error(`[home] service ou prix manquant : ${card.slug}`);
+  const free = pricing.from === 0;
+  const price = free
+    ? copy.free
+    : pricing.unit === "day"
+      ? `${formatEuro(pricing.from)} / ${copy.perDay}`
+      : `${copy.from} ${formatEuro(pricing.from)}`;
+  return {
+    ...card,
+    url: service.url,
+    description: service.seoDescription,
+    price,
+    free,
+    color: COLORS[card.slug],
+    icon: getServiceIcon(card.slug),
+    openColor: openColor(card.slug),
+    tabName: TAB_NAMES[lang][card.slug],
+    number: getServiceNumber(card.slug),
+  };
+}).sort((a, b) => a.number.localeCompare(b.number)); // Dans l’ordre des numéros : (01) à (07).
+const copies = [0, 1, 2];
+---
+
+<section class="svc-tabs" aria-labelledby="svc-tabs-title" data-svc-tabs>
+  <h2 id="svc-tabs-title" class="sr-only">{copy.title}</h2>
+  <p class="sr-only">{copy.hint}</p>
+  <div class="svc-tabs__scroller" data-svc-tabs-scroller data-lenis-prevent-horizontal>
+    <ul class="svc-tabs__track">
+      {copies.map((copyIndex) => {
+        const real = copyIndex === 1;
+        // Les copies de la boucle ne répètent pas les titres h3.
+        const Title = real ? "h3" : "p";
+        return cards.map((card, index) => {
+          // Au chargement, tous les onglets sont fermés.
+          const open = false;
+          const panelId = real ? `svc-tab-panel-${card.slug}` : undefined;
+          return (
+            <li
+              class:list={["svc-tab", { "is-open": open }]}
+              style={`--tab-color: ${card.color}; --tab-open-color: ${card.openColor}`}
+              data-copy={copyIndex}
+              data-index={index}
+              aria-hidden={real ? undefined : "true"}
+            >
+              <div class="svc-tab__clip">
+              <button
+                type="button"
+                class="svc-tab__toggle"
+                tabindex={real ? undefined : -1}
+                aria-expanded={real ? (open ? "true" : "false") : undefined}
+                aria-controls={panelId}
+                data-svc-tab-toggle
+              >
+                <span
+                  class="svc-tab__icon"
+                  style={`--w: ${card.icon.w}; --h: ${card.icon.h}; --cx: ${card.icon.cx}; --cy: ${card.icon.cy}`}
+                  set:html={getServiceIconMarkup(card.slug, `${copyIndex}-s`, true)}
+                />
+                <span class="svc-tab__number">{card.number}</span>
+                <span class="svc-tab__name">
+                  {real && <span class="sr-only">{card.name}</span>}
+                  <span aria-hidden="true">{card.tabName}</span>
+                </span>
+              </button>
+
+              <div class="svc-tab__panel" id={panelId}>
+                <Title class="svc-tab__title">
+                  <a href={card.url} class="svc-tab__link" tabindex={real ? undefined : -1}>
+                    {card.name}
+                  </a>
+                </Title>
+                <span class="svc-tab__info">
+                  <button
+                    type="button"
+                    class="svc-tab__info-button"
+                    tabindex={real ? undefined : -1}
+                    aria-label={real ? `${copy.infoLabel} ${card.name}` : undefined}
+                    aria-describedby={real ? `svc-tab-tip-${card.slug}` : undefined}
+                  >
+                    i
+                  </button>
+                  <span id={real ? `svc-tab-tip-${card.slug}` : undefined} class="svc-tab__tip" role="tooltip">
+                    {card.description}
+                  </span>
+                </span>
+                <span
+                  class="svc-tab__art"
+                  style={`--w: ${card.icon.w}; --h: ${card.icon.h}; --cx: ${card.icon.cx}; --cy: ${card.icon.cy}`}
+                  set:html={getServiceIconMarkup(card.slug, `${copyIndex}`)}
+                />
+                <p class="svc-tab__price">
+                  {!card.free && (
+                    <span class="svc-tab__vat">
+                      {copy.priceLabel[0]}<br />{copy.priceLabel[1]}
+                    </span>
+                  )}
+                  <span class="svc-tab__amount">{card.price}</span>
+                </p>
+              </div>
+              </div>
+            </li>
+          );
+        });
+      })}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .svc-tabs {
+    /* Hauteur des onglets, largeur fermé / ouvert, espace entre deux (filet au milieu). */
+    --tab-h: 27rem;
+    --tab-w: 6.5rem;
+    --tab-open-w: min(80vw, 20rem);
+    --tab-gap: 1rem;
+    /* Échelle des icônes (px par unité du fichier) et centre de leur cercle depuis le haut. */
+    --icon-k: 0.3px;
+    --icon-y: 3rem;
+    --ease: cubic-bezier(0.65, 0, 0.35, 1);
+    --dur: 0.6s;
+    position: relative;
+    font-family: var(--font-sans);
+  }
+
+  .svc-tabs__scroller {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    cursor: grab;
+  }
+
+  .svc-tabs__scroller::-webkit-scrollbar {
+    display: none;
+  }
+
+  .svc-tabs__track {
+    display: flex;
+    gap: var(--tab-gap);
+    width: max-content;
+    padding-block: 0.25rem;
+  }
+
+  /* Sans JS : seulement la vraie liste. */
+  .svc-tabs:not(.is-looping) .svc-tab[data-copy="0"],
+  .svc-tabs:not(.is-looping) .svc-tab[data-copy="2"] {
+    display: none;
+  }
+
+  .svc-tabs:not(.is-looping) .svc-tabs__track {
+    padding-inline: var(--tab-gap);
+  }
+
+  .svc-tabs.is-dragging .svc-tabs__scroller {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  .svc-tabs.is-dragging .svc-tab {
+    pointer-events: none;
+  }
+
+  /* ---------- Onglet ---------- */
+
+  .svc-tab {
+    position: relative;
+    flex: none;
+    width: var(--tab-w);
+    height: var(--tab-h);
+    border-radius: 0.75rem;
+    background: var(--tab-color);
+    color: #111212;
+    transition:
+      width var(--dur) var(--ease),
+      background-color var(--dur) var(--ease);
+  }
+
+  /* Filet vertical entre deux onglets. */
+  .svc-tab:not(:first-child)::before {
+    content: "";
+    position: absolute;
+    top: 12.5%;
+    bottom: 12.5%;
+    left: calc(var(--tab-gap) / -2 - 0.5px);
+    width: 1px;
+    background: rgb(0 0 0 / 0.4);
+  }
+
+  .svc-tab.is-open {
+    width: var(--tab-open-w);
+    background: var(--tab-open-color);
+  }
+
+  /* Contenu fermé : toujours à la largeur d'un onglet fermé, centré, pour ne pas bouger pendant
+     l'ouverture ; il s'efface vite. */
+  .svc-tab__toggle {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    border-radius: inherit;
+    cursor: pointer;
+    transition:
+      opacity 0.25s ease,
+      visibility 0s linear 0s;
+  }
+
+  .svc-tab.is-open .svc-tab__toggle {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.2s ease,
+      visibility 0s linear 0.2s;
+  }
+
+  .svc-tab__toggle:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 2px;
+  }
+
+  .svc-tab__icon {
+    position: absolute;
+    top: calc(var(--icon-y) - var(--cy) * var(--icon-k));
+    left: calc(50% - var(--cx) * var(--icon-k));
+    width: calc(var(--w) * var(--icon-k));
+    height: calc(var(--h) * var(--icon-k));
+    max-width: none;
+    pointer-events: none;
+    /* Tourne autour de son cercle au défilement de la page (angle donné par le script). */
+    transform-origin: calc(var(--cx) * var(--icon-k)) calc(var(--cy) * var(--icon-k));
+    rotate: var(--svc-scroll-spin, 0deg);
+  }
+
+  /* Onglet ouvert : la même icône en grand (en noir), cercle au centre. */
+  .svc-tab__art {
+    --art-k: 0.62px;
+    position: absolute;
+    top: calc(50% - var(--cy) * var(--art-k));
+    left: calc(50% - var(--cx) * var(--art-k));
+    width: calc(var(--w) * var(--art-k));
+    height: calc(var(--h) * var(--art-k));
+    max-width: none;
+    pointer-events: none;
+  }
+
+  .svc-tab__icon :global(svg),
+  .svc-tab__art :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Ouverture : les barres apparaissent une à une, en glissant depuis le cercle, une fois le
+     panneau affiché. À la fermeture, elles disparaissent sans animation (prêtes pour la suivante). */
+  .svc-tab__art :global(.svc-bar) {
+    opacity: 0;
+    transform: scale(0.82);
+    transform-box: view-box;
+    transform-origin: calc(var(--cx) * 1px) calc(var(--cy) * 1px);
+  }
+
+  .svc-tab.is-open .svc-tab__art :global(.svc-bar) {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.35s ease,
+      transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    /* Après les cercles. */
+    transition-delay: calc(var(--dur) * 0.55 + 0.3s + var(--i) * 90ms);
+  }
+
+  /* Cercles de l'icône : ils s'ouvrent depuis le centre, un à un (point, pointillés, grand
+     cercle), juste avant les barres. */
+  .svc-tab__art :global(.svc-ring) {
+    opacity: 0;
+    transform: scale(0.4);
+    transform-box: view-box;
+    transform-origin: calc(var(--cx) * 1px) calc(var(--cy) * 1px);
+  }
+
+  .svc-tab.is-open .svc-tab__art :global(.svc-ring) {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.3s ease,
+      transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: calc(var(--dur) * 0.55 + var(--r) * 110ms);
+  }
+
+  /* L'anneau pointillé tourne lentement sur lui-même (propriété « rotate », qui s'ajoute à
+     l'animation d'apparition). */
+  .svc-tab__art :global(.svc-ring[style*="--r: 1"]) {
+    animation: svc-dash-spin 14s linear infinite;
+  }
+
+  @keyframes svc-dash-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  .svc-tab__number {
+    position: absolute;
+    top: calc(var(--icon-y) * 2 + 0.5rem);
+    left: 0;
+    right: 0;
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
+    font-size: 0.625rem;
+    letter-spacing: 0.04em;
+    text-align: center;
+  }
+
+  /* Nom à la verticale, de bas en haut, calé en bas et centré dans l'onglet. */
+  .svc-tab__name {
+    position: absolute;
+    bottom: 1.25rem;
+    left: 50%;
+    writing-mode: vertical-rl;
+    transform: translateX(-50%) rotate(180deg);
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-align: start;
+  }
+
+  /* Retours à la ligne du nom gardés, mais seulement dans le nom : l'espace du code autour
+     (lecteur d'écran) décalait sinon la première ligne. */
+  .svc-tab__name > [aria-hidden] {
+    white-space: pre;
+  }
+
+  /* Contenu ouvert : à la largeur d'une carte ouverte, calé à gauche ; il apparaît une fois
+     l'onglet presque ouvert. */
+  .svc-tab__panel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--tab-open-w);
+    height: 100%;
+    border-radius: inherit;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.2s ease,
+      visibility 0s linear 0.2s;
+  }
+
+  .svc-tab.is-open .svc-tab__panel {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 0.35s ease calc(var(--dur) * 0.55),
+      visibility 0s linear 0s;
+  }
+
+  /* Pendant l'ouverture, le panneau dépasse de l'onglet : on le coupe à sa largeur (dans une
+     enveloppe, pour garder le filet de l'onglet, qui est dehors). Onglet ouvert : plus de
+     découpe, la bulle ⓘ doit pouvoir sortir. */
+  .svc-tab__clip {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: clip;
+  }
+
+  .svc-tab.is-open .svc-tab__clip {
+    overflow: visible;
+  }
+
+  .svc-tab__title {
+    max-width: calc(100% - 3.5rem);
+    padding: 0.85rem 0 0 0.9rem;
+    font-size: 1.25rem;
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  /* Toute la carte ouverte mène au service. */
+  .svc-tab__link::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .svc-tab__link:focus-visible {
+    outline: none;
+  }
+
+  .svc-tab:has(.svc-tab__link:focus-visible) {
+    outline: 2px solid #000;
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .svc-tab__link:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.12em;
+    }
+  }
+
+  .svc-tab__info {
+    position: absolute;
+    z-index: 2;
+    top: 0.65rem;
+    right: 0.75rem;
+  }
+
+  .svc-tab__info-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.625rem;
+    height: 1.625rem;
+    border: 1px solid #9996a1;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1;
+    cursor: help;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .svc-tab__info-button:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 2px;
+  }
+
+  .svc-tab__tip {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    width: min(16rem, calc(var(--tab-open-w) - 2rem));
+    padding: 0.7rem 0.8rem;
+    border-radius: 6px;
+    background: var(--color-black);
+    color: var(--color-white);
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-0.25rem);
+    transition:
+      opacity 0.2s ease,
+      transform 0.25s ease,
+      visibility 0s linear 0.2s;
+  }
+
+  .svc-tab__info:hover .svc-tab__tip,
+  .svc-tab__info:focus-within .svc-tab__tip {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 0.2s ease,
+      transform 0.25s ease;
+  }
+
+  .svc-tab__info:hover .svc-tab__info-button,
+  .svc-tab__info:focus-within .svc-tab__info-button {
+    border-color: #000;
+    background: #000;
+    color: var(--color-white);
+  }
+
+  .svc-tab__price {
+    position: absolute;
+    right: 0.9rem;
+    bottom: 0.8rem;
+    left: 0.9rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .svc-tab__vat {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    line-height: 1.25;
+    text-transform: uppercase;
+  }
+
+  .svc-tab__amount {
+    margin-left: auto;
+    font-size: 1.25rem;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+
+  /* ---------- Desktop : onglets de la maquette (164 × 620, ouvert 460 × 620) ---------- */
+
+  @media (min-width: 1024px) {
+    .svc-tabs {
+      --tab-h: 38.75rem;
+      --tab-w: 10.25rem;
+      --tab-open-w: 28.75rem;
+      --tab-gap: 1.25rem;
+      --icon-k: 0.43px;
+      --icon-y: 4.375rem;
+    }
+
+    .svc-tab {
+      border-radius: 1.25rem;
+    }
+
+    .svc-tab__art {
+      --art-k: 1px;
+    }
+
+    .svc-tab__number {
+      top: 10.5rem;
+      font-size: var(--fs-mono);
+    }
+
+    .svc-tab__name {
+      bottom: 2.1rem;
+      font-size: 3rem;
+    }
+
+    .svc-tab__title {
+      padding: 1.05rem 0 0 1.1rem;
+      font-size: 1.625rem;
+    }
+
+    .svc-tab__info {
+      top: 0.85rem;
+      right: 1.05rem;
+    }
+
+    .svc-tab__info-button {
+      width: 1.7rem;
+      height: 1.7rem;
+    }
+
+    .svc-tab__price {
+      right: 1.1rem;
+      bottom: 1.05rem;
+      left: 1.1rem;
+    }
+
+    .svc-tab__vat {
+      font-size: 0.6875rem;
+    }
+
+    .svc-tab__amount {
+      font-size: 1.625rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .svc-tab__art :global(.svc-bar),
+    .svc-tab__art :global(.svc-ring) {
+      opacity: 1;
+      transform: none;
+      animation: none;
+    }
+
+    .svc-tab,
+    .svc-tab__toggle,
+    .svc-tab__panel,
+    .svc-tab.is-open .svc-tab__panel,
+    .svc-tab__tip,
+    .svc-tab__info-button {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  function initTabs(root: HTMLElement) {
+    const scroller = root.querySelector<HTMLElement>("[data-svc-tabs-scroller]");
+    if (!scroller || root.dataset.tabsReady !== undefined) return;
+    root.dataset.tabsReady = "";
+
+    const tabs = [...scroller.querySelectorAll<HTMLElement>(".svc-tab")];
+    const firstReal = tabs.find((tab) => tab.dataset.copy === "1");
+    const firstCopy2 = tabs.find((tab) => tab.dataset.copy === "2");
+    if (!firstReal || !firstCopy2) return;
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const period = () => firstCopy2.offsetLeft - firstReal.offsetLeft;
+    // Position de défilement qui centre un onglet.
+    const centerLeft = (tab: HTMLElement) => tab.offsetLeft + tab.offsetWidth / 2 - scroller.clientWidth / 2;
+
+    // Reste dans la copie du milieu : un saut d'une copie entière ne se voit pas.
+    const recenter = () => {
+      const width = period();
+      const origin = firstReal.offsetLeft;
+      const left = scroller.scrollLeft;
+      if (left < origin - width / 2) scroller.scrollLeft = left + width;
+      else if (left > origin + width / 2) scroller.scrollLeft = left - width;
+    };
+
+    // Petites icônes : elles tournent avec le défilement de la page (un tour pour ~6 000 px),
+    // seulement quand la rangée est à l'écran.
+    let spinFrame = 0;
+    let onScreen = false;
+    const spin = () => {
+      spinFrame = 0;
+      root.style.setProperty("--svc-scroll-spin", `${window.scrollY * 0.06}deg`);
+    };
+    new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      if (onScreen && !reduceMotion.matches) spin();
+    }).observe(root);
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (onScreen && !reduceMotion.matches && !spinFrame) spinFrame = requestAnimationFrame(spin);
+      },
+      { passive: true },
+    );
+
+    root.classList.add("is-looping");
+    // Au départ (tout fermé) : la copie du milieu, centrée.
+    const lastReal = tabs.filter((tab) => tab.dataset.copy === "1").at(-1) ?? firstReal;
+    scroller.scrollLeft = (firstReal.offsetLeft + lastReal.offsetLeft + lastReal.offsetWidth - scroller.clientWidth) / 2;
+
+    // ---- Animations ----
+    let frame = 0;
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    };
+    const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const easeOut = (t: number) => 1 - Math.pow(1 - t, 4);
+
+    // ---- Ouverture d'un onglet : le même dans les 3 copies ; l'onglet cliqué glisse au centre
+    // pendant que les largeurs changent (même durée et même courbe que la transition CSS). ----
+    const open = (clicked: HTMLElement) => {
+      const index = clicked.dataset.index;
+      stop();
+      const startOffset = scroller.scrollLeft - centerLeft(clicked);
+      tabs.forEach((tab) => {
+        const isOpen = tab.dataset.index === index;
+        tab.classList.toggle("is-open", isOpen);
+        const toggle = tab.querySelector<HTMLElement>("[data-svc-tab-toggle]");
+        if (toggle?.hasAttribute("aria-expanded")) toggle.setAttribute("aria-expanded", String(isOpen));
+      });
+      if (reduceMotion.matches) {
+        scroller.scrollLeft = centerLeft(clicked);
+        recenter();
+        return;
+      }
+      const duration = 600;
+      const startTime = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - startTime) / duration);
+        scroller.scrollLeft = centerLeft(clicked) + startOffset * (1 - easeInOut(t));
+        if (t < 1) frame = requestAnimationFrame(step);
+        else {
+          frame = 0;
+          recenter();
+          // Focus sur le lien du panneau ouvert (clavier), sans faire défiler.
+          if (clicked.dataset.copy === "1" && clicked.contains(document.activeElement)) {
+            clicked.querySelector<HTMLElement>(".svc-tab__link")?.focus({ preventScroll: true });
+          }
+        }
+      };
+      frame = requestAnimationFrame(step);
+    };
+
+    scroller.addEventListener("click", (event) => {
+      const toggle = (event.target as Element).closest<HTMLElement>("[data-svc-tab-toggle]");
+      const tab = toggle?.closest<HTMLElement>(".svc-tab");
+      if (tab && !tab.classList.contains("is-open")) open(tab);
+    });
+
+    // ---- Glisser à la souris (le tactile et le trackpad défilent nativement) ----
+    let pointerId: number | null = null;
+    let dragging = false;
+    let startX = 0;
+    let startLeft = 0;
+    let lastX = 0;
+    let lastTime = 0;
+    let velocity = 0;
+    let blockClickUntil = 0;
+    let dragTarget = 0;
+    const SMOOTHING = 0.22;
+
+    const follow = () => {
+      frame = 0;
+      const delta = dragTarget - scroller.scrollLeft;
+      if (Math.abs(delta) < 0.5) {
+        scroller.scrollLeft = dragTarget;
+        return;
+      }
+      scroller.scrollLeft += delta * (reduceMotion.matches ? 1 : SMOOTHING);
+      frame = requestAnimationFrame(follow);
+    };
+
+    // Élan : glisse jusqu'à la position projetée et ralentit en douceur.
+    const glideTo = (target: number) => {
+      const from = scroller.scrollLeft;
+      const distance = target - from;
+      const duration = Math.min(1100, Math.max(450, Math.abs(distance) * 1.4));
+      const startTime = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - startTime) / duration);
+        scroller.scrollLeft = from + distance * easeOut(t);
+        if (t < 1) frame = requestAnimationFrame(step);
+        else {
+          frame = 0;
+          root.classList.remove("is-dragging");
+          recenter();
+        }
+      };
+      frame = requestAnimationFrame(step);
+    };
+
+    scroller.addEventListener("dragstart", (event) => event.preventDefault());
+
+    scroller.addEventListener("pointerdown", (event) => {
+      if (event.pointerType !== "mouse" || event.button !== 0) return;
+      if ((event.target as Element).closest(".svc-tab__info")) return;
+      stop();
+      pointerId = event.pointerId;
+      dragging = false;
+      startX = lastX = event.clientX;
+      startLeft = dragTarget = scroller.scrollLeft;
+      lastTime = performance.now();
+      velocity = 0;
+    });
+
+    scroller.addEventListener("pointermove", (event) => {
+      if (event.pointerId !== pointerId) return;
+      const dx = event.clientX - startX;
+      if (!dragging) {
+        if (Math.abs(dx) < 5) return;
+        dragging = true;
+        root.classList.add("is-dragging");
+        scroller.setPointerCapture(event.pointerId);
+      }
+      const now = performance.now();
+      const dt = Math.max(1, now - lastTime);
+      velocity = 0.8 * ((event.clientX - lastX) / dt) + 0.2 * velocity;
+      lastX = event.clientX;
+      lastTime = now;
+      dragTarget = startLeft - dx;
+      if (!frame) frame = requestAnimationFrame(follow);
+    });
+
+    const release = (event: PointerEvent) => {
+      if (event.pointerId !== pointerId) return;
+      pointerId = null;
+      if (!dragging) return;
+      dragging = false;
+      blockClickUntil = performance.now() + 80;
+      stop();
+      const target = dragTarget - velocity * 320;
+      if (reduceMotion.matches) {
+        scroller.scrollLeft = target;
+        root.classList.remove("is-dragging");
+        recenter();
+        return;
+      }
+      glideTo(target);
+    };
+
+    scroller.addEventListener("pointerup", release);
+    scroller.addEventListener("pointercancel", release);
+    scroller.addEventListener(
+      "click",
+      (event) => {
+        if (performance.now() < blockClickUntil) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      },
+      { capture: true },
+    );
+
+    // Fin d'un défilement natif (doigt, trackpad) : on reste dans la copie du milieu.
+    let settleTimer: number | undefined;
+    scroller.addEventListener(
+      "scroll",
+      () => {
+        window.clearTimeout(settleTimer);
+        settleTimer = window.setTimeout(() => {
+          if (pointerId === null && !frame) recenter();
+        }, 150);
+      },
+      { passive: true },
+    );
+
+    // Changement de taille : on recentre l'onglet ouvert.
+    let resizeTimer: number | undefined;
+    new ResizeObserver(() => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        if (frame) return;
+        const current = tabs.find((tab) => tab.dataset.copy === "1" && tab.classList.contains("is-open"));
+        if (current) scroller.scrollLeft = centerLeft(current);
+      }, 150);
+    }).observe(scroller);
+  }
+
+  function initAll() {
+    document.querySelectorAll<HTMLElement>("[data-svc-tabs]").forEach(initTabs);
+  }
+
+  initAll();
+  document.addEventListener("astro:page-load", initAll);
+</script>

@@ -1,0 +1,168 @@
+---
+/**
+ * Tête humaine en low-poly qui tourne sur elle-même (section « L'agence » de l'accueil).
+ * Modèle « Human head 250 verts » d'OpenGameArt (CC0), dans public/models/lowpoly-head-v2.json (nom changé pour éviter l'ancienne version couchée en cache),
+ * rendu à facettes avec three.js, chargé seulement à l'approche de la section.
+ * Animation coupée hors écran ; mouvements réduits = image fixe.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={["lowpoly-head", className]} aria-hidden="true" data-lowpoly-head>
+  <canvas></canvas>
+</div>
+
+<style>
+  .lowpoly-head {
+    position: relative;
+  }
+
+  .lowpoly-head canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
+
+<script>
+  type Three = typeof import("three");
+
+  // Déforme une icosphère unitaire en tête (z vers l'observateur, y vers le haut).
+  function sculpt(THREE: Three, detail: number) {
+    const geometry = new THREE.IcosahedronGeometry(1, detail);
+    const pos = geometry.attributes.position;
+    const v = new THREE.Vector3();
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i).normalize();
+      let { x, y, z } = v;
+      const g = (dx: number, dy: number, sx: number, sy: number) =>
+        Math.exp(-((dx * dx) / sx + (dy * dy) / sy));
+
+      // Volume général : plus haut que large, crâne un peu plus long vers l'arrière.
+      x *= 0.76;
+      z *= z < 0 ? 1.02 : 0.88;
+      // Front légèrement aplati, tempes un peu creusées.
+      if (z > 0 && y > 0.25) z *= 0.95;
+      if (y > 0 && y < 0.45) x *= 1 - 0.05 * g(y - 0.25, 0, 0.02, 1);
+      // Mâchoire et menton : le bas se resserre, le menton avance un peu.
+      if (y < 0) {
+        const k = Math.pow(-y, 1.4);
+        x *= 1 - 0.38 * k;
+        z *= 1 - 0.12 * k;
+        if (z > 0 && y < -0.55) z += 0.12 * (-y - 0.55);
+      }
+      if (z > 0) {
+        // Nez, arcades, orbites, pommettes.
+        z += 0.3 * g(x, y + 0.1, 0.006, 0.03) * z;
+        z += 0.1 * g(Math.abs(x) - 0.25, y - 0.19, 0.05, 0.004);
+        z -= 0.16 * g(Math.abs(x) - 0.27, y - 0.05, 0.012, 0.008);
+        z += 0.04 * g(Math.abs(x) - 0.42, y + 0.12, 0.02, 0.02);
+        // Lèvres.
+        z += 0.05 * g(x, y + 0.42, 0.03, 0.003);
+      }
+      // Oreilles.
+      if (Math.abs(x) > 0.5) x += Math.sign(x) * 0.2 * g(z + 0.05, y + 0.02, 0.012, 0.03);
+      pos.setXYZ(i, x, y * 1.08, z);
+    }
+    return geometry.toNonIndexed();
+  }
+
+  async function initHead(root: HTMLElement) {
+    if (root.dataset.ready) return;
+    root.dataset.ready = "true";
+    const canvas = root.querySelector("canvas");
+    if (!canvas) return;
+    const THREE = await import("three");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 20);
+    camera.position.set(0, 0.05, 5.2);
+
+    const material = new THREE.MeshStandardMaterial({ color: 0xe6e3ea, flatShading: true, roughness: 0.85, metalness: 0.05 });
+    const group = new THREE.Group();
+    // Modèle : « Human head 250 verts » (OpenGameArt, licence CC0), converti en JSON et symétrisé.
+    // Repli : tête générée si le fichier ne se charge pas.
+    try {
+      const data = (await (await fetch("/models/lowpoly-head-v2.json")).json()) as { positions: number[]; indices: number[] };
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.Float32BufferAttribute(data.positions, 3));
+      geometry.setIndex(data.indices);
+      const flat = geometry.toNonIndexed();
+      flat.computeVertexNormals();
+      group.add(new THREE.Mesh(flat, material));
+    } catch {
+      group.add(new THREE.Mesh(sculpt(THREE, 3), material));
+    }
+    scene.add(group);
+    // Accès pour les captures de contrôle (angle fixe).
+    (root as HTMLElement & { headGroup?: typeof group }).headGroup = group;
+
+    // Éclairage : lumière principale en haut à gauche, contre-jour froid, ambiance faible
+    // (les facettes ressortent sur le fond noir).
+    scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+    const key = new THREE.DirectionalLight(0xffffff, 2.2);
+    key.position.set(-2.5, 3, 4);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0x9fb4ff, 1.4);
+    rim.position.set(3, 1, -3);
+    scene.add(rim);
+
+    const resize = () => {
+      const { width, height } = root.getBoundingClientRect();
+      if (!width || !height) return;
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.render(scene, camera);
+    };
+    new ResizeObserver(resize).observe(root);
+    resize();
+
+    let visible = false;
+    let frame = 0;
+    let last = 0;
+    const tick = (now: number) => {
+      frame = 0;
+      if (!visible) return;
+      const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
+      last = now;
+      group.rotation.y += dt * 0.5; // un tour ≈ 12,5 s
+      renderer.render(scene, camera);
+      frame = requestAnimationFrame(tick);
+    };
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible && !reduce && !frame) {
+        last = 0;
+        frame = requestAnimationFrame(tick);
+      }
+    }).observe(root);
+  }
+
+  // Chargement de three.js seulement quand la section approche de l'écran.
+  function watch() {
+    const heads = document.querySelectorAll<HTMLElement>("[data-lowpoly-head]");
+    if (!heads.length) return;
+    const near = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          near.unobserve(entry.target);
+          void initHead(entry.target as HTMLElement);
+        }
+      },
+      { rootMargin: "800px 0px" },
+    );
+    heads.forEach((el) => near.observe(el));
+  }
+
+  watch();
+  document.addEventListener("astro:page-load", watch);
+</script>

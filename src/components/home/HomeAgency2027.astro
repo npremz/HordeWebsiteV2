@@ -19,41 +19,16 @@ const copy = getHomeCopy(lang);
 const text = copy.agency2027;
 import Paren from "../ui/decor/Paren.astro";
 import GhostText from "../ui/decor/GhostText.astro";
-// Verre : 16 images exportées de Figma (vues 15 à 30, le « e » de « L'agence » passant derrière),
-// fondues l'une dans l'autre selon le défilement : vers le bas 15 → 30, vers le haut 30 → 15.
-// Nouveaux noms (verre-15 → verre-30, comme dans Figma) pour ne pas resservir les anciennes images en cache.
-const glassFrames = Array.from({ length: 16 }, (_, i) => `/images/home/glass/verre-${i + 15}.webp`);
 import SlideButton from "../ui/buttons/SlideButton.astro";
+import LowPolyHead from "../ui/decor/LowPolyHead.astro";
 ---
 
 <HomeMarquee items={copy.marquee2027} variant="dark" reverse />
 <section id="us" class="ha" data-header-theme="dark">
   <GhostText text={text.ghost} matchFirst />
 
-  <!-- Forme fournie (237 × 268, rayon 109) traitée en verre dépoli, avec le logo fourni (181 × 78) au centre. -->
-  <div class="ha__glass" aria-hidden="true">
-    {glassFrames.map((src, index) => (
-      <img src={src} alt="" width="237" height="268" class="ha__glass-img" style={index === 0 ? "opacity: 1" : undefined} decoding="async" data-glass-frame />
-    ))}
-    <svg class="ha__glass-logo" viewBox="0 0 181 78" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <g filter="url(#ha-glass-logo-shadow)">
-        <path d="M174.519 13.7134L152.369 30.1862C149.576 32.2633 145.573 31.1082 144.315 27.8627L134.503 2.53374L129.53 4.72522L138.708 29.3656C139.994 32.8176 137.429 36.4894 133.745 36.4706L46.729 36.026C43.0682 36.0073 40.5426 32.3517 41.8205 28.9211L51.0275 4.2032L46.0545 2.01172L36.2419 27.3407C34.9846 30.5862 30.9809 31.7413 28.188 29.6642L6.03795 13.1914L2.25 17.7935L25.4353 34.5451C28.3539 36.6538 28.3431 41.0041 25.4141 43.0983L2.25 59.6602L6.03795 63.8241L28.1964 47.5202C30.9909 45.4641 34.9754 46.6247 36.2287 49.8598L46.0545 75.2229L51.0275 73.2505L41.872 48.8406C40.5766 45.3867 43.1414 41.7056 46.8302 41.7244L133.81 42.1687C137.476 42.1875 140.002 45.8524 138.714 49.2849L129.53 73.7727L134.503 75.745L144.328 50.3818C145.582 47.1467 149.566 45.9861 152.361 48.0423L174.519 64.3462L178.307 60.1824L155.143 43.6203C152.214 41.5261 152.203 37.1758 155.122 35.0671L178.307 18.3156L174.519 13.7134Z" fill="white" />
-      </g>
-      <path d="M46.3574 1.32324L51.3311 3.51465L51.9805 3.80078L51.7324 4.46582L42.5254 29.1836C41.4301 32.124 43.5948 35.2571 46.7324 35.2734L133.749 35.7178C136.906 35.7339 139.105 32.5868 138.003 29.6279L128.824 4.98828L128.577 4.32324L129.227 4.03711L134.199 1.8457L134.92 1.52734L135.204 2.26172L145.017 27.5908C146.094 30.3727 149.526 31.3624 151.92 29.582L174.07 13.1094L174.645 12.6826L175.101 13.2354L178.888 17.8379L179.397 18.4561L178.748 18.9258L155.562 35.6768C153.061 37.4842 153.07 41.2128 155.581 43.0078L178.745 59.5703L179.434 60.0625L178.863 60.6885L175.076 64.8525L174.619 65.3545L174.073 64.9521L151.915 48.6484C149.52 46.8861 146.105 47.8806 145.03 50.6533L135.204 76.0166L134.931 76.7236L134.226 76.4443L129.252 74.4717L128.565 74.2002L128.825 73.5088L138.01 49.0205C139.113 46.0785 136.948 42.937 133.806 42.9209L46.8262 42.4766C43.6646 42.4605 41.4661 45.6159 42.5762 48.5762L51.7314 72.9863L51.9912 73.6777L51.3047 73.9502L46.332 75.9219L45.627 76.2021L45.3525 75.4951L35.5273 50.1318C34.4531 47.359 31.0378 46.3639 28.6426 48.126L6.4834 64.4297L5.9375 64.832L5.48145 64.3301L1.69336 60.167L1.12402 59.54L1.8125 59.0479L24.9766 42.4863C27.487 40.6914 27.4963 36.9629 24.9951 35.1553L1.80957 18.4033L1.16016 17.9346L1.66895 17.3154L5.45703 12.7129L5.91211 12.1602L6.4873 12.5879L28.6367 29.0605C31.0305 30.8408 34.4621 29.8508 35.54 27.0693L45.3525 1.74023L45.6377 1.00586L46.3574 1.32324Z" stroke="white" stroke-width="1.50476" style="vector-effect: none" />
-      <defs>
-        <filter id="ha-glass-logo-shadow" x="0" y="0" width="180.562" height="80.7126" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-          <feFlood flood-opacity="0" result="BackgroundImageFix" />
-          <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape" />
-          <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha" />
-          <feOffset dy="3.00952" />
-          <feGaussianBlur stdDeviation="1.50476" />
-          <feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1" />
-          <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0" />
-          <feBlend mode="normal" in2="shape" result="effect1_innerShadow_9604_2996" />
-        </filter>
-      </defs>
-    </svg>
-  </div>
+    <!-- Tête en 3D low-poly qui tourne sur elle-même (remplace l’effet verre). -->
+  <LowPolyHead class="ha__head" />
 
   <!-- « HORDE … AGENCE » déborde de part et d'autre de « Une équipe à taille humaine », centré dessous. -->
   <div class="ha__labels">
@@ -98,35 +73,11 @@ import SlideButton from "../ui/buttons/SlideButton.astro";
     color: var(--color-white);
   }
 
-  /* Verre dépoli : fond #111212 à 10 %, flou de l'arrière-plan, liseré fin et reflet en haut,
-     comme une plaque de verre posée sur le filigrane. */
-  .ha__glass {
-    position: relative;
+      /* Tête 3D low-poly (canvas) : même encombrement que l'ancienne forme en verre. */
+  .ha :global(.ha__head) {
     width: 6.5rem;
     aspect-ratio: 237 / 268;
     margin-top: 1.5rem;
-    border-radius: 46% / 40.7%;
-    /* Effet « Verre » exporté de Figma (image 3x, coins transparents) ; le logo passe par-dessus. */
-    display: grid;
-    place-items: center;
-  }
-
-  .ha__glass-img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-  }
-
-  .ha__glass-logo {
-    position: relative;
-  }
-
-  /* Logo : 130 px dans la forme de 237 px (même proportion en mobile). */
-  .ha__glass-logo {
-    width: calc(100% * 130 / 237);
-    height: auto;
   }
 
   .ha__labels {
@@ -249,7 +200,7 @@ import SlideButton from "../ui/buttons/SlideButton.astro";
     }
 
     /* Taille de la maquette : 237 × 268. */
-    .ha__glass {
+    .ha :global(.ha__head) {
       width: 14.8125rem;
       margin-top: 2rem;
     }
@@ -323,78 +274,3 @@ import SlideButton from "../ui/buttons/SlideButton.astro";
   }
 </style>
 
-<script>
-  // Images du verre : vue 15 tant que la forme n'est pas visible, puis jusqu'à la 30 quand elle
-  // sort par le haut, avec un fondu entre deux images voisines ; à rebours en remontant.
-  // Ligne de départ : le haut de la forme à 80 % de la hauteur de l'écran (réglé sur la maquette).
-  const START_AT = 0.8;
-
-  function updateGlass() {
-    document.querySelectorAll<HTMLElement>(".ha__glass").forEach((glass) => {
-      const frames = [...glass.querySelectorAll<HTMLImageElement>("[data-glass-frame]")];
-      if (!frames.length) return;
-      const rect = glass.getBoundingClientRect();
-      const vh = window.innerHeight;
-      if (rect.bottom < -200 || rect.top > vh + 200) return;
-      // Vue 15 jusqu'à ce que le haut de la forme atteigne 80 % de la hauteur de l'écran ; la suite
-      // défile jusqu'à ce que son bas sorte par le haut de l'écran.
-      const startLine = vh * START_AT;
-      const progress = Math.min(1, Math.max(0, (startLine - rect.top) / (startLine + rect.height)));
-      const position = progress * (frames.length - 1);
-      const index = Math.floor(position);
-      const mix = position - index;
-      frames.forEach((frame, i) => {
-        frame.style.opacity = i === index ? "1" : i === index + 1 ? String(mix) : "0";
-      });
-      if (markerLabel) {
-        markerLabel.textContent = `progression ${(progress * 100).toFixed(0)} % · vue ${index + 15}${mix > 0.01 ? ` → ${index + 16} (${Math.round(mix * 100)} %)` : ""}`;
-      }
-    });
-  }
-
-  // ---- Repères de débogage : ajouter ?markers à l'URL (ex. /fr/?markers) ----
-  // Comme les « markers » de GSAP : lignes de déclenchement sur l'écran (vert = début, rouge = fin),
-  // les mêmes sur la forme, et la vue affichée en direct.
-  const showMarkers = new URLSearchParams(location.search).has("markers");
-  let markerLabel: HTMLElement | null = null;
-  function setupMarkers() {
-    if (!showMarkers || document.getElementById("glass-markers")) return;
-    const glass = document.querySelector<HTMLElement>(".ha__glass");
-    if (!glass) return;
-    const line = (css: string, color: string, text: string, fixed: boolean) => {
-      const el = document.createElement("div");
-      el.style.cssText = `position:${fixed ? "fixed" : "absolute"};left:0;right:0;height:0;border-top:2px dashed ${color};z-index:9999;pointer-events:none;${css}`;
-      el.innerHTML = `<span style="position:absolute;${fixed ? "right:8px" : "left:calc(100% + 8px)"};${css.includes("bottom") ? "bottom:4px" : "top:4px"};font:12px monospace;color:${color};background:#000;padding:2px 6px;white-space:nowrap">${text}</span>`;
-      return el;
-    };
-    const wrap = document.createElement("div");
-    wrap.id = "glass-markers";
-    wrap.append(
-      line("top:80%", "#3ddc84", "DÉBUT écran (80 %) → vue 15", true),
-      line("top:0", "#ff5a5a", "FIN écran (haut) → vue 30", true),
-    );
-    document.body.append(wrap);
-    glass.style.outline = "1px dashed #ffd23f";
-    glass.append(line("top:0", "#3ddc84", "début forme (haut)", false), line("bottom:0", "#ff5a5a", "fin forme (bas)", false));
-    markerLabel = document.createElement("div");
-    markerLabel.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:9999;font:14px monospace;color:#000;background:#ffd23f;padding:6px 10px;border-radius:6px;pointer-events:none";
-    wrap.append(markerLabel);
-  }
-
-  let glassFrame = 0;
-  const scheduleGlass = () => {
-    if (!glassFrame)
-      glassFrame = requestAnimationFrame(() => {
-        glassFrame = 0;
-        updateGlass();
-      });
-  };
-  window.addEventListener("scroll", scheduleGlass, { passive: true });
-  window.addEventListener("resize", scheduleGlass);
-  document.addEventListener("astro:page-load", () => {
-    setupMarkers();
-    scheduleGlass();
-  });
-  setupMarkers();
-  scheduleGlass();
-</script>

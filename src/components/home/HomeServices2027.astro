@@ -1,12 +1,12 @@
 ---
 /**
  * Services de la home (maquette 2027) : titre entre parenthèses, cadran, phrase d'accroche,
- * puis le carrousel de services de la page « L'agence » (AboutServices), repris tel quel.
+ * puis les onglets services (HomeServiceTabs).
  */
 import type { Locale } from "../../i18n";
 import { getHomeCopy } from "./copy";
 import ParenTitle from "../ui/decor/ParenTitle.astro";
-import AboutServices from "../about/AboutServices.astro";
+import HomeServiceTabs from "./HomeServiceTabs.astro";
 import { getServiceSummaries } from "../../lib/content/services";
 
 interface Props {
@@ -52,24 +52,27 @@ const serviceCount = `(${(await getServiceSummaries(lang)).length.toString().pad
           <line x1="0" y1="95.4414" x2="190.003" y2="95.4414" style="vector-effect: none" />
           <line x1="95.2422" x2="95.2422" y2="190.003" style="vector-effect: none" />
         </g>
-        <circle cx="95.0029" cy="94.999" r="10.8545" fill="var(--color-bg)" stroke="#16191B" stroke-width="6" style="vector-effect: none" />
+        <circle cx="95.0029" cy="94.999" r="13" fill="var(--color-bg)" stroke="#16191B" stroke-width="6" style="vector-effect: none" />
         </g>
       </g>
+      <!-- Ondes au centre : un point de 1 px qui grandit jusqu'à 32 px, en boucle (trait de 1 px). -->
+      <circle class="hs__dial-pulse" cx="116.58" cy="116.58" r="15.5" stroke="#16191B" stroke-width="1" fill="none" />
+      <circle class="hs__dial-pulse hs__dial-pulse--2" cx="116.58" cy="116.58" r="15.5" stroke="#16191B" stroke-width="1" fill="none" />
+      <circle class="hs__dial-pulse hs__dial-pulse--3" cx="116.58" cy="116.58" r="15.5" stroke="#16191B" stroke-width="1" fill="none" />
     </svg>
     <span class="hs__dial-label">{serviceCount}</span>
   </div>
   <p class="hs__text">{text.text}</p>
 
-  <!-- Carrousel de la page « L'agence », repris tel quel. -->
   <div class="hs__carousel">
-    <AboutServices lang={lang} autoplay />
+    <HomeServiceTabs lang={lang} />
   </div>
 </section>
 
 <style>
   /* 50 px entre le bloc noir du dessus et le titre. */
   .hs {
-    padding: 3.125rem 0 0;
+    padding: 3.125rem 0;
     background: var(--color-bg);
     color: var(--color-black);
   }
@@ -95,6 +98,43 @@ const serviceCount = `(${(await getServiceSummaries(lang)).length.toString().pad
     font-size: 0.625rem;
     letter-spacing: 0.04em;
     text-transform: uppercase;
+  }
+
+  /* Ondes centrales : un point de 1 px (× 1/32) grandit jusqu'à 32 px à vitesse constante,
+     s'efface et recommence ; trois ondes décalées d'un tiers de cycle (trait de 1 px constant). */
+  .hs__dial-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    vector-effect: non-scaling-stroke;
+    animation: hs-dial-pulse 2.4s linear infinite;
+  }
+
+  .hs__dial-pulse--2 {
+    animation-delay: -0.8s;
+  }
+
+  .hs__dial-pulse--3 {
+    animation-delay: -1.6s;
+  }
+
+  @keyframes hs-dial-pulse {
+    0% {
+      transform: scale(0.032);
+      opacity: 1;
+    }
+    90% {
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hs__dial-pulse {
+      animation: none;
+    }
   }
 
   /* Le disque du dessus tourne lentement sur lui-même. */
@@ -133,21 +173,6 @@ const serviceCount = `(${(await getServiceSummaries(lang)).length.toString().pad
 
   .hs :global(.hs__carousel) {
     margin-top: 2.5rem;
-  }
-
-  /* Sur l'accueil, le carrousel repris de « L'agence » passe en Regular (il est en Book là-bas). */
-  .hs :global(.hs__carousel .about-services) {
-    font-family: var(--font-sans);
-  }
-
-  /* Bulle du bouton ⓘ : en Fraktion Mono, en capitales. */
-  .hs :global(.hs__carousel .about-card__tip) {
-    font-family: var(--font-mono);
-    -webkit-text-stroke: 0.2px currentColor;
-    font-size: 0.75rem;
-    line-height: 1.4;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
   }
 
   @media (min-width: 1024px) {

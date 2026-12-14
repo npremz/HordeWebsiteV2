@@ -9,12 +9,22 @@
  */
 interface Props {
   class?: string;
+  /** Traits colorés qui glissent le long des méridiens (hero). Défaut : true. */
+  highlights?: boolean;
+  /** Couleur de remplissage de la sphère (la rend opaque sur ce qu'il y a derrière). */
+  fill?: string;
 }
 
-const { class: className } = Astro.props;
+const { class: className, highlights = true, fill } = Astro.props;
 ---
 
-<canvas class:list={["globe-spin", className]} aria-hidden="true" data-globe-spin></canvas>
+<canvas
+  class:list={["globe-spin", className]}
+  aria-hidden="true"
+  data-globe-spin
+  data-highlights={highlights ? undefined : "false"}
+  style={fill ? `--globe-fill: ${fill}` : undefined}
+></canvas>
 
 <style>
   .globe-spin {
@@ -29,7 +39,10 @@ const { class: className } = Astro.props;
   const MERIDIANS = 6; // grands cercles passant par les pôles
   const PARALLELS = [-60, -30, 0, 30, 60]; // latitudes, en degrés
   const STEPS = 96;
-  const HIGHLIGHT = "rgb(17 18 18 / 0.55)"; // trait des surlignements
+  // Surlignements en couleurs : celles des services du site (vert MVP, bleu refonte, rouge landing,
+  // rose événementiel, orange e-commerce, jaune optimisation, violet audit), une par méridien.
+  // Versions plus soutenues que celles des cartes, pour bien ressortir sur le fond lilas.
+  const HIGHLIGHT_COLORS = ["#0E9F3A", "#1F5BFF", "#EE1F1F", "#E2207F", "#F06A00", "#B38F00", "#6F2CFF"];
   const HIGHLIGHT_LEN = 0.25; // longueur, en radians de latitude
   const HIGHLIGHT_SPEED = 0.176; // parcours pôle à pôle par seconde (≈ 5,7 s), avec easeInOut
   // easeInOutCubic : départ et arrivée en douceur, accélération au milieu.
@@ -106,6 +119,14 @@ const { class: className } = Astro.props;
       // Proportions du SVG d'origine (1472 de large) : sphère r 718, anneau épais r 733.
       const r = (w * 718) / 1472;
       ctx.clearRect(0, 0, w, w);
+      // Remplissage optionnel (sphère opaque).
+      const fillColor = canvas.style.getPropertyValue("--globe-fill") ? getComputedStyle(canvas).getPropertyValue("--globe-fill").trim() : "";
+      if (fillColor) {
+        ctx.fillStyle = fillColor;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.strokeStyle = color;
       ctx.lineWidth = dpr;
       ctx.globalAlpha = 1;
@@ -140,14 +161,15 @@ const { class: className } = Astro.props;
         curve(pts, cx, cy, r);
       }
 
+      if (canvas.dataset.highlights === "false") return;
       // Surlignements : un trait plus foncé glisse le long de chaque demi-méridien, d'un pôle à
       // l'autre (du haut vers le bas), avec des extrémités qui s'estompent. Face avant seulement.
       const halves = MERIDIANS * 2;
-      ctx.strokeStyle = HIGHLIGHT;
       ctx.lineWidth = 1.6 * dpr;
       ctx.lineCap = "round";
       for (let k = 0; k < halves; k++) {
         const lon = (k * Math.PI) / MERIDIANS;
+        ctx.strokeStyle = HIGHLIGHT_COLORS[k % HIGHLIGHT_COLORS.length];
         const t = easeInOut((clock * HIGHLIGHT_SPEED + k * 0.37) % 1);
         const head = Math.PI / 2 + HIGHLIGHT_LEN - t * (Math.PI + 2 * HIGHLIGHT_LEN);
         const parts = 8;

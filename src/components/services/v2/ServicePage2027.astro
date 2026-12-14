@@ -13,7 +13,7 @@ import PageCrumbs from "../../ui/navigation/PageCrumbs.astro";
 import MethodSteps from "../../ui/sections/MethodSteps.astro";
 import QuestionsCta from "../../ui/sections/QuestionsCta.astro";
 import PortfolioShowcase from "../../ui/sections/PortfolioShowcase.astro";
-import ServiceGlyph from "../ServiceGlyph.astro";
+import { getServiceIcon } from "../../../lib/service-icons";
 import relayPhoto from "../../../assets/images/services/evenements/code-relay-proximus.jpg";
 import type { ServicePageCopy } from "./types";
 
@@ -26,6 +26,8 @@ interface Props {
 }
 
 const { lang, serviceSlug, name, copy } = Astro.props;
+// Icône du service (barres en couleur) : seule page où elle est en couleur.
+const icon = getServiceIcon(serviceSlug);
 const home = getHomeCopy(lang);
 const fr = lang === "fr";
 const [eyebrowMain, eyebrowPlace] = copy.hero.eyebrow.split("·").map((part) => part.trim());
@@ -79,7 +81,15 @@ const t = fr
     </ul>
     <p class="sp-hero__lead">{copy.hero.lead}</p>
     <div class="sp-hero__glyph">
-      <ServiceGlyph slug={serviceSlug} variant="arcs" />
+      <img
+        class="sp-hero__icon"
+        src={`/images/services/icons/${icon.file}.svg`}
+        alt=""
+        width={icon.w}
+        height={icon.h}
+        decoding="async"
+        style={`--w: ${icon.w}; --h: ${icon.h}; --cx: ${icon.cx}; --cy: ${icon.cy}`}
+      />
     </div>
     <a href="#sp-promise" class="sp-hero__arrow" aria-label={t.scroll}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
@@ -238,13 +248,22 @@ const t = fr
     margin-right: 0.5rem;
   }
 
+  /* Carré de l'icône ; le grand cercle de l'icône est centré dedans, ses barres débordent. */
   .sp-hero__glyph {
+    --icon-k: 0.68px;
+    position: relative;
     justify-self: center;
     width: 11rem;
+    aspect-ratio: 1;
   }
 
-  .sp-hero__glyph :global(.service-glyph circle[stroke="#8f8c95"]) {
-    stroke: #6f6c76;
+  .sp-hero__icon {
+    position: absolute;
+    top: calc(50% - var(--cy) * var(--icon-k));
+    left: calc(50% - var(--cx) * var(--icon-k));
+    width: calc(var(--w) * var(--icon-k));
+    height: calc(var(--h) * var(--icon-k));
+    max-width: none;
   }
 
   .sp-hero__arrow {
@@ -509,6 +528,7 @@ const t = fr
       grid-area: glyph;
       align-self: start;
       justify-self: end;
+      --icon-k: 0.75px;
       width: 12rem;
       margin: 1.5rem 3rem 0 0;
     }
