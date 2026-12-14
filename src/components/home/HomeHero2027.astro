@@ -28,6 +28,7 @@ const weatherIcons = [
 const fullDays = Array.from({ length: 7 }, (_, day) =>
   new Intl.DateTimeFormat(lang, { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2024, 0, 7 + day))),
 );
+import SlideButton from "../ui/buttons/SlideButton.astro";
 ---
 
 <section id="hero" class="hh" data-header-theme="light" data-header-brand-hide>
@@ -65,12 +66,7 @@ const fullDays = Array.from({ length: 7 }, (_, day) =>
     </p>
     <div class="hh__cta">
       <p class="hh__cta-text">{hero.cta}</p>
-      <a href={`/${lang}/contact/`} class="hh__button">
-        <span class="hh__button-label">
-          <span class="hh__button-text">{hero.start}</span>
-          <span class="hh__button-text hh__button-text--hover" aria-hidden="true">{hero.start}</span>
-        </span>
-      </a>
+      <SlideButton href={`/${lang}/contact/`} label={hero.start} />
     </div>
   </div>
 </section>
@@ -197,73 +193,6 @@ const fullDays = Array.from({ length: 7 }, (_, day) =>
     line-height: 1.15;
   }
 
-  /* Survol : le fond noir monte du bas, le texte part vers le haut et le texte blanc arrive
-     par le bas ; tout est coupé par le bouton (overflow hidden). */
-  .hh__button {
-    --hh-ease: cubic-bezier(0.77, 0, 0.18, 1);
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    height: 2.4rem;
-    padding: 0 1.1rem;
-    overflow: hidden;
-    border-radius: 0.6rem;
-    background: #fff;
-    font-size: 0.9375rem;
-    letter-spacing: -0.02em;
-    isolation: isolate;
-  }
-
-  .hh__button::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--color-black);
-    transform: translateY(101%);
-    transition: transform 0.22s var(--hh-ease);
-  }
-
-  .hh__button-label {
-    position: relative;
-    display: block;
-    overflow: hidden;
-  }
-
-  .hh__button-text {
-    display: block;
-    transition: transform 0.22s var(--hh-ease);
-  }
-
-  .hh__button-text--hover {
-    position: absolute;
-    inset: 0;
-    color: var(--color-white);
-    transform: translateY(110%);
-  }
-
-  .hh__button:hover::before,
-  .hh__button:focus-visible::before {
-    transform: translateY(0);
-  }
-
-  .hh__button:hover .hh__button-text,
-  .hh__button:focus-visible .hh__button-text {
-    transform: translateY(-110%);
-  }
-
-  .hh__button:hover .hh__button-text--hover,
-  .hh__button:focus-visible .hh__button-text--hover {
-    transform: translateY(0);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .hh__button::before,
-    .hh__button-text {
-      transition-duration: 0.01s;
-    }
-  }
-
   @media (min-width: 640px) {
     .hh {
       padding-inline: 1.5rem;
@@ -351,14 +280,6 @@ const fullDays = Array.from({ length: 7 }, (_, day) =>
       font-size: 0.8125rem;
     }
 
-    /* Maquette : texte 18 px, padding 20 px (haut/bas) et 30 px (côtés), rayon 20 px. */
-    .hh__button {
-      height: auto;
-      padding: 1.25rem 1.875rem;
-      border-radius: 1.25rem;
-      font-size: 1.125rem;
-      line-height: 1;
-    }
   }
 
   /* Échelle typographique desktop : 72 / 56 / 32 / 16 px, mono 12 px. */

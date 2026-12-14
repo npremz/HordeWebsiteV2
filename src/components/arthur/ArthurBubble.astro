@@ -13,6 +13,10 @@ interface Props {
   interactive?: boolean;
   /** S'endort après ce délai d'inactivité, en ms (0 = jamais). */
   idleSleep?: number;
+  /** Images par seconde maximum (petite bulle décorative). */
+  maxFps?: number;
+  /** Se fige pendant le défilement de la page. */
+  pauseOnScroll?: boolean;
 }
 
 const {
@@ -22,6 +26,8 @@ const {
   follow = true,
   interactive = true,
   idleSleep = 0,
+  maxFps,
+  pauseOnScroll = false,
 } = Astro.props;
 ---
 
@@ -34,6 +40,8 @@ const {
   data-arthur-follow={String(follow)}
   data-arthur-interactive={String(interactive)}
   data-arthur-idle-sleep={String(idleSleep)}
+  data-arthur-max-fps={maxFps ? String(maxFps) : undefined}
+  data-arthur-pause-on-scroll={pauseOnScroll ? "true" : undefined}
 >
 </div>
 

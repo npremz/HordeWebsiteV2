@@ -17,9 +17,11 @@ import { SERVICE_ART } from "./serviceArt";
 
 interface Props {
   lang: Locale;
+  /** Défilement automatique continu (accueil) ; s'arrête au survol et pendant un geste. */
+  autoplay?: boolean;
 }
 
-const { lang } = Astro.props;
+const { lang, autoplay = false } = Astro.props;
 const copy = getAboutCopy(lang).services;
 const services = new Map((await getServiceSummaries(lang)).map((service) => [service.slug, service]));
 
@@ -38,7 +40,7 @@ const cards = copy.cards.map((card) => {
 const copies = [0, 1, 2];
 ---
 
-<section class="about-services" data-header-theme="light" aria-labelledby="about-services-title" data-about-carousel>
+<section class="about-services" data-header-theme="light" aria-labelledby="about-services-title" data-about-carousel data-autoplay={autoplay ? "" : undefined}>
   <h2 id="about-services-title" class="sr-only">{copy.title}</h2>
   <p class="sr-only">{copy.hint}</p>
   <span class="about-services__snap" data-about-carousel-snap aria-hidden="true"></span>
@@ -145,6 +147,11 @@ const copies = [0, 1, 2];
 
   .about-services.is-dragging .about-card {
     pointer-events: none;
+  }
+
+  /* Défilement automatique : pas d'aimantation, sinon chaque petit pas serait ramené en arrière. */
+  .about-services.is-autoplaying .about-services__scroller {
+    scroll-snap-type: none;
   }
 
   /* ---------- Carte ---------- */
@@ -565,6 +572,95 @@ const copies = [0, 1, 2];
       root.classList.remove("is-dragging");
       recenter();
     });
+
+    // ---- Défilement automatique (accueil) ----
+    // Avance en continu, même au survol ; s'arrête pendant un geste (glisser, doigt, trackpad),
+    // hors écran, onglet caché ou mouvements réduits, et reprend 2,5 s après la fin du geste.
+    if (root.dataset.autoplay !== undefined) {
+      const SPEED = 45; // px par seconde
+      let position = scroller.scrollLeft;
+      let lastFrame = 0;
+      let visible = false;
+      let resumeAt = 0;
+      const holdFor = (ms: number) => {
+        resumeAt = performance.now() + ms;
+      };
+      // Exception au « jamais d'arrêt au survol » : sur le bouton ⓘ, on s'arrête le temps de lire
+      // la bulle (sinon la carte part sous la souris et la bulle se referme).
+      let readingTip = false;
+      scroller.addEventListener("pointerover", (event) => {
+        readingTip = !!(event.target as Element).closest(".about-card__info");
+      });
+      scroller.addEventListener("pointerleave", () => {
+        readingTip = false;
+      });
+      const canRun = () =>
+        visible &&
+        !readingTip &&
+        !document.hidden &&
+        !reduceMotion.matches &&
+        pointerId === null &&
+        !glideFrame &&
+        !followFrame &&
+        performance.now() >= resumeAt;
+
+      const tick = (now: number) => {
+        const running = canRun();
+        // Aimantation coupée tant que l'autoplay est actif, même en pause : sinon, au survol, la
+        // piste sauterait sur la carte la plus proche.
+        root.classList.toggle("is-autoplaying", !reduceMotion.matches);
+        if (running) {
+          if (!lastFrame) position = scroller.scrollLeft;
+          const dt = lastFrame ? Math.min(64, now - lastFrame) : 0;
+          position += (SPEED * dt) / 1000;
+          // Même saut invisible d'une copie entière que recenter(), sur notre position exacte.
+          const width = period();
+          if (position > snapLeft(firstReal) + width / 2) position -= width;
+          scroller.scrollLeft = position;
+          lastFrame = now;
+        } else {
+          lastFrame = 0;
+        }
+        requestAnimationFrame(tick);
+      };
+
+      // Pause seulement pour un geste horizontal sur le carrousel : faire défiler la page
+      // (molette ou doigt à la verticale) ne doit pas l'arrêter.
+      scroller.addEventListener(
+        "wheel",
+        (event) => {
+          if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) holdFor(2500);
+        },
+        { passive: true },
+      );
+      let touchX = 0;
+      let touchY = 0;
+      scroller.addEventListener(
+        "touchstart",
+        (event) => {
+          touchX = event.touches[0].clientX;
+          touchY = event.touches[0].clientY;
+        },
+        { passive: true },
+      );
+      scroller.addEventListener(
+        "touchmove",
+        (event) => {
+          const dx = Math.abs(event.touches[0].clientX - touchX);
+          const dy = Math.abs(event.touches[0].clientY - touchY);
+          if (dx > dy && dx > 6) holdFor(2500);
+        },
+        { passive: true },
+      );
+      // Après un glisser à la souris (pas un simple clic).
+      scroller.addEventListener("pointerup", () => {
+        if (root.classList.contains("is-dragging")) holdFor(2500);
+      });
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+      }).observe(root);
+      requestAnimationFrame(tick);
+    }
 
     // Changement de taille : on se recale sur la carte la plus proche.
     let resizeTimer: number | undefined;

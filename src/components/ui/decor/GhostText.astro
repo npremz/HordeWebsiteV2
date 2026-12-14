@@ -9,13 +9,18 @@
  */
 interface Props {
   text: string;
+  /**
+   * Reprend la taille du premier filigrane « plein largeur » de la page (ex. « L'agence » à la
+   * taille de « Nos Projets ») au lieu de s'ajuster à sa propre largeur.
+   */
+  matchFirst?: boolean;
 }
 
-const { text } = Astro.props;
+const { text, matchFirst = false } = Astro.props;
 ---
 
 <div class="ghost-track" aria-hidden="true">
-  <p class="ghost-text" data-ghost-text>{text}</p>
+  <p class="ghost-text" data-ghost-text data-ghost-match={matchFirst ? "" : undefined}>{text}</p>
 </div>
 
 <style>
@@ -60,14 +65,26 @@ const { text } = Astro.props;
 <script>
   // Taille : le mot couvre toute la largeur du bloc, quel qu'il soit (FR/EN…).
   function fitGhosts() {
-    document.querySelectorAll<HTMLElement>("[data-ghost-text]").forEach((ghost) => {
-      const section = ghost.parentElement?.parentElement;
-      if (!section) return;
-      ghost.style.fontSize = "";
-      const size = parseFloat(getComputedStyle(ghost).fontSize);
-      const width = ghost.getBoundingClientRect().width;
-      if (width > 0) ghost.style.fontSize = `${(size * section.clientWidth) / width}px`;
-    });
+    let reference = "";
+    const ghosts = [...document.querySelectorAll<HTMLElement>("[data-ghost-text]")];
+    // D'abord les filigranes plein largeur ; la première taille obtenue sert de référence.
+    ghosts
+      .filter((ghost) => ghost.dataset.ghostMatch === undefined)
+      .forEach((ghost) => {
+        const section = ghost.parentElement?.parentElement;
+        if (!section) return;
+        ghost.style.fontSize = "";
+        const size = parseFloat(getComputedStyle(ghost).fontSize);
+        const width = ghost.getBoundingClientRect().width;
+        if (width > 0) ghost.style.fontSize = `${(size * section.clientWidth) / width}px`;
+        reference ||= ghost.style.fontSize;
+      });
+    // Puis ceux qui reprennent cette taille (sans référence sur la page : taille CSS par défaut).
+    ghosts
+      .filter((ghost) => ghost.dataset.ghostMatch !== undefined)
+      .forEach((ghost) => {
+        ghost.style.fontSize = reference;
+      });
   }
 
   let fitFrame = 0;

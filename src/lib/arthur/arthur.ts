@@ -25,6 +25,10 @@ export interface ArthurOptions {
   interactive?: boolean;
   /** Réduit les mouvements. Défaut : préférence système. */
   reducedMotion?: boolean;
+  /** Images par seconde maximum (petite bulle décorative : moins d'images = page plus fluide). Défaut : illimité. */
+  maxFps?: number;
+  /** Se fige pendant le défilement de la page et reprend 200 ms après. Défaut : false. */
+  pauseOnScroll?: boolean;
   face?: FaceOptions;
 }
 
@@ -127,6 +131,10 @@ export class Arthur {
   private cleanup: (() => void)[] = [];
   private raf = 0;
   private last = 0;
+  private minFrameMs = 0;
+  private scrollPausedUntil = 0;
+  private lookRect: DOMRect | null = null;
+  private lookRectAt = 0;
   private clock = 0;
   private lastActivity = performance.now();
   private visible = true;
@@ -138,6 +146,12 @@ export class Arthur {
     this.container = container;
     this.followPointer = options.followPointer ?? true;
     this.idleSleepMs = options.idleSleepMs ?? 0;
+    this.minFrameMs = options.maxFps ? 1000 / options.maxFps : 0;
+    if (options.pauseOnScroll) {
+      this.listen(window, 'scroll', () => {
+        this.scrollPausedUntil = performance.now() + 200;
+      });
+    }
     this.reducedMotion = options.reducedMotion ?? window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.face = new FaceRenderer(options.face);
 
@@ -342,7 +356,14 @@ export class Arthur {
 
   private frame = (now: number): void => {
     this.raf = requestAnimationFrame(this.frame);
-    const dt = this.last ? Math.min((now - this.last) / 1000, 0.05) : 1 / 60;
+    // Défilement en cours (option pauseOnScroll) : rien à dessiner, la page reste fluide.
+    if (now < this.scrollPausedUntil) {
+      this.last = 0;
+      return;
+    }
+    // Cadence plafonnée (option maxFps) : on saute les images en trop.
+    if (this.minFrameMs && this.last && now - this.last < this.minFrameMs - 1) return;
+    const dt = this.last ? Math.min((now - this.last) / 1000, this.minFrameMs ? 0.1 : 0.05) : 1 / 60;
     this.last = now;
     this.clock += dt;
 
@@ -360,7 +381,13 @@ export class Arthur {
     let ny = 0;
     const point = this.resolveLook();
     if (point) {
-      const rect = this.container.getBoundingClientRect();
+      // Position de la bulle relue au plus toutes les 150 ms : la lire à chaque image forçait un
+      // recalcul de mise en page pendant le défilement.
+      if (!this.lookRect || now - this.lookRectAt > 150) {
+        this.lookRect = this.container.getBoundingClientRect();
+        this.lookRectAt = now;
+      }
+      const rect = this.lookRect;
       const reach = Math.max(rect.width * 1.8, 420);
       nx = Math.tanh((point.x - (rect.left + rect.width / 2)) / reach);
       ny = Math.tanh((point.y - (rect.top + rect.height / 2)) / reach);

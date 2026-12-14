@@ -377,7 +377,8 @@ const languages = [
       gap: 0;
       /* + 40 px demandés sur la maquette. */
       width: calc(clamp(30rem, 38.6vw, 36.5rem) + 2.5rem);
-      height: 5.4rem;
+      /* 86 px − 5 px + 10 px = 91 px de haut. */
+      height: calc(5.4rem + 5px);
       padding: 0 1.75rem 0 1.25rem;
       border: 0;
       /* Maquette : rayon 30 px, nom en 24 px. */
@@ -412,8 +413,9 @@ const languages = [
       color: var(--color-white);
     }
 
+    /* Logo : 5 px de moins en hauteur (45,5 → 40,5 px), largeur selon ses proportions 280 × 118. */
     .home-header__mark :global(.home-header__logo) {
-      width: 6.75rem;
+      width: calc((6.75rem * 118 / 280 - 5px) * 280 / 118);
       height: auto;
     }
 

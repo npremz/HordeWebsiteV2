@@ -42,6 +42,8 @@ const legalLinks = [...(footer.legalLinks ?? [])].sort(
 const contactHref = `/${lang}/contact/`;
 const copyLabel = lang === "fr" ? "Copier l’adresse e-mail" : "Copy the email address";
 const copiedLabel = lang === "fr" ? "Copié" : "Copied";
+// « Let’s Talk » : SVG fourni (1403 × 266, dégradé vertical), cadré au plus près des lettres.
+import letsTalkSvg from "../assets/svg/footer-lets-talk.svg?raw";
 ---
 
 <footer
@@ -57,7 +59,7 @@ const copiedLabel = lang === "fr" ? "Copié" : "Copied";
 
 	<p class="site-footer__title">
 		<a href={contactHref} class="site-footer__title-link" title={copy.talk.ctaLabel}>
-			<span class="site-footer__talk" aria-hidden="true">{copy.talk.title}</span>
+			<span class="site-footer__talk" aria-hidden="true" data-footer-talk set:html={letsTalkSvg} />
 			<span class="sr-only">{copy.talk.title} — {copy.talk.ctaLabel}</span>
 		</a>
 	</p>
@@ -135,7 +137,7 @@ const copiedLabel = lang === "fr" ? "Copié" : "Copied";
 					<span>{copy.footer.assistantLine2}</span>
 				</span>
 				<span class="site-footer__avatar">
-					<ArthurBubble class="site-footer__arthur" interactive={false} />
+					<ArthurBubble class="site-footer__arthur" interactive={false} maxFps={24} pauseOnScroll />
 				</span>
 			</a>
 		</div>
@@ -149,10 +151,11 @@ const copiedLabel = lang === "fr" ? "Copié" : "Copied";
 		z-index: 0;
 		width: 100vw;
 		margin-inline: calc(50% - 50vw);
-		padding: 4rem 0.6rem 0.6rem;
+		padding: 4rem 0.6rem 0;
 		overflow: hidden;
 		color: var(--color-black);
 		--footer-line: var(--color-lines);
+		--footer-bg: var(--color-bg);
 	}
 
 	.site-footer::before {
@@ -166,6 +169,11 @@ const copiedLabel = lang === "fr" ? "Copié" : "Copied";
 	.site-footer--dark {
 		color: var(--color-white);
 		--footer-line: rgb(244 241 248 / 0.16);
+		--footer-bg: var(--color-black);
+	}
+
+	.site-footer--white {
+		--footer-bg: var(--color-white);
 	}
 
 	.site-footer--dark::before {
@@ -224,7 +232,9 @@ const copiedLabel = lang === "fr" ? "Copié" : "Copied";
 	}
 
 	/* « Let's Talk » bord à bord : texte vivant dont la taille suit la largeur de l'écran. */
+	/* Même parallaxe que la carte noire (--footer-lift). */
 	.site-footer__title {
+		translate: 0 var(--footer-lift, 0px);
 		margin: 0.4rem 0 0;
 		text-align: center;
 	}
@@ -235,25 +245,53 @@ const copiedLabel = lang === "fr" ? "Copié" : "Copied";
 		cursor: pointer;
 	}
 
+	/* « Let's Talk » (SVG fourni) : largeur du globe (--talk-width, posée par le script), centré. */
 	.site-footer__talk {
+		position: relative;
+		left: 50%;
 		display: block;
-		font-size: 23.4vw;
-		line-height: 0.92;
-		letter-spacing: -0.012em;
-		white-space: nowrap;
-		transition: opacity 0.3s ease;
+		width: var(--talk-width, calc(100vw - 5rem));
+		translate: -50% 0;
 	}
 
-	.site-footer__title-link:hover .site-footer__talk {
-		opacity: 0.6;
+	.site-footer__talk :global(svg) {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	/* Survol : une ligne se dessine sous « Let's Talk », de gauche à droite. */
+	.site-footer__talk::after {
+		content: "";
+		position: absolute;
+		left: 0;
+		right: 0;
+		/* 20 px d'écart sous les lettres, ligne de 10 px. */
+		bottom: -30px;
+		height: 10px;
+		background: currentColor;
+		transform: scaleX(0);
+		transform-origin: right center;
+		transition: transform 0.6s cubic-bezier(0.77, 0, 0.18, 1);
+	}
+
+	.site-footer__title-link:hover .site-footer__talk::after,
+	.site-footer__title-link:focus-visible .site-footer__talk::after {
+		transform: scaleX(1);
+		transform-origin: left center;
 	}
 
 	/* Carte noire arrondie : sur fond noir elle se fond dans la page. */
+	/* Carte pleine largeur du viewport, collée en bas de page, sans arrondi. Parallaxe : elle
+	   remonte un peu moins vite que la page (--footer-lift, posé par le script). */
 	.site-footer__card {
+		translate: 0 var(--footer-lift, 0px);
 		position: relative;
 		margin-top: 0.75rem;
+		margin-inline: -0.6rem;
 		padding: 1.75rem 1.5rem 1.5rem;
-		border-radius: 1.25rem;
+		border-radius: 0;
+
 		background: var(--color-black);
 		color: var(--color-white);
 		container-type: inline-size;
@@ -454,7 +492,11 @@ const copiedLabel = lang === "fr" ? "Copié" : "Copied";
 
 	@media (min-width: 640px) {
 		.site-footer {
-			padding: 5rem 1rem 1rem;
+			padding: 5rem 1rem 0;
+		}
+
+		.site-footer__card {
+			margin-inline: -1rem;
 		}
 
 		.site-footer__tags {
@@ -469,7 +511,7 @@ const copiedLabel = lang === "fr" ? "Copié" : "Copied";
 
 	@media (min-width: 1024px) {
 		.site-footer {
-			padding: 7rem 2.5rem 2.25rem;
+			padding: 7rem 2.5rem 0;
 		}
 
 		.site-footer :global(.site-footer__globe) {
@@ -482,20 +524,28 @@ const copiedLabel = lang === "fr" ? "Copié" : "Copied";
 			margin-inline: -2.5rem;
 		}
 
+		/* 80 px entre le filet et le haut de « Let's Talk », et entre le bas des lettres et la carte. */
+		.site-footer__title {
+			margin-top: calc(5rem - 11px);
+		}
+
 		.site-footer__card {
-			margin-top: 1rem;
-			padding: 2.25rem 2rem 1.5rem;
-			border-radius: 1.6rem;
+			margin-top: 5rem;
+			margin-inline: -2.5rem;
+			/* 80 px de marge intérieure en haut, à gauche et à droite. */
+			padding: 5rem 5rem 2.25rem;
+			border-radius: 0;
 		}
 
 		.site-footer--dark .site-footer__card {
 			padding-inline: 1.5rem;
 		}
 
+		/* Maquette : Social commence à ~61 % de la largeur, Menu calé à droite ; la dernière rangée
+		   reprend la même grille (liens légaux sous Social, Arthur sous Menu). */
 		.site-footer__columns {
-			grid-template-columns: 1fr auto auto;
-			gap: 2rem clamp(5rem, 18cqw, 22rem);
-			min-height: 18rem;
+			grid-template-columns: 61.3% minmax(0, 1fr) auto;
+			gap: 2rem 0;
 		}
 
 		.site-footer__col--services {
@@ -513,13 +563,19 @@ const copiedLabel = lang === "fr" ? "Copié" : "Copied";
 		}
 
 		.site-footer__bottom {
-			grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+			grid-template-columns: 61.3% minmax(0, 1fr) auto;
 			align-items: center;
 			justify-items: stretch;
-			gap: 2rem;
-			margin: 2.5rem -2rem 0;
-			padding: 1.5rem 2rem 0;
+			gap: 2rem 0;
+			/* 200 px entre les colonnes et la dernière rangée (copyright, liens, Arthur). */
+			margin: 12.5rem -5rem 0;
+			padding: 1.5rem 5rem 0;
 			text-align: left;
+		}
+
+		/* Texte du copyright sur 270 px (deux lignes, comme la maquette). */
+		.site-footer__copyright > span {
+			max-width: 270px;
 		}
 
 		.site-footer__copyright {
@@ -548,16 +604,18 @@ const copiedLabel = lang === "fr" ? "Copié" : "Copied";
       font-size: var(--fs-mono);
     }
 
+    /* Titres des colonnes (Services, Social, Menu) : 20 px. */
     .site-footer__heading {
-      font-size: var(--fs-16);
+      font-size: 1.25rem;
     }
 
     .site-footer__col ul {
       font-size: var(--fs-mono);
     }
 
+    /* Copyright : 20 px. */
     .site-footer__copyright {
-      font-size: var(--fs-16);
+      font-size: 1.25rem;
     }
 
     .site-footer__legal {
@@ -616,4 +674,56 @@ const copiedLabel = lang === "fr" ? "Copié" : "Copied";
 			}
 		});
 	}
+
+	// « Let's Talk » : même largeur que le globe derrière.
+	function fitFooterTalk() {
+		document.querySelectorAll<HTMLElement>("[data-footer-talk]").forEach((talk) => {
+			const globe = talk.closest(".site-footer")?.querySelector<SVGSVGElement>(".site-footer__globe");
+			const width = globe?.getBoundingClientRect().width;
+			if (width) talk.style.setProperty("--talk-width", `${width}px`);
+		});
+	}
+	let footerTalkFrame = 0;
+	const scheduleFooterTalk = () => {
+		cancelAnimationFrame(footerTalkFrame);
+		footerTalkFrame = requestAnimationFrame(fitFooterTalk);
+	};
+	scheduleFooterTalk();
+	document.fonts?.ready.then(scheduleFooterTalk);
+	window.addEventListener("resize", scheduleFooterTalk);
+	document.addEventListener("astro:page-load", scheduleFooterTalk);
+
+
+	// Parallaxe de la carte noire : décalée de 140 px vers le bas quand le footer arrive à l'écran,
+	// elle rejoint sa place en bas de page (le footer coupe ce qui dépasse). Seule la carte bouge.
+	let footerPageHeight = document.documentElement.scrollHeight;
+	function updateFooterLift() {
+		const footer = document.querySelector<HTMLElement>(".site-footer");
+		const card = footer?.querySelector<HTMLElement>(".site-footer__card");
+		if (!footer || !card) return;
+		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		const vh = window.innerHeight;
+		const top = footer.getBoundingClientRect().top;
+		if (top > vh) return;
+		const footerTopAtEnd = top + window.scrollY - (footerPageHeight - vh);
+		const progress = Math.min(1, Math.max(0, (vh - top) / Math.max(1, vh - footerTopAtEnd)));
+		const lift = `${((1 - progress) * 140).toFixed(1)}px`;
+		card.style.setProperty("--footer-lift", lift);
+		footer.querySelector<HTMLElement>(".site-footer__title")?.style.setProperty("--footer-lift", lift);
+	}
+	let footerLiftFrame = 0;
+	const scheduleFooterLift = () => {
+		if (!footerLiftFrame)
+			footerLiftFrame = requestAnimationFrame(() => {
+				footerLiftFrame = 0;
+				updateFooterLift();
+			});
+	};
+	new ResizeObserver(() => {
+		footerPageHeight = document.documentElement.scrollHeight;
+		scheduleFooterLift();
+	}).observe(document.body);
+	window.addEventListener("scroll", scheduleFooterLift, { passive: true });
+	document.addEventListener("astro:page-load", scheduleFooterLift);
+	scheduleFooterLift();
 </script>

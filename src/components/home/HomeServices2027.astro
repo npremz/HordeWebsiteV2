@@ -7,6 +7,7 @@ import type { Locale } from "../../i18n";
 import { getHomeCopy } from "./copy";
 import ParenTitle from "../ui/decor/ParenTitle.astro";
 import AboutServices from "../about/AboutServices.astro";
+import { getServiceSummaries } from "../../lib/content/services";
 
 interface Props {
   lang: Locale;
@@ -15,6 +16,8 @@ interface Props {
 const { lang } = Astro.props;
 const copy = getHomeCopy(lang);
 const text = copy.services2027;
+// À droite du cadran : le nombre de services, entre parenthèses (« (07) »), comme dans le menu.
+const serviceCount = `(${(await getServiceSummaries(lang)).length.toString().padStart(2, "0")})`;
 ---
 
 <section id="services" class="hs" data-header-theme="light">
@@ -24,6 +27,8 @@ const text = copy.services2027;
     <span class="hs__dial-label">{text.dialLeft}</span>
     <!-- Cadran : cadre arrondi (234 × 234) avec le disque (190 × 190) centré par-dessus. -->
     <svg class="hs__dial" viewBox="0 0 234 234" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Astérisque (SVG fourni, 14 × 13) dans le coin haut gauche, hors du cadre arrondi. -->
+      <path transform="translate(2 2)" d="M13.92 5.44L8.32 7.32L11.96 11.88L10.64 12.84L6.92 8.08L3.28 12.84L2 11.88L5.56 7.32L0 5.44L0.52 4.08L6.08 5.88V0H7.76V5.88L13.36 4.08L13.92 5.44Z" fill="#16191B" />
       <g fill="#9F98A6">
         <path d="M2.01562 140.581V92.5909C2.01563 42.5719 42.5641 2.02344 92.5831 2.02344V4.1884L92.0112 4.19016C43.451 4.49779 4.18059 43.9583 4.18058 92.5909V140.581C4.18058 189.404 43.7597 228.983 92.5831 228.983H140.573C189.206 228.983 228.666 189.713 228.974 141.152L228.976 140.581V92.5909C228.976 43.9582 189.705 4.49761 141.145 4.19016L140.573 4.1884V2.02344C190.592 2.02344 231.14 42.5719 231.14 92.5909V140.581C231.14 190.6 190.592 231.148 140.573 231.148H92.5831C42.5641 231.148 2.01562 190.6 2.01562 140.581ZM140.573 2.02344V4.1884H92.5831V2.02344H140.573Z" />
         <path d="M6.04688 139.729V93.4303C6.04688 45.1741 45.1663 6.05469 93.4225 6.05469V8.14335L92.8708 8.14505C46.022 8.44184 8.13554 46.5117 8.13554 93.4303V139.729C8.13554 186.832 46.3198 225.016 93.4225 225.016H139.721C186.64 225.016 224.71 187.129 225.006 140.28L225.008 139.729V93.4303C225.008 46.5116 187.122 8.44166 140.273 8.14505L139.721 8.14335V6.05469C187.977 6.05469 227.097 45.1741 227.097 93.4303V139.729C227.097 187.985 187.977 227.105 139.721 227.105H93.4225C45.1663 227.105 6.04688 187.985 6.04688 139.729ZM139.721 6.05469V8.14335H93.4225V6.05469H139.721Z" />
@@ -51,13 +56,13 @@ const text = copy.services2027;
         </g>
       </g>
     </svg>
-    <span class="hs__dial-label">{text.dialRight}</span>
+    <span class="hs__dial-label">{serviceCount}</span>
   </div>
   <p class="hs__text">{text.text}</p>
 
   <!-- Carrousel de la page « L'agence », repris tel quel. -->
   <div class="hs__carousel">
-    <AboutServices lang={lang} />
+    <AboutServices lang={lang} autoplay />
   </div>
 </section>
 
@@ -118,7 +123,8 @@ const text = copy.services2027;
   }
 
   .hs__text {
-    max-width: 17rem;
+    /* Maquette : texte sur 350 px de large. */
+    max-width: 21.875rem;
     margin: 3.125rem auto 0;
     font-size: 0.8125rem;
     line-height: 1.2;
@@ -134,6 +140,16 @@ const text = copy.services2027;
     font-family: var(--font-sans);
   }
 
+  /* Bulle du bouton ⓘ : en Fraktion Mono, en capitales. */
+  .hs :global(.hs__carousel .about-card__tip) {
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
   @media (min-width: 1024px) {
     .hs__dial-row {
       gap: 6rem;
@@ -144,7 +160,6 @@ const text = copy.services2027;
     }
 
     .hs__text {
-      max-width: 19rem;
       font-size: 0.875rem;
     }
 

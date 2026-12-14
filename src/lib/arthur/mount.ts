@@ -16,10 +16,12 @@ let globalBound = false;
 
 function readOptions(el: HTMLElement): ArthurOptions {
   const options: ArthurOptions = {};
-  const { arthurFollow, arthurIdleSleep, arthurInteractive } = el.dataset;
+  const { arthurFollow, arthurIdleSleep, arthurInteractive, arthurMaxFps, arthurPauseOnScroll } = el.dataset;
   if (arthurFollow !== undefined) options.followPointer = arthurFollow !== 'false';
   if (arthurInteractive !== undefined) options.interactive = arthurInteractive !== 'false';
   if (arthurIdleSleep !== undefined) options.idleSleepMs = Number(arthurIdleSleep) || 0;
+  if (arthurMaxFps !== undefined) options.maxFps = Number(arthurMaxFps) || undefined;
+  if (arthurPauseOnScroll !== undefined) options.pauseOnScroll = arthurPauseOnScroll !== 'false';
   return options;
 }
 
@@ -40,9 +42,18 @@ export function mountAllArthurs(root: ParentNode = document): void {
 
 /**
  * Distance d'avance avant qu'une bulle n'entre à l'écran : le temps de charger three.js et le
- * modèle (≈ 600 Ko compressés) pour qu'Arthur soit prêt quand on arrive dessus.
+ * modèle (≈ 600 Ko compressés) bien avant d'arriver dessus (environ deux écrans et demi).
  */
-const NEAR_MARGIN = '600px 0px';
+const NEAR_MARGIN = '2500px 0px';
+
+/**
+ * Montage pendant un temps mort du navigateur : charger et initialiser la 3D au milieu d'un
+ * défilement faisait saccader l'arrivée sur le footer.
+ */
+const whenIdle = (callback: () => void) => {
+  if ('requestIdleCallback' in window) window.requestIdleCallback(callback, { timeout: 1500 });
+  else window.setTimeout(callback, 200);
+};
 let nearObserver: IntersectionObserver | null = null;
 
 /**
@@ -61,7 +72,8 @@ export function mountArthursWhenNear(root: ParentNode = document): void {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         nearObserver?.unobserve(entry.target);
-        void mountArthur(entry.target as HTMLElement);
+        const target = entry.target as HTMLElement;
+        whenIdle(() => void mountArthur(target));
       }
     },
     { rootMargin: NEAR_MARGIN },

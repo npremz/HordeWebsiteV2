@@ -19,14 +19,22 @@ const copy = getHomeCopy(lang);
 const text = copy.agency2027;
 import Paren from "../ui/decor/Paren.astro";
 import GhostText from "../ui/decor/GhostText.astro";
+// Verre : 16 images exportées de Figma (vues 15 à 30, le « e » de « L'agence » passant derrière),
+// fondues l'une dans l'autre selon le défilement : vers le bas 15 → 30, vers le haut 30 → 15.
+// Nouveaux noms (verre-15 → verre-30, comme dans Figma) pour ne pas resservir les anciennes images en cache.
+const glassFrames = Array.from({ length: 16 }, (_, i) => `/images/home/glass/verre-${i + 15}.webp`);
+import SlideButton from "../ui/buttons/SlideButton.astro";
 ---
 
 <HomeMarquee items={copy.marquee2027} variant="dark" reverse />
 <section id="us" class="ha" data-header-theme="dark">
-  <GhostText text={text.ghost} />
+  <GhostText text={text.ghost} matchFirst />
 
   <!-- Forme fournie (237 × 268, rayon 109) traitée en verre dépoli, avec le logo fourni (181 × 78) au centre. -->
   <div class="ha__glass" aria-hidden="true">
+    {glassFrames.map((src, index) => (
+      <img src={src} alt="" width="237" height="268" class="ha__glass-img" style={index === 0 ? "opacity: 1" : undefined} decoding="async" data-glass-frame />
+    ))}
     <svg class="ha__glass-logo" viewBox="0 0 181 78" fill="none" xmlns="http://www.w3.org/2000/svg">
       <g filter="url(#ha-glass-logo-shadow)">
         <path d="M174.519 13.7134L152.369 30.1862C149.576 32.2633 145.573 31.1082 144.315 27.8627L134.503 2.53374L129.53 4.72522L138.708 29.3656C139.994 32.8176 137.429 36.4894 133.745 36.4706L46.729 36.026C43.0682 36.0073 40.5426 32.3517 41.8205 28.9211L51.0275 4.2032L46.0545 2.01172L36.2419 27.3407C34.9846 30.5862 30.9809 31.7413 28.188 29.6642L6.03795 13.1914L2.25 17.7935L25.4353 34.5451C28.3539 36.6538 28.3431 41.0041 25.4141 43.0983L2.25 59.6602L6.03795 63.8241L28.1964 47.5202C30.9909 45.4641 34.9754 46.6247 36.2287 49.8598L46.0545 75.2229L51.0275 73.2505L41.872 48.8406C40.5766 45.3867 43.1414 41.7056 46.8302 41.7244L133.81 42.1687C137.476 42.1875 140.002 45.8524 138.714 49.2849L129.53 73.7727L134.503 75.745L144.328 50.3818C145.582 47.1467 149.566 45.9861 152.361 48.0423L174.519 64.3462L178.307 60.1824L155.143 43.6203C152.214 41.5261 152.203 37.1758 155.122 35.0671L178.307 18.3156L174.519 13.7134Z" fill="white" />
@@ -47,25 +55,29 @@ import GhostText from "../ui/decor/GhostText.astro";
     </svg>
   </div>
 
-  <p class="ha__brand" aria-hidden="true">
-    <span>{text.brandLeft}</span>
-    <span>{text.brandRight}</span>
-  </p>
-  <h2 class="ha__label">{text.label}</h2>
+  <!-- « HORDE … AGENCE » déborde de part et d'autre de « Une équipe à taille humaine », centré dessous. -->
+  <div class="ha__labels">
+    <p class="ha__brand" aria-hidden="true">
+      <span>{text.brandLeft}</span>
+      <span>{text.brandRight}</span>
+    </p>
+    <h2 class="ha__label">{text.label}</h2>
+  </div>
 
   <div class="ha__text-row">
     <Paren class="ha__paren" />
     <p class="ha__text">{text.text}</p>
     <Paren side="right" class="ha__paren" />
   </div>
+  <p class="ha__since" aria-hidden="true"><span>Since</span><span>2026</span></p>
 
   <div class="ha__gallery">
-    <a href={`/${lang}/about/`} class="ha__link">{text.link}</a>
+    <SlideButton href={`/${lang}/about/`} label={text.link} class="ha__link" />
     <div class="ha__photo ha__photo--main">
-      <Image src={teamPhoto} alt={copy.team.photo1Alt} widths={[360, 560, 820, 1112]} sizes="(max-width: 1024px) 50vw, 556px" loading="lazy" decoding="async" />
+      <Image src={teamPhoto} alt={copy.team.photo1Alt} widths={[360, 560, 820, 1112]} sizes="(max-width: 1024px) 50vw, 528px" loading="lazy" decoding="async" />
     </div>
     <div class="ha__photo ha__photo--side">
-      <Image src={deskPhoto} alt={copy.team.photo2Alt} widths={[300, 440, 595, 870]} sizes="(max-width: 1024px) 45vw, 434px" loading="lazy" decoding="async" />
+      <Image src={deskPhoto} alt={copy.team.photo2Alt} widths={[300, 440, 595, 870]} sizes="(max-width: 1024px) 45vw, 412px" loading="lazy" decoding="async" />
     </div>
   </div>
 </section>
@@ -73,6 +85,8 @@ import GhostText from "../ui/decor/GhostText.astro";
 <style>
   .ha {
     position: relative;
+    /* Au-dessus de la section Avis : ses carrés de repère passent derrière en parallaxe. */
+    z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -92,30 +106,40 @@ import GhostText from "../ui/decor/GhostText.astro";
     aspect-ratio: 237 / 268;
     margin-top: 1.5rem;
     border-radius: 46% / 40.7%;
-    /* Fond de la maquette : #111212 à 10 %. */
-    background: rgb(17 18 18 / 0.1);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.25),
-      inset 0 0 0 1px rgb(255 255 255 / 0.1),
-      inset 0 -12px 24px rgb(0 0 0 / 0.25),
-      0 24px 50px rgb(0 0 0 / 0.45);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-    backdrop-filter: blur(14px) saturate(140%);
+    /* Effet « Verre » exporté de Figma (image 3x, coins transparents) ; le logo passe par-dessus. */
     display: grid;
     place-items: center;
   }
 
-  /* Logo à sa proportion de la maquette : 181 px dans une forme de 237. */
+  .ha__glass-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+  }
+
   .ha__glass-logo {
-    width: 76.4%;
+    position: relative;
+  }
+
+  /* Logo : 130 px dans la forme de 237 px (même proportion en mobile). */
+  .ha__glass-logo {
+    width: calc(100% * 130 / 237);
     height: auto;
   }
 
+  .ha__labels {
+    display: inline-grid;
+    justify-items: center;
+    margin-top: 1rem;
+  }
+
+  /* Largeur du libellé + 39 px de chaque côté (52 px à 16 px, ramené à 12 px). */
   .ha__brand {
     display: flex;
     justify-content: space-between;
-    width: 12rem;
-    margin-top: 1rem;
+    width: calc(100% + 4.875rem);
     font-family: var(--font-mono);
     -webkit-text-stroke: 0.2px currentColor;
     font-size: 0.625rem;
@@ -139,7 +163,20 @@ import GhostText from "../ui/decor/GhostText.astro";
     align-items: center;
     gap: 0.5rem;
     width: 100%;
-    margin-top: 2rem;
+    margin-top: 6.25rem; /* 100 px entre les blocs de la section */
+  }
+
+  /* « Since » sous la parenthèse gauche, « 2026 » sous la droite. */
+  .ha__since {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 1.5rem;
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
+    font-size: var(--fs-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
 
   /* Maquette : parenthèses de 50 px de haut. */
@@ -165,31 +202,29 @@ import GhostText from "../ui/decor/GhostText.astro";
     align-items: end;
     gap: 0.6rem;
     width: 100%;
-    margin-top: 2.5rem;
+    margin-top: 6.25rem;
   }
 
-  .ha__link {
+  .ha__gallery :global(.ha__link) {
     grid-column: 1 / -1;
     justify-self: end;
-    display: inline-flex;
-    align-items: center;
-    height: 2.2rem;
-    padding: 0 1rem;
-    border-radius: 0.5rem;
-    background: #fff;
-    color: var(--color-black);
-    font-size: 0.875rem;
-    letter-spacing: -0.02em;
-    transition: opacity 0.2s ease;
   }
 
-  .ha__link:hover {
-    opacity: 0.8;
+  /* Sur fond noir, le survol (fond noir) reçoit un contour blanc pour rester visible. */
+  .ha__gallery :global(.ha__link) {
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+    transition: outline-color 0.22s ease;
+  }
+
+  .ha__gallery :global(.ha__link:hover),
+  .ha__gallery :global(.ha__link:focus-visible) {
+    outline-color: var(--color-white);
   }
 
   .ha__photo {
     overflow: hidden;
-    border-radius: 0.4rem;
+    border-radius: 1.25rem;
   }
 
   .ha__photo :global(img) {
@@ -208,8 +243,9 @@ import GhostText from "../ui/decor/GhostText.astro";
   }
 
   @media (min-width: 1024px) {
+    /* 100 px en haut et en bas. */
     .ha {
-      padding: 2.5rem 2.5rem 6rem;
+      padding: 6.25rem 2.5rem;
     }
 
     /* Taille de la maquette : 237 × 268. */
@@ -218,8 +254,7 @@ import GhostText from "../ui/decor/GhostText.astro";
       margin-top: 2rem;
     }
 
-    .ha__brand {
-      width: clamp(18rem, 26vw, 24rem);
+    .ha__labels {
       margin-top: 1.25rem;
     }
 
@@ -227,40 +262,53 @@ import GhostText from "../ui/decor/GhostText.astro";
       display: block;
     }
 
+    /* Parenthèses au même endroit que celles du titre de la méthode (à 10 % de la largeur). */
+    .ha__text-row,
+    .ha__since {
+      padding-inline: max(0rem, calc(10vw - 2.5rem));
+    }
+
     .ha__text {
       font-size: clamp(1.4rem, 1.85vw, 1.8rem);
     }
 
     .ha__gallery {
-      grid-template-columns: minmax(0, 556fr) minmax(0, 434fr);
+      /* Les deux photos (écart compris) font la largeur de la vidéo Loma : 940 px. */
+      grid-template-columns: minmax(0, 477fr) minmax(0, 371fr);
+      align-items: end;
       gap: 1rem;
-      width: min(100%, 64rem);
-      margin-top: 3.5rem;
+      width: min(100%, 58.75rem);
+      margin-top: 6.25rem;
     }
 
-    .ha__link {
+    /* Maquette : bouton en haut à droite, aligné sur le haut de la grande photo et le bord droit
+       de la petite. */
+    .ha__gallery :global(.ha__link) {
       position: absolute;
       top: 0;
       right: 0;
-      height: 2.6rem;
-      padding: 0 1.4rem;
     }
 
+    /* Maquette : grande photo de 770 px de haut, petite à 70 % de cette hauteur, alignées en bas. */
     .ha__photo--main {
-      margin-top: 4rem;
+      height: 48.125rem;
+      aspect-ratio: auto;
     }
 
     .ha__photo--side {
-      width: 78%;
+      height: calc(48.125rem * 0.702);
+      aspect-ratio: auto;
+    }
+
+    .ha__photo--side {
+      width: 100%;
     }
   }
 
   /* Échelle typographique desktop : 72 / 56 / 32 / 16 px, mono 12 px. */
   @media (min-width: 1024px) {
-    .ha__brand {
-      font-size: var(--fs-mono);
-    }
-
+    /* « HORDE / AGENCE » et le libellé : 12 px (mono de l'échelle). */
+    .ha__brand,
     .ha__label {
       font-size: var(--fs-mono);
     }
@@ -274,3 +322,79 @@ import GhostText from "../ui/decor/GhostText.astro";
     }
   }
 </style>
+
+<script>
+  // Images du verre : vue 15 tant que la forme n'est pas visible, puis jusqu'à la 30 quand elle
+  // sort par le haut, avec un fondu entre deux images voisines ; à rebours en remontant.
+  // Ligne de départ : le haut de la forme à 80 % de la hauteur de l'écran (réglé sur la maquette).
+  const START_AT = 0.8;
+
+  function updateGlass() {
+    document.querySelectorAll<HTMLElement>(".ha__glass").forEach((glass) => {
+      const frames = [...glass.querySelectorAll<HTMLImageElement>("[data-glass-frame]")];
+      if (!frames.length) return;
+      const rect = glass.getBoundingClientRect();
+      const vh = window.innerHeight;
+      if (rect.bottom < -200 || rect.top > vh + 200) return;
+      // Vue 15 jusqu'à ce que le haut de la forme atteigne 80 % de la hauteur de l'écran ; la suite
+      // défile jusqu'à ce que son bas sorte par le haut de l'écran.
+      const startLine = vh * START_AT;
+      const progress = Math.min(1, Math.max(0, (startLine - rect.top) / (startLine + rect.height)));
+      const position = progress * (frames.length - 1);
+      const index = Math.floor(position);
+      const mix = position - index;
+      frames.forEach((frame, i) => {
+        frame.style.opacity = i === index ? "1" : i === index + 1 ? String(mix) : "0";
+      });
+      if (markerLabel) {
+        markerLabel.textContent = `progression ${(progress * 100).toFixed(0)} % · vue ${index + 15}${mix > 0.01 ? ` → ${index + 16} (${Math.round(mix * 100)} %)` : ""}`;
+      }
+    });
+  }
+
+  // ---- Repères de débogage : ajouter ?markers à l'URL (ex. /fr/?markers) ----
+  // Comme les « markers » de GSAP : lignes de déclenchement sur l'écran (vert = début, rouge = fin),
+  // les mêmes sur la forme, et la vue affichée en direct.
+  const showMarkers = new URLSearchParams(location.search).has("markers");
+  let markerLabel: HTMLElement | null = null;
+  function setupMarkers() {
+    if (!showMarkers || document.getElementById("glass-markers")) return;
+    const glass = document.querySelector<HTMLElement>(".ha__glass");
+    if (!glass) return;
+    const line = (css: string, color: string, text: string, fixed: boolean) => {
+      const el = document.createElement("div");
+      el.style.cssText = `position:${fixed ? "fixed" : "absolute"};left:0;right:0;height:0;border-top:2px dashed ${color};z-index:9999;pointer-events:none;${css}`;
+      el.innerHTML = `<span style="position:absolute;${fixed ? "right:8px" : "left:calc(100% + 8px)"};${css.includes("bottom") ? "bottom:4px" : "top:4px"};font:12px monospace;color:${color};background:#000;padding:2px 6px;white-space:nowrap">${text}</span>`;
+      return el;
+    };
+    const wrap = document.createElement("div");
+    wrap.id = "glass-markers";
+    wrap.append(
+      line("top:80%", "#3ddc84", "DÉBUT écran (80 %) → vue 15", true),
+      line("top:0", "#ff5a5a", "FIN écran (haut) → vue 30", true),
+    );
+    document.body.append(wrap);
+    glass.style.outline = "1px dashed #ffd23f";
+    glass.append(line("top:0", "#3ddc84", "début forme (haut)", false), line("bottom:0", "#ff5a5a", "fin forme (bas)", false));
+    markerLabel = document.createElement("div");
+    markerLabel.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:9999;font:14px monospace;color:#000;background:#ffd23f;padding:6px 10px;border-radius:6px;pointer-events:none";
+    wrap.append(markerLabel);
+  }
+
+  let glassFrame = 0;
+  const scheduleGlass = () => {
+    if (!glassFrame)
+      glassFrame = requestAnimationFrame(() => {
+        glassFrame = 0;
+        updateGlass();
+      });
+  };
+  window.addEventListener("scroll", scheduleGlass, { passive: true });
+  window.addEventListener("resize", scheduleGlass);
+  document.addEventListener("astro:page-load", () => {
+    setupMarkers();
+    scheduleGlass();
+  });
+  setupMarkers();
+  scheduleGlass();
+</script>

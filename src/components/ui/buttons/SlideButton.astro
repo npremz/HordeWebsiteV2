@@ -1,0 +1,103 @@
+---
+/**
+ * Bouton blanc de la refonte 2027 (« Commencer » du hero, « Notre culture »…) : au survol, le fond
+ * noir monte du bas, le texte part vers le haut et sa copie blanche arrive par le bas.
+ * Desktop : texte 18 px, padding 20 / 30 px, rayon 20 px.
+ */
+interface Props {
+  href: string;
+  label: string;
+  class?: string;
+  /** Ouvre dans un nouvel onglet ; `newTabLabel` est lu par les lecteurs d'écran. */
+  external?: boolean;
+  newTabLabel?: string;
+}
+
+const { href, label, class: className, external = false, newTabLabel } = Astro.props;
+---
+
+<a href={href} class:list={["slide-button", className]} {...(external ? { target: "_blank", rel: "noopener" } : {})}>
+  <span class="slide-button__label">
+    <span class="slide-button__text">{label}</span>
+    <span class="slide-button__text slide-button__text--hover" aria-hidden="true">{label}</span>
+  </span>
+  {external && newTabLabel && <span class="sr-only"> {newTabLabel}</span>}
+</a>
+
+<style>
+  .slide-button {
+    --slide-ease: cubic-bezier(0.77, 0, 0.18, 1);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 2.4rem;
+    padding: 0 1.1rem;
+    overflow: hidden;
+    border-radius: 0.6rem;
+    background: #fff;
+    color: var(--color-black);
+    font-size: 0.9375rem;
+    letter-spacing: -0.02em;
+    isolation: isolate;
+  }
+
+  .slide-button::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-black);
+    transform: translateY(101%);
+    transition: transform 0.22s var(--slide-ease);
+  }
+
+  .slide-button__label {
+    position: relative;
+    display: block;
+    overflow: hidden;
+  }
+
+  .slide-button__text {
+    display: block;
+    transition: transform 0.22s var(--slide-ease);
+  }
+
+  .slide-button__text--hover {
+    position: absolute;
+    inset: 0;
+    color: var(--color-white);
+    transform: translateY(110%);
+  }
+
+  .slide-button:hover::before,
+  .slide-button:focus-visible::before {
+    transform: translateY(0);
+  }
+
+  .slide-button:hover .slide-button__text,
+  .slide-button:focus-visible .slide-button__text {
+    transform: translateY(-110%);
+  }
+
+  .slide-button:hover .slide-button__text--hover,
+  .slide-button:focus-visible .slide-button__text--hover {
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide-button::before,
+    .slide-button__text {
+      transition-duration: 0.01s;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .slide-button {
+      height: auto;
+      padding: 1.25rem 1.875rem;
+      border-radius: 1.25rem;
+      font-size: 1.125rem;
+      line-height: 1;
+    }
+  }
+</style>
