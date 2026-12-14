@@ -102,7 +102,14 @@ export function getServiceIconMarkup(slug: string, idSuffix: string, thin = fals
       );
     }
   }
-  return svg;
+  if (thin) return svg;
+  // Grande icône : point central à 32 px comme l'anneau du cadran (rayon 13, trait de 6).
+  svg = svg.replace(/(<circle\b[^>]*) r="8.92"/, '$1 r="13"');
+  // Grande icône : ondes au centre, comme le cadran de la section (un point qui grandit jusqu'à
+  // 32 px de diamètre, trois fois décalé, en boucle, trait de 1 px ; animation dans HomeServiceTabs).
+  const pulse = (n: number) =>
+    `<circle class="svc-pulse" style="--p: ${n}; vector-effect: non-scaling-stroke" cx="${icon.cx}" cy="${icon.cy}" r="15.5" stroke="#111212" stroke-width="1" fill="none"/>`;
+  return svg.replace('</svg>', `${pulse(0)}${pulse(1)}${pulse(2)}</svg>`);
 }
 
 /** Numéro du service, dans l'ordre des icônes : (01) audit (aucune barre) … (07) événementiel. */

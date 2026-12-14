@@ -167,6 +167,8 @@ const copies = [0, 1, 2];
       })}
     </ul>
   </div>
+  <!-- Étiquette qui suit la souris sur les onglets : « Drag & Click » (fermé), « See more » (ouvert). -->
+  <div class="svc-tabs__cursor" aria-hidden="true" data-svc-cursor data-closed="Drag & Click" data-open="See more"></div>
 </section>
 
 <style>
@@ -221,6 +223,46 @@ const copies = [0, 1, 2];
 
   .svc-tabs.is-dragging .svc-tab {
     pointer-events: none;
+  }
+
+  /* Étiquette qui suit la souris (souris uniquement) : pastille noire de 30 px, Fraktion 12 px. */
+  .svc-tabs__cursor {
+    position: fixed;
+    z-index: 60;
+    top: 0;
+    left: 0;
+    display: none;
+    align-items: center;
+    height: 1.875rem;
+    padding: 0 0.75rem;
+    border-radius: 0.5rem;
+    background: #16191b;
+    color: var(--color-white);
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
+    font-size: 0.75rem;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    scale: 0.85;
+    transform-origin: 0 0;
+    transition:
+      opacity 0.2s ease,
+      scale 0.2s ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .svc-tabs__cursor {
+      display: flex;
+    }
+  }
+
+  .svc-tabs__cursor.is-visible {
+    opacity: 1;
+    scale: 1;
   }
 
   /* ---------- Onglet ---------- */
@@ -348,6 +390,29 @@ const copies = [0, 1, 2];
       opacity 0.3s ease,
       transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
     transition-delay: calc(var(--dur) * 0.55 + var(--r) * 110ms);
+  }
+
+  /* Ondes au centre de la grande icône (même boucle que le cadran de la section) : un point de
+     1 px grandit jusqu'à 32 px à vitesse constante, trois ondes décalées. */
+  .svc-tab__art :global(.svc-pulse) {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: svc-pulse 2.4s linear infinite;
+    animation-delay: calc(var(--p) * -0.8s);
+  }
+
+  @keyframes svc-pulse {
+    0% {
+      transform: scale(0.032);
+      opacity: 1;
+    }
+    90% {
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 0;
+    }
   }
 
   /* L'anneau pointillé tourne lentement sur lui-même (propriété « rotate », qui s'ajoute à
@@ -480,7 +545,7 @@ const copies = [0, 1, 2];
     justify-content: center;
     width: 1.625rem;
     height: 1.625rem;
-    border: 1px solid #9996a1;
+    border: 1px solid rgb(0 0 0 / 0.4);
     border-radius: 999px;
     font-family: var(--font-mono);
     font-size: 0.75rem;
@@ -631,6 +696,10 @@ const copies = [0, 1, 2];
       animation: none;
     }
 
+    .svc-tab__art :global(.svc-pulse) {
+      display: none;
+    }
+
     .svc-tab,
     .svc-tab__toggle,
     .svc-tab__panel,
@@ -736,10 +805,45 @@ const copies = [0, 1, 2];
       frame = requestAnimationFrame(step);
     };
 
+    // ---- Étiquette qui suit la souris ----
+    const label = root.querySelector<HTMLElement>("[data-svc-cursor]");
+    let pointerX = 0;
+    let pointerY = 0;
+    let hovered: HTMLElement | null = null;
+    const updateLabel = () => {
+      if (!label) return;
+      const visible = !!hovered;
+      label.classList.toggle("is-visible", visible);
+      if (!visible || !hovered) return;
+      label.textContent = (hovered.classList.contains("is-open") ? label.dataset.open : label.dataset.closed) ?? "";
+      label.style.translate = `${pointerX + 14}px ${pointerY + 14}px`;
+    };
+    scroller.addEventListener("pointermove", (event) => {
+      if (event.pointerType !== "mouse") return;
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      const target = event.target as Element;
+      // Pendant un glisser, les onglets ne reçoivent plus la souris : on garde l'étiquette.
+      if (root.classList.contains("is-dragging")) {
+        updateLabel();
+        return;
+      }
+      // Pas d'étiquette sur le bouton ⓘ (sa bulle s'affiche à la place).
+      hovered = target.closest(".svc-tab__info") ? null : target.closest<HTMLElement>(".svc-tab");
+      updateLabel();
+    });
+    scroller.addEventListener("pointerleave", () => {
+      hovered = null;
+      updateLabel();
+    });
+
     scroller.addEventListener("click", (event) => {
       const toggle = (event.target as Element).closest<HTMLElement>("[data-svc-tab-toggle]");
       const tab = toggle?.closest<HTMLElement>(".svc-tab");
-      if (tab && !tab.classList.contains("is-open")) open(tab);
+      if (tab && !tab.classList.contains("is-open")) {
+        open(tab);
+        updateLabel();
+      }
     });
 
     // ---- Glisser à la souris (le tactile et le trackpad défilent nativement) ----
