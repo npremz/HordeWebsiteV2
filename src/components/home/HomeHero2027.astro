@@ -8,7 +8,7 @@ import type { Locale } from "../../i18n";
 import { getHomeCopy } from "./copy";
 import HomeIcon from "./svg/HomeIcon.astro";
 import HordeLogo from "../ui/decor/HordeLogo.astro";
-import GlobeLines from "../ui/decor/GlobeLines.astro";
+import GlobeSpin from "../ui/decor/GlobeSpin.astro";
 
 interface Props {
   lang: Locale;
@@ -32,7 +32,7 @@ import SlideButton from "../ui/buttons/SlideButton.astro";
 ---
 
 <section id="hero" class="hh" data-header-theme="light" data-header-brand-hide>
-  <GlobeLines class="hh__globe" />
+  <GlobeSpin class="hh__globe" />
 
   <a href={`/${lang}/`} class="hh__logo" aria-label={copy.brand.name}>
     <HordeLogo />

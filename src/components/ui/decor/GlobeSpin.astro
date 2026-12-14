@@ -1,0 +1,277 @@
+---
+/**
+ * Globe filaire en 3D qui tourne sur lui-même (hero de l'accueil). Même esprit que le SVG
+ * GlobeLines : contour (trait fin + anneau épais), méridiens et parallèles, en currentColor.
+ * Dessiné dans un canvas 2D (sphère qui tourne autour de l'axe horizontal, de bas en haut), sans
+ * bibliothèque 3D :
+ * le globe est opaque, seule la face avant est tracée.
+ * L'animation ne tourne que quand le globe est à l'écran ; mouvements réduits = image fixe.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<canvas class:list={["globe-spin", className]} aria-hidden="true" data-globe-spin></canvas>
+
+<style>
+  .globe-spin {
+    display: block;
+    aspect-ratio: 1;
+  }
+</style>
+
+<script>
+  const TILT = (20 * Math.PI) / 180; // inclinaison vers l'observateur
+  const SPEED = 0.12; // radians par seconde (un tour ≈ 52 s)
+  const MERIDIANS = 6; // grands cercles passant par les pôles
+  const PARALLELS = [-60, -30, 0, 30, 60]; // latitudes, en degrés
+  const STEPS = 96;
+  const HIGHLIGHT = "rgb(17 18 18 / 0.55)"; // trait des surlignements
+  const HIGHLIGHT_LEN = 0.25; // longueur, en radians de latitude
+  const HIGHLIGHT_SPEED = 0.176; // parcours pôle à pôle par seconde (≈ 5,7 s), avec easeInOut
+  // easeInOutCubic : départ et arrivée en douceur, accélération au milieu.
+  const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  function initGlobeSpin(canvas: HTMLCanvasElement) {
+    if (canvas.dataset.ready) return;
+    canvas.dataset.ready = "true";
+    const context = canvas.getContext("2d");
+    if (!context) return;
+    const ctx: CanvasRenderingContext2D = context;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let size = 0;
+    let dpr = 1;
+    let color = "#9f98a6";
+    let angle = 0;
+    let clock = 0;
+    let last = 0;
+    let visible = false;
+    let frame = 0;
+    // Défilement : accélère la rotation et lui donne son sens (vers le bas = la face avant monte,
+    // vers le haut = elle descend). L'élan retombe ensuite vers la vitesse de croisière.
+    let direction = 1;
+    let boost = 0;
+    let velocity = SPEED;
+    let lastScroll = window.scrollY;
+
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      size = canvas.getBoundingClientRect().width;
+      canvas.width = Math.round(size * dpr);
+      canvas.height = Math.round(size * dpr);
+      color = getComputedStyle(canvas).color || color;
+      draw();
+    };
+
+    // Point de la sphère (rayon 1) → écran. La sphère tourne autour de l'axe horizontal : la face
+    // avant monte (de bas en haut). TILT décale la position de départ des pôles.
+    const project = (lat: number, lon: number) => {
+      const x0 = Math.cos(lat) * Math.cos(lon);
+      const y0 = Math.sin(lat);
+      const z0 = Math.cos(lat) * Math.sin(lon);
+      const a = TILT + angle;
+      const y = y0 * Math.cos(a) + z0 * Math.sin(a);
+      const z = -y0 * Math.sin(a) + z0 * Math.cos(a);
+      return { x: x0, y, z };
+    };
+
+    // Trace la partie visible (face avant) d'une courbe de la sphère.
+    const curve = (points: { x: number; y: number; z: number }[], cx: number, cy: number, r: number) => {
+      // Globe opaque : seule la face avant est tracée (la face arrière est cachée).
+      for (const front of [true]) {
+        ctx.globalAlpha = 1;
+        ctx.beginPath();
+        let drawing = false;
+        for (const p of points) {
+          if (p.z >= 0 === front) {
+            const sx = cx + p.x * r;
+            const sy = cy - p.y * r;
+            if (drawing) ctx.lineTo(sx, sy);
+            else ctx.moveTo(sx, sy);
+            drawing = true;
+          } else drawing = false;
+        }
+        ctx.stroke();
+      }
+    };
+
+    function draw() {
+      if (!size) return;
+      const w = canvas.width;
+      const cx = w / 2;
+      const cy = w / 2;
+      // Proportions du SVG d'origine (1472 de large) : sphère r 718, anneau épais r 733.
+      const r = (w * 718) / 1472;
+      ctx.clearRect(0, 0, w, w);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = dpr;
+      ctx.globalAlpha = 1;
+
+      // Contour fixe : trait fin + anneau épais.
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.lineWidth = (w * 6) / 1472;
+      ctx.beginPath();
+      ctx.arc(cx, cy, (w * 733) / 1472, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.lineWidth = dpr;
+
+      // Méridiens.
+      for (let m = 0; m < MERIDIANS; m++) {
+        const lon = (m * Math.PI) / MERIDIANS;
+        const pts = [];
+        for (let i = 0; i <= STEPS * 2; i++) {
+          const lat = -Math.PI / 2 + (i / (STEPS * 2)) * Math.PI * 2;
+          // Grand cercle complet : on fait le tour par l'autre face (lon + π).
+          pts.push(lat <= Math.PI / 2 ? project(lat, lon) : project(Math.PI - lat, lon + Math.PI));
+        }
+        curve(pts, cx, cy, r);
+      }
+
+      // Parallèles.
+      for (const deg of PARALLELS) {
+        const lat = (deg * Math.PI) / 180;
+        const pts = [];
+        for (let i = 0; i <= STEPS; i++) pts.push(project(lat, (i / STEPS) * Math.PI * 2));
+        curve(pts, cx, cy, r);
+      }
+
+      // Surlignements : un trait plus foncé glisse le long de chaque demi-méridien, d'un pôle à
+      // l'autre (du haut vers le bas), avec des extrémités qui s'estompent. Face avant seulement.
+      const halves = MERIDIANS * 2;
+      ctx.strokeStyle = HIGHLIGHT;
+      ctx.lineWidth = 1.6 * dpr;
+      ctx.lineCap = "round";
+      for (let k = 0; k < halves; k++) {
+        const lon = (k * Math.PI) / MERIDIANS;
+        const t = easeInOut((clock * HIGHLIGHT_SPEED + k * 0.37) % 1);
+        const head = Math.PI / 2 + HIGHLIGHT_LEN - t * (Math.PI + 2 * HIGHLIGHT_LEN);
+        const parts = 8;
+        for (let j = 0; j < parts; j++) {
+          const a0 = head - (j / parts) * HIGHLIGHT_LEN;
+          const a1 = head - ((j + 1) / parts) * HIGHLIGHT_LEN;
+          if (a0 > Math.PI / 2 && a1 > Math.PI / 2) continue;
+          if (a0 < -Math.PI / 2 && a1 < -Math.PI / 2) continue;
+          const p0 = project(Math.max(-Math.PI / 2, Math.min(Math.PI / 2, a0)), lon);
+          const p1 = project(Math.max(-Math.PI / 2, Math.min(Math.PI / 2, a1)), lon);
+          if (p0.z < 0 || p1.z < 0) continue;
+          // Plus opaque à la tête, transparent à la queue.
+          ctx.globalAlpha = 1 - j / parts;
+          ctx.beginPath();
+          ctx.moveTo(cx + p0.x * r, cy - p0.y * r);
+          ctx.lineTo(cx + p1.x * r, cy - p1.y * r);
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+      ctx.lineCap = "butt";
+      ctx.strokeStyle = color;
+    }
+
+    const tick = (now: number) => {
+      frame = 0;
+      if (!visible) return;
+      const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
+      last = now;
+      // L'élan du défilement retombe vite ; la vitesse réelle rejoint la cible en douceur
+      // (pas d'à-coup quand le sens change).
+      if (dragId !== null) {
+        // Pendant le glisser, c'est la souris qui fait tourner le globe.
+        draw();
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      boost *= Math.exp(-dt * 6);
+      const target = SPEED * direction + boost;
+      velocity += (target - velocity) * (1 - Math.exp(-dt * 5));
+      angle += dt * velocity;
+      clock += dt;
+      draw();
+      frame = requestAnimationFrame(tick);
+    };
+
+    const start = () => {
+      if (reduce || frame || !visible) return;
+      last = 0;
+      frame = requestAnimationFrame(tick);
+    };
+
+    // ---- Glisser à la souris (haut / bas) : fait tourner le globe, avec de l'élan au lâcher ----
+    // Le canvas est derrière le contenu : on écoute le hero entier, en ignorant les textes et
+    // les liens (on peut toujours sélectionner le texte et cliquer).
+    const area = canvas.parentElement;
+    let dragId: number | null = null;
+    let dragY = 0;
+    let dragTime = 0;
+    let dragVelocity = 0;
+    if (area && !reduce) {
+      area.style.cursor = "grab";
+      area.addEventListener("pointerdown", (event) => {
+        if (event.pointerType === "touch" || event.button !== 0) return;
+        if ((event.target as Element).closest("a, button, p, h1, h2, h3, span, input")) return;
+        dragId = event.pointerId;
+        dragY = event.clientY;
+        dragTime = performance.now();
+        dragVelocity = 0;
+        area.setPointerCapture(event.pointerId);
+        area.style.cursor = "grabbing";
+        event.preventDefault();
+      });
+      area.addEventListener("pointermove", (event) => {
+        if (event.pointerId !== dragId) return;
+        const now = performance.now();
+        const dy = event.clientY - dragY;
+        const radius = canvas.getBoundingClientRect().width / 2 || 1;
+        // Glisser vers le haut = la face avant monte (même sens que la rotation de base).
+        const step = -dy / radius;
+        angle += step;
+        dragVelocity = 0.7 * (step / Math.max(1, now - dragTime)) * 1000 + 0.3 * dragVelocity;
+        dragY = event.clientY;
+        dragTime = now;
+        if (!frame) draw();
+      });
+      const release = (event: PointerEvent) => {
+        if (event.pointerId !== dragId) return;
+        dragId = null;
+        area.style.cursor = "grab";
+        // Élan : la vitesse du geste devient l'élan, qui retombe ensuite en douceur.
+        const v = Math.max(-3, Math.min(3, dragVelocity));
+        if (Math.abs(v) > 0.05) {
+          direction = v > 0 ? 1 : -1;
+          boost = v - SPEED * direction;
+          velocity = v;
+        }
+      };
+      area.addEventListener("pointerup", release);
+      area.addEventListener("pointercancel", release);
+    }
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        const y = window.scrollY;
+        const delta = y - lastScroll;
+        lastScroll = y;
+        if (!delta || reduce) return;
+        direction = delta > 0 ? 1 : -1;
+        boost = Math.max(-1.2, Math.min(1.2, boost + delta * 0.003));
+      },
+      { passive: true },
+    );
+
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) start();
+    }).observe(canvas);
+    new ResizeObserver(resize).observe(canvas);
+    resize();
+  }
+
+  const initAll = () => document.querySelectorAll<HTMLCanvasElement>("[data-globe-spin]").forEach(initGlobeSpin);
+  initAll();
+  document.addEventListener("astro:page-load", initAll);
+</script>

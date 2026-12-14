@@ -52,7 +52,7 @@ const NEAR_MARGIN = '2500px 0px';
  */
 const whenIdle = (callback: () => void) => {
   if ('requestIdleCallback' in window) window.requestIdleCallback(callback, { timeout: 1500 });
-  else window.setTimeout(callback, 200);
+  else globalThis.setTimeout(callback, 200);
 };
 let nearObserver: IntersectionObserver | null = null;
 
