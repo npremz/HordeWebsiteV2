@@ -154,7 +154,7 @@ const fr = {
     assistant: 'Des questions ? Demandez à A.R.T.H.U.R',
     assistantLine1: 'Any questions?',
     assistantLine2: 'Ask to A.R.T.H.U.R',
-    arthurHello: '-Hello ! Tu as besoin de quoi?',
+    arthurHello: 'Hello ! Je m’appelle A.R.T.H.U.R, tu as besoin de quoi ?',
     legal: 'Liens légaux',
   },
 };
@@ -314,7 +314,7 @@ const en: HomeCopy = {
     assistant: 'Any questions? Ask A.R.T.H.U.R',
     assistantLine1: 'Any questions?',
     assistantLine2: 'Ask to A.R.T.H.U.R',
-    arthurHello: '-Hello! What do you need?',
+    arthurHello: 'Hello! I’m A.R.T.H.U.R, what do you need?',
     legal: 'Legal links',
   },
 };

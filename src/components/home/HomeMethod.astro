@@ -6,7 +6,6 @@
 import type { Locale } from "../../i18n";
 import diagramSvg from "../../assets/svg/home/method-diagram.svg?raw";
 import { getHomeCopy } from "./copy";
-import HomeIcon from "./svg/HomeIcon.astro";
 
 interface Props {
   lang: Locale;
@@ -21,7 +20,6 @@ const { lang, title, labels, steps: customSteps, id = "demarche" } = Astro.props
 const copy = getHomeCopy(lang);
 const steps = customSteps ?? copy.method.steps;
 const [leftLabel, rightLabel] = labels ?? [copy.method.stepsLabel, copy.method.mindLabel];
-const fractions = ["fraction1", "fraction2", "fraction3"] as const;
 import Paren from "../ui/decor/Paren.astro";
 ---
 
@@ -51,7 +49,7 @@ import Paren from "../ui/decor/Paren.astro";
     {steps.map((step, index) => (
       <li class="home-method__step">
         <span class="home-method__fraction" aria-hidden="true">
-          <HomeIcon name={fractions[index]} class="home-method__fraction-icon" />
+          <span class="frac"><span class="frac__n">{index + 1}</span><span class="frac__s">⁄</span><span class="frac__d">{steps.length}</span></span>
         </span>
         <h3 class="sr-only">{step.title}</h3>
         <p class="home-method__text">{step.text}</p>
@@ -182,9 +180,15 @@ import Paren from "../ui/decor/Paren.astro";
     align-items: start;
   }
 
+  /* Rond « n/3 » : fraction en Fraktion Mono (glyphes de fraction), 18 px. */
   .home-method__fraction {
     display: grid;
     place-items: center;
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
+    font-size: 1.125rem;
+    line-height: 1;
+    letter-spacing: 0;
     /* Mobile : 40 px (desktop : 2.4rem + 10 %, plus bas). */
     width: 2.5rem;
     height: 2.5rem;
@@ -192,9 +196,6 @@ import Paren from "../ui/decor/Paren.astro";
     border-radius: 999px;
   }
 
-  .home-method :global(.home-method__fraction-icon) {
-    width: 0.7rem;
-  }
 
   .home-method__text {
     margin-top: 0;

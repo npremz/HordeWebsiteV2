@@ -478,3 +478,61 @@ svg polygon {
     padding-inline: 0;
   }
 }
+
+/* Mobile et tablette : tous les textes en Fraktion Mono à 10 px (les composants les fixent à
+   11 px, 9 px ou en unités proportionnelles ; !important pour passer devant leurs styles). */
+@media (max-width: 1023px) {
+  .hh__cell,
+  .home-marquee__item,
+  .site-footer__bottom,
+  .page-crumbs,
+  .ms__tag,
+  .aud-mono,
+  .audit-form__label,
+  .audit-form__reassurance,
+  .ab-diagram__label,
+  .ab-work__where,
+  .about-map__label,
+  .about-map__at,
+  .about-map__line,
+  .about-map__email,
+  .pr-card__count,
+  .pr-card__label,
+  .lm-crumbs ol,
+  .lm-abstract__generated,
+  .lm-note__label {
+    font-size: 0.625rem !important;
+  }
+}
+
+/* Fractions « n/x » (ronds des étapes, schéma de la méthode) : composées avec les chiffres
+   « numérateur » et « dénominateur » de Fraktion et la barre de fraction (U+2044), resserrés
+   pour reproduire le glyphe de fraction de la police (chiffres empilés en diagonale), pour
+   toutes les combinaisons (la police n'a que les fractions courantes toutes faites). */
+.frac {
+  display: inline-flex;
+  white-space: nowrap;
+  letter-spacing: 0;
+  /* Le glyphe composé déborde un peu à droite de sa boîte : recentrage optique, puis 1 px
+     plus haut dans le rond (demande de la maquette). */
+  translate: -0.09em -1px;
+}
+
+.sp-item__fraction .frac {
+  translate: -0.09em calc(-0.065em - 1px);
+}
+
+.frac__n {
+  font-feature-settings: "numr" 1;
+}
+
+.frac__s {
+  margin-left: -0.52em;
+}
+
+.frac__d {
+  margin-left: -0.42em;
+  margin-right: -0.27em;
+  font-feature-settings: "dnom" 1;
+}
+

@@ -81,16 +81,11 @@ const description = copy.footer.description.replace(/\.\s*$/, "");
 
 		<!-- A.R.T.H.U.R : mène à la page contact, où il répond. -->
 		<a href={contactHref} class="site-footer__col site-footer__arthur">
-			<span class="site-footer__heading">
-				<span class="site-footer__muted">{copy.footer.assistantLine1}</span> {copy.footer.assistantLine2}
-			</span>
-			<span class="site-footer__arthur-rule" aria-hidden="true"></span>
-			<!-- Icône fournie (43 × 37). Le trait horizontal devient une onde audio quand il parle. -->
+			<!-- Icône fournie (43 × 37), sans le petit cercle intérieur. -->
 			<svg class="site-footer__arthur-icon" viewBox="0 0 43 37" fill="none" aria-hidden="true">
 				<circle class="site-footer__arthur-dot" cx="39.5" cy="3.5" r="3.5" fill="#4BC33B" />
 				<circle cx="21.5" cy="21.5" r="14" stroke-width="3" stroke="currentColor" style="vector-effect: none" />
-				<circle cx="21.5" cy="21.5" r="6.5" stroke-width="2" stroke="currentColor" style="vector-effect: none" />
-				<path d="M0 21.5H43" stroke="currentColor" stroke-linejoin="round" style="vector-effect: none" data-arthur-wave />
+				<path d="M0 21.5H43" stroke="currentColor" style="vector-effect: none" />
 				<!-- Ondes au centre, même boucle que les icônes services : 1 px → bord du grand cercle. -->
 				<circle class="site-footer__arthur-pulse" cx="21.5" cy="21.5" r="15" stroke="currentColor" />
 				<circle class="site-footer__arthur-pulse site-footer__arthur-pulse--2" cx="21.5" cy="21.5" r="15" stroke="currentColor" />
@@ -103,9 +98,9 @@ const description = copy.footer.description.replace(/\.\s*$/, "");
 					<span class="site-footer__arthur-full">{copy.footer.arthurHello}</span>
 					<span class="site-footer__arthur-typed" data-arthur-typed>{copy.footer.arthurHello}</span>
 				</span>
-				<!-- Flèche : le bloc mène à la page contact. -->
-				<svg class="site-footer__arthur-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-					<path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+				<!-- Flèche (celle des questions fréquentes) : le bloc mène à la page contact. -->
+				<svg class="site-footer__arthur-arrow" viewBox="0 0 12 8" fill="currentColor" aria-hidden="true">
+					<path d="M4.7886 8L10.8456 1.90681L11.0594 7.77061L12 7.74194L11.715 0.286738L4.30404 0L4.27553 0.946237L10.1045 1.16129L4.71734 6.58065L0.669834 2.50896L0 3.1828L4.7886 8Z" />
 				</svg>
 			</span>
 		</a>
@@ -357,18 +352,11 @@ const description = copy.footer.description.replace(/\.\s*$/, "");
 		text-align: center;
 	}
 
-	.site-footer__arthur-rule {
-		width: 2.75rem;
-		height: 1px;
-		margin-top: 1.5rem;
-		background: currentColor;
-		opacity: 0.25;
-	}
 
 	.site-footer__arthur-icon {
 		width: 2.6875rem;
 		overflow: visible;
-		margin-top: 2.25rem;
+		margin-top: 0;
 	}
 
 	.site-footer__arthur-dot {
@@ -418,10 +406,16 @@ const description = copy.footer.description.replace(/\.\s*$/, "");
 		border-radius: 0.6rem;
 		background: var(--color-bg-light);
 		color: rgb(22 25 27 / 0.6);
-		font-size: 0.9375rem;
+		font-size: 0.8125rem; /* 13 px en mobile */
 		line-height: 1.2;
 		white-space: nowrap;
-		transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+		transition: scale 0.6s cubic-bezier(0.25, 0.1, 0.25, 1);
+	}
+
+	/* Survol : toute la bulle rétrécit (scale 0,95) vers son centre, en douceur ; rien autour ne bouge. */
+	.site-footer__arthur:hover .site-footer__arthur-bubble,
+	.site-footer__arthur:focus-visible .site-footer__arthur-bubble {
+		scale: 0.95;
 	}
 
 	/* Texte entier (invisible) et texte tapé superposés : la bulle garde sa taille. */
@@ -435,16 +429,17 @@ const description = copy.footer.description.replace(/\.\s*$/, "");
 		display: grid;
 	}
 
+	/* Même flèche que les questions fréquentes (12 × 8). */
 	.site-footer__arthur-arrow {
 		flex: none;
-		width: 1rem;
-		height: 1rem;
+		width: 0.75rem;
+		height: auto;
 		color: var(--color-black);
 		transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 	}
 
 	.site-footer__arthur:hover .site-footer__arthur-arrow {
-		transform: translateX(3px);
+		transform: translate(2px, -2px);
 	}
 
 	.site-footer__arthur-full,
@@ -460,9 +455,55 @@ const description = copy.footer.description.replace(/\.\s*$/, "");
 		text-align: left;
 	}
 
-	.site-footer__arthur:hover .site-footer__arthur-bubble {
-		transform: translateY(-3px);
+	/* Survol du bloc : des ondes partent du contour de la bulle et s'éloignent de 5 px en
+	   s'effaçant, en boucle (deux ondes décalées) ; la bulle ne bouge pas. */
+	.site-footer__arthur-bubble {
+		position: relative;
 	}
+
+	.site-footer__arthur-bubble::before,
+	.site-footer__arthur-bubble::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		pointer-events: none;
+		opacity: 0;
+	}
+
+	.site-footer__arthur:hover .site-footer__arthur-bubble::before,
+	.site-footer__arthur:focus-visible .site-footer__arthur-bubble::before {
+		animation: footer-arthur-ring 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+	}
+
+	.site-footer__arthur:hover .site-footer__arthur-bubble::after,
+	.site-footer__arthur:focus-visible .site-footer__arthur-bubble::after {
+		animation: footer-arthur-ring 2.4s cubic-bezier(0.16, 1, 0.3, 1) 1.2s infinite;
+	}
+
+	@keyframes footer-arthur-ring {
+		0% {
+			opacity: 1;
+			box-shadow: 0 0 0 0 rgb(var(--ring, 17 18 18) / 0.35);
+		}
+		100% {
+			opacity: 1;
+			box-shadow: 0 0 0 5px rgb(var(--ring, 17 18 18) / 0);
+		}
+	}
+
+	.site-footer--dark .site-footer__arthur-bubble::before,
+	.site-footer--dark .site-footer__arthur-bubble::after {
+		--ring: 244 241 248;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.site-footer__arthur-bubble::before,
+		.site-footer__arthur-bubble::after {
+			animation: none !important;
+		}
+	}
+
 
 	@media (prefers-reduced-motion: reduce) {
 		.site-footer__arthur-dot {
@@ -530,6 +571,39 @@ const description = copy.footer.description.replace(/\.\s*$/, "");
 	/* « Création de site web / rapide et performant » sur deux lignes, comme la maquette. */
 	.site-footer__copyright > span:last-child {
 		max-width: 23ch;
+	}
+
+	/* Mobile et tablette : liens légaux à gauche, « ©2026 Horde Agence… » à droite, logo centré
+	   en dessous. */
+	@media (max-width: 1023px) {
+		.site-footer__bottom {
+			grid-template-columns: 1fr 1fr;
+			align-items: start;
+			justify-items: stretch;
+			column-gap: 1rem;
+			text-align: left;
+		}
+
+		.site-footer__legal {
+			grid-column: 1;
+			grid-row: 1;
+			justify-items: start;
+		}
+
+		.site-footer__copyright {
+			grid-column: 2;
+			grid-row: 1;
+			justify-items: end;
+			text-align: right;
+		}
+
+		.site-footer__mark {
+			grid-column: 1 / -1;
+			grid-row: 2;
+			justify-self: center;
+			/* Plus petit en mobile (76 → 56 px). */
+			width: 3.5rem;
+		}
 	}
 
 	/* ---------- Desktop (maquette 1512 px) ---------- */
@@ -605,65 +679,28 @@ const description = copy.footer.description.replace(/\.\s*$/, "");
 </style>
 
 <script>
-	// A.R.T.H.U.R « parle » : sa bulle s'écrit lettre par lettre et le trait de son icône bouge
-	// comme une onde audio ; à l'arrivée du footer à l'écran, puis à chaque survol.
+	// A.R.T.H.U.R « parle » : sa bulle s'écrit lettre par lettre une seule fois, à l'arrivée du
+	// footer à l'écran (pas au survol).
 	function initFooterArthurVoice() {
 		const link = document.querySelector<HTMLElement>(".site-footer__arthur");
-		const wave = link?.querySelector<SVGPathElement>("[data-arthur-wave]");
 		const typed = link?.querySelector<HTMLElement>("[data-arthur-typed]");
 		const text = link?.querySelector<HTMLElement>("[data-arthur-say]")?.dataset.arthurSay ?? "";
-		if (!link || !wave || !typed || link.dataset.voiceReady) return;
+		if (!link || !typed || link.dataset.voiceReady) return;
 		link.dataset.voiceReady = "true";
 		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-		const FLAT = "M0 21.5H43";
 		let frame = 0;
-		let speaking = false;
-		let amplitude = 0;
 		let start = 0;
-
-		// Onde douce : deux sinusoïdes qui glissent lentement, plus fortes au milieu, avec un volume
-		// qui varie doucement comme une voix (pas de pics cassés).
-		const drawWave = (time: number) => {
-			const volume = 0.65 + 0.35 * Math.sin(time * 0.0045);
-			const points: string[] = [];
-			for (let x = 0; x <= 43; x += 1) {
-				const envelope = Math.sin((x / 43) * Math.PI);
-				const y =
-					21.5 +
-					(Math.sin(x * 0.55 - time * 0.009) * 0.7 + Math.sin(x * 0.27 + time * 0.0055) * 0.3) *
-						5 *
-						envelope *
-						amplitude *
-						volume;
-				points.push(`${x} ${y.toFixed(2)}`);
-			}
-			wave.setAttribute("d", `M${points.join("L")}`);
-		};
-
 		const loop = (time: number) => {
-			// L'onde monte pendant qu'il parle, puis retombe à plat.
-			amplitude += ((speaking ? 1 : 0) - amplitude) * 0.08;
-			if (!speaking && amplitude < 0.02) {
-				wave.setAttribute("d", FLAT);
-				frame = 0;
-				return;
-			}
-			drawWave(time);
-			if (speaking) {
-				const count = Math.min(text.length, Math.floor((time - start) / 70));
-				typed.textContent = text.slice(0, count);
-				if (count >= text.length) speaking = false;
-			}
-			frame = requestAnimationFrame(loop);
+			const count = Math.min(text.length, Math.floor((time - start) / 70));
+			typed.textContent = text.slice(0, count);
+			frame = count < text.length ? requestAnimationFrame(loop) : 0;
 		};
-
 		const speak = () => {
-			if (speaking) return;
-			speaking = true;
+			if (frame) return;
 			start = performance.now();
 			typed.textContent = "";
-			if (!frame) frame = requestAnimationFrame(loop);
+			frame = requestAnimationFrame(loop);
 		};
 
 		new IntersectionObserver(
@@ -675,7 +712,6 @@ const description = copy.footer.description.replace(/\.\s*$/, "");
 			},
 			{ threshold: 0.6 },
 		).observe(link);
-		link.addEventListener("pointerenter", speak);
 	}
 
 	initFooterArthurVoice();

@@ -12,7 +12,7 @@ import type { Locale } from "../../i18n";
 import { getServiceSummaries } from "../../lib/content/services";
 import { formatEuro } from "../pricing/format";
 import { getAboutCopy, type AboutServiceSlug } from "../about/copy";
-import { getServiceIcon, getServiceIconMarkup, getServiceNumber } from "../../lib/service-icons";
+import { getServiceIcon, getServiceIconMarkup, getServiceNumber, SERVICE_COLORS } from "../../lib/service-icons";
 
 interface Props {
   lang: Locale;
@@ -24,14 +24,9 @@ const { lang, idPrefix = "svc" } = Astro.props;
 const copy = getAboutCopy(lang).services;
 const services = new Map((await getServiceSummaries(lang)).map((service) => [service.slug, service]));
 
-/** Couleur de fond de chaque onglet. */
+/** Couleur de fond de chaque onglet (partagée avec l'icône de la page du service) ; l'audit en blanc. */
 const COLORS: Record<AboutServiceSlug, string> = {
-  "creation-mvp-saas": "#BFA4EA",
-  "refonte-site-web": "#E07E5D",
-  "creation-landing-page": "#EEC0E1",
-  "applications-evenementielles": "#639E82",
-  "creation-ecommerce": "#92B8EB",
-  "optimisation-site-web": "#B8806F",
+  ...(SERVICE_COLORS as Record<AboutServiceSlug, string>),
   "audit-offert": "var(--color-button-white)",
 };
 

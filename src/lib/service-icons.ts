@@ -116,3 +116,34 @@ export function getServiceIconMarkup(slug: string, idSuffix: string, thin = fals
 export function getServiceNumber(slug: string): string {
   return `(${String((SERVICE_BARS[slug] ?? 0) + 1).padStart(2, '0')})`;
 }
+
+/** Couleur de chaque service : fond de son onglet (accueil), barres de son icône (page service). */
+export const SERVICE_COLORS: Record<string, string> = {
+  'creation-mvp-saas': '#BFA4EA',
+  'refonte-site-web': '#E07E5D',
+  'creation-landing-page': '#EEC0E1',
+  'applications-evenementielles': '#639E82',
+  'creation-ecommerce': '#92B8EB',
+  'optimisation-site-web': '#B8806F',
+  'audit-offert': '#F4F1F8',
+};
+
+/**
+ * SVG en couleur (hero des pages service) à insérer tel quel : barres dans la couleur du service
+ * (celle de son onglet), repérées par la classe `svc-color` ; identifiants des masques suffixés
+ * pour rester uniques.
+ */
+export function getServiceIconColorMarkup(slug: string): string {
+  const color = SERVICE_COLORS[slug];
+  const icon = getServiceIcon(slug);
+  const source = readFileSync(join(process.cwd(), 'public/images/services/icons', `${icon.file}.svg`), 'utf8');
+  return source
+    .replace(/<svg[^>]*>/, (tag) => tag.replace(/ width="[^"]*"| height="[^"]*"/g, '').replace('<svg', '<svg aria-hidden="true"'))
+    .replace(/<(path|rect)\b([^>]*?)\/>/g, (element, tag, attrs) =>
+      COLOR_BARS.test(attrs)
+        ? `<${tag}${color ? attrs.replace(/#(EAE890|B8806F|BFA4EA|E07E5D|92B8EB|639E82)/i, color) : attrs} class="svc-color"/>`
+        : element,
+    )
+    .replace(/id="([^"]+)"/g, 'id="$1-hero"')
+    .replace(/url\(#([^)]+)\)/g, 'url(#$1-hero)');
+}

@@ -13,7 +13,7 @@ import PageCrumbs from "../../ui/navigation/PageCrumbs.astro";
 import MethodSteps from "../../ui/sections/MethodSteps.astro";
 import QuestionsCta from "../../ui/sections/QuestionsCta.astro";
 import PortfolioShowcase from "../../ui/sections/PortfolioShowcase.astro";
-import { getServiceIcon } from "../../../lib/service-icons";
+import { getServiceIcon, getServiceIconColorMarkup } from "../../../lib/service-icons";
 import FaqAccordion from "../../ui/sections/FaqAccordion.astro";
 import relayPhoto from "../../../assets/images/services/evenements/code-relay-proximus.jpg";
 import type { ServicePageCopy } from "./types";
@@ -82,15 +82,15 @@ const t = fr
     </ul>
     <p class="sp-hero__lead">{copy.hero.lead}</p>
     <div class="sp-hero__glyph">
-      <img
+      <span
         class="sp-hero__icon"
-        src={`/images/services/icons/${icon.file}.svg`}
-        alt=""
-        width={icon.w}
-        height={icon.h}
-        decoding="async"
         style={`--w: ${icon.w}; --h: ${icon.h}; --cx: ${icon.cx}; --cy: ${icon.cy}`}
+        set:html={getServiceIconColorMarkup(serviceSlug)}
       />
+      <!-- Ondes au centre, même boucle que le cadran de l'accueil (1 → 32 px, trait de 1 px). -->
+      <span class="sp-hero__pulse" aria-hidden="true"></span>
+      <span class="sp-hero__pulse sp-hero__pulse--2" aria-hidden="true"></span>
+      <span class="sp-hero__pulse sp-hero__pulse--3" aria-hidden="true"></span>
     </div>
     <a href="#sp-promise" class="sp-hero__arrow" aria-label={t.scroll}>
       <!-- Même flèche que la FAQ (12 × 8), tournée vers le bas comme une question ouverte. -->
@@ -108,7 +108,7 @@ const t = fr
     {copy.formats.items.map((item, index) => (
       <li class="sp-item">
         <span class="sp-item__head">
-          <span class="sp-item__fraction" aria-hidden="true">{index + 1}/{copy.formats.items.length}</span>
+          <span class="sp-item__fraction" aria-hidden="true"><span class="frac"><span class="frac__n">{index + 1}</span><span class="frac__s">⁄</span><span class="frac__d">{copy.formats.items.length}</span></span></span>
           <h3 class="sp-item__label">{item.title}</h3>
         </span>
         <p class="sp-item__text">{item.text}</p>
@@ -152,7 +152,7 @@ const t = fr
       {copy.price.factors.map((factor, index) => (
         <li class="sp-item">
           <span class="sp-item__head">
-            <span class="sp-item__fraction" aria-hidden="true">{index + 1}/{copy.price.factors.length}</span>
+            <span class="sp-item__fraction" aria-hidden="true"><span class="frac"><span class="frac__n">{index + 1}</span><span class="frac__s">⁄</span><span class="frac__d">{copy.price.factors.length}</span></span></span>
             <h3 class="sp-item__label">{factor.title}</h3>
           </span>
           <p class="sp-item__text">{factor.text}</p>
@@ -173,7 +173,7 @@ const t = fr
 
   .sp-hero {
     position: relative;
-    padding: 5.5rem 0.75rem 2.5rem;
+    padding: 5.5rem 0.75rem 1.25rem; /* icône et flèche à 20 px du bas */
     background: var(--color-black);
     color: var(--color-white);
   }
@@ -257,6 +257,67 @@ const t = fr
     max-width: none;
   }
 
+  .sp-hero__icon :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Le SVG est inséré dans la page : on neutralise la règle globale « non-scaling » pour que
+     les traits suivent l'échelle de l'icône. */
+  .sp-hero__icon :global(svg *) {
+    vector-effect: none;
+  }
+
+  /* Mobile : barres colorées 1 px moins épaisses (contour de 0,5 px de chaque côté, couleur du
+     fond du hero). */
+  @media (max-width: 1023px) {
+    .sp-hero__icon :global(.svc-color) {
+      stroke: var(--color-black);
+      stroke-width: 1px;
+      vector-effect: non-scaling-stroke;
+    }
+  }
+
+  /* Ondes centrales : centre du grand cercle = centre du carré de l'icône. On anime la taille
+     (et non un scale) pour garder un trait de 1 px. */
+  .sp-hero__pulse {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    translate: -50% -50%;
+    pointer-events: none;
+    animation: sp-hero-pulse 2.4s linear infinite;
+  }
+
+  .sp-hero__pulse--2 {
+    animation-delay: -0.8s;
+  }
+
+  .sp-hero__pulse--3 {
+    animation-delay: -1.6s;
+  }
+
+  @keyframes sp-hero-pulse {
+    0% {
+      width: 1px;
+      height: 1px;
+      opacity: 1;
+    }
+    90% {
+      opacity: 1;
+    }
+    100% {
+      width: 2rem;
+      height: 2rem;
+      opacity: 0;
+    }
+  }
+
   @keyframes sp-hero-icon-spin {
     to {
       rotate: 360deg;
@@ -267,6 +328,10 @@ const t = fr
     .sp-hero__icon {
       animation: none;
     }
+
+    .sp-hero__pulse {
+      display: none;
+    }
   }
 
   /* Flèche de la FAQ (pointée vers le haut-droite) tournée de 135° : vers le bas. */
@@ -274,13 +339,20 @@ const t = fr
     display: block;
     width: 1.125rem;
     rotate: 135deg;
+    opacity: 0.3;
+    transition: opacity 0.2s ease;
+  }
+
+  .sp-hero__arrow:hover,
+  .sp-hero__arrow:focus-visible {
+    opacity: 1;
   }
 
   /* Mobile : la flèche tournée dépasse de sa boîte ; on la remonte pour que son bas tombe pile
      sur celui de l'icône. */
   @media (max-width: 1023px) {
     .sp-hero__arrow {
-      translate: 0 -0.29rem;
+      translate: 0 calc(-0.29rem - 10px); /* 10 px plus haut que le bas de l’icône */
     }
   }
 
@@ -330,7 +402,7 @@ const t = fr
     border-radius: 999px;
     font-family: var(--font-mono);
     -webkit-text-stroke: 0.2px currentColor;
-    font-size: 0.5625rem;
+    font-size: 1.125rem; /* 18 px */
     letter-spacing: -0.02em;
   }
 
@@ -573,9 +645,6 @@ const t = fr
       font-size: var(--fs-32);
     }
 
-    .sp-item__fraction {
-      font-size: var(--fs-mono);
-    }
 
     .sp-item__label {
       font-size: var(--fs-mono);
@@ -640,7 +709,6 @@ const t = fr
     .sp-promise .sp-item__fraction {
       width: 2.5rem;
       height: 2.5rem;
-      font-size: 0.625rem;
     }
 
     .sp-promise .sp-item__label {
@@ -663,10 +731,24 @@ const t = fr
   @media (max-width: 1023px) {
     .sp-hero__grid {
       grid-template-columns: 1fr auto;
+      /* 30 px entre les textes du hero. */
+      row-gap: 1.875rem;
     }
 
     .sp-hero__grid > * {
       grid-column: 1 / -1;
+    }
+
+    /* « Création de … » à droite, sur la même ligne que « Bruxelles » (sous le titre). */
+    .sp-hero__grid > .sp-hero__titles {
+      grid-row: 1;
+    }
+
+    .sp-hero__grid > .sp-hero__eyebrow {
+      grid-row: 1;
+      align-self: end;
+      justify-self: end;
+      margin-top: 0;
     }
 
     .sp-hero__grid > .sp-hero__arrow {
@@ -678,6 +760,32 @@ const t = fr
     .sp-hero__grid > .sp-hero__glyph {
       grid-column: 2;
       order: 10;
+      /* Plus d'air entre les infos (« 1 à 2 mois »…) et l'icône qui tourne (hauteur du hero
+         gardée : l'espace retiré en bas est remis ici). */
+      margin-top: 5rem;
     }
   }
 </style>
+
+<script>
+  // Mobile : les blocs « ce qu'on intègre » et les étapes de la planification ont tous la même
+  // hauteur (celle du plus haut des deux sections).
+  function syncBlockHeights() {
+    const blocks = [...document.querySelectorAll<HTMLElement>(".sp-promise .sp-item, .ms__step")];
+    if (!blocks.length) return;
+    blocks.forEach((block) => block.style.removeProperty("min-height"));
+    if (!window.matchMedia("(max-width: 767px)").matches) return;
+    const tallest = Math.max(...blocks.map((block) => block.getBoundingClientRect().height));
+    blocks.forEach((block) => block.style.setProperty("min-height", `${Math.ceil(tallest)}px`));
+  }
+
+  let syncFrame = 0;
+  const scheduleSync = () => {
+    cancelAnimationFrame(syncFrame);
+    syncFrame = requestAnimationFrame(syncBlockHeights);
+  };
+  scheduleSync();
+  document.fonts?.ready.then(scheduleSync);
+  window.addEventListener("resize", scheduleSync);
+  document.addEventListener("astro:page-load", scheduleSync);
+</script>
