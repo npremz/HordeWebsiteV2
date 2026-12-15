@@ -511,15 +511,20 @@ svg polygon {
    toutes les combinaisons (la police n'a que les fractions courantes toutes faites). */
 .frac {
   display: inline-flex;
+  align-items: center;
+  /* Boîte d'une hauteur entière (18 px) : le centrage dans le rond tombe sur un pixel entier. */
+  height: 18px;
+  line-height: 18px;
   white-space: nowrap;
   letter-spacing: 0;
-  /* Le glyphe composé déborde un peu à droite de sa boîte : recentrage optique, puis 1 px
+  /* Le glyphe composé déborde un peu à droite de sa boîte : recentrage optique en pixels entiers (pas d'arrondi au demi-pixel), puis 1 px
      plus haut dans le rond (demande de la maquette). */
-  translate: -0.09em -1px;
+  translate: -2px -1px;
 }
 
-.sp-item__fraction .frac {
-  translate: -0.09em calc(-0.065em - 1px);
+.sp-item__fraction .frac,
+.home-method__fraction .frac {
+  translate: -2px -2px;
 }
 
 .frac__n {

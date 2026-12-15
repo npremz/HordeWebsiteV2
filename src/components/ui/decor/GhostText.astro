@@ -130,7 +130,10 @@ const SPEEDS = [0.14, 0.26, 0.18, 0.3, 0.12, 0.24, 0.2, 0.28, 0.16, 0.22, 0.19];
       if (!section) return;
       const rect = section.getBoundingClientRect();
       if (rect.bottom < 0 || rect.top > window.innerHeight) return;
-      const travel = window.innerHeight - rect.top;
+      // Filigrane calé en bas de sa section (piste en « flex-end ») : la parallaxe part du bas de la
+      // section (au repos quand ce bas atteint le bas de l'écran), sinon du haut.
+      const anchoredBottom = getComputedStyle(ghost.parentElement!).justifyContent === "flex-end";
+      const travel = anchoredBottom ? window.innerHeight - rect.bottom : window.innerHeight - rect.top;
       const letters = ghost.querySelectorAll<HTMLElement>("[data-ghost-letter]");
       if (letters.length) {
         letters.forEach((letter) => {

@@ -683,11 +683,15 @@ const t = fr
     .sp-price {
       padding-block: 2.5rem;
     }
+
+    /* 20 px au-dessus du titre de la promesse (« Votre site existe… »). */
+    .sp-promise {
+      padding-top: 1.25rem;
+    }
   }
 
   @media (max-width: 767px) {
     .sp-promise .sp-grid {
-      grid-auto-rows: 1fr;
       gap: 2.5rem;
       margin-top: 2.5rem;
     }
@@ -768,15 +772,16 @@ const t = fr
 </style>
 
 <script>
-  // Mobile : les blocs « ce qu'on intègre » et les étapes de la planification ont tous la même
-  // hauteur (celle du plus haut des deux sections).
+  // Mobile : les blocs « ce qu'on intègre » prennent la hauteur des étapes de la planification
+  // (la planification sert de référence ; ses étapes gardent leur propre hauteur).
   function syncBlockHeights() {
-    const blocks = [...document.querySelectorAll<HTMLElement>(".sp-promise .sp-item, .ms__step")];
-    if (!blocks.length) return;
+    const blocks = [...document.querySelectorAll<HTMLElement>(".sp-promise .sp-item")];
+    const steps = [...document.querySelectorAll<HTMLElement>(".ms__step")];
     blocks.forEach((block) => block.style.removeProperty("min-height"));
-    if (!window.matchMedia("(max-width: 767px)").matches) return;
-    const tallest = Math.max(...blocks.map((block) => block.getBoundingClientRect().height));
-    blocks.forEach((block) => block.style.setProperty("min-height", `${Math.ceil(tallest)}px`));
+    steps.forEach((step) => step.style.removeProperty("min-height"));
+    if (!blocks.length || !steps.length || !window.matchMedia("(max-width: 767px)").matches) return;
+    const stepHeight = Math.max(...steps.map((step) => step.getBoundingClientRect().height));
+    blocks.forEach((block) => block.style.setProperty("min-height", `${Math.ceil(stepHeight)}px`));
   }
 
   let syncFrame = 0;

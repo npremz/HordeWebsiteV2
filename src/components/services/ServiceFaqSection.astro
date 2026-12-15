@@ -9,11 +9,13 @@ import FaqAccordion from "../ui/sections/FaqAccordion.astro";
 interface Props {
   /** Seuls le titre et les questions servent : la page prix réutilise cette FAQ. */
   service: Pick<ServiceData, "faqTitle" | "faqItems">;
+  /** Fond noir (page prix). */
+  dark?: boolean;
 }
 
-const { service } = Astro.props;
+const { service, dark = false } = Astro.props;
 // Questions et réponses en HTML (liens internes) ; balises retirées dans le JSON-LD.
 const items = service.faqItems.map((item) => ({ q: item.question, a: item.answer }));
 ---
 
-<FaqAccordion id="service-faq" title={service.faqTitle} items={items} html schema />
+<FaqAccordion id="service-faq" title={service.faqTitle} items={items} html schema dark={dark} />

@@ -1,8 +1,8 @@
 ---
 /**
  * Questions fréquentes (refonte 2027), commune à toutes les pages qui en ont : pages service,
- * page prix, audit offert. Titre à gauche (desktop), accordéon à droite : puce ronde (pleine
- * quand la question est ouverte), question, flèche fournie (12 × 8) qui tourne d'un quart de tour.
+ * page prix, audit offert. Titre à gauche (desktop), accordéon à droite : puce carrée de 3 px,
+ * question, flèche fournie (12 × 8) qui tourne d'un quart de tour.
  *
  * `bare` : sans fond ni marges de section, pour l'insérer dans une section existante.
  * `schema` : ajoute le balisage FAQPage (JSON-LD) des questions.
@@ -20,10 +20,12 @@ interface Props {
   html?: boolean;
   bare?: boolean;
   schema?: boolean;
+  /** Fond noir, texte clair (page prix). */
+  dark?: boolean;
   id?: string;
 }
 
-const { title, items, html = false, bare = false, schema = false, id } = Astro.props;
+const { title, items, html = false, bare = false, schema = false, dark = false, id } = Astro.props;
 const strip = (value: string) => value.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
 const faqSchema = schema && items.length
   ? {
@@ -41,7 +43,7 @@ const Tag = bare ? "div" : "section";
 
 {faqSchema && <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
 
-<Tag id={id} class:list={["faq", bare && "faq--bare"]} data-header-theme={bare ? undefined : "light"}>
+<Tag id={id} class:list={["faq", bare && "faq--bare", dark && "faq--dark"]} data-header-theme={bare ? undefined : dark ? "dark" : "light"}>
   <h2 class="faq__title">{title}</h2>
   <div class="faq__list">
     {items.map((item) => (
@@ -70,6 +72,15 @@ const Tag = bare ? "div" : "section";
   .faq--bare {
     padding: 0;
     background: none;
+  }
+
+  .faq--dark {
+    background: var(--color-black);
+    color: var(--color-white);
+  }
+
+  .faq--dark .faq__item {
+    border-bottom-color: rgb(244 241 248 / 0.25);
   }
 
   .faq__title {
@@ -108,15 +119,10 @@ const Tag = bare ? "div" : "section";
     outline-offset: 4px;
   }
 
+  /* Puce : petit carré plein de 3 px. */
   .faq__bullet {
-    width: 0.55rem;
-    height: 0.55rem;
-    border: 1px solid currentColor;
-    border-radius: 999px;
-    transition: background-color 0.2s ease;
-  }
-
-  .faq__item[open] .faq__bullet {
+    width: 3px;
+    height: 3px;
     background: currentColor;
   }
 
@@ -148,8 +154,7 @@ const Tag = bare ? "div" : "section";
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .faq__icon,
-    .faq__bullet {
+    .faq__icon {
       transition: none;
     }
   }

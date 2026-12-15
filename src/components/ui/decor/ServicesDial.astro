@@ -1,7 +1,9 @@
 ---
 /**
  * Cadran de la section Services (accueil) : cadre arrondi, disque qui tourne lentement et ondes
- * qui partent du centre en boucle. Repris tel quel dans la planification des pages service.
+ * qui partent du centre en boucle. Repris tel quel dans la planification des pages service et
+ * sur la carte de la page prix. Couleurs réglables (fond sombre) : --dial-line (traits gris),
+ * --dial-ink (astérisque, anneau central, ondes), --dial-bg (remplissage des disques).
  */
 interface Props {
   class?: string;
@@ -13,8 +15,8 @@ const { class: className } = Astro.props;
 <!-- Cadran : cadre arrondi (234 × 234) avec le disque (190 × 190) centré par-dessus. -->
 <svg class:list={["services-dial", className]} viewBox="0 0 234 234" fill="none" xmlns="http://www.w3.org/2000/svg">
   <!-- Astérisque (SVG fourni, 14 × 13) dans le coin haut gauche, hors du cadre arrondi. -->
-  <path transform="translate(2 2)" d="M13.92 5.44L8.32 7.32L11.96 11.88L10.64 12.84L6.92 8.08L3.28 12.84L2 11.88L5.56 7.32L0 5.44L0.52 4.08L6.08 5.88V0H7.76V5.88L13.36 4.08L13.92 5.44Z" fill="#16191B" />
-  <g fill="#9F98A6">
+  <path transform="translate(2 2)" d="M13.92 5.44L8.32 7.32L11.96 11.88L10.64 12.84L6.92 8.08L3.28 12.84L2 11.88L5.56 7.32L0 5.44L0.52 4.08L6.08 5.88V0H7.76V5.88L13.36 4.08L13.92 5.44Z" fill="var(--dial-ink, #16191B)" />
+  <g fill="var(--dial-line, #9F98A6)">
     <path d="M2.01562 140.581V92.5909C2.01563 42.5719 42.5641 2.02344 92.5831 2.02344V4.1884L92.0112 4.19016C43.451 4.49779 4.18059 43.9583 4.18058 92.5909V140.581C4.18058 189.404 43.7597 228.983 92.5831 228.983H140.573C189.206 228.983 228.666 189.713 228.974 141.152L228.976 140.581V92.5909C228.976 43.9582 189.705 4.49761 141.145 4.19016L140.573 4.1884V2.02344C190.592 2.02344 231.14 42.5719 231.14 92.5909V140.581C231.14 190.6 190.592 231.148 140.573 231.148H92.5831C42.5641 231.148 2.01562 190.6 2.01562 140.581ZM140.573 2.02344V4.1884H92.5831V2.02344H140.573Z" />
     <path d="M6.04688 139.729V93.4303C6.04688 45.1741 45.1663 6.05469 93.4225 6.05469V8.14335L92.8708 8.14505C46.022 8.44184 8.13554 46.5117 8.13554 93.4303V139.729C8.13554 186.832 46.3198 225.016 93.4225 225.016H139.721C186.64 225.016 224.71 187.129 225.006 140.28L225.008 139.729V93.4303C225.008 46.5116 187.122 8.44166 140.273 8.14505L139.721 8.14335V6.05469C187.977 6.05469 227.097 45.1741 227.097 93.4303V139.729C227.097 187.985 187.977 227.105 139.721 227.105H93.4225C45.1663 227.105 6.04688 187.985 6.04688 139.729ZM139.721 6.05469V8.14335H93.4225V6.05469H139.721Z" />
     <rect x="110.352" width="11.7759" height="4.03744" rx="2.01872" />
@@ -22,7 +24,7 @@ const { class: className } = Astro.props;
     <rect x="0.00162025" y="112.035" width="4.03744" height="11.7759" rx="2.01872" />
     <path d="M231.144 111.582C232.258 111.582 233.162 112.486 233.162 113.601V121.339C233.162 122.454 232.258 123.357 231.144 123.357C230.029 123.357 229.125 122.454 229.125 121.339V113.601C229.125 112.486 230.029 111.582 231.144 111.582Z" />
   </g>
-  <g stroke="#9F98A6">
+  <g stroke="var(--dial-line, #9F98A6)">
     <line x1="31.877" y1="33.0957" x2="200.088" y2="201.307" style="vector-effect: none" />
     <line x1="200.885" y1="32.5996" x2="32.6737" y2="200.811" style="vector-effect: none" />
     <line x1="6.9375" y1="116.727" x2="226.938" y2="116.727" style="vector-effect: none" />
@@ -30,20 +32,20 @@ const { class: className } = Astro.props;
   </g>
   <g transform="translate(21.58 21.58)">
     <g class="services-dial__spin">
-    <g stroke="#9F98A6">
-      <circle cx="95.0015" cy="95.0015" r="94.5015" fill="var(--color-bg)" style="vector-effect: none" />
+    <g stroke="var(--dial-line, #9F98A6)">
+      <circle cx="95.0015" cy="95.0015" r="94.5015" fill="var(--dial-bg, var(--color-bg))" style="vector-effect: none" />
       <circle cx="94.9985" cy="94.9946" r="27.4047" style="vector-effect: none" />
       <circle cx="95.0021" cy="94.9435" r="85.1037" stroke-width="6" style="vector-effect: none" />
       <line x1="0" y1="95.4414" x2="190.003" y2="95.4414" style="vector-effect: none" />
       <line x1="95.2422" x2="95.2422" y2="190.003" style="vector-effect: none" />
     </g>
-    <circle cx="95.0029" cy="94.999" r="13" fill="var(--color-bg)" stroke="#16191B" stroke-width="6" style="vector-effect: none" />
+    <circle cx="95.0029" cy="94.999" r="13" fill="var(--dial-bg, var(--color-bg))" stroke="var(--dial-ink, #16191B)" stroke-width="6" style="vector-effect: none" />
     </g>
   </g>
   <!-- Ondes au centre : un point de 1 px qui grandit jusqu'à 32 px, en boucle (trait de 1 px). -->
-  <circle class="services-dial__pulse" cx="116.58" cy="116.58" r="15.5" stroke="#16191B" stroke-width="1" fill="none" />
-  <circle class="services-dial__pulse services-dial__pulse--2" cx="116.58" cy="116.58" r="15.5" stroke="#16191B" stroke-width="1" fill="none" />
-  <circle class="services-dial__pulse services-dial__pulse--3" cx="116.58" cy="116.58" r="15.5" stroke="#16191B" stroke-width="1" fill="none" />
+  <circle class="services-dial__pulse" cx="116.58" cy="116.58" r="15.5" stroke="var(--dial-ink, #16191B)" stroke-width="1" fill="none" />
+  <circle class="services-dial__pulse services-dial__pulse--2" cx="116.58" cy="116.58" r="15.5" stroke="var(--dial-ink, #16191B)" stroke-width="1" fill="none" />
+  <circle class="services-dial__pulse services-dial__pulse--3" cx="116.58" cy="116.58" r="15.5" stroke="var(--dial-ink, #16191B)" stroke-width="1" fill="none" />
 </svg>
 
 <style>
