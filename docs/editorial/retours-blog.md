@@ -176,3 +176,4 @@ Journal des retours de Nicolas sur les propositions et les articles. À relire a
 - Opus 5.5 reste le modèle le plus fiable et constant.
 - Gemini 4 Neon : de plus en plus utilisé pour la réflexion pure et le brainstorming sur des problèmes complexes ; « pas fainéant », propositions très intéressantes, « un vent frais dans le monde des LLM ».
 - DeepSeek : nouveau modèle annoncé, réputé très rapide et bon marché, présenté comme dominant l'open source ; non testé par Nicolas (à écrire « non testé » ou à laisser de côté).
+- Validé le 15 décembre 2026 (« tu peux push »), citation acceptée. Question sur l'existence du compte patrick@loma.club restée sans réponse : phrase du comparatif inchangée.
