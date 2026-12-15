@@ -165,7 +165,7 @@ Les equivalents anglais sont accessibles sous `/en/...`.
 - Une belle interface ne devrait jamais demander un mode d'emploi (2026-11-07, ux-design): https://hordeagence.com/fr/blog/bonne-interface-web/
 - Auditer une interface, c'est regarder ce qu'elle fait faire, pas seulement ce qu'elle montre (2026-11-09, ux-design): https://hordeagence.com/fr/blog/audit-ux-ui-site-web/
 - Coder avec l'IA en 2027 : choisissez l'ecosysteme, pas le classement (2026-11-16, strategie): https://hordeagence.com/fr/blog/meilleure-ia-pour-coder/
-- En 2027, le prix d'un site depend de ce qu'il doit faire a votre place (2026-11-18, strategie): https://hordeagence.com/fr/blog/prix-site-internet/
+- Prix d'un site internet en 2027 : ce qu'il doit faire a votre place (2026-11-18, strategie): https://hordeagence.com/fr/blog/prix-site-internet/
 - En 2027, l'IA livre un site en dix minutes. Le reste prend toujours du temps. (2026-11-20, strategie): https://hordeagence.com/fr/blog/creer-site-ia-builder-ou-agence/
 - Lovable en 2027 : un bon prototype. Pas encore un site qui fait venir des clients. (2026-11-24, strategie): https://hordeagence.com/fr/blog/lovable-avis/
 - En 2027, l'IA code assez bien pour aller en production. L'UX, elle, se regle avec les utilisateurs. (2026-11-25, strategie): https://hordeagence.com/fr/blog/vibe-coding/

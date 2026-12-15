@@ -343,7 +343,7 @@ Projet d'application web en cours de realisation. Le projet est liste dans le po
 ### Combien coute une refonte de site web en Belgique en 2027 ?
 
 - URL: https://hordeagence.com/fr/blog/combien-coute-refonte-site-web/
-- Publication: 2026-03-03 | Modification: 2026-11-16 | Categorie: strategie | 9 min
+- Publication: 2026-03-03 | Modification: 2026-12-15 | Categorie: strategie | 9 min
 - Resume: prix d'une refonte web en Belgique en 2027 (des 999 EUR HTVA), fourchettes vitrine, e-commerce et SaaS, couts caches et exemples de budgets.
 
 ### L'IA au service du commun, pas seulement du capital
@@ -412,10 +412,10 @@ Projet d'application web en cours de realisation. Le projet est liste dans le po
 - Publication: 2026-11-16 | Modification: 2026-12-15 | Categorie: strategie | 8 min
 - Resume: comparatif terrain de Claude Code, Codex, Gemini et DeepSeek : ecosysteme, vitesse, donnees, RGPD et limites en UX.
 
-### En 2027, le prix d'un site depend de ce qu'il doit faire a votre place
+### Prix d'un site internet en 2027 : ce qu'il doit faire a votre place
 
 - URL: https://hordeagence.com/fr/blog/prix-site-internet/
-- Publication: 2026-11-18 | Categorie: strategie | 9 min
+- Publication: 2026-11-18 | Modification: 2026-12-15 | Categorie: strategie | 10 min
 - Resume: prix d'un site internet en Belgique en 2027 : Wix, Framer, Webflow et Lovable compares sur 24 mois, couts caches et tarifs Horde HTVA.
 
 ### En 2027, l'IA livre un site en dix minutes. Le reste prend toujours du temps.
