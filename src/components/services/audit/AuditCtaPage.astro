@@ -32,6 +32,7 @@ const faqSchema = {
     acceptedAnswer: { "@type": "Answer", text: item.a },
   })),
 };
+import FaqAccordion from "../../ui/sections/FaqAccordion.astro";
 ---
 
 <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
@@ -107,18 +108,7 @@ const faqSchema = {
     </div>
 
     <div class="aud-faq">
-      <h2 class="aud-h2" data-home-reveal>{copy.faq.title}</h2>
-      <div class="aud-faq__list">
-        {copy.faq.items.map((item) => (
-          <details class="aud-faq__item">
-            <summary class="aud-faq__q">
-              <span>{item.q}</span>
-              <span class="aud-faq__icon" aria-hidden="true"></span>
-            </summary>
-            <p class="aud-text aud-faq__a">{item.a}</p>
-          </details>
-        ))}
-      </div>
+      <FaqAccordion title={copy.faq.title} items={copy.faq.items} bare />
     </div>
   </div>
 </section>
@@ -572,72 +562,15 @@ const faqSchema = {
     margin-top: 4.5rem;
   }
 
-  .aud-faq__list {
-    margin-top: 2rem;
-    border-top: 1px solid var(--color-black);
-  }
 
-  .aud-faq__item {
-    border-bottom: 1px solid rgb(17 18 18 / 0.25);
-  }
 
-  .aud-faq__q {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
-    padding-block: 1.25rem;
-    font-size: 1.1875rem;
-    line-height: 1.2;
-    letter-spacing: -0.015em;
-    cursor: pointer;
-    list-style: none;
-  }
 
-  .aud-faq__q::-webkit-details-marker {
-    display: none;
-  }
 
-  .aud-faq__q:focus-visible {
-    outline: 2px solid var(--color-black);
-    outline-offset: 4px;
-  }
 
-  .aud-faq__icon {
-    position: relative;
-    flex: none;
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: 0.4rem;
-    background: var(--color-black);
-  }
 
-  .aud-faq__icon::before,
-  .aud-faq__icon::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 0.6rem;
-    height: 1.5px;
-    background: var(--color-white);
-    transform: translate(-50%, -50%);
-    transition: transform 0.25s ease;
-  }
 
-  .aud-faq__icon::after {
-    transform: translate(-50%, -50%) rotate(90deg);
-  }
 
-  .aud-faq__item[open] .aud-faq__icon::after {
-    transform: translate(-50%, -50%) rotate(0deg);
-  }
 
-  .aud-faq__a {
-    max-width: 44rem;
-    padding-bottom: 1.5rem;
-    color: rgb(17 18 18 / 0.82);
-  }
 
   /* ---------- 4. CTA final ---------- */
 
@@ -730,9 +663,6 @@ const faqSchema = {
       padding-block: 6.5rem;
     }
 
-    .aud-faq__q {
-      font-size: 1.375rem;
-    }
 
     .aud-closing {
       padding-block: 7rem;

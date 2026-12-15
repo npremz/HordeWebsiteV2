@@ -5,6 +5,15 @@
  * colonne par étape (fraction « 1/3 », étiquette mono, texte).
  */
 import ParenTitle from "../decor/ParenTitle.astro";
+import ServicesDial from "../decor/ServicesDial.astro";
+
+// Icônes des étapes (SVG fournis) : cadrage, structure, design, développement.
+const STEP_ICONS = [
+  `<svg viewBox="0 0 16 5" width="16" height="5" fill="none"><rect x="0.438291" y="0.438291" width="14.6827" height="3.94462" rx="1.97231" stroke-width="0.876581" stroke="currentColor"/><line x1="2.41485" y1="2.41327" x2="13.3721" y2="2.41327" stroke-width="0.876581" stroke-linecap="round" stroke="currentColor"/></svg>`,
+  `<svg viewBox="0 0 19 11" width="19" height="11" fill="none"><rect x="0.44376" y="6.46329" width="3.99384" height="3.99384" rx="1.99692" fill="var(--color-bg)" stroke-width="0.887519" stroke="currentColor"/><rect x="14.1703" y="6.46329" width="3.99384" height="3.99384" rx="1.99692" fill="var(--color-bg)" stroke-width="0.887519" stroke="currentColor"/><line x1="4.57031" y1="8.34921" x2="14.333" y2="8.34921" stroke-width="0.887519" stroke="currentColor"/><path d="M13.5151 4.86125L13.5151 4.86125C12.7352 5.6411 11.4709 5.6411 10.691 4.86125L10.691 4.86125C9.91117 4.08141 9.91117 2.81703 10.691 2.03718L10.691 2.03718C11.4709 1.25734 12.7352 1.25734 13.5151 2.03718L13.5151 2.03718C14.2949 2.81703 14.2949 4.08141 13.5151 4.86125Z" fill="var(--color-bg)" stroke-width="0.887519" stroke="currentColor"/><line x1="10.6653" y1="4.86066" x2="7.21371" y2="8.3123" stroke-width="0.887519" stroke="currentColor"/></svg>`,
+  `<svg viewBox="0 0 8 8" width="8" height="8" fill="none"><rect x="0.447022" y="0.447022" width="6.2545" height="6.2545" rx="3.12725" stroke-width="0.894044" stroke="currentColor"/><rect x="2.51562" y="2.51953" width="2.1077" height="2.1077" rx="1.05385" fill="currentColor"/></svg>`,
+  `<svg viewBox="0 0 20 10" width="20" height="10" fill="none"><rect x="15.4521" y="2.4091" width="4.0686" height="4.0686" rx="2.0343" stroke-width="0.904133" stroke="currentColor"/><rect x="0.452067" y="2.4091" width="4.0686" height="4.0686" rx="1.04793" stroke-width="0.904133" stroke="currentColor"/><path d="M2.48712 6.44531C2.48712 7.12488 3.03802 7.67578 3.71758 7.67578L16.4771 7.67578C17.1283 7.67578 17.6563 7.14784 17.6563 6.49658" stroke-width="0.904133" stroke="currentColor"/><path d="M10.0056 8.56859C9.44783 8.01078 9.44783 7.1064 10.0056 6.5486" stroke-width="0.904133" stroke-linecap="round" stroke="currentColor"/><path d="M17.6535 2.57813C17.6535 1.89856 17.1026 1.34766 16.423 1.34766L3.66357 1.34766C3.01232 1.34766 2.48437 1.8756 2.48437 2.52685" stroke-width="0.904133" stroke="currentColor"/><path d="M10.135 0.450946C10.6928 1.00875 10.6928 1.91313 10.135 2.47093" stroke-width="0.904133" stroke-linecap="round" stroke="currentColor"/></svg>`,
+];
 
 interface Step {
   label: string;
@@ -45,25 +54,17 @@ const total = steps.length;
         ))}
       </svg>
     ) : (
-      <svg class="ms__figure ms__figure--dial" viewBox="0 0 200 200" fill="none">
-        <rect x="6" y="6" width="188" height="188" rx="70" stroke="#6f6c76" stroke-width="2" style="vector-effect: none" />
-        <rect x="14" y="14" width="172" height="172" rx="62" stroke="#9c99a1" />
-        <circle cx="100" cy="100" r="70" fill="var(--color-bg)" stroke="#6f6c76" />
-        <path d="M100 30V170M30 100H170M51 51 149 149M149 51 51 149" stroke="#b5b2bb" />
-        <circle cx="100" cy="100" r="16" fill="var(--color-bg)" stroke="#111212" stroke-width="3" style="vector-effect: none" />
-        <circle cx="100" cy="100" r="6" fill="#111212" />
-        <path d="M96 8V-4M104 8V-4" stroke="#6f6c76" />
-      </svg>
+      <ServicesDial class="ms__figure ms__figure--dial" />
     )}
     {labels && <span class="ms__tag ms__tag--right">{labels[1]}</span>}
   </div>
   {note && <p class="ms__note">{note}</p>}
 
-  <ol class="ms__steps" style={`--cols: ${Math.min(total, 3)}`}>
+  <ol class="ms__steps" style={`--cols: ${Math.min(total, 4)}`}>
     {steps.map((step, index) => (
       <li class="ms__step">
         <span class="ms__head">
-          <span class="ms__fraction" aria-hidden="true">{index + 1}/{total}</span>
+          <span class="ms__fraction" aria-hidden="true" set:html={STEP_ICONS[index % STEP_ICONS.length]} />
           <span class="ms__label">{step.label}</span>
         </span>
         <p class="ms__text">{step.text}</p>
@@ -89,16 +90,8 @@ const total = steps.length;
     padding-inline: 0.75rem;
   }
 
-  .ms__figure-row::before {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    top: 50%;
-    height: 1px;
-    background: rgb(17 18 18 / 0.3);
-  }
 
-  .ms__figure {
+  .ms :global(.ms__figure) {
     position: relative;
     grid-column: 2;
     display: block;
@@ -106,7 +99,7 @@ const total = steps.length;
     height: auto;
   }
 
-  .ms__figure--dial {
+  .ms :global(.ms__figure--dial) {
     width: 8rem;
   }
 
@@ -156,19 +149,22 @@ const total = steps.length;
     margin-bottom: 0.9rem;
   }
 
+  /* Rond de 40 px avec l'icône de l'étape (SVG fourni, à sa taille) au centre. */
   .ms__fraction {
     display: grid;
     place-items: center;
-    width: 2rem;
-    height: 2rem;
+    width: 2.5rem;
+    height: 2.5rem;
     flex: none;
     border: 1px solid currentColor;
     border-radius: 999px;
-    font-family: var(--font-mono);
-    -webkit-text-stroke: 0.2px currentColor;
-    font-size: 0.5625rem;
-    line-height: 1;
-    letter-spacing: -0.02em;
+  }
+
+  .ms__fraction :global(svg) {
+    display: block;
+    width: auto;
+    height: auto;
+    overflow: visible;
   }
 
   .ms__label {
@@ -211,11 +207,11 @@ const total = steps.length;
       margin-top: 3.5rem;
     }
 
-    .ms__figure {
+    .ms :global(.ms__figure) {
       width: 11.5rem;
     }
 
-    .ms__figure--dial {
+    .ms :global(.ms__figure--dial) {
       width: 10.5rem;
     }
 
@@ -262,6 +258,85 @@ const total = steps.length;
 
     .ms__text {
       font-size: var(--fs-16);
+    }
+  }
+
+  /* Mobile : comme « Notre stratégie » — libellés au-dessus et au-dessous du cadran, puis
+     chaque étape sur deux colonnes : rond + étiquette à gauche (l'étiquette calée en bas), texte
+     à droite (13 px, première ligne en retrait) ; 40 px entre chaque élément. */
+  @media (max-width: 767px) {
+    .ms {
+      padding-block: 2.5rem 5rem;
+    }
+
+    .ms__figure-row {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      gap: 2.5rem;
+      margin-top: 2.5rem;
+    }
+
+    .ms :global(.ms__figure) {
+      grid-column: auto;
+    }
+
+    .ms__tag,
+    .ms__tag--left,
+    .ms__tag--right {
+      grid-column: auto;
+      justify-self: center;
+      padding-top: 0;
+      text-align: center;
+    }
+
+    .ms__note {
+      margin-top: 2.5rem;
+    }
+
+    /* Toutes les étapes ont la même hauteur (celle de la plus haute). */
+    .ms__steps {
+      grid-auto-rows: 1fr;
+      gap: 2.5rem;
+      margin-top: 2.5rem;
+    }
+
+    .ms__step {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: stretch;
+    }
+
+    .ms__head {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0;
+    }
+
+    /* Étiquette sur deux lignes au plus, justifiée (maquette : « DÉVELOPPEMENT   ET / MISE EN LIGNE »). */
+    .ms__label {
+      /* Assez étroit pour qu'une étiquette longue passe sur deux lignes. */
+      max-width: 7.5rem;
+      text-align: justify;
+      text-align-last: left;
+    }
+
+    /* Texte calé en bas de l'étape, sur la même ligne de base que l'étiquette. */
+    .ms__text {
+      align-self: end;
+      max-width: none;
+      margin-left: 0;
+      font-size: 0.8125rem;
+      text-indent: 4.5rem;
+    }
+  }
+
+  /* Desktop : libellés à gauche et à droite du cadran, centrés en hauteur (sans filet). */
+  @media (min-width: 1024px) {
+    .ms__tag {
+      align-self: center;
+      transform: none;
     }
   }
 </style>

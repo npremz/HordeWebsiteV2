@@ -29,9 +29,9 @@ const { as: Tag = "h2", class: className, id } = Astro.props;
     padding-inline: 0.75rem;
   }
 
-  /* Maquette : parenthèses de 50 px de haut. */
+  /* Parenthèses : 25 px de haut en mobile (50 px en desktop, plus bas). */
   .paren-title :global(.paren-title__paren) {
-    height: 3.125rem;
+    height: 1.5625rem;
   }
 
   .paren-title__text {
@@ -57,6 +57,13 @@ const { as: Tag = "h2", class: className, id } = Astro.props;
   @media (min-width: 1024px) {
     .paren-title__text {
       font-size: var(--fs-32);
+    }
+  }
+
+  /* Parenthèses : 25 px de haut en mobile, 50 px en desktop. */
+  @media (min-width: 1024px) {
+    .paren-title :global(.paren-title__paren) {
+      height: 3.125rem;
     }
   }
 </style>

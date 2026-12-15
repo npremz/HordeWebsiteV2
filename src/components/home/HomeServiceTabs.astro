@@ -16,9 +16,11 @@ import { getServiceIcon, getServiceIconMarkup, getServiceNumber } from "../../li
 
 interface Props {
   lang: Locale;
+  /** Préfixe des identifiants, quand les onglets sont deux fois sur la page (accueil + footer). */
+  idPrefix?: string;
 }
 
-const { lang } = Astro.props;
+const { lang, idPrefix = "svc" } = Astro.props;
 const copy = getAboutCopy(lang).services;
 const services = new Map((await getServiceSummaries(lang)).map((service) => [service.slug, service]));
 
@@ -84,8 +86,8 @@ const cards = copy.cards.map((card) => {
 const copies = [0, 1, 2];
 ---
 
-<section class="svc-tabs" aria-labelledby="svc-tabs-title" data-svc-tabs>
-  <h2 id="svc-tabs-title" class="sr-only">{copy.title}</h2>
+<section class="svc-tabs" aria-labelledby={`${idPrefix}-tabs-title`} data-svc-tabs>
+  <h2 id={`${idPrefix}-tabs-title`} class="sr-only">{copy.title}</h2>
   <p class="sr-only">{copy.hint}</p>
   <div class="svc-tabs__scroller" data-svc-tabs-scroller data-lenis-prevent-horizontal>
     <ul class="svc-tabs__track">
@@ -96,13 +98,14 @@ const copies = [0, 1, 2];
         return cards.map((card, index) => {
           // Au chargement, tous les onglets sont fermés.
           const open = false;
-          const panelId = real ? `svc-tab-panel-${card.slug}` : undefined;
+          const panelId = real ? `${idPrefix}-tab-panel-${card.slug}` : undefined;
           return (
             <li
               class:list={["svc-tab", { "is-open": open }]}
               style={`--tab-color: ${card.color}; --tab-open-color: ${card.openColor}`}
               data-copy={copyIndex}
               data-index={index}
+              data-slug={card.slug}
               aria-hidden={real ? undefined : "true"}
             >
               <div class="svc-tab__clip">
@@ -117,7 +120,7 @@ const copies = [0, 1, 2];
                 <span
                   class="svc-tab__icon"
                   style={`--w: ${card.icon.w}; --h: ${card.icon.h}; --cx: ${card.icon.cx}; --cy: ${card.icon.cy}`}
-                  set:html={getServiceIconMarkup(card.slug, `${copyIndex}-s`, true)}
+                  set:html={getServiceIconMarkup(card.slug, `${idPrefix}-${copyIndex}-s`, true)}
                 />
                 <span class="svc-tab__number">{card.number}</span>
                 <span class="svc-tab__name">
@@ -138,18 +141,18 @@ const copies = [0, 1, 2];
                     class="svc-tab__info-button"
                     tabindex={real ? undefined : -1}
                     aria-label={real ? `${copy.infoLabel} ${card.name}` : undefined}
-                    aria-describedby={real ? `svc-tab-tip-${card.slug}` : undefined}
+                    aria-describedby={real ? `${idPrefix}-tab-tip-${card.slug}` : undefined}
                   >
                     i
                   </button>
-                  <span id={real ? `svc-tab-tip-${card.slug}` : undefined} class="svc-tab__tip" role="tooltip">
+                  <span id={real ? `${idPrefix}-tab-tip-${card.slug}` : undefined} class="svc-tab__tip" role="tooltip">
                     {card.description}
                   </span>
                 </span>
                 <span
                   class="svc-tab__art"
                   style={`--w: ${card.icon.w}; --h: ${card.icon.h}; --cx: ${card.icon.cx}; --cy: ${card.icon.cy}`}
-                  set:html={getServiceIconMarkup(card.slug, `${copyIndex}`)}
+                  set:html={getServiceIconMarkup(card.slug, `${idPrefix}-${copyIndex}`)}
                 />
                 <p class="svc-tab__price">
                   {!card.free && (
@@ -346,6 +349,18 @@ const copies = [0, 1, 2];
     height: calc(var(--h) * var(--art-k));
     max-width: none;
     pointer-events: none;
+  }
+
+  /* Ouverture : toute la grande icône tourne d'un tiers de tour pendant que ses cercles et ses
+     barres apparaissent, puis se pose (à la fermeture, elle revient sans animation). */
+  .svc-tab__art {
+    transform-origin: calc(var(--cx) * var(--art-k)) calc(var(--cy) * var(--art-k));
+    rotate: -120deg;
+  }
+
+  .svc-tab.is-open .svc-tab__art {
+    rotate: 0deg;
+    transition: rotate 1.6s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--dur) * 0.55);
   }
 
   .svc-tab__icon :global(svg),
@@ -548,7 +563,7 @@ const copies = [0, 1, 2];
     border: 1px solid rgb(0 0 0 / 0.4);
     border-radius: 999px;
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.625rem;
     line-height: 1;
     cursor: help;
     transition:
@@ -572,7 +587,7 @@ const copies = [0, 1, 2];
     color: var(--color-white);
     font-family: var(--font-mono);
     -webkit-text-stroke: 0.2px currentColor;
-    font-size: 0.75rem;
+    font-size: 0.625rem;
     line-height: 1.4;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -689,6 +704,10 @@ const copies = [0, 1, 2];
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .svc-tab__art {
+      rotate: none;
+    }
+
     .svc-tab__art :global(.svc-bar),
     .svc-tab__art :global(.svc-ring) {
       opacity: 1;
@@ -707,6 +726,17 @@ const copies = [0, 1, 2];
     .svc-tab__tip,
     .svc-tab__info-button {
       transition: none;
+    }
+  }
+
+  /* Fraktion : 10 px en mobile, 12 px en desktop. */
+  @media (min-width: 1024px) {
+    .svc-tab__info-button {
+      font-size: 0.75rem;
+    }
+
+    .svc-tab__tip {
+      font-size: 0.75rem;
     }
   }
 </style>
@@ -837,6 +867,14 @@ const copies = [0, 1, 2];
       updateLabel();
     });
 
+    // Ouverture depuis l'extérieur (filtre de la page services) : événement « svc:open » sur la
+    // section, avec le slug du service.
+    root.addEventListener("svc:open", (event) => {
+      const slug = (event as CustomEvent<{ slug: string }>).detail?.slug;
+      const tab = tabs.find((item) => item.dataset.copy === "1" && item.dataset.slug === slug);
+      if (tab && !tab.classList.contains("is-open")) open(tab);
+    });
+
     scroller.addEventListener("click", (event) => {
       const toggle = (event.target as Element).closest<HTMLElement>("[data-svc-tab-toggle]");
       const tab = toggle?.closest<HTMLElement>(".svc-tab");
@@ -959,6 +997,39 @@ const copies = [0, 1, 2];
         settleTimer = window.setTimeout(() => {
           if (pointerId === null && !frame) recenter();
         }, 150);
+      },
+      { passive: true },
+    );
+
+    // Défilement de la page : la rangée glisse un peu à l’horizontale (10 % du défilement), avec
+    // un léger lissage, pour accompagner le mouvement. Pas pendant un glisser ou une ouverture.
+    let lastScrollY = window.scrollY;
+    let drift = 0;
+    let driftFrame = 0;
+    const applyDrift = () => {
+      driftFrame = 0;
+      if (pointerId !== null || frame) {
+        drift = 0;
+        return;
+      }
+      const step = drift * 0.2;
+      drift -= step;
+      scroller.scrollLeft += step;
+      if (Math.abs(drift) > 0.3) driftFrame = requestAnimationFrame(applyDrift);
+      else {
+        drift = 0;
+        recenter();
+      }
+    };
+    window.addEventListener(
+      "scroll",
+      () => {
+        const y = window.scrollY;
+        const delta = y - lastScrollY;
+        lastScrollY = y;
+        if (!onScreen || reduceMotion.matches) return;
+        drift += delta * 0.1;
+        if (!driftFrame) driftFrame = requestAnimationFrame(applyDrift);
       },
       { passive: true },
     );

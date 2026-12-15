@@ -219,7 +219,7 @@ const copies = [0, 1, 2];
     border: 1px solid #9996a1;
     border-radius: 999px;
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.625rem;
     line-height: 1;
     cursor: help;
     transition:
@@ -380,6 +380,13 @@ const copies = [0, 1, 2];
     .about-card__tip,
     .about-card__info-button {
       transition: none;
+    }
+  }
+
+  /* Fraktion : 10 px en mobile, 12 px en desktop. */
+  @media (min-width: 1024px) {
+    .about-card__info-button {
+      font-size: 0.75rem;
     }
   }
 </style>

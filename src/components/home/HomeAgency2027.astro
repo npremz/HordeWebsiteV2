@@ -125,15 +125,15 @@ import LowPolyHead from "../ui/decor/LowPolyHead.astro";
     margin-top: 1.5rem;
     font-family: var(--font-mono);
     -webkit-text-stroke: 0.2px currentColor;
-    font-size: var(--fs-mono);
+    font-size: 0.625rem;
     letter-spacing: 0.04em;
     text-transform: uppercase;
   }
 
-  /* Maquette : parenthèses de 50 px de haut. */
+  /* Parenthèses : 25 px de haut en mobile (50 px en desktop, plus bas). */
   .ha__text-row :global(.ha__paren) {
     display: none;
-    height: 3.125rem;
+    height: 1.5625rem;
   }
 
   .ha__text {
@@ -270,6 +270,27 @@ import LowPolyHead from "../ui/decor/LowPolyHead.astro";
 
     .ha__link {
       font-size: var(--fs-16);
+    }
+  }
+
+  /* Parenthèses : 25 px de haut en mobile, 50 px en desktop. */
+  @media (min-width: 1024px) {
+    .ha__text-row :global(.ha__paren) {
+      height: 3.125rem;
+    }
+  }
+
+  /* Fraktion : 10 px en mobile, 12 px en desktop. */
+  @media (min-width: 1024px) {
+    .ha__since {
+      font-size: var(--fs-mono);
+    }
+  }
+
+  /* Mobile et tablette : 40 px en haut et en bas de chaque section. */
+  @media (max-width: 1023px) {
+    .ha {
+      padding-block: 2.5rem;
     }
   }
 </style>

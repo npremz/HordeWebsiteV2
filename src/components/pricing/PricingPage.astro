@@ -130,11 +130,7 @@ const faq = {
 </section>
 
 <!-- 3. FAQ (même accordéon que les pages services). -->
-<div class="pr-faq" data-header-theme="dark">
-  <div class="home-column home-column--wide">
-    <ServiceFaqSection service={faq} />
-  </div>
-</div>
+<ServiceFaqSection service={faq} />
 
 <style>
   /* ---------- Hero ---------- */
@@ -550,12 +546,6 @@ const faq = {
 
   /* ---------- FAQ ---------- */
 
-  .pr-faq {
-    position: relative;
-    isolation: isolate;
-    overflow-x: clip;
-    background: var(--color-black);
-  }
 
   /* ---------- Tablette ---------- */
 

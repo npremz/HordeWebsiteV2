@@ -1,0 +1,194 @@
+---
+/**
+ * Questions fréquentes (refonte 2027), commune à toutes les pages qui en ont : pages service,
+ * page prix, audit offert. Titre à gauche (desktop), accordéon à droite : puce ronde (pleine
+ * quand la question est ouverte), question, flèche fournie (12 × 8) qui tourne d'un quart de tour.
+ *
+ * `bare` : sans fond ni marges de section, pour l'insérer dans une section existante.
+ * `schema` : ajoute le balisage FAQPage (JSON-LD) des questions.
+ */
+interface Item {
+  q: string;
+  /** Réponse ; peut contenir du HTML simple (liens) avec `html`. */
+  a: string;
+}
+
+interface Props {
+  title: string;
+  items: Item[];
+  /** Les réponses contiennent du HTML (liens, gras…). */
+  html?: boolean;
+  bare?: boolean;
+  schema?: boolean;
+  id?: string;
+}
+
+const { title, items, html = false, bare = false, schema = false, id } = Astro.props;
+const strip = (value: string) => value.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+const faqSchema = schema && items.length
+  ? {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: items.map((item) => ({
+        "@type": "Question",
+        name: strip(item.q),
+        acceptedAnswer: { "@type": "Answer", text: strip(item.a) },
+      })),
+    }
+  : undefined;
+const Tag = bare ? "div" : "section";
+---
+
+{faqSchema && <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
+
+<Tag id={id} class:list={["faq", bare && "faq--bare"]} data-header-theme={bare ? undefined : "light"}>
+  <h2 class="faq__title">{title}</h2>
+  <div class="faq__list">
+    {items.map((item) => (
+      <details class="faq__item">
+        <summary class="faq__q">
+          <span class="faq__bullet" aria-hidden="true"></span>
+          {html ? <span class="faq__question" set:html={item.q} /> : <span class="faq__question">{item.q}</span>}
+          <!-- Flèche fournie (12 × 8). -->
+          <svg class="faq__icon" viewBox="0 0 12 8" fill="currentColor" aria-hidden="true">
+            <path d="M4.7886 8L10.8456 1.90681L11.0594 7.77061L12 7.74194L11.715 0.286738L4.30404 0L4.27553 0.946237L10.1045 1.16129L4.71734 6.58065L0.669834 2.50896L0 3.1828L4.7886 8Z" />
+          </svg>
+        </summary>
+        {html ? <div class="faq__a" set:html={item.a} /> : <p class="faq__a">{item.a}</p>}
+      </details>
+    ))}
+  </div>
+</Tag>
+
+<style>
+  .faq {
+    padding: 3.5rem 1rem;
+    background: var(--color-bg);
+    color: var(--color-black);
+  }
+
+  .faq--bare {
+    padding: 0;
+    background: none;
+  }
+
+  .faq__title {
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .faq__list {
+    margin-top: 1.75rem;
+  }
+
+  .faq__item {
+    border-bottom: 1px solid rgb(17 18 18 / 0.4);
+  }
+
+  .faq__q {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.9rem 0;
+    font-size: 0.9375rem;
+    line-height: 1.2;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq__q::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__q:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .faq__bullet {
+    width: 0.55rem;
+    height: 0.55rem;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    transition: background-color 0.2s ease;
+  }
+
+  .faq__item[open] .faq__bullet {
+    background: currentColor;
+  }
+
+  .faq__icon {
+    flex: none;
+    width: 0.75rem;
+    height: auto;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .faq__item[open] .faq__icon {
+    transform: rotate(90deg);
+  }
+
+  .faq__a {
+    max-width: 40rem;
+    padding: 0 1.5rem 1.1rem 1.3rem;
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  .faq__a :global(a) {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .faq__a :global(p + p) {
+    margin-top: 0.6em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .faq__icon,
+    .faq__bullet {
+      transition: none;
+    }
+  }
+
+  /* Mobile et tablette : 40 px en haut et en bas de la section. */
+  @media (max-width: 1023px) {
+    .faq:not(.faq--bare) {
+      padding-block: 2.5rem;
+    }
+  }
+
+  /* Desktop : titre à gauche (1/3), accordéon à droite (2/3). */
+  @media (min-width: 1024px) {
+    .faq {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 3rem;
+      padding: 5.5rem max(2.5rem, calc((100% - 72rem) / 2));
+    }
+
+    .faq--bare {
+      padding: 0;
+    }
+
+    .faq__title {
+      max-width: 12rem;
+      font-size: var(--fs-32);
+    }
+
+    .faq__list {
+      margin: 0;
+    }
+
+    .faq__q {
+      font-size: var(--fs-16);
+    }
+
+    .faq__a {
+      font-size: var(--fs-16);
+    }
+  }
+</style>

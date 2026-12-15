@@ -37,7 +37,8 @@ const { items, tone = "dark", label = "Fil d’Ariane" } = Astro.props;
   .page-crumbs {
     position: absolute;
     z-index: 5;
-    top: 3.4rem;
+    /* Mobile : 5 px sous la barre du header (30 px). */
+    top: 2.1875rem;
     left: 0.75rem;
     color: var(--color-black);
     font-family: var(--font-mono);

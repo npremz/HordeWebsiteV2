@@ -28,6 +28,14 @@ const shorten = (text: string) => {
   const cut = text.slice(0, MAX_CHARS);
   return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,;:.!?–-]+$/, "")}…`;
 };
+// Carrés de repère (centres, dans le repère 1469 × 292 du SVG desktop), repris en mobile.
+const DOTS = [
+  [734.141, 4.407],
+  [1127.217, 78.407],
+  [1464.217, 287.407],
+  [343.22, 78.407],
+  [4.407, 287.407],
+];
 ---
 
 <section id="avis" data-header-theme="light" class="home-reviews relative bg-bg" aria-labelledby="home-reviews-title" data-reviews-parallax>
@@ -47,9 +55,22 @@ const shorten = (text: string) => {
     <rect x="338.813" y="74" width="8.814" height="8.814" />
     <rect x="0" y="283" width="8.814" height="8.814" />
   </svg>
+  <!-- Mobile et tablette : les mêmes repères en carrés de 3 px (en haut, puis retournés en bas). -->
+  {["top", "bottom"].map((side) => (
+    <div class:list={["home-reviews__squares home-reviews__dots", `home-reviews__dots--${side}`]} aria-hidden="true">
+      {DOTS.map(([x, y]) => (
+        <span style={`left: ${((x / 1469) * 100).toFixed(3)}%; top: ${(((side === "top" ? y : 292 - y) / 292) * 100).toFixed(3)}%`} />
+      ))}
+    </div>
+  ))}
   <div class="home-reviews__stage home-column home-column--wide">
     <h2 id="home-reviews-title" class:list={["home-reviews__title", lang === "en" && "home-reviews__title--en"]}>
-      <span aria-hidden="true">-{copy.reviews.title}-</span>
+      <span class="home-reviews__title-desk" aria-hidden="true">
+        <span class="block">{copy.reviews.title}</span>
+        <span class="home-reviews__shrug block">¯\_(ツ)_/¯</span>
+      </span>
+      <!-- Mobile : l'ancien grand titre « Avis », sans tirets. -->
+      <span class="home-reviews__title-mob" aria-hidden="true">{copy.reviews.title}</span>
       <span class="sr-only">{copy.reviews.heading}</span>
     </h2>
 
@@ -143,24 +164,26 @@ const shorten = (text: string) => {
     position: relative;
   }
 
-  /* Mot géant : devant sur mobile (au-dessus des cartes), derrière les cartes en desktop. */
+  /* Titre « Avis ¯\_(ツ)_/¯ » au-dessus des avis : 72 px en desktop (échelle 72 / 56 / 32 / 16). */
   .home-reviews__title {
-    margin-bottom: -0.36em;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 2.5rem;
     font-family: var(--font-sans);
-    font-size: 31vw;
-    font-weight: 300;
-    /* Parallax : --reviews-shift (-1 → 1) posé en JS ; le titre descend pendant que la page monte,
-       il défile donc plus lentement que les avis, comme un fond. `translate` se cumule avec `transform`. */
-    translate: 0 calc(var(--reviews-shift, 0) * clamp(3rem, 10vw, 9rem));
-    will-change: translate;
-    line-height: 0.9;
-    letter-spacing: -0.05em;
+    font-size: 2.5rem;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.035em;
     text-align: center;
     white-space: nowrap;
   }
 
-  .home-reviews__title--en {
-    font-size: 20.8vw;
+  /* Deuxième ligne du titre : le haussement d'épaules en Fraktion Mono, même taille. */
+  .home-reviews__shrug {
+    margin-top: 2.5rem;
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
+    letter-spacing: 0;
   }
 
   .home-reviews__more {
@@ -171,10 +194,11 @@ const shorten = (text: string) => {
     margin-top: 2.5rem;
   }
 
-  /* Mobile : les cartes sont centrées sur une colonne, le lien aussi. */
+  /* Mobile : le lien « Avis Google » à droite, calé sur le bord droit des cartes (300 px max). */
   @media (max-width: 639px) {
     .home-reviews__more {
-      justify-content: center;
+      max-width: 300px;
+      margin-inline: auto;
     }
   }
 
@@ -302,11 +326,8 @@ const shorten = (text: string) => {
     }
 
     .home-reviews__title {
-      font-size: 27vw;
-    }
-
-    .home-reviews__title--en {
-      font-size: 18.1vw;
+      margin-bottom: 3.5rem;
+      font-size: var(--fs-56);
     }
 
     .home-reviews__grid {
@@ -321,18 +342,19 @@ const shorten = (text: string) => {
       padding-block: 5.5rem 11rem;
     }
 
+    /* Desktop : dans la colonne du milieu, à hauteur de la première rangée d'avis. */
     .home-reviews__title {
       position: absolute;
-      top: 50%;
+      top: 11.25rem;
       left: 50%;
       margin: 0;
-      font-size: min(38vw, 36.5rem);
-      top: 37%;
-      transform: translate(-50%, -58%);
+      font-size: var(--fs-72);
+      transform: translate(-50%, -50%);
     }
 
-    .home-reviews__title--en {
-      font-size: min(25.5vw, 24.5rem);
+    /* 100 px entre « Avis » et le haussement d'épaules. */
+    .home-reviews__shrug {
+      margin-top: 6.25rem;
     }
 
     /* 3 colonnes : 1 et 3 en haut, 2 et 3 en bas. */
@@ -365,6 +387,133 @@ const shorten = (text: string) => {
 
     .home-reviews__more > :global(*) {
       pointer-events: auto;
+    }
+  }
+
+  /* Mobile et tablette : texte des avis en 13 px. */
+  @media (max-width: 1023px) {
+    .home-reviews__quote {
+      font-size: 0.8125rem;
+    }
+  }
+
+  /* Mobile et tablette : 40 px en haut et en bas de chaque section. */
+  @media (max-width: 1023px) {
+    .home-reviews {
+      padding-block: 2.5rem;
+    }
+  }
+
+  /* Mobile : seulement les 3 premiers avis, sur deux colonnes (deux rangées) ; textes en
+     Fraktion à 10 px. */
+  @media (max-width: 639px) {
+    .home-reviews__card:nth-child(n + 4) {
+      display: none;
+    }
+
+    /* Disposition en quinconce : 1 et 3 empilés à gauche, 2 à droite, décalé vers le bas
+       (entre les deux). */
+    .home-reviews__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      align-items: start;
+    }
+
+    .home-reviews__card:nth-child(1) {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .home-reviews__card:nth-child(2) {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: center;
+    }
+
+    .home-reviews__card:nth-child(3) {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .home-reviews__card {
+      max-width: none;
+    }
+
+    .home-reviews__avatar,
+    .home-reviews__name,
+    .home-reviews__score {
+      font-size: 0.625rem;
+    }
+
+    /* Le bouton remonte dans la colonne de droite : son bas s'aligne sur celui de la dernière
+       carte (Philippe, à gauche). */
+    .home-reviews__more {
+      max-width: none;
+      margin-top: -2.1875rem;
+    }
+  }
+
+  /* Mobile : ancien titre géant « Avis » (derrière le haut des cartes), sans le haussement
+     d'épaules ; desktop : « Avis » + « ¯\\_(ツ)_/¯ ». */
+  .home-reviews__title-mob {
+    display: none;
+  }
+
+  @media (max-width: 639px) {
+    .home-reviews__title {
+      z-index: 0;
+      /* Moins recouvert par les cartes qu'avant (-0,36 em). */
+      margin-bottom: -0.2em;
+      font-size: 31vw;
+      font-weight: 300;
+      line-height: 0.9;
+      letter-spacing: -0.05em;
+    }
+
+    .home-reviews__title--en {
+      font-size: 20.8vw;
+    }
+
+    .home-reviews__title-desk {
+      display: none;
+    }
+
+    .home-reviews__title-mob {
+      display: inline;
+    }
+  }
+
+  /* Repères carrés en mobile et tablette : même disposition que le SVG desktop, carrés de 3 px. */
+  .home-reviews__dots {
+    display: block;
+    position: absolute;
+    z-index: 0;
+    left: 50%;
+    width: calc(100% - 1.5rem);
+    aspect-ratio: 1469 / 292;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .home-reviews__dots--top {
+    top: 1.5rem;
+  }
+
+  .home-reviews__dots--bottom {
+    bottom: 1.5rem;
+  }
+
+  .home-reviews__dots span {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: #686868;
+    translate: -50% -50%;
+  }
+
+  @media (min-width: 1024px) {
+    .home-reviews__dots {
+      display: none;
     }
   }
 </style>
@@ -411,22 +560,28 @@ const shorten = (text: string) => {
 
     let last = NaN;
     let frame = 0;
+    // Mobile et tablette : parallaxe limitée (30 % de l'amplitude desktop).
+    const mobile = window.matchMedia("(max-width: 1023px)");
+    mobile.addEventListener("change", () => {
+      last = NaN;
+      update();
+    });
+
     const update = () => {
       frame = 0;
+      const factor = mobile.matches ? 0.3 : 1;
       const rect = section.getBoundingClientRect();
       if (rect.bottom < 0 || rect.top > viewport) return;
       // 0 quand le centre de la section passe au centre de l'écran.
       const shift = Math.max(-1, Math.min(1, (viewport / 2 - (rect.top + sectionHeight / 2)) / ((viewport + sectionHeight) / 2)));
       if (Math.abs(shift - last) < 0.0005) return;
       last = shift;
-      const titleY = `0 ${(shift * titleRange).toFixed(2)}px`;
-      title.style.translate = titleY;
-      squares.forEach((el) => (el.style.translate = titleY));
+      squares.forEach((el) => (el.style.translate = `0 ${(shift * titleRange * factor).toFixed(2)}px`));
       cards.forEach((card, i) => {
         const offset = card === convergeCard ? convergeOffset(shift, speeds[i]) : shift * speeds[i];
-        card.style.translate = `0 ${(offset * rem).toFixed(2)}px`;
+        card.style.translate = `0 ${(offset * rem * factor).toFixed(2)}px`;
       });
-      if (more) more.style.translate = `0 ${(shift * moreSpeed * rem).toFixed(2)}px`;
+      if (more) more.style.translate = `0 ${(shift * moreSpeed * rem * factor).toFixed(2)}px`;
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);

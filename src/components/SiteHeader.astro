@@ -323,10 +323,9 @@ const languages = [
       padding: 0;
     }
 
-    /* Proportions de la maquette mobile, calées sur la typo existante (1rem) :
-       barre ≈ 2,6 × la taille du texte, traits du menu ≈ 4,25 × . */
+    /* Maquette mobile : barre de 30 px ; bouton menu de 40 × 5 px (deux traits de 1 px). */
     .home-header__brand {
-      height: 2.625rem;
+      height: 1.875rem;
       border: 0;
       border-radius: 0;
     }
@@ -334,18 +333,18 @@ const languages = [
     .home-header__toggle {
       top: 0;
       right: 0.75rem;
-      gap: 8px;
-      width: 4.25rem;
-      height: 2.625rem;
+      gap: 3px;
+      width: 2.5rem;
+      height: 1.875rem;
       padding-inline: 0;
     }
 
     .home-header__toggle[aria-expanded="true"] span:first-child {
-      transform: translateY(4.5px) rotate(8deg);
+      transform: translateY(2px) rotate(8deg);
     }
 
     .home-header__toggle[aria-expanded="true"] span:last-child {
-      transform: translateY(-4.5px) rotate(-8deg);
+      transform: translateY(-2px) rotate(-8deg);
     }
 
     .home-header__panel {

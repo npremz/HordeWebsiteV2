@@ -14,6 +14,7 @@ import MethodSteps from "../../ui/sections/MethodSteps.astro";
 import QuestionsCta from "../../ui/sections/QuestionsCta.astro";
 import PortfolioShowcase from "../../ui/sections/PortfolioShowcase.astro";
 import { getServiceIcon } from "../../../lib/service-icons";
+import FaqAccordion from "../../ui/sections/FaqAccordion.astro";
 import relayPhoto from "../../../assets/images/services/evenements/code-relay-proximus.jpg";
 import type { ServicePageCopy } from "./types";
 
@@ -92,8 +93,9 @@ const t = fr
       />
     </div>
     <a href="#sp-promise" class="sp-hero__arrow" aria-label={t.scroll}>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-        <path d="M5 3v12h14M14 10l5 5-5 5" style="vector-effect: none" />
+      <!-- Même flèche que la FAQ (12 × 8), tournée vers le bas comme une question ouverte. -->
+      <svg viewBox="0 0 12 8" fill="currentColor" aria-hidden="true">
+        <path d="M4.7886 8L10.8456 1.90681L11.0594 7.77061L12 7.74194L11.715 0.286738L4.30404 0L4.27553 0.946237L10.1045 1.16129L4.71734 6.58065L0.669834 2.50896L0 3.1828L4.7886 8Z" />
       </svg>
     </a>
   </div>
@@ -161,23 +163,7 @@ const t = fr
 </section>
 
 <!-- 6. Questions fréquentes. -->
-<section class="sp-faq" data-header-theme="light">
-  <h2 class="sp-faq__title">{t.faq}</h2>
-  <div class="sp-faq__list">
-    {copy.faq.items.map((item) => (
-      <details class="sp-faq__item">
-        <summary class="sp-faq__q">
-          <span class="sp-faq__bullet" aria-hidden="true"></span>
-          <span class="sp-faq__question">{item.q}</span>
-          <svg class="sp-faq__icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
-            <path d="M4 12 12 4M5.5 4H12v6.5" style="vector-effect: none" />
-          </svg>
-        </summary>
-        <p class="sp-faq__a">{item.a}</p>
-      </details>
-    ))}
-  </div>
-</section>
+<FaqAccordion title={t.faq} items={copy.faq.items} />
 
 <!-- 7. Contact. -->
 <QuestionsCta lang={lang} />
@@ -203,7 +189,7 @@ const t = fr
   }
 
   .sp-hero__title {
-    font-size: 2.6rem;
+    font-size: 1.75rem; /* 28 px en mobile */
     font-weight: 400;
     line-height: 1;
     letter-spacing: -0.045em;
@@ -249,15 +235,20 @@ const t = fr
   }
 
   /* Carré de l'icône ; le grand cercle de l'icône est centré dedans, ses barres débordent. */
+  /* Mobile : icône en bas à droite du hero (après la flèche). */
   .sp-hero__glyph {
     --icon-k: 0.68px;
     position: relative;
-    justify-self: center;
+    order: 10;
+    justify-self: end;
     width: 11rem;
     aspect-ratio: 1;
   }
 
+  /* L'icône tourne lentement sur elle-même, autour de son grand cercle. */
   .sp-hero__icon {
+    transform-origin: calc(var(--cx) * var(--icon-k)) calc(var(--cy) * var(--icon-k));
+    animation: sp-hero-icon-spin 30s linear infinite;
     position: absolute;
     top: calc(50% - var(--cy) * var(--icon-k));
     left: calc(50% - var(--cx) * var(--icon-k));
@@ -266,8 +257,31 @@ const t = fr
     max-width: none;
   }
 
+  @keyframes sp-hero-icon-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sp-hero__icon {
+      animation: none;
+    }
+  }
+
+  /* Flèche de la FAQ (pointée vers le haut-droite) tournée de 135° : vers le bas. */
   .sp-hero__arrow {
-    width: 1.4rem;
+    display: block;
+    width: 1.125rem;
+    rotate: 135deg;
+  }
+
+  /* Mobile : la flèche tournée dépasse de sa boîte ; on la remonte pour que son bas tombe pile
+     sur celui de l'icône. */
+  @media (max-width: 1023px) {
+    .sp-hero__arrow {
+      translate: 0 -0.29rem;
+    }
   }
 
   .sp-hero__arrow svg {
@@ -278,8 +292,7 @@ const t = fr
   /* ---------- Blocs clairs ---------- */
 
   .sp-promise,
-  .sp-price,
-  .sp-faq {
+  .sp-price {
     padding: 3.5rem 1rem;
     background: var(--color-bg);
     color: var(--color-black);
@@ -393,64 +406,15 @@ const t = fr
 
   /* ---------- FAQ ---------- */
 
-  .sp-faq__title {
-    font-size: 1.5rem;
-    font-weight: 400;
-    line-height: 1.05;
-    letter-spacing: -0.03em;
-  }
 
-  .sp-faq__list {
-    margin-top: 1.75rem;
-  }
 
-  .sp-faq__item {
-    border-bottom: 1px solid rgb(17 18 18 / 0.4);
-  }
 
-  .sp-faq__q {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.9rem 0;
-    font-size: 0.9375rem;
-    line-height: 1.2;
-    cursor: pointer;
-    list-style: none;
-  }
 
-  .sp-faq__q::-webkit-details-marker {
-    display: none;
-  }
 
-  .sp-faq__bullet {
-    width: 0.55rem;
-    height: 0.55rem;
-    border: 1px solid currentColor;
-    border-radius: 999px;
-    transition: background-color 0.2s ease;
-  }
 
-  .sp-faq__item[open] .sp-faq__bullet {
-    background: currentColor;
-  }
 
-  .sp-faq__icon {
-    width: 0.9rem;
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  }
 
-  .sp-faq__item[open] .sp-faq__icon {
-    transform: rotate(90deg);
-  }
 
-  .sp-faq__a {
-    max-width: 40rem;
-    padding: 0 1.5rem 1.1rem 1.3rem;
-    font-size: 0.875rem;
-    line-height: 1.3;
-  }
 
   @media (min-width: 768px) {
     .sp-grid {
@@ -526,6 +490,7 @@ const t = fr
 
     .sp-hero__glyph {
       grid-area: glyph;
+      order: 0;
       align-self: start;
       justify-self: end;
       --icon-k: 0.75px;
@@ -540,8 +505,7 @@ const t = fr
     }
 
     .sp-promise,
-    .sp-price,
-    .sp-faq {
+    .sp-price {
       padding: 5.5rem max(2.5rem, calc((100% - 72rem) / 2));
     }
 
@@ -581,20 +545,8 @@ const t = fr
       margin: 0;
     }
 
-    .sp-faq {
-      display: grid;
-      grid-template-columns: 1fr 2fr;
-      gap: 3rem;
-    }
 
-    .sp-faq__title {
-      max-width: 12rem;
-      font-size: 1.5rem;
-    }
 
-    .sp-faq__list {
-      margin: 0;
-    }
   }
 
   /* Échelle typographique desktop : 72 / 56 / 32 / 16 px, mono 12 px. */
@@ -649,16 +601,83 @@ const t = fr
       font-size: var(--fs-16);
     }
 
-    .sp-faq__title {
-      font-size: var(--fs-32);
+
+
+  }
+
+  /* Mobile : blocs « ce qu'on intègre » disposés comme les étapes de la planification — rond
+     « n/x » (40 px) et étiquette en bas à gauche, texte à droite (13 px, première ligne en
+     retrait) calé en bas ; même hauteur pour tous, 40 px entre eux. */
+  /* Mobile et tablette : 40 px en haut et en bas des sections claires. */
+  @media (max-width: 1023px) {
+    .sp-promise,
+    .sp-price {
+      padding-block: 2.5rem;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .sp-promise .sp-grid {
+      grid-auto-rows: 1fr;
+      gap: 2.5rem;
+      margin-top: 2.5rem;
     }
 
-    .sp-faq__q {
-      font-size: var(--fs-16);
+    .sp-promise .sp-item {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: stretch;
     }
 
-    .sp-faq__a {
-      font-size: var(--fs-16);
+    .sp-promise .sp-item__head {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0;
+    }
+
+    .sp-promise .sp-item__fraction {
+      width: 2.5rem;
+      height: 2.5rem;
+      font-size: 0.625rem;
+    }
+
+    .sp-promise .sp-item__label {
+      max-width: 7.5rem;
+      text-align: justify;
+      text-align-last: left;
+    }
+
+    .sp-promise .sp-item__text {
+      align-self: end;
+      max-width: none;
+      margin-left: 0;
+      font-size: 0.8125rem;
+      text-indent: 4.5rem;
+    }
+  }
+
+  /* Mobile et tablette : flèche à gauche et icône qui tourne à droite sur la même dernière
+     rangée, la flèche calée sur le bas de l'icône. */
+  @media (max-width: 1023px) {
+    .sp-hero__grid {
+      grid-template-columns: 1fr auto;
+    }
+
+    .sp-hero__grid > * {
+      grid-column: 1 / -1;
+    }
+
+    .sp-hero__grid > .sp-hero__arrow {
+      grid-column: 1;
+      order: 9;
+      align-self: end;
+    }
+
+    .sp-hero__grid > .sp-hero__glyph {
+      grid-column: 2;
+      order: 10;
     }
   }
 </style>

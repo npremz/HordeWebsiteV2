@@ -334,7 +334,7 @@ const halfWidths = [320, 480, 606];
 
   .lm-hero__title h1 {
     margin: 0;
-    font-size: calc(28 * var(--m));
+    font-size: 1.75rem; /* 28 px en mobile */
     font-weight: 400;
     line-height: 1;
     letter-spacing: -0.04em;
@@ -1065,6 +1065,18 @@ const halfWidths = [320, 480, 606];
     .lm-phones :global(.lm-phone--footer) {
       top: calc(781 * var(--u));
       left: calc(1060 * var(--u));
+    }
+  }
+
+  /* Mobile et tablette : mêmes distances que la page services — fil d'Ariane à 5 px sous le
+     header (30 px), titre à 45 px sous le fil d'Ariane. */
+  @media (max-width: 1023px) {
+    .lm-hero {
+      padding-top: 2.1875rem;
+    }
+
+    .lm-hero__grid {
+      margin-top: 2.8125rem;
     }
   }
 </style>

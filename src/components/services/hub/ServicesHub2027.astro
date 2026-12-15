@@ -9,10 +9,10 @@ import type { Locale } from "../../../i18n";
 import { getServiceSummaries } from "../../../lib/content/services";
 import { getHomeCopy } from "../../home/copy";
 import PageCrumbs from "../../ui/navigation/PageCrumbs.astro";
-import MethodSteps from "../../ui/sections/MethodSteps.astro";
+import HomeMethod from "../../home/HomeMethod.astro";
+import HomeServiceTabs from "../../home/HomeServiceTabs.astro";
 import QuestionsCta from "../../ui/sections/QuestionsCta.astro";
 import PortfolioShowcase from "../../ui/sections/PortfolioShowcase.astro";
-import ServiceCarousel, { type ServiceCardItem } from "../ServiceCarousel.astro";
 import { getHubCopy } from "./copy";
 
 interface Props {
@@ -26,21 +26,11 @@ const home = getHomeCopy(lang);
 const summaries = await getServiceSummaries(lang);
 const auditUrl = summaries.find((service) => service.slug === "audit-offert")?.url ?? `/${lang}/contact/`;
 
-// Les trois groupes de situations du hub donnent les cartes et leur filtre.
-const items: ServiceCardItem[] = copy.situations.groups.flatMap((group, index) =>
-  group.services.map((service) => {
-    const summary = summaries.find((entry) => entry.slug === service.slug);
-    if (!summary) throw new Error(`Service introuvable pour le hub : ${service.slug}`);
-    return {
-      slug: service.slug,
-      title: service.name,
-      url: summary.url,
-      pricing: summary.entry.data.pricing,
-      pitch: service.pitch,
-      situations: [text.needs[index]?.id ?? "existing"],
-    };
-  }),
-);
+// Filtre « J'ai besoin de » : chaque situation ouvre l'onglet de son premier service.
+const needFirstService = text.needs.map((need, index) => ({
+  id: need.id,
+  slug: copy.situations.groups[index]?.services[0]?.slug ?? "",
+}));
 const firstNeed = text.needs[0].id;
 ---
 
@@ -56,7 +46,14 @@ const firstNeed = text.needs[0].id;
       <legend class="sh__needs-label">{text.needLabel}</legend>
       {text.needs.map((need) => (
         <label class="sh__need">
-          <input type="radio" name="service-need" value={need.id} checked={need.id === firstNeed} class="sh__need-input" />
+          <input
+            type="radio"
+            name="service-need"
+            value={need.id}
+            checked={need.id === firstNeed}
+            class="sh__need-input"
+            data-service={needFirstService.find((entry) => entry.id === need.id)?.slug}
+          />
           <span>{need.label}</span>
           <span class="sh__need-radio" aria-hidden="true"></span>
         </label>
@@ -64,19 +61,17 @@ const firstNeed = text.needs[0].id;
     </fieldset>
   </div>
 
-  <ServiceCarousel
-    lang={lang}
-    items={items.map((item) => item)}
-    variant="arcs"
-    class="sh__carousel"
-    labels={text.cards}
-  />
+  <div class="sh__carousel">
+    <HomeServiceTabs lang={lang} idPrefix="hub-svc" />
+  </div>
 </section>
 
-<MethodSteps
+<HomeMethod
+  lang={lang}
+  id="methode"
   title={text.methodTitle}
   labels={text.methodLabels}
-  steps={copy.principles.items.map((item, index) => ({ label: text.methodSteps[index] ?? item.title, text: item.text }))}
+  steps={copy.principles.items.map((item, index) => ({ title: text.methodSteps[index] ?? item.title, text: item.text }))}
 />
 
 <QuestionsCta lang={lang} />
@@ -86,25 +81,34 @@ const firstNeed = text.needs[0].id;
 <style>
   .sh {
     position: relative;
-    padding: 5.5rem 0 2rem;
+    /* Mobile : titre à 45 px sous le fil d'Ariane (lui-même à 5 px sous le header). */
+    padding: 5.6875rem 0 2rem;
     background: var(--color-black);
     color: var(--color-white);
   }
 
   .sh__top {
     display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
     gap: 1.5rem;
     padding: 0 0.75rem 2rem;
   }
 
+  /* Mobile : titre en 22 px sur toute la largeur. */
   .sh__title {
-    font-size: 1.75rem;
+    grid-column: 1 / -1;
+    font-size: 1.375rem;
     font-weight: 400;
     line-height: 1.02;
     letter-spacing: -0.035em;
   }
 
+  /* Mobile : bouton blanc à gauche et texte à droite, sur la même ligne. */
   .sh__text {
+    grid-row: 2;
+    grid-column: 2;
+    align-self: end;
     max-width: 17rem;
     justify-self: end;
     font-size: 0.875rem;
@@ -112,10 +116,14 @@ const firstNeed = text.needs[0].id;
   }
 
   .sh__audit {
+    grid-row: 2;
+    grid-column: 1;
+    align-self: end;
     justify-self: start;
     display: inline-flex;
     align-items: center;
-    height: 2.5rem;
+    height: 2.1875rem; /* 35 px */
+    white-space: nowrap;
     padding: 0 1.1rem;
     border-radius: 0.6rem;
     background: #fff;
@@ -130,6 +138,7 @@ const firstNeed = text.needs[0].id;
   }
 
   .sh__needs {
+    grid-column: 1 / -1;
     margin: 0.5rem 0 0;
     padding: 0;
     border: 0;
@@ -206,7 +215,7 @@ const firstNeed = text.needs[0].id;
 
   @media (min-width: 1024px) {
     .sh {
-      padding: 13.5rem 0 3rem;
+      padding: 13.5rem 0 1rem; /* peu d’espace noir sous les onglets */
     }
 
     .sh__top {
@@ -226,6 +235,7 @@ const firstNeed = text.needs[0].id;
 
     .sh__text {
       grid-area: text;
+      align-self: start;
       justify-self: start;
       max-width: 19rem;
       font-size: 0.875rem;
@@ -234,6 +244,7 @@ const firstNeed = text.needs[0].id;
     .sh__audit {
       grid-area: audit;
       align-self: end;
+      height: 2.5rem;
     }
 
     .sh__needs {
@@ -274,29 +285,29 @@ const firstNeed = text.needs[0].id;
       font-size: var(--fs-16);
     }
   }
+
+  @media (max-width: 1023px) {
+    .sh {
+      /* Peu d'espace noir sous les onglets. */
+      padding-bottom: 0.75rem;
+    }
+  }
 </style>
 
 <script>
-  // Filtre « J'ai besoin de » : seules les cartes de la situation choisie restent visibles.
+  // Filtre « J'ai besoin de » : choisir une situation ouvre l'onglet de son premier service.
   function initServicesHub() {
     const root = document.querySelector<HTMLElement>("[data-services-hub]");
     if (!root || root.dataset.ready) return;
     root.dataset.ready = "true";
-    const carousel = root.querySelector<HTMLElement>("[data-svc-carousel]");
-    const track = root.querySelector<HTMLElement>("[data-svc-track]");
-    const cards = [...root.querySelectorAll<HTMLElement>(".svc-card")];
-    const apply = () => {
-      const value = root.querySelector<HTMLInputElement>('input[name="service-need"]:checked')?.value;
-      cards.forEach((card) => {
-        card.hidden = !!value && !(card.dataset.situations ?? "").split(" ").includes(value);
-      });
-      track?.scrollTo({ left: 0 });
-      carousel?.dispatchEvent(new CustomEvent("svc:filter"));
-    };
+    const tabs = root.querySelector<HTMLElement>("[data-svc-tabs]");
     root.querySelectorAll<HTMLInputElement>('input[name="service-need"]').forEach((input) => {
-      input.addEventListener("change", apply);
+      input.addEventListener("change", () => {
+        if (input.checked && input.dataset.service) {
+          tabs?.dispatchEvent(new CustomEvent("svc:open", { detail: { slug: input.dataset.service } }));
+        }
+      });
     });
-    apply();
   }
 
   initServicesHub();
