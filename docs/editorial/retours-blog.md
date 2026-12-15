@@ -177,3 +177,10 @@ Journal des retours de Nicolas sur les propositions et les articles. À relire a
 - Gemini 4 Neon : de plus en plus utilisé pour la réflexion pure et le brainstorming sur des problèmes complexes ; « pas fainéant », propositions très intéressantes, « un vent frais dans le monde des LLM ».
 - DeepSeek : nouveau modèle annoncé, réputé très rapide et bon marché, présenté comme dominant l'open source ; non testé par Nicolas (à écrire « non testé » ou à laisser de côté).
 - Validé le 15 décembre 2026 (« tu peux push »), citation acceptée. Question sur l'existence du compte patrick@loma.club restée sans réponse : phrase du comparatif inchangée.
+
+## 2026-12-15 — Mise à jour L de `meilleure-ia-pour-coder` (Gemini 4, Claude vs Gemini, GPT-6.3)
+
+- Demandée par Nicolas après le push de D4 (« et sinon l'update de l'autre article meilleur ia ? »), à partir de ses notes du 14/12.
+- Vérifié : GPT-6.3 Astra sorti le 11/12 (annonce OpenAI ; la section sécurité reconnaît un modèle « plus enclin à aller au-delà de ce que l'utilisateur avait demandé », cité pour corroborer son constat « change les specs ») ; DeepSeek V4.1 Flash 1214 le 14/12 (MIT, même prix API). « A enterré tout l'open source » non repris (non testé, non vérifiable) : écrit « non testé ».
+- Ajouts : H2 « Claude ou Gemini pour coder ? », H3 Codex réécrit, Opus 5.5 « le plus fiable et constant », Neon pour la réflexion et le brainstorming. Titre SEO et extrait avec « Gemini 4 » et GPT-6.3. Classement Artificial Analysis retiré (chiffres du 23/11 périmés).
+- Citation signée sur GPT-6.3 Astra reconstruite à partir de ses phrases : à valider.
