@@ -1,0 +1,43 @@
+slug: bolt-review
+slug_fr: bolt-avis
+title_fr: 'En 2027, Bolt va vite. Ce qu’il livre ne tient pas encore tout seul.'
+title_en: 'In 2027, Bolt is fast. What it ships does not hold up on its own yet.'
+seoTitle_fr: 'Bolt avis 2027 : ce qu’il livre vraiment, test et prix en Belgique'
+seoTitle_en: 'Bolt review 2027: what it really ships, tested, with pricing'
+excerpt_fr: >-
+  Bolt en 2027 : une app en trois minutes, testée sur un vrai brief. Prix et
+  tokens relevés en Belgique, code exporté, mot de passe admin en clair,
+  sécurité deux semaines après et dépendance à Bolt Cloud.
+excerpt_en: >-
+  Bolt in 2027: an app in three minutes, tested on a real brief. Pricing and
+  tokens checked from Belgium, exported code, a plain-text admin password,
+  security two weeks later and the Bolt Cloud lock-in.
+seoDescription_fr: >-
+  Notre avis sur Bolt en 2027 après un vrai test : prix en Belgique, tokens, code
+  exporté, sécurité, SEO et dépendance à Bolt Cloud. Ce qu’il faut reprendre.
+seoDescription_en: >-
+  Our Bolt review for 2027 after a real test: pricing, tokens, exported code,
+  security, SEO and the Bolt Cloud lock-in. What needs reworking.
+featuredImageAlt_fr: >-
+  Le logo de Bolt sur une tuile ivoire, relié par une flèche cobalt à une fenêtre
+  d’application marquée « 3 MIN » ; le haut est rempli, le bas reste en
+  pointillés.
+featuredImageAlt_en: >-
+  The Bolt logo on an ivory tile, linked by a cobalt arrow to an app window
+  tagged “3 MIN”; the top is filled in, the bottom is still dashed.
+featuredImage: /src/assets/images/blog/bolt-review/featuredImage.png
+author: nicolas-premont
+category: strategie
+publishedDate: 2026-12-15
+readingTime: 10
+keyTakeaways_fr:
+  - 'Bolt livre une app qui fonctionne en trois minutes, avec un code standard récupérable sur GitHub ; Pro coûte 25 dollars par mois hors TVA.'
+  - Il a noté le mot de passe admin en clair dans un fichier du dépôt et laisse les inscriptions ouvertes par défaut ; rien n’est corrigé de lui-même.
+  - Sur l’offre gratuite, la base reste chez Bolt ; la page est vide sans JavaScript et compte 60 erreurs d’accessibilité. Bon pour une démo, pas pour le public.
+keyTakeaways_en:
+  - 'Bolt ships a working app in three minutes, with standard code you can take from GitHub; Pro costs $25 a month before VAT.'
+  - It wrote the admin password in plain text into a repository file and leaves sign-ups open by default; nothing gets fixed on its own.
+  - On the free plan, the database stays with Bolt; the page is blank without JavaScript and has 60 accessibility errors. Fine for a demo, not for the public.
+featured: false
+draft: false
+seoRobots: index, follow

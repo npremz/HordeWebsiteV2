@@ -160,3 +160,19 @@ Journal des retours de Nicolas sur les propositions et les articles. À relire a
 - Gain dicté par Nicolas : 6 apps migrées ; « avant, la team explosait les quotas » ; migrer une app < moitié d'un quota 5 h Claude Pro ; coût d'un front divisé par 4 ; « tout en permettant la rigidité du design ». Citation signée reconstruite : à valider.
 - Preuve : catalogue servi en local (Django runserver, tests.settings), captures avec ses données fictives (Camille Martin, logins génériques), schéma des quatre couches.
 - Validé le 11 décembre 2026 (« c'est good tu peux push ») avec la section skill (création d'écran et migration) ajoutée à sa demande ; citation et présentation 42 Belgium acceptées.
+
+## 2026-12-15 — D4 Bolt avis (`bolt-avis` / `bolt-review`)
+
+- Proposition du lundi acceptée implicitement (réponses aux 3 questions). Inscriptions : « Non et je m'en fous » (toujours ouvertes, démo sans vraies données). Offre gratuite, génération sous la limite quotidienne. Verdict : « j'en ai testé des builders, et c'est le deuxième pire derrière Wix ».
+- Nouveau constat en relisant le dépôt : `.bolt/memory.md` contient l'email et le mot de passe (8 caractères) du compte admin que Bolt dit avoir créé, en clair, depuis le premier commit. Masqué dans la figure, jamais publié. Adresse admin actuelle lisible dans le bundle JS (non publiée).
+- Point à vérifier par Nicolas (Bolt Database → User management) : si le compte patrick@loma.club existe, la phrase de `outils-ia-prototyper-application` « la première personne qui crée un compte avec cette adresse devient administrateur » décrit mal le mécanisme (le risque réel était la réinitialisation par le propriétaire du domaine, ou le mot de passe du dépôt).
+- Mesures du 15/12 : 106 Ko, 60 éléments axe (33 aria-prohibited-attr, 27 contrastes), HTML 1,7 Ko, pas de JSON-LD, og:image par défaut de Bolt, soft 200 sur toute URL, pas de CSP ni X-Frame-Options, robots.txt géré par Cloudflare.
+- Prix Bolt (USD HT, TVA ajoutée par Link depuis le 01/11/2026) : Free 1M tokens/mois, 300K/jour ; Pro 25 $/mois ou 18 $/mois annuel (216 $/an) ; Teams 30 $ ou 27 $/siège. Claim de la base dans son propre Supabase = Pro/Teams.
+- Citation signée reconstruite (verdict A6 + « deuxième pire derrière Wix ») : à valider.
+
+### Notes de Nicolas pour la mise à jour L de `meilleure-ia-pour-coder` (15/12, à vérifier avant écriture)
+
+- GPT 6.3 Astra : résultats marketing impressionnants, visuels 3D « presque choquants pour une IA » ; qualité de code moyenne : respecte mal une codebase existante, change les specs. Bon pour des one-shots, pas pour un usage quotidien en prod.
+- Opus 5.5 reste le modèle le plus fiable et constant.
+- Gemini 4 Neon : de plus en plus utilisé pour la réflexion pure et le brainstorming sur des problèmes complexes ; « pas fainéant », propositions très intéressantes, « un vent frais dans le monde des LLM ».
+- DeepSeek : nouveau modèle annoncé, réputé très rapide et bon marché, présenté comme dominant l'open source ; non testé par Nicolas (à écrire « non testé » ou à laisser de côté).

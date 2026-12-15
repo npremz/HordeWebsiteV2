@@ -439,7 +439,7 @@ Projet d'application web en cours de realisation. Le projet est liste dans le po
 ### En 2027, le bon generateur d'app depend de ce que vous devrez garder.
 
 - URL: https://hordeagence.com/fr/blog/outils-ia-prototyper-application/
-- Publication: 2026-11-30 | Categorie: strategie | 11 min
+- Publication: 2026-11-30 | Modification: 2026-12-15 | Categorie: strategie | 11 min
 - Resume: comparatif de Lovable, Bolt, v0 et Figma Make sur le meme brief : export du code, faille admin, donnees inventees, accessibilite et poids mobile.
 
 ### En 2027, Claude Code accelere le travail. Il ne remplace pas la competence.
@@ -459,6 +459,12 @@ Projet d'application web en cours de realisation. Le projet est liste dans le po
 - URL: https://hordeagence.com/fr/blog/design-system/
 - Publication: 2026-12-11 | Categorie: ux-design | 9 min
 - Resume: difference design system / UI kit / charte, structure en quatre couches (fondations, tokens, composants avec consignes quand / quand pas / a la place, regles pour l'agent dans AGENTS.md), skill de creation d'ecran et de migration (intention confirmee, tableau des parcours, trois modeles de page, scripts de verification, inventaire des anciennes actions), exemple reel du design system du Hub de 42 Belgium (package Django, 105 tokens, 38 composants, 6 applications migrees), gain avec Claude Code (migration d'une app en moins d'une demi-fenetre de 5 h de Claude Pro, cout d'un front divise par quatre), Figma ou code comme source, quand un design system vaut le coup.
+
+### En 2027, Bolt va vite. Ce qu'il livre ne tient pas encore tout seul.
+
+- URL: https://hordeagence.com/fr/blog/bolt-avis/
+- Publication: 2026-12-15 | Categorie: strategie | 10 min
+- Resume: avis sur Bolt apres un vrai test (brief Loma, offre gratuite, ~3 min) : prix releves en Belgique (Free 1M tokens/mois et 300K/jour, Pro 25 $/mois ou 18 $/mois a l'annee, Teams 30 $/siege, TVA 21 % ajoutee via Link), code exporte standard (React, Vite, Supabase) mais mot de passe admin ecrit en clair dans .bolt/memory.md, inscriptions ouvertes sans confirmation deux semaines apres, adresse inventee, 60 erreurs axe, page vide sans JavaScript, base qui reste chez Bolt sur l'offre gratuite, checklist avant publication.
 
 ## Ressources techniques exposees
 

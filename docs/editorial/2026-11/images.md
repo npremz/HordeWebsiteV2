@@ -96,3 +96,9 @@ Planche (capture, pas d'image générée) : premier écran du site Loma livré p
 - Couverture : composition SVG (docs/editorial/2026-12/design-system-cover.svg), quatre plaques empilées (fondations, tokens, composants, règles), la plaque du dessus porte pastilles de couleur, boutons et ligne de liste ; étiquette « > claude » reliée par un trait cobalt. Recadrage carré vérifié.
 - structure-{fr,en}.png : schéma des quatre couches (chiffres du dépôt 42DS v0.59.1).
 - guide-{fr,en}.png, liste-{fr,en}.png : catalogue du design system 42 Belgium servi en local (`DJANGO_SETTINGS_MODULE=tests.settings python -m django runserver`), données fictives, 1440 px, pastilles. Scripts docs/editorial/2026-12/scripts/d3shots.cjs, d3fig.cjs (non-GET bloqués).
+
+## bolt-review (D4, décembre 2026)
+
+- Couverture : composition SVG (docs/editorial/2026-12/bolt-review-cover.svg), tuile ivoire avec le glyphe « b » du favicon officiel de bolt.new, flèche cobalt vers une fenêtre d'app marquée « 3 MIN » (pastille lime), moitié haute remplie, moitié basse en pointillés (ce qui reste à faire). Recadrage carré vérifié.
+- premiers-ecrans-{fr,en}.png : app Loma Bolt (loma-cocktail-bar-we-wppp.bolt.host) à 1440 et 390 px, 15/12/2026, pastilles 1-4 (scripts d4audit.cjs, d4fig.cjs, non-GET bloqués).
+- memoire-{fr,en}.png : extrait de `.bolt/memory.md` du dépôt npremz/loma-bolt, lignes 26-34, mot de passe remplacé par des puces noires (jamais rendu dans l'image).

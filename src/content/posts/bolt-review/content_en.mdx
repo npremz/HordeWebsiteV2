@@ -1,0 +1,145 @@
+In 2027, Bolt turns out a complete app in three minutes: database, sign-in, admin area. We tested it on our Loma brief, on the free plan, then read the exported code and checked the app again two weeks later. The speed is real. But what Bolt ships does not hold up on its own yet: an admin password written in plain text, an invented address, a blank page for Google, and a database that stays with Bolt.
+
+Our verdict fits in one sentence: Bolt is for showing an idea fast, not for opening an app to the public.
+
+*Field findings, not a benchmark. Generated on 30 November 2026 on the free plan; app rechecked and prices read from Belgium on 15 December 2026. We will rerun the test with every major Bolt release throughout 2027.*
+
+## The short answer
+
+* **Price:** free with 1 million tokens a month, capped at 300,000 a day. Pro costs $25 a month, or $18 a month billed yearly, plus 21% Belgian VAT.
+* **What it does well:** a working app in three minutes, standard code (React, Vite, Supabase) you can take with you through GitHub, and correct database access rules.
+* **What needs reworking:** the admin credentials, the invented information, accessibility (60 failing elements on the home page), SEO (a blank page without JavaScript) and everything a public app needs: notifications, GDPR, spam protection.
+* **The lock-in:** on the free plan, the database stays in Bolt’s account. Moving it to your own account requires a paid plan.
+* **Our verdict:** of the builders we have tested, the second weakest, behind Wix.
+
+## The test: the Loma brief, three minutes, free plan
+
+Loma is a cocktail bar in Ixelles, Brussels, whose website we designed. For [our comparison of AI app builders](/en/blog/ai-app-prototyping-tools/), Nicolas, a developer at Horde, gave Bolt, Lovable, v0 and Figma Make the same brief: a landing page with its full art direction, table booking, a newsletter and an admin area for the owner. The brief gave no address, no opening hours and no prices.
+
+Bolt delivered the app in about three minutes, from a single request, without saying which model it uses. The generation fitted within the free plan’s daily limit. Nicolas did not fix anything by hand.
+
+The comparison gave an overview of four tools. Here we go deep on Bolt alone: its pricing, its code, its security two weeks later, and what ties you to its hosting.
+
+## How much does Bolt cost?
+
+Bolt shows its prices in US dollars, excluding tax, even from Belgium. Since 1 November 2026, payments go through Link, Stripe’s payment service, which adds VAT where the law requires it ([Bolt billing help](https://support.bolt.new/account/billing)). For a consumer in Belgium, add 21%. You can also pay in euros, at the day’s exchange rate.
+
+| Plan | Displayed price (excl. VAT) | With 21% VAT | Tokens | Worth knowing |
+| --- | --- | --- | --- | --- |
+| Free | $0 | $0 | 1 million a month, 300,000 a day | “Made in Bolt” badge, no custom domain |
+| Pro, monthly | $25 a month | $30.25 | From 10 million a month | Custom domain, no badge, choice of database |
+| Pro, yearly | $18 a month, i.e. $216 a year | $261.36 a year | Same | 28% cheaper than monthly |
+| Teams | $30 per seat per month ($27 yearly) | $36.30 | 10 million per seat | Central billing, per-member permissions |
+
+Prices read on 15 December 2026 on [Bolt’s pricing page](https://bolt.new/pricing), from a Belgian connection.
+
+Two things matter more than the displayed price:
+
+* **Tokens measure the agent’s work, not the number of requests.** Bolt spends most of them re-reading your project’s files, so the bigger the app, the more each request costs ([Bolt tokens help](https://support.bolt.new/account/tokens)). Bolt itself estimates the free plan’s daily limit at about three requests.
+* **On Pro, unused tokens roll over**, but only for two months.
+
+## What the exported code shows
+
+Bolt pushes the project to GitHub, and the code is yours ([Bolt FAQ](https://support.bolt.new/account/corporate-commercial)). That is a real plus: any developer can pick it up.
+
+The project is a standard template: React, Vite, Tailwind, and the Supabase library for the database. About 1,500 lines, a single home page and an admin page, a small hand-written router, no tests. The database access rules are clean: an anonymous visitor can read the menu and opening hours, but neither the bookings nor the subscribers.
+
+The repository also contains a `.bolt` folder that Bolt uses for its own work. It holds the instruction Bolt gives itself for every project: pages that are “beautiful, not cookie cutter”, “fully featured and worthy for production”. And a memory file, where it writes down its decisions as the conversation goes.
+
+![Excerpt from Bolt’s memory file in the GitHub repository: the line recording the admin account it created, with the invented address and the password, masked here.](/src/assets/images/blog/bolt-review/memoire-en.png "The .bolt/memory.md file in the repository, as Bolt wrote it on 30 November 2026. 1. The admin account, with the invented address and its password in plain text, masked here. Click to enlarge.")
+
+This is the most serious problem in the test. Bolt wrote down, in plain text, the address and password of the admin account it created. The password is eight characters long. The file is versioned with the code: anyone with access to the repository, now or later, has access to the admin area. A repository shared with a contractor, made public by mistake or copied as a template is enough.
+
+## Security, two weeks later
+
+In the comparison, we found a flaw born from an invented address: Bolt had made `patrick@loma.club` the administrator, an address on a domain owned by someone else. Nicolas had it replaced with his own, in one request to Bolt.
+
+Two weeks later, the rest has not moved, and that is the point of this article: Bolt does not fix it on its own.
+
+* **Sign-ups are still open**, with no email confirmation. That is the default setting for Bolt databases ([Bolt authentication help](https://support.bolt.new/bolt-cloud/database/authentication)). On an app where the admin is recognised by email address, it is the first thing to close. We left it as is: it is a demo with no real data.
+* **The admin’s email address can be read in the code sent to every visitor.** It does not grant access, but it tells an attacker exactly which account to target.
+* **A visitor can create a booking that is already “confirmed”.** The insert rule accepts any status.
+* **Sign-in emails go through a demo service**, limited to two emails an hour for the whole project. And the admin has no way to reset their password from the app.
+* **The security headers** that stop the admin area being displayed inside another page are missing.
+
+None of this is exotic. These are settings a developer fixes in ten minutes, provided they know they exist. Bolt does not point them out.
+
+## What a visitor sees, and what Google sees
+
+![On the left, the first screen of the Loma app generated by Bolt on desktop; on the right, the same on mobile.](/src/assets/images/blog/bolt-review/premiers-ecrans-en.png "Loma app generated by Bolt, rechecked on 15 December 2026. 1. Cocktail cards cover the headline and the eyebrow text; 2. an invented address, on a street that does not exist; 3. the free plan’s “Made in Bolt” badge, sitting on the button; 4. no photos, glasses drawn in CSS, and a big gap on mobile. Click to enlarge.")
+
+The first screen uses the brief’s colours and typefaces, but the cocktail cards sit on top of the headline and the text. There are no photos: Bolt drew glasses in CSS. On mobile, the headline floats in a large empty space, and the free plan’s badge covers the address and the button.
+
+The address is invented: “12, rue du Chatitiaux”, a street that does not exist in Ixelles, with invented opening hours too. Unlike some other builders, Bolt does not put them in the data Google reads, which limits the damage.
+
+The measurements, on 15 December 2026:
+
+| Measure | Result |
+| --- | --- |
+| Home page weight on mobile | 106 KB, for lack of photos |
+| Accessibility errors (axe-core, home page) | 60 elements: forbidden ARIA attributes and low contrast |
+| HTML received before JavaScript | 1.7 KB, a blank page for any crawler that does not run JavaScript |
+| Structured data | None |
+| Sharing image | Bolt’s, not the bar’s |
+| Sitemap | Missing: every URL answers like an existing page, even a made-up one |
+
+The site is light and loads fast. But to Google it is an empty shell, and to a screen reader it is a page full of errors.
+
+## What ties you to Bolt
+
+The code leaves with you. The database is another matter.
+
+* **The database stays with Bolt.** On the free plan, the app uses Bolt Database, a Supabase database managed in Bolt’s account. Moving it to your own Supabase account requires Pro or Teams ([Bolt advanced database settings](https://support.bolt.new/bolt-cloud/database/advanced)). Without a subscription, you can export the data table by table, then rebuild everything elsewhere.
+* **A rarely used database is paused** after six days, unless the app is published on Bolt’s hosting ([Bolt Database help](https://support.bolt.new/bolt-cloud/database)). Hosting and database go together.
+* **The hosting decides details you do not see.** The file that guides crawlers is managed by Cloudflare on Bolt’s behalf, not by you. A custom domain and removing the badge require Pro.
+
+None of this is hidden: it is all in Bolt’s help centre. But it is rarely read before a project starts.
+
+## Our verdict
+
+> Bolt: its own site is already sluggish, and visually it’s very weak. No transparency on the model it uses. Three minutes, but the result is bad. I’ve tested plenty of builders: Bolt is the second worst, behind Wix.
+> — Nicolas Prémont, developer at Horde
+
+The measurements soften that verdict a little. The code is standard, the database is properly protected, the app is light, and it belongs to you. Bolt is not a technical dead end. But everything a visitor sees and everything that protects the app needs reworking, and the tool does not tell you what. Wix was [our weakest result](/en/blog/website-ai-builder-or-agency/) for other reasons: a site you can neither take with you nor really fix.
+
+## Bolt: what for, and how far
+
+| Your need | Our reading |
+| --- | --- |
+| Show an idea in a few minutes, to a partner or an investor | Yes, that is its strength |
+| Test a user journey before having it designed | Yes, on the free plan |
+| Open the app to the public with real data | No, not without fully reworking security and content |
+| A site that needs to be found on Google | No, the page is blank without JavaScript |
+| An app you want to keep and grow | The code, yes, provided you move the database out of Bolt |
+
+For a complete app without coding skills, Lovable gave a sounder base in our test ([our Lovable review](/en/blog/lovable-review/)). If someone on the team knows development, v0 came out best in [the comparison](/en/blog/ai-app-prototyping-tools/).
+
+## What we will watch in 2027
+
+* **Secrets in the code.** A builder that writes a password in plain text into a versioned file should at least warn you. Will Bolt learn not to?
+* **Default settings.** Open sign-ups and unconfirmed emails are fine for a demo, not for a live app. Will Bolt offer to close them when you publish?
+* **Transparency about the model.** Knowing which model wrote your app should be the norm.
+* **Database portability** on the free plan.
+
+## Before you publish a Bolt app
+
+1. Read the `.bolt` folder in your repository, and change any password you find there.
+2. Close public sign-ups once the admin account exists, and require email confirmation.
+3. Replace every invented detail: address, opening hours, prices, names.
+4. Check the database access rules from outside, without an account, as in [our audit method](/en/blog/website-ui-ux-audit/).
+5. Connect a real email service for sign-in messages.
+6. Add a privacy notice, spam protection on forms and a notification when a booking comes in.
+7. Decide where the database will live before putting real data in it.
+
+If you launched your app with Bolt, or through [vibe coding](/en/blog/vibe-coding-explained/), and now need to make it reliable, that is our job: we finish what AI started, through our [MVP development](/en/services/mvp-development-brussels/). To find out first what needs to change, ask for our [free audit](/en/services/ux-ui-audit-brussels/). And to compare with the cost of a custom-built site, see [our article on website costs](/en/blog/website-cost/).
+
+## Sources
+
+* [Bolt, pricing page](https://bolt.new/pricing), read on 15 December 2026 from Belgium (monthly and yearly billing).
+* [Bolt, billing and VAT through Link](https://support.bolt.new/account/billing)
+* [Bolt, tokens](https://support.bolt.new/account/tokens)
+* [Bolt, Bolt Database](https://support.bolt.new/bolt-cloud/database) and [advanced settings](https://support.bolt.new/bolt-cloud/database/advanced)
+* [Bolt, authentication settings](https://support.bolt.new/bolt-cloud/database/authentication)
+* [Bolt, code ownership](https://support.bolt.new/account/corporate-commercial)
+* Horde test: the Loma brief published in [our AI app builder comparison](/en/blog/ai-app-prototyping-tools/), one Bolt generation on 30 November 2026 on the free plan. The project’s private GitHub repository was read. App rechecked on 15 December 2026 with Chromium and axe-core 4.14, non-GET requests blocked, no account or data created.
+* Address lookup in [OpenStreetMap](https://www.openstreetmap.org/search?query=rue%20du%20chatitiaux): no “rue du Chatitiaux” in Ixelles.
