@@ -688,11 +688,16 @@ const diagramPaths = diagramGaps.map(({ media, gap }) => {
       font-size: var(--fs-56);
     }
 
+    /* Desktop : 80 px entre le titre, le schéma et les deux textes. */
     .ab-diagram {
       flex-direction: row;
       justify-content: center;
       gap: 1.55rem;
-      margin-top: 3.125rem;
+      margin-top: 5rem;
+    }
+
+    .ab-speed__texts {
+      margin-top: 5rem;
     }
 
     .ab-diagram__graphic {
