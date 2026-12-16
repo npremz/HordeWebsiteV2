@@ -8,7 +8,6 @@
 import type { Locale } from "../../i18n";
 import { getServiceSummaries } from "../../lib/content/services";
 import { getHomeCopy } from "../home/copy";
-import { HOME_ICONS } from "../home/svg/icons";
 import HomeMarquee from "../home/ui/HomeMarquee.astro";
 import ServicesDial from "../ui/decor/ServicesDial.astro";
 import PageCrumbs from "../ui/navigation/PageCrumbs.astro";
@@ -27,6 +26,9 @@ const copy = getPricingCopy(lang);
 const rows = await getPricingRows(lang);
 // Par défaut, seule l'offre gratuite (l'audit) est cochée.
 const labels: TotalLabels = copy.price;
+/** Flèche des questions fréquentes (FaqAccordion, 12 × 8), reprise sur les lignes d'offres. */
+const FAQ_ARROW =
+  "M4.7886 8L10.8456 1.90681L11.0594 7.77061L12 7.74194L11.715 0.286738L4.30404 0L4.27553 0.946237L10.1045 1.16129L4.71734 6.58065L0.669834 2.50896L0 3.1828L4.7886 8Z";
 const isDefault = (row: (typeof rows)[number]) => row.pricing.from === 0;
 const initialTotal = formatTotal(rows.filter(isDefault).map((row) => row.pricing), labels, true);
 const home = getHomeCopy(lang);
@@ -63,15 +65,19 @@ const faq = {
   </div>
 
   <div class="pr-card" data-header-theme="dark">
-    <!-- Losange du compteur, sur ses lignes de construction. -->
+    <!-- Losange du compteur, sur ses lignes de construction (SVG fourni, 150 × 258). -->
     <div class="pr-card__counter">
-      <svg class="pr-card__diamond" viewBox="0 0 120 190" fill="none" aria-hidden="true">
-        <g stroke="#3a3b3e">
-          <path d="M0 95H120M60 0V190M14 49 106 141M106 49 14 141" />
+      <svg class="pr-card__diamond" viewBox="0 0 150 258" fill="none" aria-hidden="true">
+        <g stroke="#30353A">
+          <line x1="127.823" y1="28.0723" x2="25.9295" y2="129.966" />
+          <line x1="149.735" y1="80.0117" x2="0" y2="80.0117" />
+          <line x1="124.976" y1="130.107" x2="22.9484" y2="28.0802" />
+          <line x1="75.1807" y1="0" x2="75.1807" y2="258" />
+          <path d="M88.6997 97.9336L107.551 116.785C114.776 124.01 114.776 135.723 107.551 142.948L88.8425 161.656C81.6178 168.881 69.9043 168.881 62.6796 161.656L43.8282 142.805C36.6035 135.58 36.6035 123.867 43.8282 116.642L62.5368 97.9336C69.7615 90.7089 81.475 90.7089 88.6997 97.9336Z" fill="#111212" stroke-width="7" />
+          <line x1="125.542" y1="129.955" x2="21.3865" y2="234.111" />
+          <line x1="149.735" y1="179.768" x2="0" y2="179.768" stroke-width="0.878738" />
+          <line x1="129.351" y1="234.107" x2="25.195" y2="129.952" />
         </g>
-        <rect x="36" y="71" width="48" height="48" rx="11" transform="rotate(45 60 95)" stroke="#5c5d61" stroke-width="2" fill="#111212" />
-        <rect x="41" y="76" width="38" height="38" rx="8" transform="rotate(45 60 95)" stroke="#3a3b3e" fill="none" />
-        <g fill="#5c5d61"><circle cx="60" cy="66" r="1.6" /><circle cx="60" cy="124" r="1.6" /><circle cx="89" cy="95" r="1.6" /></g>
       </svg>
       <span class="pr-card__count" data-pricing-count>(01)</span>
     </div>
@@ -137,7 +143,7 @@ const faq = {
           data-unit={row.pricing.unit}
         />
         <span class="pr-offer__name">
-          {splitName(row.name)[0]}<span class="pr-offer__last">{splitName(row.name)[1]}<a href={row.url} class="pr-offer__link"><span class="sr-only">{copy.seeOffer} {row.name}</span><svg viewBox="0 0 16 20" fill="currentColor" aria-hidden="true"><path d={HOME_ICONS.arrowDown.paths[0].d} /></svg></a></span>
+          {splitName(row.name)[0]}<span class="pr-offer__last">{splitName(row.name)[1]}<a href={row.url} class="pr-offer__link"><span class="sr-only">{copy.seeOffer} {row.name}</span><svg viewBox="0 0 12 8" fill="currentColor" aria-hidden="true"><path d={FAQ_ARROW} /></svg></a></span>
         </span>
         <span class="pr-offer__price">
           <span class="pr-price-long">{row.priceText}</span><span class="pr-price-short">{row.priceShort}</span>
@@ -219,7 +225,7 @@ const faq = {
       "total price";
     align-items: start;
     gap: 0.5rem 1rem;
-    min-height: 14rem;
+    height: 13.125rem; /* 210 px en mobile */
     padding: 0.9rem 0.85rem 0.85rem;
     overflow: hidden;
     border-radius: 0.75rem 0.75rem 0 0;
@@ -484,10 +490,10 @@ const faq = {
 
   /* Flèche descendue sur la ligne de base du texte (mesuré au pixel) ; un transform ne
      modifie pas la hauteur de ligne, contrairement à vertical-align. */
+  /* Même flèche que les questions fréquentes (12 × 8 px). */
   .pr-offer__link svg {
-    width: 0.32em;
-    height: 0.4em;
-    transform: translateY(var(--pr-arrow-drop, 0.083em)) rotate(-135deg);
+    width: 0.75rem;
+    height: auto;
   }
 
   .pr-offer__link:hover,
@@ -600,10 +606,6 @@ const faq = {
       right: 0.55rem;
     }
 
-    .pr-offer__link {
-      --pr-arrow-drop: 0.107em;
-    }
-
     .pr-offers__list {
       gap: 0.2rem;
     }
@@ -641,7 +643,7 @@ const faq = {
     .pr-card__counter {
       top: 50%;
       left: 2.3rem;
-      width: 9.5rem;
+      width: 9.375rem; /* 150 px, la taille du SVG */
       translate: none;
       transform: translateY(-50%);
     }
@@ -662,16 +664,21 @@ const faq = {
 
     .pr-card__label--count {
       position: absolute;
+      /* Calé par son bord droit (335 px), pour que le bouton vert / blanc s'y aligne quelle que
+         soit la langue. */
       top: 2.1rem;
-      left: 13.9rem;
+      right: calc(100% - 20.9375rem);
       align-items: flex-end;
       text-align: right;
     }
 
     .pr-card__radio {
       position: absolute;
-      top: 10.3rem;
-      left: 17.5rem;
+      /* Bord droit sur celui du libellé ; centré en hauteur sur les chiffres du prix (dernière
+         ligne) : ligne de base à 0,14 em du bas, capitales de 0,73 em, donc milieu à 0,51 em. */
+      top: auto;
+      bottom: calc(2.6rem + 0.51 * var(--pr-price-fs) - 1.4375rem / 2);
+      left: calc(20.9375rem - 1.4375rem);
       width: 1.4375rem;
       height: 1.4375rem;
     }
@@ -703,7 +710,7 @@ const faq = {
       left: 75.5%;
       right: 1.5rem;
       bottom: 2.6rem;
-      font-size: clamp(2.1rem, 3.2vw, 3.25rem);
+      font-size: var(--pr-price-fs);
       text-align: left;
     }
 
@@ -750,13 +757,26 @@ const faq = {
       font-size: var(--fs-mono);
     }
 
+    /* Bandeau défilant (composant partagé, 11 px) : Fraktion 12 px sur la page prix. */
+    :global(body:has(.pr-offers) .home-marquee) {
+      font-size: var(--fs-mono);
+    }
+
+    /* Lignes des offres : 22 px en desktop. */
     .pr-offer {
-      font-size: var(--fs-16);
+      font-size: 1.375rem;
     }
   }
+  /* Taille du prix en desktop, partagée avec le bouton vert / blanc qui s'aligne dessus. */
+  @media (min-width: 1024px) {
+    .pr-card {
+      --pr-price-fs: clamp(2.1rem, 3.2vw, 3.25rem);
+    }
+  }
+
   @media (min-width: 1280px) {
-    .pr-card__price {
-      font-size: var(--fs-56);
+    .pr-card {
+      --pr-price-fs: var(--fs-56);
     }
   }
 

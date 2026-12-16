@@ -1,8 +1,9 @@
 ---
 /**
  * Onglets services de l'accueil : une rangée d'onglets étroits et colorés (icône, numéro, nom à
- * la verticale). Un clic ouvre l'onglet à la taille d'une carte (titre, ⓘ, illustration, prix,
- * comme le carrousel de « L'agence ») ; un seul onglet ouvert à la fois. La rangée ne défile plus
+ * la verticale). Un clic ouvre l'onglet à la taille d'une carte (titre et ⓘ en haut, dont la
+ * bulle donne le prix, illustration, description en bas à gauche, bouton « + » noir dans le coin) ; un seul onglet
+ * ouvert à la fois. La rangée ne défile plus
  * toute seule mais se glisse toujours à la souris (et au doigt / trackpad), en boucle.
  *
  * Boucle infinie : la liste est rendue 3 fois et le même onglet est ouvert dans les 3 copies, donc
@@ -125,38 +126,39 @@ const copies = [0, 1, 2];
               </button>
 
               <div class="svc-tab__panel" id={panelId}>
-                <Title class="svc-tab__title">
-                  <a href={card.url} class="svc-tab__link" tabindex={real ? undefined : -1}>
-                    {card.name}
-                  </a>
-                </Title>
-                <span class="svc-tab__info">
-                  <button
-                    type="button"
-                    class="svc-tab__info-button"
-                    tabindex={real ? undefined : -1}
-                    aria-label={real ? `${copy.infoLabel} ${card.name}` : undefined}
-                    aria-describedby={real ? `${idPrefix}-tab-tip-${card.slug}` : undefined}
-                  >
-                    i
-                  </button>
-                  <span id={real ? `${idPrefix}-tab-tip-${card.slug}` : undefined} class="svc-tab__tip" role="tooltip">
-                    {card.description}
+                <div class="svc-tab__head">
+                  <Title class="svc-tab__title">
+                    <a href={card.url} class="svc-tab__link" tabindex={real ? undefined : -1}>
+                      {card.name}
+                    </a>
+                  </Title>
+                  <span class="svc-tab__info">
+                    <button
+                      type="button"
+                      class="svc-tab__info-button"
+                      tabindex={real ? undefined : -1}
+                      aria-label={real ? `${copy.infoLabel} ${card.name}` : undefined}
+                      aria-describedby={real ? `${idPrefix}-tab-tip-${card.slug}` : undefined}
+                    >
+                      i
+                    </button>
+                    <span id={real ? `${idPrefix}-tab-tip-${card.slug}` : undefined} class="svc-tab__tip" role="tooltip">
+                      {card.price}
+                    </span>
                   </span>
-                </span>
+                </div>
                 <span
                   class="svc-tab__art"
                   style={`--w: ${card.icon.w}; --h: ${card.icon.h}; --cx: ${card.icon.cx}; --cy: ${card.icon.cy}`}
                   set:html={getServiceIconMarkup(card.slug, `${idPrefix}-${copyIndex}`)}
                 />
-                <p class="svc-tab__price">
-                  {!card.free && (
-                    <span class="svc-tab__vat">
-                      {copy.priceLabel[0]}<br />{copy.priceLabel[1]}
-                    </span>
-                  )}
-                  <span class="svc-tab__amount">{card.price}</span>
-                </p>
+                <p class="svc-tab__desc">{card.description}</p>
+                <!-- Toute la carte est déjà un lien (titre) : le « + » en est un doublon, hors du
+                     clavier et des lecteurs d'écran, au-dessus pour avoir son propre survol. -->
+                <a href={card.url} class="svc-tab__more" tabindex="-1" aria-hidden="true">
+                  <span class="svc-tab__plus"></span>
+                  <span class="svc-tab__plus svc-tab__plus--hover"></span>
+                </a>
               </div>
               </div>
             </li>
@@ -165,8 +167,8 @@ const copies = [0, 1, 2];
       })}
     </ul>
   </div>
-  <!-- Étiquette qui suit la souris sur les onglets : « Drag & Click » (fermé), « See more » (ouvert). -->
-  <div class="svc-tabs__cursor" aria-hidden="true" data-svc-cursor data-closed="Drag & Click" data-open="See more"></div>
+  <!-- Étiquette qui suit la souris sur les onglets fermés (pas sur la carte ouverte). -->
+  <div class="svc-tabs__cursor" aria-hidden="true" data-svc-cursor>Drag & Click</div>
 </section>
 
 <style>
@@ -494,8 +496,7 @@ const copies = [0, 1, 2];
   }
 
   /* Pendant l'ouverture, le panneau dépasse de l'onglet : on le coupe à sa largeur (dans une
-     enveloppe, pour garder le filet de l'onglet, qui est dehors). Onglet ouvert : plus de
-     découpe, la bulle ⓘ doit pouvoir sortir. */
+     enveloppe, pour garder le filet de l'onglet, qui est dehors). */
   .svc-tab__clip {
     position: absolute;
     inset: 0;
@@ -503,13 +504,17 @@ const copies = [0, 1, 2];
     overflow: clip;
   }
 
-  .svc-tab.is-open .svc-tab__clip {
-    overflow: visible;
+  /* En-tête : titre à gauche, ⓘ à droite. */
+  .svc-tab__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.85rem 0.9rem 0;
   }
 
   .svc-tab__title {
-    max-width: calc(100% - 3.5rem);
-    padding: 0.85rem 0 0 0.9rem;
+    min-width: 0;
     font-size: 1.25rem;
     font-weight: 400;
     line-height: 1.05;
@@ -534,19 +539,12 @@ const copies = [0, 1, 2];
     outline-offset: 2px;
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .svc-tab__link:hover {
-      text-decoration: underline;
-      text-decoration-thickness: 1px;
-      text-underline-offset: 0.12em;
-    }
-  }
-
+  /* ⓘ : au survol (ou au focus), sa bulle donne le prix, en Fraktion. */
   .svc-tab__info {
-    position: absolute;
+    position: relative;
     z-index: 2;
-    top: 0.65rem;
-    right: 0.75rem;
+    flex: none;
+    align-self: flex-start;
   }
 
   .svc-tab__info-button {
@@ -575,8 +573,7 @@ const copies = [0, 1, 2];
     position: absolute;
     top: calc(100% + 0.5rem);
     right: 0;
-    width: min(16rem, calc(var(--tab-open-w) - 2rem));
-    padding: 0.7rem 0.8rem;
+    padding: 0.6rem 0.75rem;
     border-radius: 6px;
     background: var(--color-black);
     color: var(--color-white);
@@ -586,6 +583,7 @@ const copies = [0, 1, 2];
     line-height: 1.4;
     letter-spacing: 0.04em;
     text-transform: uppercase;
+    white-space: nowrap;
     opacity: 0;
     visibility: hidden;
     transform: translateY(-0.25rem);
@@ -612,30 +610,139 @@ const copies = [0, 1, 2];
     color: var(--color-white);
   }
 
-  .svc-tab__price {
+  /* Description en bas à gauche, à côté du bouton « + » : Neue Montreal 16 px en desktop,
+     14 px en mobile (la carte n'y fait que 320 px de large). */
+  .svc-tab__desc {
     position: absolute;
-    right: 0.9rem;
-    bottom: 0.8rem;
+    bottom: 0.75rem;
     left: 0.9rem;
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1rem;
+    right: calc(var(--more-size) + 0.75rem);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0;
   }
 
-  .svc-tab__vat {
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-    line-height: 1.25;
-    text-transform: uppercase;
+  /* Bouton « + » : carré noir calé dans le coin bas droit de la carte. Au survol, même effet que
+     les boutons blancs (SlideButton), en négatif : le fond blanc monte du bas, le « + » part vers
+     le haut et sa copie noire arrive par le bas. */
+  .svc-tab__panel {
+    --more-size: 3rem;
   }
 
-  .svc-tab__amount {
-    margin-left: auto;
-    font-size: 1.25rem;
-    line-height: 1;
-    letter-spacing: -0.03em;
-    white-space: nowrap;
+  .svc-tab__more {
+    --slide-ease: cubic-bezier(0.77, 0, 0.18, 1);
+    position: absolute;
+    z-index: 2;
+    right: 0;
+    bottom: 0;
+    width: var(--more-size);
+    height: var(--more-size);
+    overflow: hidden;
+    border-bottom-right-radius: inherit;
+    background: #000;
+    color: var(--color-white);
+    isolation: isolate;
+  }
+
+  .svc-tab__more::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #fff;
+    transform: translateY(101%);
+    transition: transform 0.22s var(--slide-ease);
+  }
+
+  /* « + » de 10 px dessiné en deux traits de 1 px, centré. */
+  .svc-tab__plus {
+    position: absolute;
+    top: calc(50% - 0.3125rem);
+    left: calc(50% - 0.3125rem);
+    width: 0.625rem;
+    height: 0.625rem;
+    transition: transform 0.22s var(--slide-ease);
+  }
+
+  .svc-tab__plus::before,
+  .svc-tab__plus::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: currentColor;
+    translate: 0 -50%;
+  }
+
+  .svc-tab__plus::after {
+    rotate: 90deg;
+  }
+
+  .svc-tab__plus--hover {
+    color: #000;
+    transform: translateY(var(--more-size));
+  }
+
+  /* Survol de la carte ouverte : titre souligné et bouton « + » au survol. */
+  @media (hover: hover) and (pointer: fine) {
+    /* Titre souligné pendant le survol de la carte ouverte. */
+    .svc-tab.is-open:hover .svc-tab__link {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.12em;
+    }
+
+    .svc-tabs.is-dragging .svc-tab .svc-tab__link {
+      text-decoration: none;
+    }
+
+    .svc-tab.is-open:hover .svc-tab__more::before {
+      transform: translateY(0);
+    }
+
+    .svc-tab.is-open:hover .svc-tab__plus {
+      transform: translateY(calc(var(--more-size) * -1));
+    }
+
+    .svc-tab.is-open:hover .svc-tab__plus--hover {
+      transform: translateY(0);
+    }
+
+    /* Pas pendant un glisser de la rangée. */
+    .svc-tabs.is-dragging .svc-tab .svc-tab__more::before {
+      transform: translateY(101%);
+    }
+
+    .svc-tabs.is-dragging .svc-tab .svc-tab__plus {
+      transform: none;
+    }
+
+    .svc-tabs.is-dragging .svc-tab .svc-tab__plus--hover {
+      transform: translateY(var(--more-size));
+    }
+  }
+
+  /* Entrée de la souris dans la carte ouverte : la grande icône fait un tour complet (classe posée
+     par le script, retirée à la fin, pour que le tour aille au bout même si la souris ressort). */
+  .svc-tab__art :global(svg) {
+    transform-origin: calc(var(--cx) * var(--art-k)) calc(var(--cy) * var(--art-k));
+  }
+
+  .svc-tab.is-turning .svc-tab__art :global(svg) {
+    animation: svc-art-turn 1.2s cubic-bezier(0.35, 0, 0.55, 1); /* départ en douceur, fin adoucie */
+  }
+
+  @keyframes svc-art-turn {
+    from {
+      rotate: 0deg;
+    }
+    to {
+      rotate: 360deg;
+    }
   }
 
   /* ---------- Desktop : onglets de la maquette (164 × 620, ouvert 460 × 620) ---------- */
@@ -668,33 +775,33 @@ const copies = [0, 1, 2];
       font-size: 3rem;
     }
 
+    .svc-tab__head {
+      padding: 1.05rem 1.1rem 0;
+    }
+
     .svc-tab__title {
-      padding: 1.05rem 0 0 1.1rem;
       font-size: 1.625rem;
     }
 
-    .svc-tab__info {
-      top: 0.85rem;
-      right: 1.05rem;
+    .svc-tab__panel {
+      --more-size: 4.375rem;
     }
 
     .svc-tab__info-button {
       width: 1.7rem;
       height: 1.7rem;
+      font-size: 0.75rem;
     }
 
-    .svc-tab__price {
-      right: 1.1rem;
-      bottom: 1.05rem;
+    .svc-tab__tip {
+      font-size: 0.75rem;
+    }
+
+    .svc-tab__desc {
+      font-size: 1rem;
+      bottom: 1.1rem;
       left: 1.1rem;
-    }
-
-    .svc-tab__vat {
-      font-size: 0.6875rem;
-    }
-
-    .svc-tab__amount {
-      font-size: 1.625rem;
+      right: calc(var(--more-size) + 1.5rem);
     }
   }
 
@@ -722,16 +829,14 @@ const copies = [0, 1, 2];
     .svc-tab__info-button {
       transition: none;
     }
-  }
 
-  /* Fraktion : 10 px en mobile, 12 px en desktop. */
-  @media (min-width: 1024px) {
-    .svc-tab__info-button {
-      font-size: 0.75rem;
+    .svc-tab__more::before,
+    .svc-tab__plus {
+      transition-duration: 0.01s;
     }
 
-    .svc-tab__tip {
-      font-size: 0.75rem;
+    .svc-tab.is-turning .svc-tab__art :global(svg) {
+      animation: none;
     }
   }
 </style>
@@ -788,9 +893,13 @@ const copies = [0, 1, 2];
 
     // ---- Animations ----
     let frame = 0;
+    let dragging = false;
+    // Arrête l'animation en cours. Si c'était l'élan d'un glisser (coupé par un clic ou une
+    // ouverture), on sort aussi du mode « glisser », sinon les onglets restent inertes.
     const stop = () => {
       cancelAnimationFrame(frame);
       frame = 0;
+      if (!dragging) root.classList.remove("is-dragging");
     };
     const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const easeOut = (t: number) => 1 - Math.pow(1 - t, 4);
@@ -830,36 +939,41 @@ const copies = [0, 1, 2];
       frame = requestAnimationFrame(step);
     };
 
-    // ---- Étiquette qui suit la souris ----
+    // ---- Étiquette « Drag & Click » qui suit la souris, sur les onglets fermés seulement ----
     const label = root.querySelector<HTMLElement>("[data-svc-cursor]");
     let pointerX = 0;
     let pointerY = 0;
     let hovered: HTMLElement | null = null;
     const updateLabel = () => {
       if (!label) return;
-      const visible = !!hovered;
+      const visible = !!hovered && !hovered.classList.contains("is-open");
       label.classList.toggle("is-visible", visible);
-      if (!visible || !hovered) return;
-      label.textContent = (hovered.classList.contains("is-open") ? label.dataset.open : label.dataset.closed) ?? "";
-      label.style.translate = `${pointerX + 14}px ${pointerY + 14}px`;
+      if (visible) label.style.translate = `${pointerX + 14}px ${pointerY + 14}px`;
     };
     scroller.addEventListener("pointermove", (event) => {
       if (event.pointerType !== "mouse") return;
       pointerX = event.clientX;
       pointerY = event.clientY;
-      const target = event.target as Element;
       // Pendant un glisser, les onglets ne reçoivent plus la souris : on garde l'étiquette.
-      if (root.classList.contains("is-dragging")) {
-        updateLabel();
-        return;
-      }
-      // Pas d'étiquette sur le bouton ⓘ (sa bulle s'affiche à la place).
-      hovered = target.closest(".svc-tab__info") ? null : target.closest<HTMLElement>(".svc-tab");
+      if (!root.classList.contains("is-dragging")) hovered = (event.target as Element).closest<HTMLElement>(".svc-tab");
       updateLabel();
     });
     scroller.addEventListener("pointerleave", () => {
       hovered = null;
       updateLabel();
+    });
+
+    // ---- Entrée de la souris dans la carte ouverte : un tour complet de la grande icône ----
+    scroller.addEventListener("pointerover", (event) => {
+      if (event.pointerType !== "mouse" || reduceMotion.matches || root.classList.contains("is-dragging")) return;
+      const tab = (event.target as Element).closest<HTMLElement>(".svc-tab.is-open");
+      // Seulement en entrant dans la carte (pas en passant d'un élément à l'autre dedans).
+      if (!tab || tab.contains(event.relatedTarget as Node | null) || tab.classList.contains("is-turning")) return;
+      tab.classList.add("is-turning");
+    });
+    scroller.addEventListener("animationend", (event) => {
+      if (event.animationName !== "svc-art-turn") return;
+      (event.target as Element).closest(".svc-tab")?.classList.remove("is-turning");
     });
 
     // Ouverture depuis l'extérieur (filtre de la page services) : événement « svc:open » sur la
@@ -881,7 +995,6 @@ const copies = [0, 1, 2];
 
     // ---- Glisser à la souris (le tactile et le trackpad défilent nativement) ----
     let pointerId: number | null = null;
-    let dragging = false;
     let startX = 0;
     let startLeft = 0;
     let lastX = 0;
@@ -959,7 +1072,8 @@ const copies = [0, 1, 2];
       if (!dragging) return;
       dragging = false;
       blockClickUntil = performance.now() + 80;
-      stop();
+      cancelAnimationFrame(frame);
+      frame = 0;
       const target = dragTarget - velocity * 320;
       if (reduceMotion.matches) {
         scroller.scrollLeft = target;

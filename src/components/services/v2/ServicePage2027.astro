@@ -781,9 +781,14 @@ const t = fr
       letter-spacing: -0.01em;
     }
 
+    /* Planification : ronds de 50 px ; les pictos à l'intérieur +20 % en desktop. */
     :global(body:has(.sp-hero) .ms__fraction) {
       width: 3.125rem;
       height: 3.125rem;
+    }
+
+    :global(body:has(.sp-hero) .ms__fraction svg) {
+      scale: 1.2;
     }
 
     .sp-price__note {
