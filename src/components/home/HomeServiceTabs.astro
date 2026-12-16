@@ -53,6 +53,29 @@ const TAB_NAMES: Record<Locale, Record<AboutServiceSlug, string>> = {
   },
 };
 
+/** Texte de la carte ouverte (en bas à gauche) : court, pour tenir sur 3 lignes en mobile comme en
+ *  desktop. La description SEO du service reste intacte. */
+const TAB_TEXTS: Record<Locale, Record<AboutServiceSlug, string>> = {
+  fr: {
+    "creation-mvp-saas": "Un MVP en itérations rapides, testé avec de vrais utilisateurs et prêt pour vos investisseurs.",
+    "refonte-site-web": "On reprend votre site, même fait avec l’IA, et on le rend clair et pro pour vos visiteurs.",
+    "creation-landing-page": "Une landing page sur mesure pour votre startup ou votre marque : design, message qui convainc, code.",
+    "applications-evenementielles": "Des applis web pour workshops, salons et plénières : jeux d’équipe, défis en direct, écrans synchro.",
+    "creation-ecommerce": "Une boutique en ligne Shopify ou sur mesure, au design soigné, avec des tunnels de vente fluides.",
+    "optimisation-site-web": "On corrige ce qui bloque vos visiteurs, Google, le RGPD et la sécurité. Souvent en une journée.",
+    "audit-offert": "On regarde votre site avec les yeux de vos visiteurs, on vérifie qu’il marche et que Google le lit. Sous 24 h.",
+  },
+  en: {
+    "creation-mvp-saas": "An MVP built in fast iterations, tested with real users and ready for your investors.",
+    "refonte-site-web": "We take over your site, even one made with AI, and make it clear and professional for your visitors.",
+    "creation-landing-page": "A custom landing page for your startup or brand: design, a message that convinces, code.",
+    "applications-evenementielles": "Web apps for workshops, trade shows and plenaries: team games, live challenges, synced screens.",
+    "creation-ecommerce": "A Shopify or custom online store, with careful design and smooth sales funnels.",
+    "optimisation-site-web": "We fix what blocks your visitors, Google, GDPR compliance and security. Often in a single day.",
+    "audit-offert": "We look at your site through your visitors’ eyes, check that it works and that Google reads it. Within 24 h.",
+  },
+};
+
 /** Onglet ouvert : il garde sa couleur, sauf l'audit qui passe en blanc. */
 const openColor = (slug: AboutServiceSlug) => (slug === "audit-offert" ? "var(--color-button-white)" : COLORS[slug]);
 
@@ -69,7 +92,7 @@ const cards = copy.cards.map((card) => {
   return {
     ...card,
     url: service.url,
-    description: service.seoDescription,
+    description: TAB_TEXTS[lang][card.slug],
     price,
     free,
     color: COLORS[card.slug],
@@ -611,14 +634,14 @@ const copies = [0, 1, 2];
   }
 
   /* Description en bas à gauche, à côté du bouton « + » : Neue Montreal 16 px en desktop,
-     14 px en mobile (la carte n'y fait que 320 px de large). */
+     13 px en mobile (la carte n'y fait que 320 px de large). */
   .svc-tab__desc {
     position: absolute;
     bottom: 0.75rem;
     left: 0.9rem;
     right: calc(var(--more-size) + 0.75rem);
     font-family: var(--font-sans);
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 400;
     line-height: 1.2;
     letter-spacing: 0;
@@ -628,7 +651,7 @@ const copies = [0, 1, 2];
      les boutons blancs (SlideButton), en négatif : le fond blanc monte du bas, le « + » part vers
      le haut et sa copie noire arrive par le bas. */
   .svc-tab__panel {
-    --more-size: 3rem;
+    --more-size: 3.3125rem; /* 53 px */
   }
 
   .svc-tab__more {
@@ -784,7 +807,7 @@ const copies = [0, 1, 2];
     }
 
     .svc-tab__panel {
-      --more-size: 4.375rem;
+      --more-size: 4.6875rem; /* 75 px */
     }
 
     .svc-tab__info-button {
