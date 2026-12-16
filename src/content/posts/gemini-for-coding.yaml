@@ -1,0 +1,42 @@
+slug: gemini-for-coding
+slug_fr: gemini-pour-coder
+title_fr: 'En 2027, Gemini est un excellent modèle. L’offre autour l’est moins.'
+title_en: 'In 2027, Gemini is an excellent model. The offer around it is not.'
+seoTitle_fr: 'Gemini pour coder en 2027 : prix, abonnements et outils en Belgique'
+seoTitle_en: 'Gemini for coding in 2027: pricing, plans and tools'
+excerpt_fr: >-
+  Gemini pour coder en 2027 : prix Google AI vérifiés en Belgique, modèles par
+  formule, Antigravity et agy, notre usage réel et le brief Loma confié à
+  Antigravity.
+excerpt_en: >-
+  Gemini for coding in 2027: Google AI prices checked in Belgium, models per
+  plan, Antigravity and agy, how we really use it and the Loma brief handed to
+  Antigravity.
+seoDescription_fr: >-
+  Gemini pour coder en 2027 : Google AI Pro et Ultra en Belgique, modèles par
+  outil, abonnement limité aux outils Google, usage réel et test sur un brief.
+seoDescription_en: >-
+  Gemini for coding in 2027: Google AI Pro and Ultra prices, models per tool, a
+  subscription locked to Google tools, real-world use and a test on a brief.
+featuredImageAlt_fr: >-
+  Le logo de Gemini sur une tuile ivoire, posé sur une fenêtre de terminal
+  « agy » ; un trait cobalt la relie à un cadenas sur un disque vert acide.
+featuredImageAlt_en: >-
+  The Gemini logo on an ivory tile, over an “agy” terminal window; a cobalt line
+  links it to a padlock on an acid-green disc.
+featuredImage: /src/assets/images/blog/gemini-for-coding/featuredImage.png
+author: nicolas-premont
+category: strategie
+publishedDate: 2026-12-09
+readingTime: 10
+keyTakeaways_fr:
+  - 'En Belgique, Google AI Pro coûte 21,99 € par mois (18,17 € hors TVA) et donne Gemini 4 Neon ; dans Antigravity, Pro inclut aussi Gemini 4 Carbon.'
+  - L’abonnement ne fonctionne que dans les outils de Google ; ailleurs, il faut une clé API payée à l’usage. Ultra commence tout juste à s’ouvrir, Pro non.
+  - Chez Horde, Gemini sert de second regard à côté de Claude Code ; sur Pro, ses limites tombent après une heure à une heure et demie.
+keyTakeaways_en:
+  - 'In Belgium, Google AI Pro costs €21.99 a month (€18.17 excluding VAT) and includes Gemini 4 Neon; in Antigravity, Pro also includes Gemini 4 Carbon.'
+  - The subscription only works in Google’s tools; elsewhere you need a pay-as-you-go API key. Ultra is just starting to open up, Pro is not.
+  - At Horde, Gemini is the second opinion next to Claude Code; on Pro, its limits kick in after one to one and a half hours.
+featured: false
+draft: false
+seoRobots: index, follow

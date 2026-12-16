@@ -1,0 +1,145 @@
+En 2027, Bolt sort une application complète en trois minutes : base de données, connexion, espace admin. Nous l’avons testé sur notre brief Loma, sur l’offre gratuite, puis nous avons relu le code exporté et vérifié l’app deux semaines plus tard. La vitesse est réelle. Mais ce que Bolt livre ne tient pas encore tout seul : un mot de passe admin noté en clair, une adresse inventée, une page vide pour Google, et une base qui reste chez Bolt.
+
+Notre avis tient en une phrase : Bolt sert à montrer une idée vite, pas à ouvrir une app au public.
+
+*Constats terrain, pas un benchmark. Génération du 30 novembre 2026 sur l’offre gratuite, app revérifiée et prix relevés depuis la Belgique le 15 décembre 2026. Nous referons le test à chaque version majeure de Bolt, tout au long de 2027.*
+
+## La réponse courte
+
+* **Prix :** gratuit avec 1 million de tokens par mois, plafonnés à 300 000 par jour. Pro coûte 25 dollars par mois, ou 18 dollars par mois payés à l’année, TVA belge de 21 % en plus.
+* **Ce qu’il fait bien :** une app qui fonctionne en trois minutes, un code standard (React, Vite, Supabase) que vous pouvez récupérer sur GitHub, des règles d’accès à la base correctes.
+* **Ce qu’il faut reprendre :** les identifiants admin, les informations inventées, l’accessibilité (60 éléments en erreur sur l’accueil), le référencement (une page vide sans JavaScript) et tout ce qu’une app ouverte au public demande : notifications, RGPD, anti-spam.
+* **La dépendance :** sur l’offre gratuite, la base de données reste dans le compte de Bolt. La récupérer dans votre propre compte demande un abonnement payant.
+* **Notre verdict :** parmi les builders que nous avons testés, le deuxième moins bon, derrière Wix.
+
+## Le test : le brief Loma, trois minutes, offre gratuite
+
+Loma est un bar à cocktails d’Ixelles dont nous avons conçu le site. Pour [notre comparatif des générateurs d’app](/fr/blog/outils-ia-prototyper-application/), Nicolas, développeur chez Horde, a donné le même brief à Bolt, Lovable, v0 et Figma Make : une landing avec sa direction artistique complète, une réservation de table, une newsletter et un espace admin réservé au patron. Le brief ne donnait ni adresse, ni horaires, ni prix.
+
+Bolt a livré l’app en trois minutes environ, en une seule demande, sans rien indiquer du modèle qu’il utilise. La génération a tenu dans la limite quotidienne de l’offre gratuite. Nicolas n’a rien corrigé à la main.
+
+Le comparatif s’arrêtait à une vue d’ensemble des quatre outils. Ici, nous allons au fond de Bolt seul : ses prix, son code, sa sécurité deux semaines après, et ce qui vous lie à son hébergement.
+
+## Combien coûte Bolt en Belgique ?
+
+Bolt affiche ses prix en dollars, hors taxes, y compris depuis la Belgique. Depuis le 1er novembre 2026, son paiement passe par Link, le service de Stripe, qui ajoute la TVA quand la loi l’exige ([aide Bolt sur la facturation](https://support.bolt.new/account/billing)). Pour un particulier en Belgique, comptez 21 % de plus. Le paiement peut aussi se faire en euros, au taux de change du jour.
+
+| Offre | Prix affiché (hors TVA) | Avec 21 % de TVA | Tokens | À retenir |
+| --- | --- | --- | --- | --- |
+| Free | 0 dollar | 0 dollar | 1 million par mois, 300 000 par jour | Badge « Made in Bolt », pas de domaine personnalisé |
+| Pro, mensuel | 25 dollars par mois | 30,25 dollars | À partir de 10 millions par mois | Domaine personnalisé, badge retiré, choix de la base |
+| Pro, annuel | 18 dollars par mois, soit 216 dollars par an | 261,36 dollars par an | Idem | 28 % moins cher que le mensuel |
+| Teams | 30 dollars par siège et par mois (27 à l’année) | 36,30 dollars | 10 millions par siège | Facturation centralisée, droits par membre |
+
+Prix relevés le 15 décembre 2026 sur [la page tarifs de Bolt](https://bolt.new/pricing), depuis une connexion belge.
+
+Deux points comptent plus que le prix affiché :
+
+* **Les tokens mesurent le travail de l’agent, pas le nombre de demandes.** Bolt en consomme surtout pour relire les fichiers de votre projet ; plus l’app grandit, plus chaque demande coûte cher ([aide Bolt sur les tokens](https://support.bolt.new/account/tokens)). Bolt estime lui-même que la limite quotidienne de l’offre gratuite représente environ trois demandes.
+* **Sur Pro, les tokens non utilisés se reportent**, mais seulement pendant deux mois.
+
+## Ce que montre le code exporté
+
+Bolt pousse le projet sur GitHub, et le code vous appartient ([FAQ Bolt](https://support.bolt.new/account/corporate-commercial)). C’est un vrai point positif : n’importe quel développeur peut le reprendre.
+
+Le projet est un modèle standard : React, Vite, Tailwind, et la bibliothèque Supabase pour la base. Environ 1 500 lignes, une seule page d’accueil et une page admin, un petit routeur écrit à la main, aucun test. Les règles d’accès à la base sont propres : un visiteur anonyme lit la carte et les horaires, mais ni les réservations ni les inscrits.
+
+Le dépôt contient aussi un dossier `.bolt`, que Bolt utilise pour travailler. On y trouve la consigne qu’il se donne pour chaque projet : des pages « belles, pas formatées », « complètes et dignes de la production ». Et un fichier de mémoire, où il note ses décisions au fil de la conversation.
+
+![Extrait du fichier de mémoire de Bolt dans le dépôt GitHub : la ligne qui indique le compte admin créé, avec l’adresse inventée et le mot de passe, masqué ici.](/src/assets/images/blog/bolt-review/memoire-fr.png "Fichier .bolt/memory.md du dépôt, tel que Bolt l’a écrit le 30 novembre 2026. 1. Le compte admin, avec l’adresse inventée et son mot de passe en clair, masqué ici. Cliquez pour agrandir.")
+
+C’est là que se trouve le problème le plus grave de ce test. Bolt y a écrit, en clair, l’adresse et le mot de passe du compte administrateur qu’il a créé. Le mot de passe fait huit caractères. Le fichier est versionné avec le code : quiconque a accès au dépôt, aujourd’hui ou plus tard, a accès à l’admin. Un dépôt partagé avec un prestataire, rendu public par erreur ou copié comme modèle suffit.
+
+## La sécurité, deux semaines après
+
+Dans le comparatif, nous avions relevé une faille née d’une adresse inventée : Bolt avait désigné comme administrateur `patrick@loma.club`, une adresse sur un domaine qui appartient à quelqu’un d’autre. Nicolas a fait remplacer cette adresse par la sienne, en une demande à Bolt.
+
+Deux semaines plus tard, le reste n’a pas bougé, et c’est le sujet de cet article : Bolt ne le corrige pas de lui-même.
+
+* **Les inscriptions sont toujours ouvertes**, sans confirmation de l’email. C’est le réglage par défaut des bases Bolt ([aide Bolt sur l’authentification](https://support.bolt.new/bolt-cloud/database/authentication)). Sur une app où l’admin se reconnaît à son adresse email, c’est la première chose à fermer. Nous l’avons laissé tel quel : c’est une démo, sans vraies données.
+* **L’adresse de l’administrateur est lisible dans le code envoyé à chaque visiteur.** Elle ne donne pas l’accès, mais elle dit exactement quel compte viser.
+* **Un visiteur peut créer une réservation déjà « confirmée ».** La règle d’insertion accepte n’importe quel statut.
+* **Les emails de connexion passent par un service de démonstration**, limité à deux emails par heure pour tout le projet. Et l’admin n’a aucun moyen de réinitialiser son mot de passe depuis l’app.
+* **Les en-têtes de sécurité** qui empêchent d’afficher l’admin dans une autre page sont absents.
+
+Rien de tout ça n’est exotique. Ce sont des réglages qu’un développeur fait en dix minutes, à condition de savoir qu’ils existent. Bolt ne les signale pas.
+
+## Ce que voit un visiteur, et ce que voit Google
+
+![À gauche, le premier écran de l’app Loma générée par Bolt sur ordinateur ; à droite, le même sur mobile.](/src/assets/images/blog/bolt-review/premiers-ecrans-fr.png "App Loma générée par Bolt, revérifiée le 15 décembre 2026. 1. Les cartes de cocktail recouvrent le titre et le surtitre ; 2. une adresse inventée, dans une rue qui n’existe pas ; 3. le badge « Made in Bolt » de l’offre gratuite, posé sur le bouton ; 4. aucune photo, des verres dessinés en CSS, et un grand vide sur mobile. Cliquez pour agrandir.")
+
+Le premier écran reprend les couleurs et les typographies du brief, mais les cartes de cocktail se posent sur le titre et sur le texte. Il n’y a aucune photo : Bolt a dessiné des verres en CSS. Sur mobile, le titre flotte au milieu d’un grand vide, et le badge de l’offre gratuite recouvre l’adresse et le bouton.
+
+L’adresse est inventée : « 12, rue du Chatitiaux », une rue qui n’existe pas à Ixelles, avec des horaires inventés eux aussi. Contrairement à d’autres générateurs, Bolt ne les inscrit pas dans les données lues par Google, ce qui limite les dégâts.
+
+Les mesures, le 15 décembre 2026 :
+
+| Mesure | Résultat |
+| --- | --- |
+| Poids de l’accueil sur mobile | 106 Ko, faute de photos |
+| Erreurs d’accessibilité (axe-core, accueil) | 60 éléments : attributs ARIA interdits et contrastes trop faibles |
+| HTML reçu avant JavaScript | 1,7 Ko, une page vide pour un moteur qui n’exécute pas le JavaScript |
+| Données structurées | Aucune |
+| Image de partage | Celle de Bolt, pas celle du bar |
+| Plan du site | Absent : toute adresse répond comme une page existante, même une adresse inventée |
+
+Le site est léger et s’affiche vite. Mais pour Google, c’est une coquille, et pour un lecteur d’écran, une page truffée d’erreurs.
+
+## Ce qui vous lie à Bolt
+
+Le code part avec vous. La base de données, c’est autre chose.
+
+* **La base reste chez Bolt.** Sur l’offre gratuite, l’app utilise Bolt Database, une base Supabase gérée dans le compte de Bolt. La transférer dans votre propre compte Supabase demande Pro ou Teams ([aide Bolt, réglages avancés](https://support.bolt.new/bolt-cloud/database/advanced)). Sans abonnement, vous pouvez exporter les données table par table, puis tout reconstruire ailleurs.
+* **Une base peu utilisée est mise en pause** au bout de six jours, sauf si l’app est publiée sur l’hébergement de Bolt ([aide Bolt sur la base](https://support.bolt.new/bolt-cloud/database)). L’hébergement et la base vont donc ensemble.
+* **L’hébergement décide de détails que vous ne voyez pas.** Le fichier qui guide les robots est géré par Cloudflare pour le compte de Bolt, pas par vous. Le domaine personnalisé et le retrait du badge demandent Pro.
+
+Rien de tout ça n’est caché : c’est écrit dans l’aide de Bolt. Mais c’est rarement lu avant de lancer un projet.
+
+## Notre avis
+
+> Bolt : son propre site rame déjà, et visuellement c’est très faible. Aucune transparence sur le modèle utilisé. Trois minutes, mais le résultat est nul. Des builders, j’en ai testé : Bolt est le deuxième pire, derrière Wix.
+> — Nicolas Prémont, développeur chez Horde
+
+Les mesures nuancent un peu ce verdict. Le code est standard, la base est correctement protégée, l’app est légère, et elle vous appartient. Bolt n’est pas une impasse technique. Mais tout ce qu’un visiteur voit et tout ce qui protège l’app sont à reprendre, et l’outil ne vous dit pas quoi. Wix, lui, est [notre moins bon résultat](/fr/blog/creer-site-ia-builder-ou-agence/) pour d’autres raisons : un site qu’on ne peut ni récupérer ni vraiment corriger.
+
+## Bolt : pour quoi, et jusqu’où
+
+| Votre besoin | Notre lecture |
+| --- | --- |
+| Montrer une idée en quelques minutes, à un associé ou à un investisseur | Oui, c’est son point fort |
+| Tester un parcours avant de le faire concevoir | Oui, sur l’offre gratuite |
+| Ouvrir l’app au public avec de vraies données | Non, pas sans une reprise complète de la sécurité et des contenus |
+| Un site qui doit être trouvé sur Google | Non, la page est vide sans JavaScript |
+| Une app que vous voulez garder et faire évoluer | Le code oui, à condition de sortir la base de Bolt |
+
+Pour une app complète sans savoir coder, Lovable donne une base plus solide dans notre test ([notre avis sur Lovable](/fr/blog/lovable-avis/)). Si quelqu’un dans l’équipe connaît le développement, v0 s’en sortait le mieux dans [le comparatif](/fr/blog/outils-ia-prototyper-application/).
+
+## Ce que nous surveillerons en 2027
+
+* **Les secrets dans le code.** Un générateur qui écrit un mot de passe en clair dans un fichier versionné devrait au minimum prévenir. Bolt apprendra-t-il à ne pas le faire ?
+* **Les réglages par défaut.** Inscriptions ouvertes et email non confirmé conviennent à une démo, pas à une app en ligne. Bolt proposera-t-il de les fermer au moment de publier ?
+* **La transparence sur le modèle.** Savoir quel modèle a écrit votre app devrait être la norme.
+* **La portabilité de la base** sur l’offre gratuite.
+
+## Avant de publier une app Bolt
+
+1. Lisez le dossier `.bolt` de votre dépôt, et changez tout mot de passe qui y figure.
+2. Fermez les inscriptions publiques une fois le compte admin créé, et exigez la confirmation de l’email.
+3. Remplacez chaque information inventée : adresse, horaires, prix, noms.
+4. Vérifiez les règles d’accès de la base de l’extérieur, sans compte, comme dans [notre méthode d’audit](/fr/blog/audit-ux-ui-site-web/).
+5. Branchez un vrai service d’email pour les messages de connexion.
+6. Ajoutez une mention de confidentialité, un anti-spam sur les formulaires et une notification quand une réservation arrive.
+7. Décidez où vivra la base avant d’y mettre de vraies données.
+
+Si vous avez lancé votre app avec Bolt, ou en [vibe coding](/fr/blog/vibe-coding/), et qu’il faut maintenant la rendre fiable, c’est notre métier : nous finissons ce que l’IA a commencé, avec notre [développement de MVP](/fr/services/developpement-mvp-bruxelles/). Pour savoir d’abord ce qui doit changer, demandez notre [audit offert](/fr/services/audit-ux-ui-bruxelles/). Et pour comparer avec le coût d’un site fait sur mesure, voyez [notre article sur le prix d’un site internet](/fr/blog/prix-site-internet/).
+
+## Sources
+
+* [Bolt, page tarifs](https://bolt.new/pricing), relevée le 15 décembre 2026 depuis la Belgique (offres mensuelle et annuelle).
+* [Bolt, aide sur la facturation et la TVA via Link](https://support.bolt.new/account/billing)
+* [Bolt, aide sur les tokens](https://support.bolt.new/account/tokens)
+* [Bolt, aide sur Bolt Database](https://support.bolt.new/bolt-cloud/database) et [réglages avancés](https://support.bolt.new/bolt-cloud/database/advanced)
+* [Bolt, aide sur l’authentification](https://support.bolt.new/bolt-cloud/database/authentication)
+* [Bolt, propriété du code](https://support.bolt.new/account/corporate-commercial)
+* Test Horde : brief Loma publié dans [notre comparatif des générateurs d’app](/fr/blog/outils-ia-prototyper-application/), une génération Bolt le 30 novembre 2026 sur l’offre gratuite. Dépôt GitHub privé du projet consulté. App revérifiée le 15 décembre 2026 avec Chromium et axe-core 4.14, requêtes non-GET bloquées, aucun compte ni aucune donnée créés.
+* Recherche de l’adresse dans [OpenStreetMap](https://www.openstreetmap.org/search?query=rue%20du%20chatitiaux) : aucune « rue du Chatitiaux » à Ixelles.

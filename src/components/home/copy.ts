@@ -28,7 +28,7 @@ const fr = {
   hero: {
     titleLine1: 'Agence de Sites Web,',
     titleLine2: 'Digital & Technologies',
-    tagline: 'Agence de site web située à Bruxelles',
+    tagline: 'Agence web à Bruxelles',
     days: ['DIM', 'LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM'],
     weatherLabel: 'Météo actuelle à Bruxelles',
   },
@@ -189,7 +189,7 @@ const en: HomeCopy = {
   hero: {
     titleLine1: 'Websites, Digital &',
     titleLine2: 'Technologies Agency',
-    tagline: 'Website agency based in Brussels',
+    tagline: 'Web agency in Brussels',
     days: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
     weatherLabel: 'Current weather in Brussels',
   },

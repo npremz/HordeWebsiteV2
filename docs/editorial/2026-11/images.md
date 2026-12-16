@@ -78,3 +78,27 @@ Preuve : même prompt (landing A3 + app A4 en une demande) lancé par Nicolas le
 Fichier : src/assets/images/blog/how-to-make-your-website-stand-out/planche-loma.png
 
 Planche (capture, pas d'image générée) : premier écran du site Loma livré par Horde (loma.hordeagence.com) en haut, avec trois pastilles (photo réelle, concert, signature), puis les six générations du même brief en grille 3 × 2. Captures du 2/12/2026, Chromium 158 à 1440 × 900, requêtes non-GET bloquées (scripts/amaj.cjs) ; composition HTML rendue avec playwright-core (scripts/amajf.cjs). Libellés neutres (noms d'outils, « LOMA × HORDE »), une seule image pour FR et EN. La couverture existante est conservée (aucune année dans l'image).
+
+## claude-code-review (D1, décembre 2026)
+
+- Couverture : composition SVG (docs/editorial/2026-12/claude-code-review-cover.svg), fenêtre de terminal « > claude », tuile ivoire avec le logo Claude (simple-icons 16.38, `siClaude`, marque d'Anthropic, usage éditorial), trait cobalt vers une coche sur disque lime. Recadrage carré vérifié.
+- premiers-ecrans-{fr,en}.png : premier écran de loma.hordeagence.com (en ligne) à côté de la génération Claude Code du brief Loma (dépôt privé LomaClaude servi en local), 1440 px, 7/12/2026, pastilles 1-3. Scripts docs/editorial/2026-12/scripts/d1loma.cjs et d1fig.cjs (non-GET bloqués).
+- infos-{fr,en}.png : liste des soirées et pied de page de la version Claude Code (en-tête fixe masqué pour la capture).
+
+## gemini-for-coding (D2, décembre 2026)
+
+- Couverture : composition SVG (docs/editorial/2026-12/gemini-for-coding-cover.svg), fenêtre de terminal « > agy », tuile ivoire avec le logo Gemini (simple-icons 16.38, `siGooglegemini`, marque de Google, usage éditorial), trait cobalt vers un cadenas sur disque lime (abonnement enfermé dans les outils Google). Recadrage carré vérifié.
+- premiers-ecrans-{fr,en}.png : loma.hordeagence.com (en ligne) à côté de la génération Antigravity du brief Loma (dépôt privé LomaGoogle servi en local), 1440 px, 9/12/2026, pastilles 1-3.
+- infos-{fr,en}.png : pied de page de la version Antigravity (en-tête fixe masqué) et fiche cocktail sur mobile (390 px). Scripts docs/editorial/2026-12/scripts/d2loma.cjs, d2fig.cjs, d2int.cjs, mobsheet.cjs (non-GET bloqués).
+
+## design-system (D3, décembre 2026)
+
+- Couverture : composition SVG (docs/editorial/2026-12/design-system-cover.svg), quatre plaques empilées (fondations, tokens, composants, règles), la plaque du dessus porte pastilles de couleur, boutons et ligne de liste ; étiquette « > claude » reliée par un trait cobalt. Recadrage carré vérifié.
+- structure-{fr,en}.png : schéma des quatre couches (chiffres du dépôt 42DS v0.59.1).
+- guide-{fr,en}.png, liste-{fr,en}.png : catalogue du design system 42 Belgium servi en local (`DJANGO_SETTINGS_MODULE=tests.settings python -m django runserver`), données fictives, 1440 px, pastilles. Scripts docs/editorial/2026-12/scripts/d3shots.cjs, d3fig.cjs (non-GET bloqués).
+
+## bolt-review (D4, décembre 2026)
+
+- Couverture : composition SVG (docs/editorial/2026-12/bolt-review-cover.svg), tuile ivoire avec le glyphe « b » du favicon officiel de bolt.new, flèche cobalt vers une fenêtre d'app marquée « 3 MIN » (pastille lime), moitié haute remplie, moitié basse en pointillés (ce qui reste à faire). Recadrage carré vérifié.
+- premiers-ecrans-{fr,en}.png : app Loma Bolt (loma-cocktail-bar-we-wppp.bolt.host) à 1440 et 390 px, 15/12/2026, pastilles 1-4 (scripts d4audit.cjs, d4fig.cjs, non-GET bloqués).
+- memoire-{fr,en}.png : extrait de `.bolt/memory.md` du dépôt npremz/loma-bolt, lignes 26-34, mot de passe remplacé par des puces noires (jamais rendu dans l'image).

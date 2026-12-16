@@ -130,3 +130,99 @@ security 90. Des acheteurs chers, mais encore peu nombreux.
 scénario « AI 2027 », hors cible. « tendances web design 2026 » ne fait que 50 :
 les tendances de design sont en baisse. « prix site internet 2026 » : non
 mesurable (on met quand même l'année dans le titre, pour la fraîcheur).
+
+## Relevé du 7 décembre 2026
+
+Deux appels `get_keyword_metrics` (France 2250/fr, Belgique 2056/fr), 106
+requêtes, sans tendances mensuelles ; quelques centimes. Volume mensuel
+FR / BE, KD entre parenthèses.
+
+**Reprendre ou mettre en production une app IA : pas de demande mesurable.**
+Aucune donnée, même en France : développeur / freelance / expert / consultant /
+agence lovable, reprendre application lovable, améliorer application lovable,
+mettre en production lovable, déployer lovable, lovable sécurité, quitter /
+migrer lovable, agence vibe coding, développeur / freelance vibe coding, vibe
+coding sécurité / limites / production, code généré par ia, audit ux
+application, refonte application web, reprendre une application web, sortir de
+bubble, no code vers code. Restes mesurés : lovable supabase 50, lovable bug
+20, lovable export code 20, lovable github 40, audit de code 50, refonte
+application 20 / 10. Search Console (3 mois) confirme : « lovable ou agence » 5
+impressions, « optimisation application existante agence » 1.
+
+**Ce qui a du volume :**
+
+| Requête | FR / BE | KD FR |
+| --- | --- | --- |
+| vibe coder | 18 100 / — | 0 |
+| windsurf | 18 100 / 2 400 | 13 |
+| shadcn / shadcn ui | 12 100 / — · 4 400 / — | 29 / 91 |
+| cursor ai | 9 900 / 2 400 | 27 |
+| figma make | 4 400 / 720 | 18 |
+| design system | 2 900 / 320 | 5 (BE 48) |
+| claude code prix / tarif | 720 / 70 · 590 / 30 | 0 |
+| ui kit | 590 / 90 | 19 |
+| v0 vercel | 480 / — | 21 |
+| bolt avis | 390 / 20 | 0 |
+| claude code vs cursor | 390 / 110 | 3 |
+| design system figma | 210 / 20 | 41 |
+| formation vibe coding | 210 / — | 0 |
+| utiliser claude code / claude code tuto | 140 · 110 | 0 · 8 |
+| application web sur mesure / développement application web | 140 / 10 | 0 (CPC 26 $ / 12 $) |
+| claude code avis / cursor prix / lovable alternative | 90 · 110 · 110 | 0–6 |
+
+Conséquence : bloc D du plan (section 5), avant B et C.
+
+### Tendances mensuelles (relevé du 7 décembre 2026, données jusqu'à octobre 2026)
+
+Deux appels `get_keyword_metrics` avec tendances (30 requêtes, FR et BE).
+Google Trends n'est pas accessible en automatique depuis cette machine (429).
+Volume mensuel FR, sept. 2025 → déc. 2025 → pic → oct. 2026.
+
+| Requête | Sept. 25 | Déc. 25 | Pic | Oct. 26 | Lecture |
+| --- | --- | --- | --- | --- | --- |
+| claude code | 33 100 | 40 500 | 165 000 (mars-avril) | 110 000 | ×3 en janvier, creux l'été, remonte |
+| claude code prix | 140 | 210 | 1 000 (mars-mai) | 1 000 | même saison, déjà au pic en octobre |
+| claude code tarif | 40 | 110 | 1 300 (avril) | 590 | idem |
+| utiliser claude code / tuto | 10 / 20 | 20 / 40 | 260 / 260 (mars) | 170 / 90 | idem |
+| claude code vs cursor | 390 | 480 | 1 000 (janv.) | 110 | s'effondre : ne pas viser |
+| design system | 2 900 | 2 400 | 3 600 (mars-juin) | 2 900 | stable, intemporel |
+| bolt avis | 590 | 480 | 590 | 320 | baisse lente (bolt new 5 400 → 2 900) |
+| vibe coding | 12 100 | 22 200 | 22 200 | 18 100 | stable haut |
+| lovable | 49 500 | 60 500 | 90 500 | 90 500 | stable haut |
+| formation vibe coding | 50 | 70 | 390 (févr.) | 210 | en hausse, petit |
+| windsurf / cursor ai / figma make / v0 vercel / shadcn | | | | | tous en baisse depuis le printemps 2026 |
+
+Belgique : même forme pour claude code (5 400 → 33 100 en mars → 18 100) et
+claude code prix (10 → 140 en avril → 110). Conséquence : D1 doit être en
+ligne et indexé avant janvier ; design system peut attendre ; Bolt perd de la
+demande.
+
+### Gemini (relevé du 7 décembre 2026, données jusqu'à octobre 2026)
+
+Deux appels `get_keyword_metrics` avec tendances (25 requêtes, FR et BE).
+Volume FR, sept. 2025 → pic → oct. 2026 ; BE entre parenthèses quand mesurable.
+
+| Requête | Sept. 25 | Pic | Oct. 26 | KD |
+| --- | --- | --- | --- | --- |
+| google ai pro | 4 400 | 12 100 (oct. 25) | 6 600 (BE 1 300) | 21 |
+| gemini abonnement | 480 | 1 900 (déc.-mars) | 1 600 | 17 |
+| gemini prix / gemini pro prix | 390 / 260 | 1 600 (janv.) / 1 300 (déc.) | 590 / 480 | 2 / 0 |
+| google ai ultra | 480 | 1 600 (févr.) | 1 000 (BE 210) | 22 |
+| gemini 4 | 170 | 18 100 (oct. 26, sortie) | 18 100 (BE 2 900) | 3 |
+| gemini 3 | 1 600 | 165 000 (nov. 25, sortie) | 14 800 | 43 |
+| antigravity / google antigravity | 880 / 10 | 40 500 / 27 100 (nov. 25) | 27 100 / 6 600 | 24 / 41 |
+| gemini cli | 6 600 | 12 100 (mai) | 5 400 | 39 |
+| gemini code / code assist | 880 / 1 300 | 1 900 / 2 400 | 1 600 / 880 | 44 / 27 |
+| jules google | 1 000 | 1 600 | 590 (BE 90) | 43 |
+| claude vs gemini / gemini vs claude | 50 / 70 | 1 000 / 590 (mars) | 390 / 320 | 0 |
+| gemini ou chatgpt / gemini vs chatgpt | 1 300 / 1 300 | 2 900 (déc.-janv.) | 1 000 / 590 | 0 |
+| gemini avis | 320 | 480 | 210 | 0 |
+| gemini gratuit | 22 200 | 74 000 | 60 500 | 23 |
+| gemini pour coder | 20 | 40 | 30 | 44 |
+
+« gemini » seul (11 M, mélangé avec l'astrologie) est inutilisable. Une sortie
+de modèle fait exploser la requête versionnée puis elle retombe en quelques
+mois (gemini 3 : ×100 puis ÷11). Les requêtes prix et abonnement culminent de
+décembre à février. Conséquence : article D2 (prix, abonnements, outils de
+code), mise à jour L de `meilleure-ia-pour-coder` ensuite.
+

@@ -1,7 +1,7 @@
 slug: website-cost
 slug_fr: prix-site-internet
-title_fr: 'En 2027, le prix d’un site dépend de ce qu’il doit faire à votre place'
-title_en: 'In 2027, a website’s price depends on what it has to do for you'
+title_fr: 'Prix d’un site internet en 2027 : ce qu’il doit faire à votre place'
+title_en: 'Website prices in 2027: what the site has to do for you'
 seoTitle_fr: 'Combien coûte un site internet en 2027 ? Les prix en Belgique'
 seoTitle_en: 'How much does a website cost in 2027? Prices in Belgium'
 excerpt_fr: >-
@@ -26,7 +26,8 @@ featuredImage: /src/assets/images/blog/website-cost/featuredImage.png
 author: nicolas-premont
 category: strategie
 publishedDate: 2026-11-18
-readingTime: 9
+modifiedDate: 2026-12-15
+readingTime: 10
 keyTakeaways_fr:
   - En 2027, le prix d’un site dépend de ce qu’il doit faire seul (présenter, vendre, tester un produit), pas de son nombre de pages.
   - Un builder ou un générateur IA coûte entre 240 € et 504 € d’abonnement sur deux ans en formule d’entrée, hors taxes, plus votre temps et le coût de sortie.

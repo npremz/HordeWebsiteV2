@@ -117,3 +117,71 @@ Journal des retours de Nicolas sur les propositions et les articles. À relire a
 - Question de Nicolas (« on garde 2026 dans le slug ? ») : non. Nouveaux slugs `comment-creer-site-web-qui-se-demarque` / `how-to-make-your-website-stand-out`, redirections 301 depuis les anciennes URL (`astro.config.mjs`), liens internes, llms.txt et style-check mis à jour. Coût jugé négligeable : 20 impressions FR en 16 mois, EN non indexé.
 - Au passage : les liens vers l'audit offert pointaient vers l'ancienne URL (`audit-seo-technique-bruxelles`, redirigée) ; remplacés par `audit-ux-ui-bruxelles` / `ux-ui-audit-brussels`.
 - Poussé directement sur master (« oui puis push »).
+
+## 2026-12-07 — révision du plan après le relevé de demande
+
+- Proposition B1 (UX d'une app générée par IA) du 4/12 restée sans réponse. Question de Nicolas : y a-t-il du trafic FR sur la reprise d'une app IA / vibe-codée ? Réponse : non (Search Console et relevé DataForSEO du 7/12, accepté par Nicolas).
+- Nouvel ordre validé : D1 Claude Code (prix, avis, usage réel), D2 Bolt avis (« pk pas »), D3 design system, puis mise à jour K de `vibe-coding` pour « vibe coder » (« oui »).
+- Claude Code : ne pas parler de Cursor, Nicolas ne l'utilise pas ; Claude Code se suffit à lui-même. Mention de Grok à clarifier avec lui.
+- Design system : Nicolas a une grosse preuve client, un design system utilisé sur une dizaine d'apps métier ; reste à savoir ce qui est citable.
+- Grok : Nicolas ne l'a pas et ne le testera pas ; hors article, comme Cursor.
+- Design system : client non nommable (travail interne). On peut décrire la structure ; gain important en tokens et en temps (« gros gain de tokens et de temps »), à chiffrer seulement si Nicolas donne des ordres de grandeur.
+- Après les tendances mensuelles (Claude Code pique de janvier à avril, design system stable, Bolt en baisse), ordre revu et validé (« oui ») : D1 Claude Code, D2 design system, D3 Bolt avis.
+- Gemini : relevé de demande accepté puis article voulu par Nicolas (« Gemini a fort la cote en ce moment »). Ajouté en D2, avant le design system (D3) et Bolt (D4), parce que la demande prix/abonnement culmine de décembre à février et que « gemini 4 » est au pic de sortie. Mise à jour L de `meilleure-ia-pour-coder` (Gemini 4, Claude vs Gemini) après sa publication. Gemini vs ChatGPT écarté (grand public).
+- Gemini CLI et Antigravity : Nicolas travaille avec les deux (« oui je travaille avec ») ; pas de mention « non testé », son verdict sur chacun est à recueillir à la rédaction.
+
+## 2026-12-07 — D1 Claude Code (`claude-code-avis` / `claude-code-review`)
+
+- Proposition du lundi acceptée implicitement : Nicolas a répondu aux six questions (Pro, limites 5 h rarement, hebdo jamais ; implémentation front depuis une capture Figma « pratiquement pixel perfect » ; relit toutes les PR, teste sur tous les appareils, audits sur données réelles ; défaut principal = « slop », trop d'éléments et surexplication, « less is more » ; Opus 5.5 en medium, xhigh pour la correspondance de maquette ; verdict signé).
+- Preuve supplémentaire fournie : dépôt privé `npremz/LomaClaude`, le brief Loma (+ dossier de photos) dans Claude Code, une génération le 3/12. Verdict de Nicolas : « okish », design générique, réplicable par un concurrent avec 20 € et un prompt. Mesures confirmées (Fraunces comme Lovable, fond et arrondis hors brief, 5 pages au lieu d'une, 594 mots vs 312 sur l'accueil) et nuances écrites : technique propre (≈550 Ko, 4 erreurs axe), adresse laissée « à compléter » au lieu d'être inventée, mais horaires et concerts fictifs affichés comme réels.
+- Prix vérifiés le 7/12 sur claude.com/fr/pricing (fr-BE, TVAC 21 %) ; « 20 euros » de Nicolas = 21,78 € TVAC / 18 € HTVA en mensuel, gardé tel quel dans sa citation.
+- Commits cosignés Claude (Rocket Mission 6/39) non utilisés : le dépôt montre surtout Codex pour Rocket Mission.
+- Lien retour ajouté depuis `meilleure-ia-pour-coder` (FR/EN, une phrase ; modifiedDate inchangée).
+- Validé le 2026-12-07 (« good. go prod ») : H1 et figures acceptés, poussé directement sur master.
+
+## 2026-12-09 — D2 Gemini pour coder (`gemini-pour-coder` / `gemini-for-coding`)
+
+- Proposition du mercredi acceptée implicitement : Nicolas a répondu aux questions. Usage : Gemini dans agy (CLI d'Antigravity), mêmes tâches que Claude « selon l'humeur », va plus loin avec moins de garde-fous ; Pro, limites atteintes après 1 h à 1 h 30 ; Neon en high pour l'optimisation extrême et les nouvelles idées de design (« regard neuf ») ; abonnement seul, pas de clé API. Antigravity : « harnais vraiment louche, le moins abouti du big 3 » ; reproche principal = l'acharnement de Google contre l'usage de l'abonnement dans les harnais tiers ; « ils viennent d'ouvrir Ultra ».
+- Vérifié : Gemini CLI ne sert plus Pro/Ultra depuis le 18/06/2026 ; conditions Antigravity réécrites début décembre (agy tel quel autorisé comme outil/sous-agent ou via ACP, jetons OAuth interdits ailleurs) ; pilote Ultra (OpenClaw 2026.12.1, accès limité aux testeurs, OpenCode derrière un drapeau), Pro exclu. Écrit comme « Ultra commence à s'ouvrir ».
+- Correction factuelle par rapport à `meilleure-ia-pour-coder` : dans Antigravity, Pro inclut Gemini 4 Carbon (et Claude Opus/Sonnet 5.5) ; Carbon n'est réservé à Ultra que dans l'app Gemini et AI Studio. À corriger dans la mise à jour L.
+- Hors article : la remarque de Nicolas sur un « scandale » de sabotage de projets ML par Claude (contesté, démenti par Anthropic, non vérifiable proprement) ; le vocabulaire « autisme » reformulé en « va plus loin, avec moins de garde-fous ».
+- Preuve : dépôt privé `npremz/LomaGoogle` (commit du 05/12), brief Loma + photos dans Antigravity. Verdict de Nicolas : même critique que Claude, bugs mobile, DA générique, « ok pour une solution lowcost ». Mesures : 4 pages, 923 mots sur l'accueil (vs 312), ≈580 Ko, 26 éléments en erreur axe (vs 4 pour Claude Code), ni JSON-LD ni og ; Cormorant ; même photo de hero que la version Horde ; adresse inventée « Rue du Bailli 42 » (même rue que Lovable) signalée « indicatifs, à confirmer » à l'écran ; bug mobile mesuré : photo des fiches à 351 px sur 390.
+- Citation signée reconstruite à partir de ses phrases (regard neuf, high, 1 h–1 h 30) : à valider.
+- Validé le 9 décembre 2026 (« tu peux push »), citation reconstruite acceptée. Poussé directement sur master avec deux corrections demandées :
+  - `meilleure-ia-pour-coder` (FR/EN, modifiedDate 09/12) : Carbon compris dans Pro dans Antigravity, réservé à Ultra seulement dans l'app Gemini et AI Studio (« tout de suite »).
+  - `claude-code-avis` (modifiedDate 09/12) : prompt exact de LomaClaude/LomaGoogle indisponible (« je l'ai pas sous la main »), donc les comparaisons au brief (« absent du brief », « aucun arrondi », « typographie demandée », « page unique demandée ») sont retirées du texte et de la figure, remplacées par des constats ; sources D1/D2 : « dans la version utilisée par Nicolas ».
+
+## 2026-12-11 — D3 Design system (`design-system`)
+
+- Proposition du vendredi acceptée implicitement : Nicolas a donné le dépôt `npremz/42DS` puis répondu aux questions.
+- Client nommable (« c'est que du front, je contrôlerai avant de publier ») : 42 Belgium, Hub. Projet de Nicolas (pas d'Alexandre) : il signe. Pas de Figma, le code est la seule source.
+- Stack réelle : package Django (balises de gabarit, htmx), ni React ni shadcn ni Tailwind ; l'angle shadcn du plan est abandonné.
+- Chiffres du dépôt (v0.59.1, 79 commits depuis le 28/09) : 105 tokens de fondation, 38 balises, 45 icônes, 19 règles (16 must) dans le skill hub-front, guidance.py imposé par un test E2E.
+- Gain dicté par Nicolas : 6 apps migrées ; « avant, la team explosait les quotas » ; migrer une app < moitié d'un quota 5 h Claude Pro ; coût d'un front divisé par 4 ; « tout en permettant la rigidité du design ». Citation signée reconstruite : à valider.
+- Preuve : catalogue servi en local (Django runserver, tests.settings), captures avec ses données fictives (Camille Martin, logins génériques), schéma des quatre couches.
+- Validé le 11 décembre 2026 (« c'est good tu peux push ») avec la section skill (création d'écran et migration) ajoutée à sa demande ; citation et présentation 42 Belgium acceptées.
+
+## 2026-12-15 — D4 Bolt avis (`bolt-avis` / `bolt-review`)
+
+- Proposition du lundi acceptée implicitement (réponses aux 3 questions). Inscriptions : « Non et je m'en fous » (toujours ouvertes, démo sans vraies données). Offre gratuite, génération sous la limite quotidienne. Verdict : « j'en ai testé des builders, et c'est le deuxième pire derrière Wix ».
+- Nouveau constat en relisant le dépôt : `.bolt/memory.md` contient l'email et le mot de passe (8 caractères) du compte admin que Bolt dit avoir créé, en clair, depuis le premier commit. Masqué dans la figure, jamais publié. Adresse admin actuelle lisible dans le bundle JS (non publiée).
+- Point à vérifier par Nicolas (Bolt Database → User management) : si le compte patrick@loma.club existe, la phrase de `outils-ia-prototyper-application` « la première personne qui crée un compte avec cette adresse devient administrateur » décrit mal le mécanisme (le risque réel était la réinitialisation par le propriétaire du domaine, ou le mot de passe du dépôt).
+- Mesures du 15/12 : 106 Ko, 60 éléments axe (33 aria-prohibited-attr, 27 contrastes), HTML 1,7 Ko, pas de JSON-LD, og:image par défaut de Bolt, soft 200 sur toute URL, pas de CSP ni X-Frame-Options, robots.txt géré par Cloudflare.
+- Prix Bolt (USD HT, TVA ajoutée par Link depuis le 01/11/2026) : Free 1M tokens/mois, 300K/jour ; Pro 25 $/mois ou 18 $/mois annuel (216 $/an) ; Teams 30 $ ou 27 $/siège. Claim de la base dans son propre Supabase = Pro/Teams.
+- Citation signée reconstruite (verdict A6 + « deuxième pire derrière Wix ») : à valider.
+
+### Notes de Nicolas pour la mise à jour L de `meilleure-ia-pour-coder` (15/12, à vérifier avant écriture)
+
+- GPT 6.3 Astra : résultats marketing impressionnants, visuels 3D « presque choquants pour une IA » ; qualité de code moyenne : respecte mal une codebase existante, change les specs. Bon pour des one-shots, pas pour un usage quotidien en prod.
+- Opus 5.5 reste le modèle le plus fiable et constant.
+- Gemini 4 Neon : de plus en plus utilisé pour la réflexion pure et le brainstorming sur des problèmes complexes ; « pas fainéant », propositions très intéressantes, « un vent frais dans le monde des LLM ».
+- DeepSeek : nouveau modèle annoncé, réputé très rapide et bon marché, présenté comme dominant l'open source ; non testé par Nicolas (à écrire « non testé » ou à laisser de côté).
+- Validé le 15 décembre 2026 (« tu peux push »), citation acceptée. Question sur l'existence du compte patrick@loma.club restée sans réponse : phrase du comparatif inchangée.
+
+## 2026-12-15 — Mise à jour L de `meilleure-ia-pour-coder` (Gemini 4, Claude vs Gemini, GPT-6.3)
+
+- Demandée par Nicolas après le push de D4 (« et sinon l'update de l'autre article meilleur ia ? »), à partir de ses notes du 14/12.
+- Vérifié : GPT-6.3 Astra sorti le 11/12 (annonce OpenAI ; la section sécurité reconnaît un modèle « plus enclin à aller au-delà de ce que l'utilisateur avait demandé », cité pour corroborer son constat « change les specs ») ; DeepSeek V4.1 Flash 1214 le 14/12 (MIT, même prix API). « A enterré tout l'open source » non repris (non testé, non vérifiable) : écrit « non testé ».
+- Ajouts : H2 « Claude ou Gemini pour coder ? », H3 Codex réécrit, Opus 5.5 « le plus fiable et constant », Neon pour la réflexion et le brainstorming. Titre SEO et extrait avec « Gemini 4 » et GPT-6.3. Classement Artificial Analysis retiré (chiffres du 23/11 périmés).
+- Citation signée sur GPT-6.3 Astra reconstruite à partir de ses phrases : à valider.
+- Validé le 15 décembre 2026 (« oui c'est good »), citation Astra acceptée, phrase sur la lenteur de Codex gardée.
