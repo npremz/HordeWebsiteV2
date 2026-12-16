@@ -9,6 +9,7 @@ import ParenTitle from "../ui/decor/ParenTitle.astro";
 import ServicesDial from "../ui/decor/ServicesDial.astro";
 import HomeServiceTabs from "./HomeServiceTabs.astro";
 import { getServiceSummaries } from "../../lib/content/services";
+import { linkify } from "../../lib/inline-links";
 
 interface Props {
   lang: Locale;
@@ -30,10 +31,10 @@ const serviceCount = `(${(await getServiceSummaries(lang)).length.toString().pad
     <ServicesDial class="hs__dial" />
     <span class="hs__dial-label">{serviceCount}</span>
   </div>
-  <p class="hs__text">{text.text}</p>
+  <p class="hs__text" set:html={linkify(text.text)} />
 
   <div class="hs__carousel">
-    <HomeServiceTabs lang={lang} />
+    <HomeServiceTabs lang={lang} heading={false} />
   </div>
 </section>
 

@@ -64,15 +64,16 @@ const DOTS = [
     </div>
   ))}
   <div class="home-reviews__stage home-column home-column--wide">
-    <h2 id="home-reviews-title" class:list={["home-reviews__title", lang === "en" && "home-reviews__title--en"]}>
+    <!-- Grand titre décoratif (« Avis » + ¯\_(ツ)_/¯) hors du h2 : le titre lu est « Avis clients ». -->
+    <div class:list={["home-reviews__title", lang === "en" && "home-reviews__title--en"]}>
       <span class="home-reviews__title-desk" aria-hidden="true">
         <span class="block">{copy.reviews.title}</span>
         <span class="home-reviews__shrug block">¯\_(ツ)_/¯</span>
       </span>
       <!-- Mobile : l'ancien grand titre « Avis », sans tirets. -->
       <span class="home-reviews__title-mob" aria-hidden="true">{copy.reviews.title}</span>
-      <span class="sr-only">{copy.reviews.heading}</span>
-    </h2>
+      <h2 id="home-reviews-title" class="sr-only">{copy.reviews.heading}</h2>
+    </div>
 
     <ul class="home-reviews__grid">
       {reviews.map((review, index) => (

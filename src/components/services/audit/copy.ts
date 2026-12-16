@@ -108,10 +108,10 @@ const fr: AuditPageCopy = {
       {
         when: '03',
         title: 'Vous décidez librement',
-        text: 'Corriger vous-même, nous confier une optimisation ou une refonte, ou ne rien faire.',
+        text: 'Corriger vous-même, nous confier une [optimisation](/fr/services/optimisation-site-web/) ou une [refonte](/fr/services/refonte-site-web-bruxelles/), ou ne rien faire.',
       },
     ],
-    note: 'Pas un PDF généré en un clic : on parcourt votre site comme un vrai visiteur et on classe ce qui freine vos demandes par priorité.',
+    note: 'Pas un [PDF généré en un clic](/fr/blog/audit-ux-ui-site-web/) : on parcourt votre site comme un vrai visiteur et on classe ce qui freine vos demandes par priorité.',
   },
   faq: {
     title: 'Questions fréquentes',
@@ -126,11 +126,11 @@ const fr: AuditPageCopy = {
       },
       {
         q: 'Mon site a été fait avec l’IA. Vous l’auditez ?',
-        a: 'Oui, c’est même un cas fréquent. L’IA produit des écrans qui ont l’air corrects. On relève ce qu’elle oublie : parcours, mobile, RGPD, sécurité et vrais utilisateurs.',
+        a: 'Oui, c’est même un cas fréquent. L’IA produit des [écrans qui ont l’air corrects](/fr/blog/ia-interfaces-experiences-utilisateur/). On relève ce qu’elle oublie : parcours, mobile, RGPD, sécurité et vrais utilisateurs.',
       },
       {
         q: 'Je suis obligé de travailler avec vous ensuite ?',
-        a: 'Non. L’audit vous appartient. Si vous voulez qu’on corrige ensuite, une optimisation commence à 199 € HTVA/jour et une refonte à 999 € HTVA, sans aucune obligation.',
+        a: 'Non. L’audit vous appartient. Si vous voulez qu’on corrige ensuite, une [optimisation](/fr/services/optimisation-site-web/) commence à 199 € HTVA/jour et une [refonte](/fr/services/refonte-site-web-bruxelles/) à 999 € HTVA, sans aucune obligation.',
       },
     ],
   },
@@ -199,10 +199,10 @@ const en: AuditPageCopy = {
       {
         when: '03',
         title: 'You decide freely',
-        text: 'Fix it yourself, ask us for an optimisation or a redesign, or do nothing.',
+        text: 'Fix it yourself, ask us for an [optimisation](/en/services/website-optimization-brussels/) or a [redesign](/en/services/website-redesign-brussels/), or do nothing.',
       },
     ],
-    note: 'Not a one-click PDF: we go through your site like a real visitor and rank what holds back enquiries by priority.',
+    note: 'Not a [one-click PDF](/en/blog/website-ui-ux-audit/): we go through your site like a real visitor and rank what holds back enquiries by priority.',
   },
   faq: {
     title: 'Common questions',
@@ -217,11 +217,11 @@ const en: AuditPageCopy = {
       },
       {
         q: 'My site was built with AI. Can you audit it?',
-        a: 'Yes, we see this more and more. AI produces screens that look fine. We spot what it misses: journeys, mobile, GDPR, security and real users.',
+        a: 'Yes, we see this more and more. AI produces [screens that look fine](/en/blog/ai-can-create-interfaces-not-experiences/). We spot what it misses: journeys, mobile, GDPR, security and real users.',
       },
       {
         q: 'Do I have to work with you afterwards?',
-        a: 'No. The audit is yours to keep. If you want us to fix things afterwards, optimisation starts at €199 excl. VAT/day and a redesign from €999 excl. VAT, with zero obligation.',
+        a: 'No. The audit is yours to keep. If you want us to fix things afterwards, [optimisation](/en/services/website-optimization-brussels/) starts at €199 excl. VAT/day and a [redesign](/en/services/website-redesign-brussels/) from €999 excl. VAT, with zero obligation.',
       },
     ],
   },

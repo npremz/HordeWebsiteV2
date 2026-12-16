@@ -18,6 +18,8 @@ import FaqAccordion from "../../ui/sections/FaqAccordion.astro";
 import SlideButton from "../../ui/buttons/SlideButton.astro";
 import relayPhoto from "../../../assets/images/services/evenements/code-relay-proximus.jpg";
 import type { ServicePage2027Copy } from "./types";
+import { getServiceH1 } from "./h1";
+import { linkify, stripLinks } from "../../../lib/inline-links";
 
 interface Props {
   lang: Locale;
@@ -49,13 +51,16 @@ const facts = copy.hero.facts;
 const signature = facts.length > 2 ? facts[facts.length - 1] : undefined;
 const bullets = signature ? facts.slice(0, -1) : facts;
 const statement = copy.hero.titleLines.join(" ");
+// H1 complet pour Google et les lecteurs d'écran (« Refonte de site web à Bruxelles ») : seul le
+// nom court reste visible, le reste est en sr-only, sans toucher au visuel.
+const h1 = getServiceH1(serviceSlug, lang);
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
   mainEntity: copy.faq.items.map((item) => ({
     "@type": "Question",
     name: item.q,
-    acceptedAnswer: { "@type": "Answer", text: item.a },
+    acceptedAnswer: { "@type": "Answer", text: stripLinks(item.a) },
   })),
 };
 // Page événementiel : la photo du Code Relay plutôt que la vidéo d'un site.
@@ -83,12 +88,12 @@ const t = fr
 
   <div class="sp-hero__grid">
     {hasForm ? (
-      <h2 class="sp-hero__signature sp-hero__form-title">{formTitle}</h2>
+      <p class="sp-hero__signature sp-hero__form-title">{formTitle}</p>
     ) : (
       signature && <p class="sp-hero__signature">{signature}</p>
     )}
     <div class="sp-hero__titles">
-      <h1 class="sp-hero__title">{name}{nameTag && <>{" "}<span class="brand-flow">{nameTag}</span></>}</h1>
+      <h1 class="sp-hero__title">{h1?.before && <span class="sr-only">{h1.before}</span>}{name}{h1?.after && <span class="sr-only">{h1.after}</span>}{nameTag && <>{" "}<span class="brand-flow">{nameTag}</span></>}{h1?.tail && <span class="sr-only">{h1.tail}</span>}</h1>
       {eyebrowPlace && <p class="sp-hero__place">{eyebrowPlace}</p>}
     </div>
     <p class="sp-hero__eyebrow">{eyebrowMain}</p>
@@ -104,7 +109,7 @@ const t = fr
         <SlideButton href={`/${lang}/contact/`} label={t.cta} class="sp-hero__cta" onDark />
       </div>
     )}
-    <p class="sp-hero__lead">{copy.hero.lead}</p>
+    <p class="sp-hero__lead" set:html={linkify(copy.hero.lead)} />
     <div class="sp-hero__glyph" style={`--w: ${icon.w}; --h: ${icon.h}; --cx: ${icon.cx}; --cy: ${icon.cy}`}>
       <span
         class="sp-hero__icon"
@@ -134,7 +139,7 @@ const t = fr
           <span class="sp-item__fraction" aria-hidden="true"><span class="frac"><span class="frac__n">{index + 1}</span><span class="frac__s">⁄</span><span class="frac__d">{copy.formats.items.length}</span></span></span>
           <h3 class="sp-item__label">{item.title}</h3>
         </span>
-        <p class="sp-item__text">{item.text}</p>
+        <p class="sp-item__text" set:html={linkify(item.text)} />
       </li>
     ))}
   </ul>
@@ -170,10 +175,10 @@ const t = fr
     <h2 class="sp-price__title">
       {copy.price.title} <span class="sp-price__muted">{copy.price.titleRest}</span>
     </h2>
-    <p class="sp-price__note">{copy.price.note}</p>
+    <p class="sp-price__note" set:html={linkify(copy.price.note)} />
   </div>
   <div class="sp-price__body">
-    <p class="sp-price__intro">{copy.price.intro}</p>
+    <p class="sp-price__intro" set:html={linkify(copy.price.intro)} />
     <ul class="sp-grid sp-grid--price">
       {copy.price.factors.map((factor, index) => (
         <li class="sp-item">
@@ -181,7 +186,7 @@ const t = fr
             <span class="sp-item__fraction" aria-hidden="true"><span class="frac"><span class="frac__n">{index + 1}</span><span class="frac__s">⁄</span><span class="frac__d">{copy.price.factors.length}</span></span></span>
             <h3 class="sp-item__label">{factor.title}</h3>
           </span>
-          <p class="sp-item__text">{factor.text}</p>
+          <p class="sp-item__text" set:html={linkify(factor.text)} />
         </li>
       ))}
     </ul>
@@ -190,7 +195,7 @@ const t = fr
 )}
 
 <!-- 6. Questions fréquentes. -->
-<FaqAccordion title={t.faq} items={copy.faq.items} />
+<FaqAccordion title={t.faq} items={copy.faq.items.map((item) => ({ q: linkify(item.q), a: linkify(item.a) }))} html />
 
 <!-- 7. Contact. -->
 <QuestionsCta lang={lang} />

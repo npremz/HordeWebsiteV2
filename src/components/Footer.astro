@@ -62,7 +62,7 @@ const description = copy.footer.description.replace(/\.\s*$/, "");
 
 	<div class="site-footer__columns">
 		<div class="site-footer__col site-footer__col--social">
-			<h2 class="site-footer__heading">{copy.talk.social}</h2>
+			<p class="site-footer__heading">{copy.talk.social}</p>
 			<ul>
 				{socialLinks.map((link) => (
 					<li>
@@ -106,7 +106,7 @@ const description = copy.footer.description.replace(/\.\s*$/, "");
 		</a>
 
 		<nav class="site-footer__col site-footer__col--menu" aria-label={copy.talk.menu}>
-			<h2 class="site-footer__heading">{copy.talk.menu}</h2>
+			<p class="site-footer__heading">{copy.talk.menu}</p>
 			<ul>
 				{menuItems.map((item) => (
 					<li><a href={item.url} class="site-footer__link">{item.label}</a></li>
@@ -117,7 +117,7 @@ const description = copy.footer.description.replace(/\.\s*$/, "");
 
 	<!-- Les onglets services de l'accueil. -->
 	<div class="site-footer__tabs">
-		<HomeServiceTabs lang={lang} idPrefix="footer-svc" />
+		<HomeServiceTabs lang={lang} idPrefix="footer-svc" heading={false} titles={false} />
 	</div>
 
 	<div class="site-footer__bottom">

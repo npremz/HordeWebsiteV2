@@ -16,7 +16,7 @@ const fr: ServicePageCopy = {
     eyebrow: 'Refonte de site web · Bruxelles',
     titleLines: ['Votre site existe.', 'On le rend bon', 'pour les humains.'],
     lead:
-      'Votre site est en place, mais vous savez qu’il coince quelque part. Ou il a été fait avec l’IA, il a l’air correct, et pourtant personne ne va au bout. On reprend l’existant, sans repartir de zéro, et on repense ce qui doit l’être pour vos visiteurs.',
+      'Votre site est en place, mais vous savez qu’il coince quelque part. Ou il a été [fait avec l’IA](/fr/blog/vibe-coding/), il a l’air correct, et pourtant personne ne va au bout. On reprend l’existant, sans repartir de zéro, et on repense ce qui doit l’être pour vos visiteurs.',
     facts: ['À partir de 999 € HTVA', '1 à 4 semaines', 'Sites faits avec l’IA bienvenus'],
     cta: 'Parlez-nous de votre site',
     secondary: 'Voir comment on travaille',
@@ -152,11 +152,11 @@ const fr: ServicePageCopy = {
     factors: [
       {
         title: 'Le type de site',
-        text: 'Selon le périmètre, une refonte de site vitrine peut monter jusqu’à 2 999 € HTVA, une refonte d’e-commerce jusqu’à 3 999 € HTVA. Une app ou un SaaS se chiffre comme un développement complet.',
+        text: 'Selon le périmètre, une [refonte de site vitrine](/fr/blog/combien-coute-refonte-site-web/) peut monter jusqu’à 2 999 € HTVA, une refonte d’e-commerce jusqu’à 3 999 € HTVA. Une app ou un SaaS se chiffre comme un [développement complet](/fr/services/developpement-mvp-bruxelles/).',
       },
       {
         title: 'Ce qu’on garde',
-        text: 'Plus l’existant est sain, moins il y a à refaire. L’audit offert sert justement à le savoir.',
+        text: 'Plus l’existant est sain, moins il y a à refaire. [L’audit offert](/fr/services/audit-ux-ui-bruxelles/) sert justement à le savoir.',
       },
     ],
     note: 'On vous donne une fourchette dès le premier appel. Pas besoin d’un cahier des charges.',
@@ -174,7 +174,7 @@ const fr: ServicePageCopy = {
       },
       {
         q: 'Refonte ou optimisation, comment choisir ?',
-        a: 'Si quelques détails techniques coincent, l’optimisation suffit. Si ce sont les parcours ou le design qui font fuir vos visiteurs, c’est une refonte. L’audit offert tranche.',
+        a: 'Si quelques détails techniques coincent, [l’optimisation](/fr/services/optimisation-site-web/) suffit. Si ce sont les parcours ou le design qui font fuir vos visiteurs, c’est une refonte. [L’audit offert](/fr/services/audit-ux-ui-bruxelles/) tranche.',
       },
       {
         q: 'Combien de temps prend une refonte ?',
@@ -202,7 +202,7 @@ const en: ServicePageCopy = {
     eyebrow: 'Website redesign · Brussels',
     titleLines: ['Your site exists.', 'We make it work', 'for humans.'],
     lead:
-      'Your site is live, but you know something is off. Or it was made with AI, it looks fine, and yet nobody goes all the way. We take what exists, without starting from scratch, and rethink what needs rethinking for your visitors.',
+      'Your site is live, but you know something is off. Or it was [made with AI](/en/blog/vibe-coding-explained/), it looks fine, and yet nobody goes all the way. We take what exists, without starting from scratch, and rethink what needs rethinking for your visitors.',
     facts: ['From €999 excl. VAT', '1 to 4 weeks', 'AI-built sites welcome'],
     cta: 'Tell us about your site',
     secondary: 'See how we work',
@@ -338,11 +338,11 @@ const en: ServicePageCopy = {
     factors: [
       {
         title: 'The type of site',
-        text: 'Depending on scope, a showcase site redesign can go up to €2,999 excl. VAT, an e-commerce redesign up to €3,999 excl. VAT. An app or a SaaS is priced as a full development.',
+        text: 'Depending on scope, a [showcase site redesign](/en/blog/how-much-does-a-website-redesign-cost/) can go up to €2,999 excl. VAT, an e-commerce redesign up to €3,999 excl. VAT. An app or a SaaS is priced as a [full development](/en/services/mvp-development-brussels/).',
       },
       {
         title: 'What we keep',
-        text: 'The sounder the existing site, the less there is to redo. The free audit is there to find out.',
+        text: 'The sounder the existing site, the less there is to redo. [The free audit](/en/services/ux-ui-audit-brussels/) is there to find out.',
       },
     ],
     note: 'We give you a price range on the first call. No specification document needed.',
@@ -360,7 +360,7 @@ const en: ServicePageCopy = {
       },
       {
         q: 'Redesign or optimisation: how do I choose?',
-        a: 'If a few technical details are off, an optimisation is enough. If the journeys or the design are driving visitors away, it is a redesign. The free audit decides.',
+        a: 'If a few technical details are off, an [optimisation](/en/services/website-optimization-brussels/) is enough. If the journeys or the design are driving visitors away, it is a redesign. [The free audit](/en/services/ux-ui-audit-brussels/) decides.',
       },
       {
         q: 'How long does a redesign take?',

@@ -19,9 +19,13 @@ interface Props {
   lang: Locale;
   /** Préfixe des identifiants, quand les onglets sont deux fois sur la page (accueil + footer). */
   idPrefix?: string;
+  /** Titre h2 sr-only « Nos services » (false quand la section a déjà son titre visible). */
+  heading?: boolean;
+  /** Noms des services en h3 (false dans le footer : simples libellés, hors plan de la page). */
+  titles?: boolean;
 }
 
-const { lang, idPrefix = "svc" } = Astro.props;
+const { lang, idPrefix = "svc", heading = true, titles = true } = Astro.props;
 const copy = getAboutCopy(lang).services;
 const services = new Map((await getServiceSummaries(lang)).map((service) => [service.slug, service]));
 
@@ -105,15 +109,15 @@ const cards = copy.cards.map((card) => {
 const copies = [0, 1, 2];
 ---
 
-<section class="svc-tabs" aria-labelledby={`${idPrefix}-tabs-title`} data-svc-tabs>
-  <h2 id={`${idPrefix}-tabs-title`} class="sr-only">{copy.title}</h2>
+<section class="svc-tabs" aria-labelledby={heading ? `${idPrefix}-tabs-title` : undefined} aria-label={heading ? undefined : copy.title} data-svc-tabs>
+  {heading && <h2 id={`${idPrefix}-tabs-title`} class="sr-only">{copy.title}</h2>}
   <p class="sr-only">{copy.hint}</p>
   <div class="svc-tabs__scroller" data-svc-tabs-scroller data-lenis-prevent-horizontal>
     <ul class="svc-tabs__track">
       {copies.map((copyIndex) => {
         const real = copyIndex === 1;
         // Les copies de la boucle ne répètent pas les titres h3.
-        const Title = real ? "h3" : "p";
+        const Title = real && titles ? "h3" : "p";
         return cards.map((card, index) => {
           // Au chargement, tous les onglets sont fermés.
           const open = false;

@@ -6,6 +6,7 @@
  */
 import ParenTitle from "../decor/ParenTitle.astro";
 import ServicesDial from "../decor/ServicesDial.astro";
+import { linkify } from "../../../lib/inline-links";
 
 // Icônes des étapes (SVG fournis) : cadrage, structure, design, développement.
 const STEP_ICONS = [
@@ -60,7 +61,7 @@ const total = steps.length;
     )}
     {labels && <span class="ms__tag ms__tag--right">{labels[1]}</span>}
   </div>
-  {note && <p class="ms__note">{note}</p>}
+  {note && <p class="ms__note" set:html={linkify(note)} />}
   {divider && (
     <div class="ms__divider" aria-hidden="true">
       <span class="ms__divider-tag">{divider[0]}</span>
@@ -75,7 +76,7 @@ const total = steps.length;
           <span class="ms__fraction" aria-hidden="true" set:html={STEP_ICONS[index % STEP_ICONS.length]} />
           <span class="ms__label">{step.label}</span>
         </span>
-        <p class="ms__text">{step.text}</p>
+        <p class="ms__text" set:html={linkify(step.text)} />
       </li>
     ))}
   </ol>

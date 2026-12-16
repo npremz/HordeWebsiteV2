@@ -67,7 +67,7 @@ interface HubCopy {
 const fr: HubCopy = {
   v2027: {
     title: 'Nos différentes offres de service selon vos besoins.',
-    text: 'Dites-nous où vous en êtes : un site qui coince, un produit à lancer, un événement à animer. On vous oriente vers la bonne offre, prix affichés.',
+    text: 'Dites-nous où vous en êtes : un site qui coince, un produit à lancer, un événement à animer. On vous oriente vers la bonne offre, [prix affichés](/fr/prix-site-web/).',
     audit: 'Demander un audit',
     needLabel: 'J’ai besoin de',
     needs: [
@@ -204,7 +204,7 @@ const fr: HubCopy = {
 const en: HubCopy = {
   v2027: {
     title: 'Our service offers, depending on what you need.',
-    text: 'Tell us where you stand: a site that isn’t working, a product to launch, an event to run. We point you to the right offer, with prices shown.',
+    text: 'Tell us where you stand: a site that isn’t working, a product to launch, an event to run. We point you to the right offer, with [prices shown](/en/website-prices/).',
     audit: 'Request an audit',
     needLabel: 'I need',
     needs: [

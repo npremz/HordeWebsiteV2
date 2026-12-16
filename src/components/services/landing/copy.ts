@@ -93,7 +93,7 @@ const fr: ServicePageCopy = {
       },
       {
         title: 'Un design sur mesure',
-        text: 'La direction artistique part de votre marque. Si elle n’existe pas encore, on la construit avec vous.',
+        text: 'La [direction artistique](/fr/blog/direction-artistique-interface-web/) part de votre marque. Si elle n’existe pas encore, on la construit avec vous.',
       },
       {
         title: 'Le mobile d’abord',
@@ -116,7 +116,7 @@ const fr: ServicePageCopy = {
       {
         when: '02',
         title: 'Structure et message',
-        text: 'On propose la structure de la page et les textes avant de dessiner quoi que ce soit.',
+        text: 'On propose [la structure de la page et les textes](/fr/blog/brief-design-web-cadrer-experience/) avant de dessiner quoi que ce soit.',
       },
       {
         when: '03',
@@ -273,7 +273,7 @@ const en: ServicePageCopy = {
       },
       {
         title: 'Custom design',
-        text: 'The art direction starts from your brand. If it does not exist yet, we build it with you.',
+        text: 'The [art direction](/en/blog/art-direction-for-web-interfaces/) starts from your brand. If it does not exist yet, we build it with you.',
       },
       {
         title: 'Mobile first',
@@ -296,7 +296,7 @@ const en: ServicePageCopy = {
       {
         when: '02',
         title: 'Structure and message',
-        text: 'We propose the page structure and the copy before designing anything.',
+        text: 'We propose [the page structure and the copy](/en/blog/web-design-brief-before-screens/) before designing anything.',
       },
       {
         when: '03',

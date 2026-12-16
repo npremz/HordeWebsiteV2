@@ -19,6 +19,7 @@ import ParenTitle from "../ui/decor/ParenTitle.astro";
 import PulseTarget from "../ui/decor/PulseTarget.astro";
 import SlideButton from "../ui/buttons/SlideButton.astro";
 import { getAboutCopy } from "./copy";
+import { linkify } from "../../lib/inline-links";
 
 interface Props {
   lang: Locale;
@@ -66,7 +67,7 @@ const diagramPaths = diagramGaps.map(({ media, gap }) => {
   <div class="ab-hero__content">
     <h1 class="ab-hero__title"><span class="ab-hero__brand">{copy.hero.titleBrand}</span>{copy.hero.titleRest}</h1>
     <p class="ab-hero__text ab-hero__text--statement">{copy.hero.statement}</p>
-    <p class="ab-hero__text ab-hero__text--offer">{copy.hero.offer}</p>
+    <p class="ab-hero__text ab-hero__text--offer" set:html={linkify(copy.hero.offer)} />
   </div>
 </section>
 
@@ -134,8 +135,8 @@ const diagramPaths = diagramGaps.map(({ media, gap }) => {
   </figure>
 
   <div class="ab-speed__texts home-column">
-    <p class="ab-text" data-home-reveal>{copy.speed.team}</p>
-    <p class="ab-text" data-home-reveal style="--reveal-delay: 0.1s">{copy.speed.modes}</p>
+    <p class="ab-text" data-home-reveal set:html={linkify(copy.speed.team)} />
+    <p class="ab-text" data-home-reveal style="--reveal-delay: 0.1s" set:html={linkify(copy.speed.modes)} />
   </div>
 
   <!-- 4. Les services : mêmes onglets que la section Services de l'accueil. -->
@@ -160,7 +161,7 @@ const diagramPaths = diagramGaps.map(({ media, gap }) => {
     </div>
     <!-- Même cible animée que « Encore des questions à poser ? ». -->
     <PulseTarget class="ab-target" />
-    <p class="ab-text ab-work__text">{copy.work.text}</p>
+    <p class="ab-text ab-work__text" set:html={linkify(copy.work.text)} />
     <!-- Bouton blanc commun (même survol que les autres), bas aligné sur celui du paragraphe. -->
     <SlideButton href={contactHref} label={copy.work.cta} class="ab-work__cta" />
   </div>

@@ -29,6 +29,7 @@ const fullDays = Array.from({ length: 7 }, (_, day) =>
   new Intl.DateTimeFormat(lang, { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2024, 0, 7 + day))),
 );
 import SlideButton from "../ui/buttons/SlideButton.astro";
+import { linkify } from "../../lib/inline-links";
 ---
 
 <section id="hero" class="hh" data-header-theme="light" data-header-brand-hide>
@@ -80,7 +81,7 @@ import SlideButton from "../ui/buttons/SlideButton.astro";
 
   <div class="hh__bottom">
     <p class="hh__text">
-      <span class="hh__brand">{hero.brand}</span> {hero.text}
+      <span class="hh__brand">{hero.brand}</span> <Fragment set:html={linkify(hero.text)} />
     </p>
     <div class="hh__cta">
       <p class="hh__cta-text">{hero.cta}</p>

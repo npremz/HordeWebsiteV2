@@ -17,6 +17,7 @@ const text = copy.agency2027;
 import GhostText from "../ui/decor/GhostText.astro";
 import SlideButton from "../ui/buttons/SlideButton.astro";
 import LogoSphere from "../ui/decor/LogoSphere.astro";
+import { linkify } from "../../lib/inline-links";
 ---
 
 <HomeMarquee items={copy.marquee2027} variant="dark" reverse />
@@ -37,7 +38,7 @@ import LogoSphere from "../ui/decor/LogoSphere.astro";
   </div>
 
   <div class="ha__text-row">
-    <p class="ha__text">{text.text}</p>
+    <p class="ha__text" set:html={linkify(text.text)} />
   </div>
 
   <!-- Lien vers la page L'agence, centré, entre « Since » (à gauche) et « 2026 » (à droite). -->

@@ -85,7 +85,7 @@ const fr: ServicePageCopy = {
       },
       {
         title: 'Des landings pour vos campagnes',
-        text: 'Une collection, un lancement, une promo : des pages dédiées qui renvoient directement vers vos produits.',
+        text: 'Une collection, un lancement, une promo : des [pages dédiées](/fr/services/creation-landing-page/) qui renvoient directement vers vos produits.',
       },
     ],
   },
@@ -136,7 +136,7 @@ const fr: ServicePageCopy = {
       },
       {
         title: 'Les fonctionnalités',
-        text: 'Les plugins et apps à intégrer, et les landings additionnelles pour vos campagnes.',
+        text: 'Les plugins et apps à intégrer, et les [landings additionnelles](/fr/services/creation-landing-page/) pour vos campagnes.',
       },
     ],
     note: 'On vous donne une fourchette dès le premier appel. Pas besoin d’un cahier des charges.',
@@ -158,7 +158,7 @@ const fr: ServicePageCopy = {
       },
       {
         q: 'J’ai déjà une boutique. Vous pouvez la reprendre ?',
-        a: 'Oui. Si la base est saine, on retravaille l’existant plutôt que de tout refaire : c’est notre offre de refonte.',
+        a: 'Oui. Si la base est saine, on retravaille l’existant plutôt que de tout refaire : c’est notre [offre de refonte](/fr/services/refonte-site-web-bruxelles/).',
       },
       {
         q: 'Vous pouvez créer des pages pour mes campagnes ?',
@@ -253,7 +253,7 @@ const en: ServicePageCopy = {
       },
       {
         title: 'Landing pages for your campaigns',
-        text: 'A collection, a launch, a sale: dedicated pages that lead straight to your products.',
+        text: 'A collection, a launch, a sale: [dedicated pages](/en/services/landing-page-design-brussels/) that lead straight to your products.',
       },
     ],
   },
@@ -304,7 +304,7 @@ const en: ServicePageCopy = {
       },
       {
         title: 'Features',
-        text: 'The plugins and apps to integrate, and additional landing pages for your campaigns.',
+        text: 'The plugins and apps to integrate, and [additional landing pages](/en/services/landing-page-design-brussels/) for your campaigns.',
       },
     ],
     note: 'We give you a price range on the first call. No specification document needed.',
@@ -326,7 +326,7 @@ const en: ServicePageCopy = {
       },
       {
         q: 'I already have a store. Can you take it over?',
-        a: 'Yes. If the foundation is sound, we rework what exists rather than starting over: that is our redesign offer.',
+        a: 'Yes. If the foundation is sound, we rework what exists rather than starting over: that is our [redesign offer](/en/services/website-redesign-brussels/).',
       },
       {
         q: 'Can you create pages for my campaigns?',

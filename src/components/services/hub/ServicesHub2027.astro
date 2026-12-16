@@ -15,6 +15,7 @@ import HomeServiceTabs from "../../home/HomeServiceTabs.astro";
 import QuestionsCta from "../../ui/sections/QuestionsCta.astro";
 import PortfolioShowcase from "../../ui/sections/PortfolioShowcase.astro";
 import { getHubCopy } from "./copy";
+import { linkify } from "../../../lib/inline-links";
 
 interface Props {
   lang: Locale;
@@ -45,7 +46,7 @@ const firstNeed = text.needs[0].id;
 
   <div class="sh__top">
     <h1 class="sh__title">{text.title}</h1>
-    <p class="sh__text">{text.text}</p>
+    <p class="sh__text" set:html={linkify(text.text)} />
     <SlideButton href={auditUrl} label={text.audit} class="sh__audit" onDark />
 
     <fieldset class="sh__needs">
