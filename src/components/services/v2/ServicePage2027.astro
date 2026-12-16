@@ -59,7 +59,7 @@ const t = fr
 <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
 
 <!-- 1. Hero noir. -->
-<section class="sp-hero" data-header-theme="dark">
+<section class="sp-hero" data-header-theme="dark" data-sp-parallax>
   <PageCrumbs
     items={[
       { label: home.nav.home, href: `/${lang}/` },
@@ -125,6 +125,7 @@ const t = fr
   labels={t.planningLabels}
   note={copy.process.note}
   figure="dial"
+  divider={[home.team.human, home.team.ai]}
   steps={copy.process.steps.map((step) => ({ label: step.title, text: step.text }))}
 />
 
@@ -178,8 +179,17 @@ const t = fr
     flex-direction: column;
     min-height: 100svh;
     padding: 5.5rem 0.75rem 1.25rem; /* icône et flèche à 20 px du bas */
+    /* L'icône et la flèche descendent moins vite que la page (parallaxe) : elles passent sous
+       la section suivante au lieu de la recouvrir. */
+    overflow: clip;
     background: var(--color-black);
     color: var(--color-white);
+  }
+
+  /* Parallaxe : seule l'icône qui tourne descend moins vite que la page (10 % du défilement) ;
+     --sp-py (défilement du hero, en px) est posé sur .sp-hero par le script en bas de page. */
+  .sp-hero__glyph {
+    translate: 0 calc(var(--sp-py, 0px) * 0.1);
   }
 
   .sp-hero__grid {
@@ -396,11 +406,12 @@ const t = fr
     margin-bottom: 0.9rem;
   }
 
+  /* Rond de 40 px, en mobile comme en desktop (même taille que les pictos de la planification). */
   .sp-item__fraction {
     display: grid;
     place-items: center;
-    width: 2rem;
-    height: 2rem;
+    width: 2.5rem;
+    height: 2.5rem;
     flex: none;
     border: 1px solid currentColor;
     border-radius: 999px;
@@ -631,7 +642,7 @@ const t = fr
       grid-area: arrow;
       align-self: end;
       width: 1.875rem; /* 30 px */
-      translate: 0.2rem -0.48rem;
+      translate: 0.2rem calc(-0.48rem - 10px); /* 10 px plus haut */
     }
 
     .sp-promise,
@@ -652,10 +663,18 @@ const t = fr
     .sp-price__head {
       grid-template-columns: 1fr auto;
       align-items: start;
+      container-type: inline-size;
+    }
+
+    /* Note du prix : même largeur qu'une colonne des facteurs en dessous (corps 1fr / 2fr, 48 px
+       d'écart ; facteurs sur 2 colonnes, 72 px d'écart), son bord droit sur celui de la grille. */
+    .sp-price__note {
+      width: calc(((100cqw - 3rem) * 2 / 3 - 4.5rem) / 2);
+      max-width: none;
     }
 
     .sp-price__title {
-      max-width: 20rem;
+      max-width: 36rem;
       font-size: 2.1rem;
     }
 
@@ -663,7 +682,7 @@ const t = fr
       display: grid;
       grid-template-columns: 1fr 2fr;
       gap: 3rem;
-      margin-top: 3rem;
+      margin-top: 5rem; /* 80 px sous le titre du prix */
     }
 
     .sp-price__intro {
@@ -704,7 +723,7 @@ const t = fr
     }
 
     .sp-promise__title {
-      font-size: var(--fs-32);
+      font-size: var(--fs-56);
     }
 
 
@@ -720,16 +739,63 @@ const t = fr
       font-size: var(--fs-16);
     }
 
-    .sp-price__title {
-      font-size: var(--fs-32);
+    /* Titres des sections à 56 px : promesse, planification et prix (la FAQ reste à 32 px ;
+       « Encore des questions » est réglé dans son composant). La planification est un composant
+       partagé : on ne l'agrandit que sur les pages service (celles qui ont ce hero). */
+    .sp-price__title,
+    :global(body:has(.sp-hero) .ms .paren-title__text) {
+      font-size: var(--fs-56);
+    }
+
+    /* Planification (composant partagé, ici seulement) : étapes sur la même grille que « ce
+       qu'on intègre » au-dessus (72rem, 3 colonnes, 56 / 72 px d'écart), ronds de 50 px. */
+    :global(body:has(.sp-hero) .ms__steps) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 3.5rem 4.5rem;
+    }
+
+    /* Footer : « Human first » et « IA secondly » calés sur la colonne de 72rem du contenu
+       (le filet reste pleine largeur). */
+    :global(body:has(.sp-hero) .site-footer__head) {
+      padding-inline: max(2.5rem, calc((100% - 72rem) / 2));
+    }
+
+    /* Planification : 100 px sous les étapes, comme « Notre stratégie » sur l'accueil. */
+    :global(body:has(.sp-hero) .ms) {
+      padding-bottom: 100px;
+    }
+
+    /* 60 px entre le titre et le cadran, puis entre le cadran et la note. */
+    :global(body:has(.sp-hero) .ms__figure-row) {
+      margin-top: 60px;
+    }
+
+    :global(body:has(.sp-hero) .ms__note) {
+      margin-top: 60px;
+    }
+
+    /* Note sous le cadran (« Comptez… ») : 350 px de large, même texte que les étapes. */
+    :global(body:has(.sp-hero) .ms__note) {
+      width: 350px;
+      max-width: none;
+      letter-spacing: -0.01em;
+    }
+
+    :global(body:has(.sp-hero) .ms__fraction) {
+      width: 3.125rem;
+      height: 3.125rem;
     }
 
     .sp-price__note {
       font-size: var(--fs-mono);
     }
 
+    /* « Le prix dépend de… » : 32 px, 280 px de large au plus. */
     .sp-price__intro {
-      font-size: var(--fs-16);
+      max-width: 280px;
+      font-size: var(--fs-32);
+      line-height: 1.05;
+      letter-spacing: -0.035em;
     }
 
 
@@ -774,12 +840,6 @@ const t = fr
       justify-content: space-between;
       gap: 1rem;
       margin-bottom: 0;
-    }
-
-    .sp-promise .sp-item__fraction,
-    .sp-price .sp-item__fraction {
-      width: 2.5rem;
-      height: 2.5rem;
     }
 
     .sp-promise .sp-item__label,
@@ -844,6 +904,37 @@ const t = fr
   }
 </style>
 
+<style>
+  /* Planification (pages service) : filet « Human first / IA secondly » (MethodSteps, prop
+     divider) entre la note « Comptez… » et les étapes, à 80 px de chacune. Les étapes gardent
+     leur retrait par le padding (16 px en mobile, colonne de 72rem en desktop). */
+  :global(body:has(.sp-hero) .ms__divider) {
+    margin-top: 80px;
+  }
+
+  :global(body:has(.sp-hero) .ms__steps) {
+    width: 100%;
+    margin: 80px 0 0;
+    padding: 0 1rem;
+  }
+
+  /* Parenthèses du titre « La planification du projet » calées sur les bords des étapes :
+     colonne de 72rem en desktop, 16 px des bords en mobile. */
+  :global(body:has(.sp-hero) .ms .paren-title) {
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 1024px) {
+    :global(body:has(.sp-hero) .ms__steps) {
+      padding-inline: max(2.5rem, calc((100% - 72rem) / 2));
+    }
+
+    :global(body:has(.sp-hero) .ms .paren-title) {
+      padding-inline: max(2.5rem, calc((100% - 72rem) / 2));
+    }
+  }
+</style>
+
 <script>
   // Mobile : les blocs « ce qu'on intègre » et ceux du prix prennent la hauteur des étapes de la planification
   // (la planification sert de référence ; ses étapes gardent leur propre hauteur).
@@ -866,4 +957,25 @@ const t = fr
   document.fonts?.ready.then(scheduleSync);
   window.addEventListener("resize", scheduleSync);
   document.addEventListener("astro:page-load", scheduleSync);
+
+  // Parallaxe de l'icône du hero : --sp-py = distance défilée depuis le haut du hero (le CSS en
+  // prend 10 %).
+  let parallaxFrame = 0;
+  function updateHeroParallax() {
+    parallaxFrame = 0;
+    const hero = document.querySelector<HTMLElement>(".sp-hero[data-sp-parallax]");
+    if (!hero) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const rect = hero.getBoundingClientRect();
+    if (rect.bottom < 0) return;
+    const travel = reduce ? 0 : Math.max(0, -rect.top);
+    hero.style.setProperty("--sp-py", `${travel}px`);
+  }
+  const scheduleParallax = () => {
+    if (!parallaxFrame) parallaxFrame = requestAnimationFrame(updateHeroParallax);
+  };
+  scheduleParallax();
+  window.addEventListener("scroll", scheduleParallax, { passive: true });
+  window.addEventListener("resize", scheduleParallax);
+  document.addEventListener("astro:page-load", scheduleParallax);
 </script>

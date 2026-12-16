@@ -29,9 +29,11 @@ interface Props {
   id?: string;
   /** Style du cadran : trois cercles (méthode) ou cadran rond (planification). */
   figure?: "pill" | "dial";
+  /** Filet pleine largeur avant les étapes, avec deux étiquettes aux bords (facultatif). */
+  divider?: [string, string];
 }
 
-const { title, labels, steps, note, id, figure = "pill" } = Astro.props;
+const { title, labels, steps, note, id, figure = "pill", divider } = Astro.props;
 const total = steps.length;
 ---
 
@@ -59,6 +61,12 @@ const total = steps.length;
     {labels && <span class="ms__tag ms__tag--right">{labels[1]}</span>}
   </div>
   {note && <p class="ms__note">{note}</p>}
+  {divider && (
+    <div class="ms__divider" aria-hidden="true">
+      <span class="ms__divider-tag">{divider[0]}</span>
+      <span class="ms__divider-tag">{divider[1]}</span>
+    </div>
+  )}
 
   <ol class="ms__steps" style={`--cols: ${Math.min(total, 4)}`}>
     {steps.map((step, index) => (
@@ -133,6 +141,44 @@ const total = steps.length;
     font-size: 0.8125rem;
     line-height: 1.2;
     text-align: center;
+  }
+
+  /* Filet pleine largeur (1 px) avec deux étiquettes noires centrées dessus, comme le filet
+     « Human first / IA secondly » du footer. */
+  .ms__divider {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 1px;
+    margin-top: 3rem;
+    padding-inline: 1rem;
+    background: rgb(17 18 18 / 0.4);
+  }
+
+  .ms__divider-tag {
+    flex: none;
+    padding: 0.35rem 0.45rem;
+    border-radius: 4px;
+    background: var(--color-black);
+    color: var(--color-white);
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
+    font-size: 0.625rem;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 1024px) {
+    .ms__divider {
+      margin-top: 5rem;
+      padding-inline: max(2.5rem, calc((100% - 72rem) / 2));
+    }
+
+    .ms__divider-tag {
+      font-size: var(--fs-mono);
+    }
   }
 
   .ms__steps {

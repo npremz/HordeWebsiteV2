@@ -91,10 +91,11 @@ const text = Astro.props.text ?? copy.text;
     gap: 1rem;
   }
 
+  /* Cible de 35 px (ondes jusqu'à son bord). */
   .qc__target {
     position: relative;
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 2.1875rem;
+    height: 2.1875rem;
     flex: none;
     border: 2.5px solid currentColor;
     border-radius: 999px;
@@ -104,8 +105,8 @@ const text = Astro.props.text ?? copy.text;
     content: "";
     position: absolute;
     inset: 0;
-    width: 0.45rem;
-    height: 0.45rem;
+    width: 0.65rem;
+    height: 0.65rem;
     margin: auto;
     border-radius: 999px;
     background: currentColor;
@@ -118,8 +119,8 @@ const text = Astro.props.text ?? copy.text;
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 2.1875rem;
+    height: 2.1875rem;
     border: 1px solid currentColor;
     border-radius: 999px;
     translate: -50% -50%;
@@ -144,8 +145,8 @@ const text = Astro.props.text ?? copy.text;
       opacity: 1;
     }
     100% {
-      width: 1.5rem;
-      height: 1.5rem;
+      width: 2.1875rem;
+      height: 2.1875rem;
       opacity: 0;
     }
   }
@@ -164,7 +165,7 @@ const text = Astro.props.text ?? copy.text;
     font-size: 0.625rem;
     line-height: 1.35;
     letter-spacing: 0.04em;
-    text-align: right;
+    text-align: left;
     text-transform: uppercase;
   }
 
@@ -176,31 +177,21 @@ const text = Astro.props.text ?? copy.text;
     margin-top: 1.75rem;
   }
 
-  /* Barre entre les deux boutons : trait de 1 px sur toute la largeur de la colonne, même gris
-     que les séparateurs de la FAQ. */
+  /* Barre entre les deux boutons : trait de 1 px de 100 px de long au plus (mobile et desktop),
+     alignée comme les boutons, même gris que les séparateurs de la FAQ. */
   .qc__bar {
-    align-self: stretch;
+    width: min(100%, 100px);
     height: 1px;
     background: rgb(17 18 18 / 0.4);
-  }
-
-  /* Boutons blancs communs (SlideButton : même survol partout), gardés à 35 px en mobile et
-     40 px en desktop. */
-  .qc__actions :global(.qc__button) {
-    height: 2.1875rem;
-    padding: 0 1.1rem;
-    border-radius: 0.6rem;
-    font-size: 0.9375rem;
   }
 
   @media (min-width: 1024px) {
     .qc {
       grid-template-columns: 1fr auto;
-      align-items: start;
+      align-items: stretch;
       gap: 3rem;
-      width: min(100%, 72rem);
-      margin-inline: auto;
-      padding: 5rem 2.5rem 6rem;
+      /* Même colonne de 72rem que les autres sections (promesse, prix, FAQ). */
+      padding: 5rem max(2.5rem, calc((100% - 72rem) / 2)) 6rem;
     }
 
     .qc__title {
@@ -209,24 +200,42 @@ const text = Astro.props.text ?? copy.text;
 
     .qc__text {
       max-width: 21rem;
-      margin-top: 3.5rem;
+      margin-top: auto; /* calé en bas */
     }
 
+    /* Paragraphe en bas de la colonne gauche, au moins 80 px sous le titre ; son bas tombe sur
+       celui des boutons. */
+    .qc__left {
+      display: flex;
+      flex-direction: column;
+      gap: 5rem;
+    }
+
+    /* Colonne droite à la hauteur de la gauche : mention en haut, boutons en bas (le bas du
+       dernier bouton tombe sur celui du paragraphe). */
     .qc__right {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
       width: 18rem;
     }
 
+    /* Boutons et trait centrés entre eux ; le groupe reste calé à droite de la colonne. */
     .qc__actions {
-      align-items: flex-end;
+      width: fit-content;
+      margin-left: auto;
+      align-items: center;
       gap: 0.9rem;
-      margin-top: 1.5rem;
+      margin-top: auto;
     }
   }
 
   /* Échelle typographique desktop : 72 / 56 / 32 / 16 px, mono 12 px. */
   @media (min-width: 1024px) {
+    /* Titre à 56 px, 500 px de large au plus. */
     .qc__title {
-      font-size: var(--fs-32);
+      max-width: 500px;
+      font-size: var(--fs-56);
     }
 
     .qc__text {
@@ -235,11 +244,6 @@ const text = Astro.props.text ?? copy.text;
 
     .qc__note-text {
       font-size: var(--fs-mono);
-    }
-
-    .qc__actions :global(.qc__button) {
-      height: 2.5rem;
-      font-size: var(--fs-16);
     }
   }
 
