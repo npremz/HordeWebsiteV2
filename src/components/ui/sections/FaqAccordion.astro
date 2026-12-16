@@ -133,7 +133,8 @@ const Tag = bare ? "div" : "section";
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .faq__item[open] .faq__icon {
+  /* La flèche se referme dès le clic, sans attendre la fin de l'animation de hauteur. */
+  .faq__item[open]:not([data-closing]) .faq__icon {
     transform: rotate(90deg);
   }
 
@@ -197,3 +198,69 @@ const Tag = bare ? "div" : "section";
     }
   }
 </style>
+
+<script>
+  /*
+   * Ouverture / fermeture fluides : la hauteur de la question glisse jusqu'à celle de la réponse
+   * et la réponse apparaît en fondu. On garde <details> (clavier, lecteurs d'écran, recherche
+   * dans la page) ; sans JS ou avec « réduire les animations », il s'ouvre d'un coup.
+   */
+  const EASE = "cubic-bezier(0.65, 0, 0.35, 1)";
+  const DURATION = 350;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const running = new WeakMap<HTMLDetailsElement, Animation>();
+
+  function toggle(item: HTMLDetailsElement, summary: HTMLElement, answer: HTMLElement | null) {
+    const from = item.getBoundingClientRect().height;
+    running.get(item)?.cancel();
+
+    // Ouvre si fermé ou en train de se fermer ; sinon ferme.
+    const opening = !item.open || item.hasAttribute("data-closing");
+    if (opening) {
+      item.removeAttribute("data-closing");
+      item.open = true;
+    } else {
+      item.setAttribute("data-closing", "");
+    }
+    // Hauteurs bordure basse comprise (box-sizing: border-box).
+    const border = parseFloat(getComputedStyle(item).borderBottomWidth) || 0;
+    const to = (opening ? item.scrollHeight : summary.getBoundingClientRect().height) + border;
+
+    item.style.overflow = "hidden";
+    const animation = item.animate({ height: [`${from}px`, `${to}px`] }, { duration: DURATION, easing: EASE });
+    answer?.animate(
+      opening
+        ? { opacity: [0, 1], transform: ["translateY(-0.35rem)", "translateY(0)"] }
+        : { opacity: [1, 0], transform: ["translateY(0)", "translateY(-0.35rem)"] },
+      { duration: opening ? DURATION : DURATION * 0.6, easing: EASE, fill: "both" },
+    );
+    running.set(item, animation);
+
+    animation.onfinish = () => {
+      if (!opening) {
+        item.open = false;
+        item.removeAttribute("data-closing");
+      }
+      answer?.getAnimations().forEach((a) => a.cancel());
+      item.style.overflow = "";
+      running.delete(item);
+    };
+  }
+
+  function initFaq() {
+    document.querySelectorAll<HTMLDetailsElement>(".faq__item").forEach((item) => {
+      if (item.dataset.faqReady) return;
+      item.dataset.faqReady = "true";
+      const summary = item.querySelector<HTMLElement>(".faq__q");
+      const answer = item.querySelector<HTMLElement>(".faq__a");
+      summary?.addEventListener("click", (event) => {
+        if (reduceMotion.matches) return;
+        event.preventDefault();
+        toggle(item, summary, answer);
+      });
+    });
+  }
+
+  initFaq();
+  document.addEventListener("astro:page-load", initFaq);
+</script>

@@ -6,6 +6,7 @@
  */
 import type { Locale } from "../../../i18n";
 import { BUSINESS } from "../../../lib/business-info";
+import SlideButton from "../buttons/SlideButton.astro";
 
 interface Props {
   lang: Locale;
@@ -53,10 +54,9 @@ const text = Astro.props.text ?? copy.text;
       <span class="qc__note-text"><span>{copy.reassurance[0]}</span><span>{copy.reassurance[1]}</span></span>
     </p>
     <div class="qc__actions">
-      <a href={BUSINESS.bookingUrl} class="qc__button" target="_blank" rel="noopener noreferrer">
-        {copy.booking}<span class="sr-only"> {copy.newTab}</span>
-      </a>
-      <a href={`/${lang}/contact/`} class="qc__button">{copy.contact}</a>
+      <SlideButton href={BUSINESS.bookingUrl} label={copy.booking} class="qc__button" external newTabLabel={copy.newTab} />
+      <span class="qc__bar" aria-hidden="true"></span>
+      <SlideButton href={`/${lang}/contact/`} label={copy.contact} class="qc__button" />
     </div>
   </div>
 </section>
@@ -176,23 +176,21 @@ const text = Astro.props.text ?? copy.text;
     margin-top: 1.75rem;
   }
 
-  .qc__button {
-    display: inline-flex;
-    align-items: center;
-    height: 2.1875rem; /* 35 px en mobile, 40 px en desktop */
-    padding: 0 1.1rem;
-    border-radius: 0.6rem;
-    background: #fff;
-    font-size: 0.9375rem;
-    letter-spacing: -0.02em;
-    transition:
-      background-color 0.2s ease,
-      color 0.2s ease;
+  /* Barre entre les deux boutons : trait de 1 px sur toute la largeur de la colonne, même gris
+     que les séparateurs de la FAQ. */
+  .qc__bar {
+    align-self: stretch;
+    height: 1px;
+    background: rgb(17 18 18 / 0.4);
   }
 
-  .qc__button:hover {
-    background: var(--color-black);
-    color: var(--color-white);
+  /* Boutons blancs communs (SlideButton : même survol partout), gardés à 35 px en mobile et
+     40 px en desktop. */
+  .qc__actions :global(.qc__button) {
+    height: 2.1875rem;
+    padding: 0 1.1rem;
+    border-radius: 0.6rem;
+    font-size: 0.9375rem;
   }
 
   @media (min-width: 1024px) {
@@ -239,7 +237,7 @@ const text = Astro.props.text ?? copy.text;
       font-size: var(--fs-mono);
     }
 
-    .qc__button {
+    .qc__actions :global(.qc__button) {
       height: 2.5rem;
       font-size: var(--fs-16);
     }

@@ -25,9 +25,11 @@ interface Props {
   heading?: string;
   /** Photo à la place de la vidéo Loma (ex. page événementiel), sans lien. */
   image?: { src: ImageMetadata; alt: string };
+  /** Astérisque au-dessus de l'étiquette (retiré sur les pages service). */
+  star?: boolean;
 }
 
-const { lang, ghost, label, caption, marquee, id, heading, image } = Astro.props;
+const { lang, ghost, label, caption, marquee, id, heading, image, star = true } = Astro.props;
 const href = getProjectHref("cafe-loma", lang);
 const base = "/videos/projects/cafe-loma/loma-landing";
 const linkLabel = lang === "fr" ? "Voir l’étude de cas Café Loma" : "See the Café Loma case study";
@@ -35,11 +37,13 @@ import GhostText from "../decor/GhostText.astro";
 ---
 
 <HomeMarquee items={marquee} variant="dark" class="pf-marquee" />
-<section id={id} class="pf" data-header-theme="dark" aria-label={heading ?? ghost}>
+<section id={id} class:list={["pf", !star && "pf--no-star"]} data-header-theme="dark" aria-label={heading ?? ghost}>
   <GhostText text={ghost} split />
+  {star && (
   <svg class="pf__star" viewBox="0 0 14 13" fill="currentColor" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <path d="M13.92 5.44L8.32 7.32L11.96 11.88L10.64 12.84L6.92 8.08L3.28 12.84L2 11.88L5.56 7.32L0 5.44L0.52 4.08L6.08 5.88V0H7.76V5.88L13.36 4.08L13.92 5.44Z" />
   </svg>
+  )}
   {label && <p class="pf__label">{label}</p>}
   {image ? (
     <div class="pf__media">
@@ -113,6 +117,11 @@ import GhostText from "../decor/GhostText.astro";
     border-radius: 0.35rem;
   }
 
+  /* Sans astérisque, l'étiquette prend sa place. */
+  .pf--no-star .pf__label {
+    margin-top: 2.5rem;
+  }
+
   .pf__label + .pf__media {
     margin-top: 0;
   }
@@ -148,7 +157,8 @@ import GhostText from "../decor/GhostText.astro";
     }
 
     /* Vidéo remontée de 20 px dans le bloc noir. */
-    .pf__star {
+    .pf__star,
+    .pf--no-star .pf__label {
       margin-top: 1.25rem;
     }
 

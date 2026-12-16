@@ -9,6 +9,7 @@ import type { Locale } from "../../../i18n";
 import { getServiceSummaries } from "../../../lib/content/services";
 import { getHomeCopy } from "../../home/copy";
 import PageCrumbs from "../../ui/navigation/PageCrumbs.astro";
+import SlideButton from "../../ui/buttons/SlideButton.astro";
 import HomeMethod from "../../home/HomeMethod.astro";
 import HomeServiceTabs from "../../home/HomeServiceTabs.astro";
 import QuestionsCta from "../../ui/sections/QuestionsCta.astro";
@@ -40,7 +41,7 @@ const firstNeed = text.needs[0].id;
   <div class="sh__top">
     <h1 class="sh__title">{text.title}</h1>
     <p class="sh__text">{text.text}</p>
-    <a href={auditUrl} class="sh__audit">{text.audit}</a>
+    <SlideButton href={auditUrl} label={text.audit} class="sh__audit" />
 
     <fieldset class="sh__needs">
       <legend class="sh__needs-label">{text.needLabel}</legend>
@@ -115,7 +116,8 @@ const firstNeed = text.needs[0].id;
     line-height: 1.2;
   }
 
-  .sh__audit {
+  /* Bouton blanc commun (SlideButton : même survol partout), à la taille du hero. */
+  .sh__top :global(.sh__audit) {
     grid-row: 2;
     grid-column: 1;
     align-self: end;
@@ -126,15 +128,7 @@ const firstNeed = text.needs[0].id;
     white-space: nowrap;
     padding: 0 1.1rem;
     border-radius: 0.6rem;
-    background: #fff;
-    color: var(--color-black);
     font-size: 0.9375rem;
-    letter-spacing: -0.02em;
-    transition: opacity 0.2s ease;
-  }
-
-  .sh__audit:hover {
-    opacity: 0.8;
   }
 
   .sh__needs {
@@ -241,7 +235,7 @@ const firstNeed = text.needs[0].id;
       font-size: 0.875rem;
     }
 
-    .sh__audit {
+    .sh__top :global(.sh__audit) {
       grid-area: audit;
       align-self: end;
       height: 2.5rem;
@@ -273,7 +267,7 @@ const firstNeed = text.needs[0].id;
       font-size: var(--fs-16);
     }
 
-    .sh__audit {
+    .sh__top :global(.sh__audit) {
       font-size: var(--fs-16);
     }
 

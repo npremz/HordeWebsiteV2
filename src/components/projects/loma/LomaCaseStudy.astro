@@ -1068,8 +1068,9 @@ const halfWidths = [320, 480, 606];
     }
   }
 
-  /* Mobile et tablette : mêmes distances que la page services — fil d'Ariane à 5 px sous le
-     header (30 px), titre à 45 px sous le fil d'Ariane. */
+  /* Mobile et tablette : même mise en page que le hero des pages service — fil d'Ariane à 5 px
+     sous le header (30 px), titre à 45 px sous le fil d'Ariane, textes en 13 / 14 px
+     séparés de 30 px. Pas de hero plein écran : les images suivent directement. */
   @media (max-width: 1023px) {
     .lm-hero {
       padding-top: 2.1875rem;
@@ -1077,6 +1078,26 @@ const halfWidths = [320, 480, 606];
 
     .lm-hero__grid {
       margin-top: 2.8125rem;
+      row-gap: 1.875rem;
+    }
+
+    .lm-hero__year,
+    .lm-hero__place {
+      margin-top: 0.375rem;
+      font-size: 0.8125rem;
+    }
+
+    .lm-hero__lead {
+      margin: 0;
+      font-size: 0.875rem;
+      line-height: 1.25;
+    }
+
+    .lm-hero__site,
+    .lm-hero__tags {
+      margin: 0;
+      font-size: 0.8125rem;
+      line-height: 1.414;
     }
   }
 </style>
