@@ -47,7 +47,7 @@ import LowPolyHead from "../ui/decor/LowPolyHead.astro";
   <p class="ha__since" aria-hidden="true"><span>Since</span><span>2026</span></p>
 
   <div class="ha__gallery">
-    <SlideButton href={`/${lang}/about/`} label={text.link} class="ha__link" />
+    <SlideButton href={`/${lang}/about/`} label={text.link} class="ha__link" onDark />
     <div class="ha__photo ha__photo--main">
       <Image src={teamPhoto} alt={copy.team.photo1Alt} widths={[360, 560, 820, 1112]} sizes="(max-width: 1024px) 50vw, 528px" loading="lazy" decoding="async" />
     </div>

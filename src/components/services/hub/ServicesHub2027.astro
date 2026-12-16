@@ -41,7 +41,7 @@ const firstNeed = text.needs[0].id;
   <div class="sh__top">
     <h1 class="sh__title">{text.title}</h1>
     <p class="sh__text">{text.text}</p>
-    <SlideButton href={auditUrl} label={text.audit} class="sh__audit" />
+    <SlideButton href={auditUrl} label={text.audit} class="sh__audit" onDark />
 
     <fieldset class="sh__needs">
       <legend class="sh__needs-label">{text.needLabel}</legend>
@@ -154,6 +154,22 @@ const firstNeed = text.needs[0].id;
     font-size: 0.875rem;
     line-height: 1.2;
     cursor: pointer;
+    position: relative;
+  }
+
+  /* ligne blanche qui se dessine de gauche à droite au survol, par-dessus la bordure grise */
+  .sh__need::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: #ffffff;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
   }
 
   .sh__need:first-of-type {
@@ -198,8 +214,14 @@ const firstNeed = text.needs[0].id;
   }
 
   @media (hover: hover) {
-    .sh__need:hover span:first-of-type {
-      opacity: 0.7;
+    .sh__need:hover::after {
+      transform: scaleX(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sh__need::after {
+      transition: none;
     }
   }
 

@@ -91,13 +91,17 @@ const text = Astro.props.text ?? copy.text;
     gap: 1rem;
   }
 
-  /* Cible de 35 px (ondes jusqu'à son bord). */
+  /* Cible de 28 px (35 px − 20 %), ondes jusqu'à son bord. */
+  .qc {
+    --qc-target: 1.75rem;
+  }
+
   .qc__target {
     position: relative;
-    width: 2.1875rem;
-    height: 2.1875rem;
+    width: var(--qc-target);
+    height: var(--qc-target);
     flex: none;
-    border: 2.5px solid currentColor;
+    border: 2px solid currentColor;
     border-radius: 999px;
   }
 
@@ -105,8 +109,8 @@ const text = Astro.props.text ?? copy.text;
     content: "";
     position: absolute;
     inset: 0;
-    width: 0.65rem;
-    height: 0.65rem;
+    width: 0.52rem;
+    height: 0.52rem;
     margin: auto;
     border-radius: 999px;
     background: currentColor;
@@ -119,8 +123,8 @@ const text = Astro.props.text ?? copy.text;
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 2.1875rem;
-    height: 2.1875rem;
+    width: var(--qc-target);
+    height: var(--qc-target);
     border: 1px solid currentColor;
     border-radius: 999px;
     translate: -50% -50%;
@@ -145,8 +149,8 @@ const text = Astro.props.text ?? copy.text;
       opacity: 1;
     }
     100% {
-      width: 2.1875rem;
-      height: 2.1875rem;
+      width: var(--qc-target);
+      height: var(--qc-target);
       opacity: 0;
     }
   }

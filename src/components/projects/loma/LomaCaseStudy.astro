@@ -130,7 +130,7 @@ const halfWidths = [320, 480, 606];
     </p>
     <div class="lm-abstract__foot">
       <p class="lm-abstract__generated">{copy.abstract.generated}</p>
-      <SlideButton href={contactHref} label={copy.abstract.cta} class="lm-abstract__cta" />
+      <SlideButton href={contactHref} label={copy.abstract.cta} class="lm-abstract__cta" onDark />
     </div>
   </section>
 
@@ -742,9 +742,6 @@ const halfWidths = [320, 480, 606];
   .lm :global(.lm-abstract__cta) {
     flex: none;
     text-decoration: none;
-    /* Fond de page noir : au survol le fond noir monte, le contour blanc garde la forme du bouton
-       (invisible au repos, blanc sur blanc). */
-    border: 1px solid var(--color-button-white);
   }
 
   /* ---------- Story, process, conclusion ---------- */

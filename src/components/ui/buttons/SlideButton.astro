@@ -11,12 +11,14 @@ interface Props {
   /** Ouvre dans un nouvel onglet ; `newTabLabel` est lu par les lecteurs d'écran. */
   external?: boolean;
   newTabLabel?: string;
+  /** Bouton posé sur un fond noir : au survol, un contour blanc de 1 px garde sa forme. */
+  onDark?: boolean;
 }
 
-const { href, label, class: className, external = false, newTabLabel } = Astro.props;
+const { href, label, class: className, external = false, newTabLabel, onDark = false } = Astro.props;
 ---
 
-<a href={href} class:list={["slide-button", className]} {...(external ? { target: "_blank", rel: "noopener" } : {})}>
+<a href={href} class:list={["slide-button", onDark && "slide-button--on-dark", className]} {...(external ? { target: "_blank", rel: "noopener" } : {})}>
   <span class="slide-button__label">
     <span class="slide-button__text">{label}</span>
     <span class="slide-button__text slide-button__text--hover" aria-hidden="true">{label}</span>
@@ -49,6 +51,23 @@ const { href, label, class: className, external = false, newTabLabel } = Astro.p
     background: var(--color-black);
     transform: translateY(101%);
     transition: transform 0.22s var(--slide-ease);
+  }
+
+  /* Sur fond noir, le fond noir du survol se confond avec la page : contour blanc de 1 px. */
+  .slide-button--on-dark::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid #fff;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 0.22s var(--slide-ease);
+    pointer-events: none;
+  }
+
+  .slide-button--on-dark:hover::after,
+  .slide-button--on-dark:focus-visible::after {
+    opacity: 1;
   }
 
   .slide-button__label {
