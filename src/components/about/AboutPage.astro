@@ -40,7 +40,7 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
          astérisques (SVG du portfolio) en orbite autour de lui. -->
     <GlobeSpin class="ab-globe ab-hero__globe" axis="vertical" />
     <div class="ab-orbit" data-ab-orbit>
-      {[0, 1, 2, 3, 4, 5].map(() => (
+      {Array.from({ length: 24 }, () => (
         <svg class="ab-orbit__star" viewBox="0 0 14 13" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
           <path d="M13.92 5.44L8.32 7.32L11.96 11.88L10.64 12.84L6.92 8.08L3.28 12.84L2 11.88L5.56 7.32L0 5.44L0.52 4.08L6.08 5.88V0H7.76V5.88L13.36 4.08L13.92 5.44Z" />
         </svg>
@@ -96,14 +96,30 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
     <span class="ab-diagram__label ab-diagram__label--in" aria-hidden="true">{copy.speed.diagram.input}</span>
     <svg class="ab-diagram__graphic" viewBox="0 0 369 95" fill="none" aria-hidden="true">
       <defs>
-        <linearGradient id="ab-diagram-gradient" x1="0" y1="0.2" x2="1" y2="0.8">
-          <stop offset="0" stop-color="#ffd36f" />
-          <stop offset="0.42" stop-color="#f3de5b" />
-          <stop offset="0.62" stop-color="#cbdb5d" />
-          <stop offset="1" stop-color="#5fce55" />
+        <!-- Même dégradé fluide que « Horde Agence » du hero de l'accueil, en teintes adoucies
+             (pastel, moins contrastées) : 3 fois la largeur du rectangle, qui glisse d'un bout à
+             l'autre en 12 s puis revient. -->
+        <linearGradient id="ab-diagram-gradient" x1="0" y1="0.4" x2="3" y2="0.6">
+          <stop offset="0" stop-color="#bfaef0" />
+          <stop offset="0.1667" stop-color="#a9bff0" />
+          <stop offset="0.3333" stop-color="#a6d6b4" />
+          <stop offset="0.5" stop-color="#e3d48f" />
+          <stop offset="0.6667" stop-color="#f0bf96" />
+          <stop offset="0.8333" stop-color="#ecb5cf" />
+          <stop offset="1" stop-color="#bfaef0" />
+          <animateTransform
+            attributeName="gradientTransform"
+            type="translate"
+            values="0 0; -2 0; 0 0"
+            keyTimes="0; 0.5; 1"
+            calcMode="spline"
+            keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"
+            dur="24s"
+            repeatCount="indefinite"
+          />
         </linearGradient>
       </defs>
-      <rect x="26.5" width="313.5" height="95" rx="20" fill="url(#ab-diagram-gradient)" />
+      <rect class="ab-diagram__rect" x="26.5" width="313.5" height="95" rx="30" fill="url(#ab-diagram-gradient)" />
       <g stroke="#000" stroke-width="1">
         {diagramLines.map((y) =>
           y === 47.5 ? (
@@ -112,11 +128,13 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
             <path d={`M0 ${y}H72.5C105 ${y} 115 47.5 147.5 47.5`} vector-effect="non-scaling-stroke" />
           ),
         )}
-        <circle cx="184.5" cy="47.5" r="24.5" vector-effect="non-scaling-stroke" />
         <path d="M222.5 47.5H368.5" vector-effect="non-scaling-stroke" />
       </g>
-      <circle cx="184.5" cy="47.5" r="17" stroke="#000" stroke-width="4" />
-      <text x="184.5" y="47.5" class="ab-diagram__core">{copy.speed.diagram.core}</text>
+      <g class="ab-diagram__ia">
+        <circle cx="184.5" cy="47.5" r="24.5" stroke="#000" stroke-width="1" vector-effect="non-scaling-stroke" />
+        <circle cx="184.5" cy="47.5" r="17" stroke="#000" stroke-width="4" />
+        <text x="184.5" y="47.5" class="ab-diagram__core">{copy.speed.diagram.core}</text>
+      </g>
     </svg>
     <span class="ab-diagram__label ab-diagram__label--out" aria-hidden="true">{copy.speed.diagram.output}</span>
   </figure>
@@ -193,6 +211,7 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
     /* Globe : 802px de diamètre à 375px, 1534px à 1512px (maquettes), plafonné au-delà. */
     --globe: min(calc(35rem + 64.4vw), 95.875rem);
     --apex: 11.25rem;
+    --drop: 5rem;
     --inset: 0.5rem;
     position: relative;
     overflow: hidden;
@@ -206,8 +225,9 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
     inset: 0;
   }
 
+  /* Globe (et son orbite) descendu de --drop sous le sommet d'origine ; les textes ne bougent pas. */
   .ab-hero :global(.ab-hero__globe) {
-    top: var(--apex);
+    top: calc(var(--apex) + var(--drop));
     max-width: none; /* plus large que l'écran, comme le SVG d'avant */
     color: var(--color-lines);
   }
@@ -216,7 +236,7 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
      calculée en JS) et n'apparaissent que sur l'arc visible au-dessus du dôme. */
   .ab-orbit {
     position: absolute;
-    top: calc(var(--apex) + var(--globe) / 2);
+    top: calc(var(--apex) + var(--drop) + var(--globe) / 2);
     left: 50%;
     width: 0;
     height: 0;
@@ -226,10 +246,10 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
     position: absolute;
     top: 0;
     left: 0;
-    width: 1.4rem;
+    width: 0.84rem;
     max-width: none; /* le parent fait 0 px de large */
     height: auto;
-    margin: -0.65rem 0 0 -0.7rem;
+    margin: -0.39rem 0 0 -0.42rem;
     color: var(--color-black);
     will-change: transform;
   }
@@ -252,8 +272,29 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
     letter-spacing: -0.03em;
   }
 
+  /* « Horde » : même dégradé fluide que « Horde Agence » dans le hero de l'accueil. */
   .ab-hero__brand {
-    color: #7a7980;
+    background: linear-gradient(100deg, #6f2cff, #1f5bff, #0e9f3a, #b38f00, #f06a00, #e2207f, #6f2cff);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: ab-brand-flow 12s ease-in-out infinite alternate;
+  }
+
+  @keyframes ab-brand-flow {
+    from {
+      background-position: 0% 50%;
+    }
+    to {
+      background-position: 100% 50%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ab-hero__brand {
+      animation: none;
+    }
   }
 
   .ab-hero__text {
@@ -364,9 +405,11 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
     margin-top: 3.125rem;
   }
 
+  /* Mobile et tablette : schéma de 252,5 px de large, soit un rectangle de 65 px de haut (95 unités
+     sur 369) ; rayon de 25 px = 36,5 unités à cette échelle. Desktop : échelle 1, rayon 30 px. */
   .ab-diagram__graphic {
     display: block;
-    width: min(68vw, 16rem);
+    width: 15.78125rem;
     height: auto;
     overflow: visible;
   }
@@ -378,6 +421,17 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
     line-height: 1;
     letter-spacing: 0.04em;
     text-transform: uppercase;
+  }
+
+  .ab-diagram__rect {
+    rx: 36.54px;
+  }
+
+  /* Cercle « IA » 20 % plus grand en mobile et tablette, autour de son centre. */
+  .ab-diagram__ia {
+    transform: scale(1.2);
+    transform-box: view-box;
+    transform-origin: 184.5px 47.5px;
   }
 
   .ab-diagram__core {
@@ -626,14 +680,15 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
     /* Hero : titre et deux textes alignés en bas, sur la largeur de la maquette au plus. */
     .ab-hero {
       --apex: 17.6875rem;
+      --drop: 10rem;
       --inset: max(2rem, calc((100% - 90.5rem) / 2));
       height: 36.25rem;
       padding: 0 var(--inset);
     }
 
     .ab-orbit__star {
-      width: 1.75rem;
-      margin: -0.8rem 0 0 -0.875rem;
+      width: 1.05rem;
+      margin: -0.49rem 0 0 -0.525rem;
     }
 
     .ab-hero__content {
@@ -714,6 +769,14 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
       width: 23.0625rem;
     }
 
+    .ab-diagram__rect {
+      rx: 30px;
+    }
+
+    .ab-diagram__ia {
+      transform: none;
+    }
+
     .ab-text {
       font-size: 1.0625rem;
       line-height: 1.02;
@@ -781,8 +844,8 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
   initHomeClock();
 
   /* Étoiles du hero : elles tournent autour du globe, sur un cercle un peu plus grand que son
-     contour, dans le même sens que lui (le haut va de droite à gauche). Six étoiles espacées de
-     60° : trois environ sur l'arc visible. Arrêt hors écran ; mouvements réduits = fixes. */
+     contour, dans le même sens que lui (le haut va de droite à gauche). 24 étoiles espacées de
+     15°. Arrêt hors écran ; mouvements réduits = fixes. */
   function initOrbit() {
     const orbit = document.querySelector<HTMLElement>("[data-ab-orbit]");
     const globe = document.querySelector<HTMLElement>(".ab-hero__globe");
@@ -797,7 +860,7 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
       // Anneau épais du globe : rayon 733 / 1472 de la largeur du canvas.
       const radius = (globe.offsetWidth * 733) / 1472 + gap;
       stars.forEach((star, index) => {
-        const angle = Math.PI / 2 + (time / period) * Math.PI * 2 + (index * Math.PI) / 3;
+        const angle = Math.PI / 2 + (time / period) * Math.PI * 2 + (index * Math.PI * 2) / stars.length;
         const x = Math.cos(angle) * radius;
         const y = -Math.sin(angle) * radius;
         star.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
@@ -824,5 +887,16 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
 
   initOrbit();
   document.addEventListener("astro:page-load", initOrbit);
+
+  // Mouvements réduits : le dégradé du rectangle (animation SVG) reste fixe.
+  const freezeDiagram = () => {
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    document.querySelectorAll<SVGSVGElement>("svg.ab-diagram__graphic").forEach((svg) => {
+      svg.pauseAnimations();
+      svg.setCurrentTime(0);
+    });
+  };
+  freezeDiagram();
+  document.addEventListener("astro:page-load", freezeDiagram);
   document.addEventListener("astro:after-swap", initHomeClock);
 </script>

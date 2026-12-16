@@ -18,7 +18,7 @@ const fr = {
   hero: {
     // h1 : « Horde » en gris, puis la suite de la phrase.
     titleBrand: 'Horde',
-    titleRest: ', c’est la volonté de voir de belles choses sur le web.',
+    titleRest: ' est la volonté d’associer l’efficacité de l’IA avec le design web.',
     statement: 'Aujourd’hui tout se numérise, ça va à une vitesse folle, mais la qualité des expériences en prend un coup.',
     offer: 'Ce qu’on propose, c’est de prendre le temps de faire des interfaces bien pensées pour l’humain et surtout durables pour votre usage.',
   },
@@ -32,7 +32,7 @@ const fr = {
   /** Grand titre en filigrane sous les photos (décoratif). */
   ghost: 'L’Agence',
   speed: {
-    title: 'Utilisons cette vitesse d’itération pour créer des expériences utilisateur parfaites !',
+    title: 'Utilisons cette vitesse d’itération pour créer des expériences utilisateur à la hauteur de vos attentes.',
     diagram: { input: 'Itération rapide', core: 'IA', output: 'Plus de résultats' },
     team: 'On a tous les deux acquis des années d’expérience dans le design UI/UX en plus de nos diplômes. L’IA générative ne remplace pas notre expertise mais elle l’accélère grandement.',
     modes: 'Avec également un passage par la pédagogie de l’école 42, notre équipe peut prendre en charge des projets de bout en bout, ou rejoindre la vôtre sur un point précis de votre développement.',
@@ -83,7 +83,7 @@ const fr = {
 const en: typeof fr = {
   hero: {
     titleBrand: 'Horde',
-    titleRest: ' is the will to see beautiful things on the web.',
+    titleRest: ' is the will to combine the efficiency of AI with web design.',
     statement: 'Today everything is going digital, at a crazy speed, but the quality of experiences is taking a hit.',
     offer: 'What we offer is taking the time to build interfaces well thought out for humans and, above all, lasting for the way you use them.',
   },
@@ -95,7 +95,7 @@ const en: typeof fr = {
   },
   ghost: 'The Agency',
   speed: {
-    title: 'Let’s use this iteration speed to create perfect user experiences!',
+    title: 'Let’s use this iteration speed to create user experiences that live up to your expectations.',
     diagram: { input: 'Fast iteration', core: 'AI', output: 'More outcome' },
     team: 'On top of our degrees, we’ve both built up years of experience in UI/UX design. Generative AI doesn’t replace our expertise, but it speeds it up enormously.',
     modes: 'Having also been through the 42 school’s teaching approach, our team can take projects on from start to finish, or join yours on a specific part of your development.',
