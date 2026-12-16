@@ -537,8 +537,8 @@ const t = fr
        hauteur de l'écran : flèche en bas sous le titre, icône en bas à droite. */
     .sp-hero {
       --u: calc(min(100vw, 1512px) / 1512);
-      overflow-x: clip; /* l'icône de 250 px peut dépasser le bord droit */
-      padding: calc(109 * var(--u)) calc(26 * var(--u)) 1.25rem calc(24 * var(--u));
+      /* Flèche et icône à 40 px du bas du hero. */
+      padding: calc(109 * var(--u)) calc(26 * var(--u)) 2.5rem calc(24 * var(--u));
     }
 
     .sp-hero__grid {
@@ -593,9 +593,8 @@ const t = fr
       margin-top: calc(102.85 * var(--u));
     }
 
-    /* Icône hors du flux (elle n'agrandit plus le hero), dans la colonne de droite : son bord
-       gauche est aligné sur celui de l'accroche (« Création de landing page »), en bas du hero.
-       SVG de 250 px de large. */
+    /* Icône hors du flux (elle n'agrandit plus le hero), en bas à droite : son bord droit est
+       aligné sur celui de l'accroche (« Création de landing page »). SVG de 250 px de large. */
     .sp-hero__grid {
       position: relative;
     }
@@ -604,7 +603,7 @@ const t = fr
       position: absolute;
       grid-column: 3;
       grid-row: 1 / -1;
-      left: 0;
+      right: 0;
       bottom: 0;
       order: 0;
       width: 250px;
