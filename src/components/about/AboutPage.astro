@@ -19,6 +19,8 @@ import HomeServiceTabs from "../home/HomeServiceTabs.astro";
 import GlobeSpin from "../ui/decor/GlobeSpin.astro";
 import GhostText from "../ui/decor/GhostText.astro";
 import ParenTitle from "../ui/decor/ParenTitle.astro";
+import PulseTarget from "../ui/decor/PulseTarget.astro";
+import SlideButton from "../ui/buttons/SlideButton.astro";
 import { getAboutCopy } from "./copy";
 
 interface Props {
@@ -31,6 +33,22 @@ const contactHref = `/${lang}/contact/`;
 // Assez de « About · Us » pour couvrir les écrans larges (le bandeau répète la liste 3 fois).
 const marquee = Array.from({ length: 6 }, () => copy.marquee).flat();
 const diagramLines = [23, 35, 47.5, 59.5, 71.5];
+// Traits du schéma arrêtés à 15 px du cercle « IA » (centre x 184,5). Desktop : échelle 1, bord
+// du cercle à 25 unités → 40. Mobile : schéma à 252,5 / 369 et cercle × 1,2 → 52 unités.
+const diagramGaps = [
+  { media: "desktop", gap: 40 },
+  { media: "mobile", gap: 52.05 },
+];
+const diagramPaths = diagramGaps.map(({ media, gap }) => {
+  const left = 184.5 - gap;
+  return {
+    media,
+    right: 184.5 + gap,
+    left: diagramLines.map((y) =>
+      y === 47.5 ? `M0 47.5H${left}` : `M0 ${y}H${left - 75}C${left - 42.5} ${y} ${left - 32.5} 47.5 ${left} 47.5`,
+    ),
+  };
+});
 ---
 
 <!-- 1. Hero : la phrase-manifeste sous le haut du globe. -->
@@ -96,17 +114,18 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
     <span class="ab-diagram__label ab-diagram__label--in" aria-hidden="true">{copy.speed.diagram.input}</span>
     <svg class="ab-diagram__graphic" viewBox="0 0 369 95" fill="none" aria-hidden="true">
       <defs>
-        <!-- Même dégradé fluide que « Horde Agence » du hero de l'accueil, en teintes adoucies
-             (pastel, moins contrastées) : 3 fois la largeur du rectangle, qui glisse d'un bout à
-             l'autre en 12 s puis revient. -->
+        <!-- Couleurs d'origine du schéma (jaune → vert), en dégradé fluide : 3 fois la largeur du
+             rectangle (jaune, vert, jaune…), qui glisse d'un bout à l'autre en 12 s puis revient. -->
         <linearGradient id="ab-diagram-gradient" x1="0" y1="0.4" x2="3" y2="0.6">
-          <stop offset="0" stop-color="#bfaef0" />
-          <stop offset="0.1667" stop-color="#a9bff0" />
-          <stop offset="0.3333" stop-color="#a6d6b4" />
-          <stop offset="0.5" stop-color="#e3d48f" />
-          <stop offset="0.6667" stop-color="#f0bf96" />
-          <stop offset="0.8333" stop-color="#ecb5cf" />
-          <stop offset="1" stop-color="#bfaef0" />
+          <stop offset="0" stop-color="#ffd36f" />
+          <stop offset="0.14" stop-color="#f3de5b" />
+          <stop offset="0.21" stop-color="#cbdb5d" />
+          <stop offset="0.33" stop-color="#5fce55" />
+          <stop offset="0.45" stop-color="#cbdb5d" />
+          <stop offset="0.52" stop-color="#f3de5b" />
+          <stop offset="0.66" stop-color="#ffd36f" />
+          <stop offset="0.8" stop-color="#cbdb5d" />
+          <stop offset="1" stop-color="#5fce55" />
           <animateTransform
             attributeName="gradientTransform"
             type="translate"
@@ -121,14 +140,12 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
       </defs>
       <rect class="ab-diagram__rect" x="26.5" width="313.5" height="95" rx="30" fill="url(#ab-diagram-gradient)" />
       <g stroke="#000" stroke-width="1">
-        {diagramLines.map((y) =>
-          y === 47.5 ? (
-            <path d="M0 47.5H147.5" vector-effect="non-scaling-stroke" />
-          ) : (
-            <path d={`M0 ${y}H72.5C105 ${y} 115 47.5 147.5 47.5`} vector-effect="non-scaling-stroke" />
-          ),
-        )}
-        <path d="M222.5 47.5H368.5" vector-effect="non-scaling-stroke" />
+        {diagramPaths.map((set) => (
+          <g class={`ab-diagram__lines ab-diagram__lines--${set.media}`}>
+            {set.left.map((d) => <path d={d} vector-effect="non-scaling-stroke" />)}
+            <path d={`M${set.right} 47.5H368.5`} vector-effect="non-scaling-stroke" />
+          </g>
+        ))}
       </g>
       <g class="ab-diagram__ia">
         <circle cx="184.5" cy="47.5" r="24.5" stroke="#000" stroke-width="1" vector-effect="non-scaling-stroke" />
@@ -164,13 +181,11 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
         <span>{copy.work.remote}</span>
       </p>
     </div>
-    <svg class="ab-target" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-      <circle cx="18" cy="18" r="17.25" stroke="currentColor" stroke-width="1.5" />
-      <circle cx="18" cy="18" r="10.5" stroke="currentColor" stroke-width="4" />
-      <circle cx="18" cy="18" r="4.5" fill="currentColor" />
-    </svg>
+    <!-- Même cible animée que « Encore des questions à poser ? ». -->
+    <PulseTarget class="ab-target" />
     <p class="ab-text ab-work__text">{copy.work.text}</p>
-    <a href={contactHref} class="ab-work__cta">{copy.work.cta}</a>
+    <!-- Bouton blanc commun (même survol que les autres), bas aligné sur celui du paragraphe. -->
+    <SlideButton href={contactHref} label={copy.work.cta} class="ab-work__cta" />
   </div>
 
   <hr class="ab-work__rule" />
@@ -427,6 +442,10 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
     rx: 36.54px;
   }
 
+  .ab-diagram__lines--desktop {
+    display: none;
+  }
+
   /* Cercle « IA » 20 % plus grand en mobile et tablette, autour de son centre. */
   .ab-diagram__ia {
     transform: scale(1.2);
@@ -434,10 +453,12 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
     transform-origin: 184.5px 47.5px;
   }
 
+  /* « IA » en Fraktion : 10 px à l'écran en mobile (schéma à 252,5 / 369 et cercle × 1,2, soit
+     12,18 unités), 12 px sur desktop (échelle 1). */
   .ab-diagram__core {
     font-family: var(--font-mono);
     -webkit-text-stroke: 0.2px currentColor;
-    font-size: 10.5px;
+    font-size: 12.18px;
     text-anchor: middle;
     dominant-baseline: central;
     fill: #000;
@@ -507,47 +528,22 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
     width: auto;
   }
 
-  .ab-target {
+  .ab-work :global(.ab-target) {
     grid-column: 2;
     grid-row: 1;
     justify-self: end;
-    width: 1.125rem;
     margin-top: 0.25rem;
   }
 
   .ab-work__text {
-    align-self: center;
+    align-self: end;
     max-width: 11rem;
   }
 
-  .ab-work__cta {
-    display: inline-flex;
-    align-items: center;
-    align-self: center;
-    justify-content: center;
-    height: 2.1875rem; /* 35 px en mobile */
-    padding-inline: 0.9rem;
-    border-radius: 0.5rem;
-    background: var(--color-button-white);
-    font-size: 0.9375rem;
-    line-height: 1;
-    letter-spacing: -0.01em;
+  .ab-work :global(.ab-work__cta) {
+    align-self: end;
+    justify-self: end;
     white-space: nowrap;
-    transition:
-      background-color 0.25s ease,
-      color 0.25s ease;
-  }
-
-  .ab-work__cta:focus-visible {
-    outline: 2px solid var(--color-black);
-    outline-offset: 3px;
-  }
-
-  @media (hover: hover) {
-    .ab-work__cta:hover {
-      background: var(--color-black);
-      color: var(--color-white);
-    }
   }
 
   .ab-work__rule {
@@ -577,9 +573,10 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
     gap: 2.75rem;
   }
 
+  /* Boussole réduite d'environ 30 % (360 → 250 px au plus). */
   .ab-compass__dial {
     display: block;
-    width: min(69vw, 22.25rem);
+    width: min(48vw, 15.5rem);
     color: #16191b;
   }
 
@@ -653,20 +650,12 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
       font-size: 2.5rem;
     }
 
-    .ab-target {
-      width: 2.25rem;
+    .ab-work :global(.ab-target) {
       margin-top: 0.4rem;
     }
 
     .ab-work__text {
       max-width: 21.75rem;
-    }
-
-    .ab-work__cta {
-      height: 3.5625rem;
-      padding-inline: 2rem;
-      border-radius: 1rem;
-      font-size: 1.125rem;
     }
 
     .ab-work__rule {
@@ -777,6 +766,18 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
       transform: none;
     }
 
+    .ab-diagram__core {
+      font-size: 12px;
+    }
+
+    .ab-diagram__lines--desktop {
+      display: inline;
+    }
+
+    .ab-diagram__lines--mobile {
+      display: none;
+    }
+
     .ab-text {
       font-size: 1.0625rem;
       line-height: 1.02;
@@ -821,7 +822,7 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
     }
 
     .ab-compass__dial {
-      width: 100%;
+      width: 15.5rem;
       margin-block: auto;
     }
 

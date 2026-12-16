@@ -7,6 +7,7 @@
 import type { Locale } from "../../../i18n";
 import { BUSINESS } from "../../../lib/business-info";
 import SlideButton from "../buttons/SlideButton.astro";
+import PulseTarget from "../decor/PulseTarget.astro";
 
 interface Props {
   lang: Locale;
@@ -46,11 +47,7 @@ const text = Astro.props.text ?? copy.text;
   </div>
   <div class="qc__right">
     <p class="qc__note">
-      <span class="qc__target" aria-hidden="true">
-        <span class="qc__pulse"></span>
-        <span class="qc__pulse qc__pulse--2"></span>
-        <span class="qc__pulse qc__pulse--3"></span>
-      </span>
+      <PulseTarget />
       <span class="qc__note-text"><span>{copy.reassurance[0]}</span><span>{copy.reassurance[1]}</span></span>
     </p>
     <div class="qc__actions">
@@ -89,76 +86,6 @@ const text = Astro.props.text ?? copy.text;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-  }
-
-  /* Cible de 28 px (35 px − 20 %), ondes jusqu'à son bord. */
-  .qc {
-    --qc-target: 1.75rem;
-  }
-
-  .qc__target {
-    position: relative;
-    width: var(--qc-target);
-    height: var(--qc-target);
-    flex: none;
-    border: 2px solid currentColor;
-    border-radius: 999px;
-  }
-
-  .qc__target::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    width: 0.52rem;
-    height: 0.52rem;
-    margin: auto;
-    border-radius: 999px;
-    background: currentColor;
-  }
-
-  /* Même boucle que le cadran et les onglets services : un point de 1 px grandit jusqu'au bord de
-     la cible à vitesse constante, trois ondes décalées (trait de 1 px). */
-  /* On anime la taille (et non un scale) pour garder un trait de 1 px du début à la fin. */
-  .qc__pulse {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: var(--qc-target);
-    height: var(--qc-target);
-    border: 1px solid currentColor;
-    border-radius: 999px;
-    translate: -50% -50%;
-    animation: qc-pulse 2.4s linear infinite;
-  }
-
-  .qc__pulse--2 {
-    animation-delay: -0.8s;
-  }
-
-  .qc__pulse--3 {
-    animation-delay: -1.6s;
-  }
-
-  @keyframes qc-pulse {
-    0% {
-      width: 1px;
-      height: 1px;
-      opacity: 1;
-    }
-    90% {
-      opacity: 1;
-    }
-    100% {
-      width: var(--qc-target);
-      height: var(--qc-target);
-      opacity: 0;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .qc__pulse {
-      display: none;
-    }
   }
 
   .qc__note-text {

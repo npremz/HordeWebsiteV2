@@ -2,6 +2,9 @@
 /**
  * Boussole de la section Bruxelles (maquette « Squad »). Les points cardinaux sont du texte,
  * traduits (O / SO / NO en français, W / SW / NW en anglais).
+ * Un index (petit triangle autour du cercle central) pointe vers une direction tirée au hasard
+ * parmi les huit, puis une autre toutes les 2 à 4 s, avec un léger rebond. Arrêt hors écran ;
+ * mouvements réduits = fixe vers le nord.
  */
 interface Props {
   /** Dans l'ordre : N, NE, E, SE, S, SO, O, NO. */
@@ -33,7 +36,7 @@ const dots = [
 ] as const;
 ---
 
-<svg class={className} viewBox="0 0 360 360" fill="none" aria-hidden="true">
+<svg class={className} viewBox="0 0 360 360" fill="none" aria-hidden="true" data-about-compass>
   <circle cx="180" cy="180" r="169.5" stroke-width="7" stroke="#9F98A6" />
   <circle cx="180" cy="180" r="179.5" stroke="currentColor" />
   <circle cx="179.5" cy="178.5" r="46" stroke="currentColor" />
@@ -52,6 +55,11 @@ const dots = [
   <g fill="currentColor">
     {dots.map(([cx, cy]) => <circle cx={cx} cy={cy} r="2.5" />)}
   </g>
+  <!-- Index : trait du cercle central vers un triangle plein, pointe à 72 du centre. -->
+  <g class="about-compass__needle" data-compass-needle>
+    <line x1="180" y1="132" x2="180" y2="122" stroke="currentColor" stroke-width="2" />
+    <path d="M180 107L188 123H172Z" fill="currentColor" />
+  </g>
   <g class="about-compass__labels" fill="currentColor">
     {positions.map(([x, y], index) => (
       <text x={x} y={y}>{labels[index]}</text>
@@ -60,6 +68,12 @@ const dots = [
 </svg>
 
 <style>
+  .about-compass__needle {
+    transform-box: view-box;
+    transform-origin: 180px 180px;
+    transition: transform 1.1s cubic-bezier(0.34, 1.45, 0.64, 1);
+  }
+
   .about-compass__labels {
     font-family: var(--font-mono);
     -webkit-text-stroke: 0.2px currentColor;
@@ -68,3 +82,37 @@ const dots = [
     dominant-baseline: central;
   }
 </style>
+
+<script>
+  function initCompass() {
+    document.querySelectorAll<SVGSVGElement>("[data-about-compass]").forEach((svg) => {
+      if (svg.dataset.ready) return;
+      svg.dataset.ready = "true";
+      const needle = svg.querySelector<SVGGElement>("[data-compass-needle]");
+      if (!needle || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      // Angle cumulé : on tourne toujours par le chemin le plus court vers la nouvelle direction.
+      let angle = 0;
+      let timer = 0;
+      const turn = () => {
+        const current = ((Math.round(angle / 45) % 8) + 8) % 8;
+        let next = current;
+        while (next === current) next = Math.floor(Math.random() * 8);
+        let delta = (next - current) * 45;
+        if (delta > 180) delta -= 360;
+        if (delta < -180) delta += 360;
+        angle += delta;
+        needle.style.transform = `rotate(${angle}deg)`;
+        timer = window.setTimeout(turn, 2000 + Math.random() * 2000);
+      };
+
+      new IntersectionObserver(([entry]) => {
+        window.clearTimeout(timer);
+        if (entry.isIntersecting) timer = window.setTimeout(turn, 600);
+      }).observe(svg);
+    });
+  }
+
+  initCompass();
+  document.addEventListener("astro:page-load", initCompass);
+</script>
