@@ -995,9 +995,10 @@ const t = fr
 
     .sp-hero--form .sp-hero__form-title {
       align-self: end;
-      font-size: calc(30 * var(--u));
-      line-height: 1;
-      letter-spacing: -0.035em;
+      /* 16 px à 1512 px et plus, comme l'accroche. */
+      font-size: max(14px, calc(16 * var(--u)));
+      line-height: 1.2;
+      letter-spacing: -0.01em;
     }
 
     .sp-hero--form .sp-hero__eyebrow {
