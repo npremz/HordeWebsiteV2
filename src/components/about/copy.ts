@@ -31,9 +31,6 @@ const fr = {
   },
   /** Grand titre en filigrane sous les photos (décoratif). */
   ghost: 'L’Agence',
-  /** Taille du filigrane selon la longueur du mot : il tient en entier dans l'écran (≈ 90 % de la
-      largeur sur mobile, 93 % sur desktop, plafonné à la largeur de la maquette). */
-  ghostScale: { mobile: 1.1, desktop: 1.22 },
   speed: {
     title: 'Utilisons cette vitesse d’itération pour créer des expériences utilisateur parfaites !',
     diagram: { input: 'Itération rapide', core: 'IA', output: 'Plus de résultats' },
@@ -97,7 +94,6 @@ const en: typeof fr = {
     deskAlt: 'A keyboard on a desk in daylight',
   },
   ghost: 'The Agency',
-  ghostScale: { mobile: 0.83, desktop: 0.91 },
   speed: {
     title: 'Let’s use this iteration speed to create perfect user experiences!',
     diagram: { input: 'Fast iteration', core: 'AI', output: 'More outcome' },

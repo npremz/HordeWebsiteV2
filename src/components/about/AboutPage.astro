@@ -14,9 +14,11 @@ import deskPhoto from "../../assets/images/keyboard_a.jpg";
 import HomeMarquee from "../home/ui/HomeMarquee.astro";
 import AboutCompass from "./AboutCompass.astro";
 import AboutGlobe from "./AboutGlobe.astro";
-import GlobeLines from "../ui/decor/GlobeLines.astro";
 import AboutMapCard from "./AboutMapCard.astro";
-import AboutServices from "./AboutServices.astro";
+import HomeServiceTabs from "../home/HomeServiceTabs.astro";
+import GlobeSpin from "../ui/decor/GlobeSpin.astro";
+import GhostText from "../ui/decor/GhostText.astro";
+import ParenTitle from "../ui/decor/ParenTitle.astro";
 import { getAboutCopy } from "./copy";
 
 interface Props {
@@ -34,11 +36,16 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
 <!-- 1. Hero : la phrase-manifeste sous le haut du globe. -->
 <section class="ab-hero" data-header-theme="light">
   <div class="ab-hero__sky" aria-hidden="true">
-    <!-- Même globe que le hero de l’accueil (SVG fourni). -->
-    <GlobeLines class="ab-globe ab-hero__globe" />
-    <span class="ab-star ab-star--top">*</span>
-    <span class="ab-star ab-star--left">*</span>
-    <span class="ab-star ab-star--right">*</span>
+    <!-- Même globe 3D que le hero de l’accueil, qui tourne ici de droite à gauche, et des
+         astérisques (SVG du portfolio) en orbite autour de lui. -->
+    <GlobeSpin class="ab-globe ab-hero__globe" axis="vertical" />
+    <div class="ab-orbit" data-ab-orbit>
+      {[0, 1, 2, 3, 4, 5].map(() => (
+        <svg class="ab-orbit__star" viewBox="0 0 14 13" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+          <path d="M13.92 5.44L8.32 7.32L11.96 11.88L10.64 12.84L6.92 8.08L3.28 12.84L2 11.88L5.56 7.32L0 5.44L0.52 4.08L6.08 5.88V0H7.76V5.88L13.36 4.08L13.92 5.44Z" />
+        </svg>
+      ))}
+    </div>
   </div>
 
   <div class="ab-hero__content">
@@ -51,7 +58,8 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
 <!-- 2. Bandeau puis photos sur fond noir, titre de la page en filigrane. -->
 <section class="ab-photos" data-header-theme="dark">
   <HomeMarquee items={marquee} variant="dark" followScroll class="ab-photos__marquee" />
-  <p class="ab-ghost" aria-hidden="true" style={`--ghost-scale-m: ${copy.ghostScale.mobile}; --ghost-scale: ${copy.ghostScale.desktop}`}>{copy.ghost}</p>
+  <!-- Même filigrane que « Nos Projets » de l'accueil (GhostText). -->
+  <GhostText text={copy.ghost} split />
   <div class="ab-photos__grid">
     <figure class="ab-photo ab-photo--team">
       <Image
@@ -75,18 +83,14 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
       />
     </div>
   </div>
-  <div class="ab-photos__dots" aria-hidden="true"><i></i><i></i><i></i></div>
 </section>
 
 <!-- 3. La vitesse d'itération, au service de l'expérience (bas du globe). -->
 <section class="ab-speed" data-header-theme="light">
   <AboutGlobe class="ab-globe ab-speed__globe" />
 
-  <div class="ab-speed__head">
-    <span class="ab-speed__paren" aria-hidden="true">(</span>
-    <h2 class="ab-speed__title" data-home-reveal>{copy.speed.title}</h2>
-    <span class="ab-speed__paren" aria-hidden="true">)</span>
-  </div>
+  <!-- Même titre entre parenthèses que la section Services de l'accueil. -->
+  <ParenTitle class="ab-speed__title">{copy.speed.title}</ParenTitle>
 
   <figure class="ab-diagram" role="img" aria-label={`${copy.speed.diagram.input} → ${copy.speed.diagram.core} → ${copy.speed.diagram.output}`}>
     <span class="ab-diagram__label ab-diagram__label--in" aria-hidden="true">{copy.speed.diagram.input}</span>
@@ -121,10 +125,12 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
     <p class="ab-text" data-home-reveal>{copy.speed.team}</p>
     <p class="ab-text" data-home-reveal style="--reveal-delay: 0.1s">{copy.speed.modes}</p>
   </div>
-</section>
 
-<!-- 4. Les services, en carousel. -->
-<AboutServices lang={lang} />
+  <!-- 4. Les services : mêmes onglets que la section Services de l'accueil. -->
+  <div class="ab-speed__tabs">
+    <HomeServiceTabs lang={lang} idPrefix="about-svc" />
+  </div>
+</section>
 
 <!-- 5. Bruxelles et remote : texte, contact, carte BXL et boussole. -->
 <section class="ab-work" data-header-theme="light">
@@ -202,30 +208,30 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
 
   .ab-hero :global(.ab-hero__globe) {
     top: var(--apex);
+    max-width: none; /* plus large que l'écran, comme le SVG d'avant */
     color: var(--color-lines);
   }
 
-  .ab-star {
+  /* Étoiles : point d'origine au centre du globe ; elles tournent autour de lui (position
+     calculée en JS) et n'apparaissent que sur l'arc visible au-dessus du dôme. */
+  .ab-orbit {
     position: absolute;
-    font-size: 4.25rem;
-    font-weight: 400;
-    line-height: 0;
-    transform: translate(-50%, 0.36em);
-  }
-
-  .ab-star--top {
-    top: calc(var(--apex) - 2.15rem);
+    top: calc(var(--apex) + var(--globe) / 2);
     left: 50%;
+    width: 0;
+    height: 0;
   }
 
-  .ab-star--left,
-  .ab-star--right {
-    top: calc(var(--apex) + 0.3rem);
-    left: 5.1%;
-  }
-
-  .ab-star--right {
-    left: 94.9%;
+  .ab-orbit__star {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1.4rem;
+    max-width: none; /* le parent fait 0 px de large */
+    height: auto;
+    margin: -0.65rem 0 0 -0.7rem;
+    color: var(--color-black);
+    will-change: transform;
   }
 
   .ab-hero__content {
@@ -239,10 +245,11 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
   .ab-hero__title {
     grid-column: 1 / -1;
     max-width: 22.5rem;
+    /* Même taille que le texte du hero de l'accueil : 22 / 24 / 32 px. */
     font-size: 1.375rem;
     font-weight: 400;
-    line-height: 0.97;
-    letter-spacing: -0.035em;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
   }
 
   .ab-hero__brand {
@@ -268,18 +275,26 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
 
   /* ---------- 2. Photos ---------- */
 
+  /* Fond noir et filigrane comme le bloc « Nos Projets » (clip et non hidden, isolate pour le
+     filigrane en z-index -1). */
   .ab-photos {
     position: relative;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    overflow: clip;
+    isolation: isolate;
     padding-bottom: 0;
-    background: #16191b;
+    background: var(--color-black);
   }
 
   .ab-photos :global(.ab-photos__marquee) {
     position: relative;
     z-index: 2;
+  }
+
+  /* Bandeau « À propos · Nous » sans les carrés blancs entre les mots. */
+  .ab-photos :global(.ab-photos__marquee .home-marquee__item::after) {
+    background: none;
   }
 
   .ab-photos__grid {
@@ -316,62 +331,15 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
   }
 
   /* Titre en filigrane : sous les photos (mobile), derrière elles (desktop). */
-  .ab-ghost {
-    order: 2;
-    margin-top: 4.5rem;
-    /* Sous les photos sur mobile : le mot entier tient dans l'écran. */
-    font-size: calc(23.5vw * var(--ghost-scale-m, 1));
-    /* L'interlettrage négatif fait déborder la dernière lettre de la boîte, et background-clip:
-       text ne peint que dans la boîte : la marge latérale évite de couper le « e ». */
-    padding-inline: 0.15em;
-    font-weight: 400;
-    line-height: 0.8;
-    letter-spacing: -0.05em;
-    text-align: center;
-    white-space: nowrap;
-    background: linear-gradient(to bottom, rgb(255 255 255 / 0.075), rgb(255 255 255 / 0) 85%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    pointer-events: none;
-    user-select: none;
-  }
-
-  .ab-photos__dots {
-    order: 3;
-    position: relative;
-    height: 2rem;
-    margin-top: -2.4rem;
-  }
-
-  .ab-photos__dots i {
-    position: absolute;
-    top: 0;
-    width: 4px;
-    height: 4px;
-    background: var(--color-white);
-  }
-
-  .ab-photos__dots i:nth-child(1) {
-    left: 0.6rem;
-  }
-
-  .ab-photos__dots i:nth-child(2) {
-    top: 1.6rem;
-    left: calc(50% - 2px);
-  }
-
-  .ab-photos__dots i:nth-child(3) {
-    right: 0.6rem;
-  }
-
   /* ---------- 3. Vitesse ---------- */
 
   .ab-speed {
     --globe: min(calc(35rem + 64.4vw), 95.875rem);
     position: relative;
     overflow: hidden;
-    padding-block: 2.6rem 2.6rem;
+    /* Espacements de la section Services de l'accueil : 40 px (mobile) / 50 px (desktop) en haut
+       et en bas, 50 px entre titre, schéma et textes. */
+    padding-block: 2.5rem;
     background: var(--color-bg);
     color: var(--color-black);
   }
@@ -382,28 +350,8 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
     top: calc(15.75rem - var(--globe));
   }
 
-  .ab-speed__head {
+  .ab-speed :global(.ab-speed__title) {
     position: relative;
-    display: grid;
-    grid-template-columns: auto minmax(0, 62.5rem) auto;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
-    padding-inline: 0.5rem;
-  }
-
-  .ab-speed__title {
-    font-size: 1.4375rem;
-    font-weight: 400;
-    line-height: 1.13;
-    letter-spacing: -0.03em;
-    text-align: center;
-  }
-
-  .ab-speed__paren {
-    font-size: 2.25rem;
-    font-weight: 300;
-    line-height: 1;
   }
 
   /* Schéma : libellés au-dessus et au-dessous sur mobile, de part et d'autre sur desktop. */
@@ -413,7 +361,7 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
     flex-direction: column;
     align-items: center;
     gap: 2.4rem;
-    margin-top: 4.25rem;
+    margin-top: 3.125rem;
   }
 
   .ab-diagram__graphic {
@@ -441,17 +389,19 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
     fill: #000;
   }
 
+  /* Onglets services : même écart que sous le texte de la section Services de l'accueil. */
+  .ab-speed__tabs {
+    position: relative;
+    margin-top: 2.5rem;
+  }
+
   .ab-speed__texts {
     position: relative;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
     gap: 0.75rem;
-    margin-top: 5.75rem;
-  }
-
-  .ab-speed__texts > :last-child {
-    margin-top: 0.85rem;
+    margin-top: 3.125rem;
   }
 
   /* ---------- 5. Bruxelles ---------- */
@@ -606,16 +556,8 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
       padding-bottom: 2rem;
     }
 
-    .ab-star--left {
-      left: 8%;
-    }
-
-    .ab-star--right {
-      left: 92%;
-    }
-
     .ab-hero__title {
-      font-size: 1.75rem;
+      font-size: 1.5rem;
     }
 
     .ab-hero__text,
@@ -635,30 +577,13 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
       border-radius: 0.875rem;
     }
 
-    .ab-speed {
-      padding-block: 6rem 3rem;
-    }
-
     .ab-speed :global(.ab-speed__globe) {
       display: block;
-    }
-
-    .ab-speed__title {
-      font-size: 2.25rem;
-      line-height: 1.08;
-    }
-
-    .ab-speed__paren {
-      font-size: 3rem;
     }
 
     .ab-speed__texts {
       grid-template-columns: repeat(2, minmax(0, 21.75rem));
       justify-content: space-between;
-    }
-
-    .ab-speed__texts > :last-child {
-      margin-top: 0;
     }
 
     .ab-work {
@@ -706,18 +631,9 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
       padding: 0 var(--inset);
     }
 
-    .ab-star--top {
-      top: calc(var(--apex) - 2.5rem);
-    }
-
-    .ab-star--left,
-    .ab-star--right {
-      top: calc(var(--apex) + 6.4rem);
-      left: calc(50% - min(30.4vw, 28.75rem));
-    }
-
-    .ab-star--right {
-      left: calc(50% + min(30.4vw, 28.75rem));
+    .ab-orbit__star {
+      width: 1.75rem;
+      margin: -0.8rem 0 0 -0.875rem;
     }
 
     .ab-hero__content {
@@ -740,8 +656,8 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
     .ab-hero__title {
       grid-column: 1;
       max-width: 24rem;
-      font-size: 2.0625rem;
-      line-height: 0.92;
+      font-size: var(--fs-32);
+      line-height: 1.08;
     }
 
     .ab-hero__text {
@@ -773,53 +689,29 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
       gap: 1rem;
     }
 
-    .ab-ghost {
-      position: absolute;
-      top: 7.15rem;
-      left: 50%;
-      margin: 0;
-      font-size: calc(min(24.6vw, 23.25rem) * var(--ghost-scale, 1));
-      font-weight: 300;
-      letter-spacing: -0.09em;
-      transform: translateX(-50%);
-    }
-
-    .ab-photos__dots {
-      display: none;
-    }
-
-    /* Vitesse : bas du globe, titre entre parenthèses, schéma et deux textes. */
+      /* Vitesse : bas du globe, titre entre parenthèses, schéma et deux textes. */
     .ab-speed {
-      padding-block: 5.4rem 2.9rem;
+      padding-block: 3.125rem;
     }
 
-    .ab-speed__head {
-      gap: 4.8rem;
+    .ab-speed__tabs {
+      margin-top: 3.5rem;
     }
 
-    .ab-speed__title {
-      max-width: 63rem;
-      font-size: 3.6875rem;
-      line-height: 0.97;
-    }
-
-    .ab-speed__paren {
-      font-size: 3.75rem;
+    /* Titre en 56 px comme « Services ». */
+    .ab-speed :global(.ab-speed__title .paren-title__text) {
+      font-size: var(--fs-56);
     }
 
     .ab-diagram {
       flex-direction: row;
       justify-content: center;
       gap: 1.55rem;
-      margin-top: 6.1rem;
+      margin-top: 3.125rem;
     }
 
     .ab-diagram__graphic {
       width: 23.0625rem;
-    }
-
-    .ab-speed__texts {
-      margin-top: 6.6rem;
     }
 
     .ab-text {
@@ -887,5 +779,50 @@ const diagramLines = [23, 35, 47.5, 59.5, 71.5];
   import { initHomeClock } from "../../lib/home-clock";
 
   initHomeClock();
+
+  /* Étoiles du hero : elles tournent autour du globe, sur un cercle un peu plus grand que son
+     contour, dans le même sens que lui (le haut va de droite à gauche). Six étoiles espacées de
+     60° : trois environ sur l'arc visible. Arrêt hors écran ; mouvements réduits = fixes. */
+  function initOrbit() {
+    const orbit = document.querySelector<HTMLElement>("[data-ab-orbit]");
+    const globe = document.querySelector<HTMLElement>(".ab-hero__globe");
+    if (!orbit || !globe || orbit.dataset.ready) return;
+    orbit.dataset.ready = "true";
+    const stars = [...orbit.querySelectorAll<SVGElement>(".ab-orbit__star")];
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const period = 90000; // un tour en 90 s
+    const gap = parseFloat(getComputedStyle(document.documentElement).fontSize) * 2.2;
+
+    const place = (time: number) => {
+      // Anneau épais du globe : rayon 733 / 1472 de la largeur du canvas.
+      const radius = (globe.offsetWidth * 733) / 1472 + gap;
+      stars.forEach((star, index) => {
+        const angle = Math.PI / 2 + (time / period) * Math.PI * 2 + (index * Math.PI) / 3;
+        const x = Math.cos(angle) * radius;
+        const y = -Math.sin(angle) * radius;
+        star.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      });
+    };
+
+    place(0);
+    if (reduce) return;
+    let frame = 0;
+    let start = 0;
+    const tick = (now: number) => {
+      start ||= now;
+      place(now - start);
+      frame = requestAnimationFrame(tick);
+    };
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !frame) frame = requestAnimationFrame(tick);
+      else if (!entry.isIntersecting && frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    }).observe(orbit.parentElement!);
+  }
+
+  initOrbit();
+  document.addEventListener("astro:page-load", initOrbit);
   document.addEventListener("astro:after-swap", initHomeClock);
 </script>

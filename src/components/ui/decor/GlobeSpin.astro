@@ -13,9 +13,14 @@ interface Props {
   highlights?: boolean;
   /** Couleur de remplissage de la sphère (la rend opaque sur ce qu'il y a derrière). */
   fill?: string;
+  /**
+   * Axe de rotation : « horizontal » (accueil, la face avant monte) ou « vertical » (page
+   * L'agence, la face avant va de droite à gauche ; on la fait tourner en glissant à l'horizontale).
+   */
+  axis?: "horizontal" | "vertical";
 }
 
-const { class: className, highlights = true, fill } = Astro.props;
+const { class: className, highlights = true, fill, axis = "horizontal" } = Astro.props;
 ---
 
 <canvas
@@ -23,6 +28,7 @@ const { class: className, highlights = true, fill } = Astro.props;
   aria-hidden="true"
   data-globe-spin
   data-highlights={highlights ? undefined : "false"}
+  data-axis={axis}
   style={fill ? `--globe-fill: ${fill}` : undefined}
 ></canvas>
 
@@ -81,7 +87,16 @@ const { class: className, highlights = true, fill } = Astro.props;
 
     // Point de la sphère (rayon 1) → écran. La sphère tourne autour de l'axe horizontal : la face
     // avant monte (de bas en haut). TILT décale la position de départ des pôles.
+    // Axe vertical : la sphère tourne sur elle-même (face avant vers la gauche), pôles en haut et
+    // en bas, le pôle nord penché de TILT vers l'observateur.
+    const vertical = canvas.dataset.axis === "vertical";
     const project = (lat: number, lon: number) => {
+      if (vertical) {
+        const x = Math.cos(lat) * Math.cos(lon + angle);
+        const y0 = Math.sin(lat);
+        const z0 = Math.cos(lat) * Math.sin(lon + angle);
+        return { x, y: y0 * Math.cos(TILT) - z0 * Math.sin(TILT), z: y0 * Math.sin(TILT) + z0 * Math.cos(TILT) };
+      }
       const x0 = Math.cos(lat) * Math.cos(lon);
       const y0 = Math.sin(lat);
       const z0 = Math.cos(lat) * Math.sin(lon);
@@ -228,6 +243,7 @@ const { class: className, highlights = true, fill } = Astro.props;
     const area = canvas.parentElement;
     let dragId: number | null = null;
     let dragY = 0;
+    let dragX = 0;
     let dragTime = 0;
     let dragVelocity = 0;
     if (area && !reduce) {
@@ -237,6 +253,7 @@ const { class: className, highlights = true, fill } = Astro.props;
         if ((event.target as Element).closest("a, button, p, h1, h2, h3, span, input")) return;
         dragId = event.pointerId;
         dragY = event.clientY;
+        dragX = event.clientX;
         dragTime = performance.now();
         dragVelocity = 0;
         area.setPointerCapture(event.pointerId);
@@ -247,12 +264,15 @@ const { class: className, highlights = true, fill } = Astro.props;
         if (event.pointerId !== dragId) return;
         const now = performance.now();
         const dy = event.clientY - dragY;
+        const dx = event.clientX - dragX;
         const radius = canvas.getBoundingClientRect().width / 2 || 1;
-        // Glisser vers le haut = la face avant monte (même sens que la rotation de base).
-        const step = -dy / radius;
+        // Glisser vers le haut = la face avant monte (même sens que la rotation de base) ;
+        // axe vertical : glisser vers la gauche = la face avant part à gauche.
+        const step = vertical ? -dx / radius : -dy / radius;
         angle += step;
         dragVelocity = 0.7 * (step / Math.max(1, now - dragTime)) * 1000 + 0.3 * dragVelocity;
         dragY = event.clientY;
+        dragX = event.clientX;
         dragTime = now;
         if (!frame) draw();
       });
