@@ -98,3 +98,17 @@ export interface ServicePageCopy {
     reassurance: string;
   };
 }
+
+/**
+ * Ce que la page service 2027 (ServicePage2027.astro) affiche vraiment : un ServicePageCopy
+ * complet convient, l'audit offert fournit seulement ces champs. Sans `price`, la section prix
+ * est masquée.
+ */
+export interface ServicePage2027Copy {
+  hero: Pick<ServicePageCopy['hero'], 'eyebrow' | 'titleLines' | 'lead' | 'facts'>;
+  shot?: ServicePageCopy['shot'];
+  formats: ServicePageCopy['formats'];
+  process: ServicePageCopy['process'];
+  price?: ServicePageCopy['price'];
+  faq: ServicePageCopy['faq'];
+}

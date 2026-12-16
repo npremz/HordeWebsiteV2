@@ -109,45 +109,47 @@ export default function AuditForm({
     setStatus('idle');
   };
 
+  // Bouton blanc du hero (même survol que SlideButton : le fond noir monte, le texte glisse).
+  const slideLabel = (label: string) => (
+    <span className="aud-form__slide">
+      <span className="aud-form__slide-text">{label}</span>
+      <span className="aud-form__slide-text aud-form__slide-text--hover" aria-hidden="true">
+        {label}
+      </span>
+    </span>
+  );
+
   if (status === 'success') {
     return (
-      <div className="audit-form audit-form--success" role="status" aria-live="polite">
-        <p className="audit-form__mono">OK · 24H</p>
-        <h2 className="audit-form__success-title">{copy.successTitle}</h2>
-        <p className="audit-form__success-text">
+      <div className="aud-form aud-form--success" role="status" aria-live="polite">
+        <p className="aud-form__success-title">{copy.successTitle}</p>
+        <p className="aud-form__success-text">
           {format === 'appel' ? copy.successTextCall : copy.successTextVideo}
         </p>
-        <div className="audit-form__success-actions">
+        <div className="aud-form__footer">
+          <button type="button" onClick={resetForm} className="aud-form__reset">
+            {copy.successReset}
+          </button>
           {format === 'appel' && (
             <a
               href={bookingUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="audit-form__submit"
+              className="aud-form__submit"
             >
-              {copy.successBookingCta}
+              {slideLabel(copy.successBookingCta)}
             </a>
           )}
-          <button type="button" onClick={resetForm} className="audit-form__reset">
-            {copy.successReset}
-          </button>
         </div>
       </div>
     );
   }
 
   return (
-    <form
-      ref={formRef}
-      id="audit-form"
-      onSubmit={handleSubmit}
-      noValidate
-      className="audit-form"
-    >
-      <div className={`audit-form__row${errors.siteUrl ? ' has-error' : ''}`}>
-        <label htmlFor="audit-url" className="audit-form__label">
+    <form ref={formRef} id="audit-form" onSubmit={handleSubmit} noValidate className="aud-form">
+      <div className={`aud-form__row${errors.siteUrl ? ' has-error' : ''}`}>
+        <label htmlFor="audit-url" className="sr-only">
           {copy.urlLabel}
-          <span aria-hidden="true">*</span>
         </label>
         <input
           id="audit-url"
@@ -155,6 +157,7 @@ export default function AuditForm({
           type="text"
           inputMode="url"
           autoComplete="url"
+          required
           placeholder={copy.urlPlaceholder}
           value={siteUrl}
           onChange={(e) => {
@@ -163,25 +166,25 @@ export default function AuditForm({
           }}
           aria-invalid={Boolean(errors.siteUrl)}
           aria-describedby={errors.siteUrl ? 'audit-url-error' : undefined}
-          className="audit-form__input"
+          className="aud-form__input"
         />
         {errors.siteUrl && (
-          <p id="audit-url-error" className="audit-form__error" role="alert">
+          <p id="audit-url-error" className="aud-form__error" role="alert">
             {errors.siteUrl}
           </p>
         )}
       </div>
 
-      <div className={`audit-form__row${errors.email ? ' has-error' : ''}`}>
-        <label htmlFor="audit-email" className="audit-form__label">
+      <div className={`aud-form__row${errors.email ? ' has-error' : ''}`}>
+        <label htmlFor="audit-email" className="sr-only">
           {copy.emailLabel}
-          <span aria-hidden="true">*</span>
         </label>
         <input
           id="audit-email"
           name="email"
           type="email"
           autoComplete="email"
+          required
           placeholder={copy.emailPlaceholder}
           value={email}
           onChange={(e) => {
@@ -190,45 +193,44 @@ export default function AuditForm({
           }}
           aria-invalid={Boolean(errors.email)}
           aria-describedby={errors.email ? 'audit-email-error' : undefined}
-          className="audit-form__input"
+          className="aud-form__input"
         />
         {errors.email && (
-          <p id="audit-email-error" className="audit-form__error" role="alert">
+          <p id="audit-email-error" className="aud-form__error" role="alert">
             {errors.email}
           </p>
         )}
       </div>
 
-      <fieldset className="audit-form__row">
-        <legend className="audit-form__label">{copy.formatLabel}</legend>
-        <div className="audit-form__choices" role="radiogroup">
-          <label className={`audit-form__choice${format === 'appel' ? ' is-active' : ''}`}>
-            <input
-              type="radio"
-              name="format"
-              value="appel"
-              checked={format === 'appel'}
-              onChange={() => setFormat('appel')}
-              className="sr-only"
-            />
-            {copy.formatCall}
-          </label>
-          <label className={`audit-form__choice${format === 'video' ? ' is-active' : ''}`}>
-            <input
-              type="radio"
-              name="format"
-              value="video"
-              checked={format === 'video'}
-              onChange={() => setFormat('video')}
-              className="sr-only"
-            />
-            {copy.formatVideo}
-          </label>
-        </div>
+      <fieldset className="aud-form__row aud-form__choices">
+        <legend className="sr-only">{copy.formatLabel}</legend>
+        <label className={`aud-form__choice${format === 'appel' ? ' is-active' : ''}`}>
+          <input
+            type="radio"
+            name="format"
+            value="appel"
+            checked={format === 'appel'}
+            onChange={() => setFormat('appel')}
+            className="sr-only"
+          />
+          {copy.formatCall}
+        </label>
+        <span className="aud-form__bar" aria-hidden="true"></span>
+        <label className={`aud-form__choice${format === 'video' ? ' is-active' : ''}`}>
+          <input
+            type="radio"
+            name="format"
+            value="video"
+            checked={format === 'video'}
+            onChange={() => setFormat('video')}
+            className="sr-only"
+          />
+          {copy.formatVideo}
+        </label>
       </fieldset>
 
       {status === 'error' && (
-        <p className="audit-form__error" role="alert">
+        <p className="aud-form__error aud-form__error--global" role="alert">
           {copy.errorGeneric}{' '}
           <a href={`mailto:${emailFallback}`} className="underline">
             {emailFallback}
@@ -236,15 +238,18 @@ export default function AuditForm({
         </p>
       )}
 
-      <div className="audit-form__footer">
-        <button
-          type="submit"
-          disabled={status === 'submitting'}
-          className="audit-form__submit"
-        >
-          {status === 'submitting' ? copy.submitting : copy.submit}
+      <div className="aud-form__footer">
+        <p className="aud-form__reassurance">
+          {copy.reassurance.map((line) => (
+            <span key={line}>{line}</span>
+          ))}
+        </p>
+        <button type="submit" disabled={status === 'submitting'} className="aud-form__submit">
+          {slideLabel(status === 'submitting' ? copy.submitting : copy.submit)}
+          <svg className="aud-form__arrow" viewBox="0 0 16 14" fill="none" aria-hidden="true">
+            <path d="M1.5 13V8.5a2 2 0 0 1 2-2h11M10.5 2.5l4 4-4 4" stroke="currentColor" strokeWidth="1.2" />
+          </svg>
         </button>
-        <p className="audit-form__reassurance">{copy.reassurance}</p>
       </div>
     </form>
   );

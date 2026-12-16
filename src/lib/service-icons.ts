@@ -144,6 +144,8 @@ export function getServiceIconColorMarkup(slug: string): string {
         ? `<${tag}${color ? attrs.replace(/#(EAE890|B8806F|BFA4EA|E07E5D|92B8EB|639E82)/i, color) : attrs} class="svc-color"/>`
         : element,
     )
+    // Anneau pointillé repéré (classe `svc-dash`) : il tourne sur lui-même comme dans les onglets.
+    .replace(/<circle\b([^>]*stroke-dasharray[^>]*)\/>/g, '<circle class="svc-dash"$1/>')
     .replace(/id="([^"]+)"/g, 'id="$1-hero"')
     .replace(/url\(#([^)]+)\)/g, 'url(#$1-hero)');
 }

@@ -16,17 +16,26 @@ import PortfolioShowcase from "../../ui/sections/PortfolioShowcase.astro";
 import { getServiceIcon, getServiceIconColorMarkup } from "../../../lib/service-icons";
 import FaqAccordion from "../../ui/sections/FaqAccordion.astro";
 import relayPhoto from "../../../assets/images/services/evenements/code-relay-proximus.jpg";
-import type { ServicePageCopy } from "./types";
+import type { ServicePage2027Copy } from "./types";
 
 interface Props {
   lang: Locale;
   serviceSlug: string;
   /** Nom court du service (« Landing page »), titre du hero. */
   name: string;
-  copy: ServicePageCopy;
+  copy: ServicePage2027Copy;
+  /** Section portfolio (défaut : affichée). */
+  portfolio?: boolean;
+  /** Titre et étiquettes du cadran de la planification (défaut : « La planification du projet »). */
+  planning?: { title: string; labels: [string, string] };
+  /** Titre du formulaire du hero (slot « form », ex. l'audit offert : « Mes informations »). */
+  formTitle?: string;
 }
 
-const { lang, serviceSlug, name, copy } = Astro.props;
+const { lang, serviceSlug, name, copy, portfolio = true, planning, formTitle } = Astro.props;
+// Page avec formulaire dans le hero (audit offert) : le formulaire prend la colonne de gauche
+// à la place des infos, l'accroche passe dans la colonne de droite.
+const hasForm = Astro.slots.has("form");
 // Icône du service (barres en couleur) : seule page où elle est en couleur.
 const icon = getServiceIcon(serviceSlug);
 const home = getHomeCopy(lang);
@@ -59,7 +68,7 @@ const t = fr
 <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
 
 <!-- 1. Hero noir. -->
-<section class="sp-hero" data-header-theme="dark" data-sp-parallax>
+<section class:list={["sp-hero", { "sp-hero--form": hasForm, "sp-hero--ring": serviceSlug === "audit-offert" }]} data-header-theme="dark" data-sp-parallax>
   <PageCrumbs
     items={[
       { label: home.nav.home, href: `/${lang}/` },
@@ -70,16 +79,24 @@ const t = fr
   />
 
   <div class="sp-hero__grid">
-    {signature && <p class="sp-hero__signature">{signature}</p>}
+    {hasForm ? (
+      <h2 class="sp-hero__signature sp-hero__form-title">{formTitle}</h2>
+    ) : (
+      signature && <p class="sp-hero__signature">{signature}</p>
+    )}
     <div class="sp-hero__titles">
       <h1 class="sp-hero__title">{name}</h1>
       {eyebrowPlace && <p class="sp-hero__place">{eyebrowPlace}</p>}
     </div>
     <p class="sp-hero__eyebrow">{eyebrowMain}</p>
 
-    <ul class="sp-hero__facts">
-      {bullets.map((fact) => <li>{fact}</li>)}
-    </ul>
+    {hasForm ? (
+      <div class="sp-hero__form"><slot name="form" /></div>
+    ) : (
+      <ul class="sp-hero__facts">
+        {bullets.map((fact) => <li>{fact}</li>)}
+      </ul>
+    )}
     <p class="sp-hero__lead">{copy.hero.lead}</p>
     <div class="sp-hero__glyph" style={`--w: ${icon.w}; --h: ${icon.h}; --cx: ${icon.cx}; --cy: ${icon.cy}`}>
       <span
@@ -121,8 +138,8 @@ const t = fr
 
 <!-- 3. Planification. -->
 <MethodSteps
-  title={t.planning}
-  labels={t.planningLabels}
+  title={planning?.title ?? t.planning}
+  labels={planning?.labels ?? t.planningLabels}
   note={copy.process.note}
   figure="dial"
   divider={[home.team.human, home.team.ai]}
@@ -130,16 +147,17 @@ const t = fr
 />
 
 <!-- 4. Portfolio. -->
-<PortfolioShowcase
+{portfolio && <PortfolioShowcase
   lang={lang}
   ghost={t.portfolio}
   label={`${t.portfolio} ${name}`}
   marquee={["Portfolio", "Let’s talk"]}
   image={portfolioImage}
   star={false}
-/>
+/>}
 
 <!-- 5. Prix. -->
+{copy.price && (
 <section class="sp-price" data-header-theme="light">
   <div class="sp-price__head">
     <h2 class="sp-price__title">
@@ -162,6 +180,7 @@ const t = fr
     </ul>
   </div>
 </section>
+)}
 
 <!-- 6. Questions fréquentes. -->
 <FaqAccordion title={t.faq} items={copy.faq.items} />
@@ -329,6 +348,24 @@ const t = fr
       width: 2rem;
       height: 2rem;
       opacity: 0;
+    }
+  }
+
+  /* Audit (aucune barre) : l'icône entière qui tourne ne se voit pas ; comme dans les onglets
+     de l'accueil et de la page services, seul l'anneau pointillé tourne sur lui-même (14 s). */
+  .sp-hero--ring .sp-hero__icon {
+    animation: none;
+  }
+
+  .sp-hero--ring .sp-hero__icon :global(.svc-dash) {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: sp-hero-icon-spin 14s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sp-hero--ring .sp-hero__icon :global(.svc-dash) {
+      animation: none;
     }
   }
 
@@ -905,6 +942,85 @@ const t = fr
       /* Plus d'air entre les infos (« 1 à 2 mois »…) et l'icône qui tourne (hauteur du hero
          gardée : l'espace retiré en bas est remis ici). */
       margin-top: 5rem;
+    }
+  }
+
+  /* ---------- Hero avec formulaire (audit offert) ---------- */
+
+  .sp-hero--form .sp-hero__form-title {
+    display: block;
+    order: 0;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .sp-hero--form .sp-hero__form {
+    order: 0;
+  }
+
+  /* Mobile : texte, « Mes informations » puis formulaire ; plus d'air autour du titre du formulaire. */
+  @media (max-width: 1023px) {
+    .sp-hero--form .sp-hero__grid {
+      grid-template-rows: auto auto auto auto 1fr;
+    }
+
+    .sp-hero--form .sp-hero__form-title {
+      margin-top: 1.25rem;
+      margin-bottom: -0.5rem;
+    }
+
+    .sp-hero--form .sp-hero__grid > .sp-hero__glyph {
+      margin-top: 3rem;
+    }
+
+    /* Audit (pas de barres) : carré de l'icône réduit au grand cercle, qui touche ainsi la marge
+       de droite (même taille de cercle). */
+    .sp-hero--ring .sp-hero__glyph {
+      width: calc(var(--w) * var(--icon-k));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    /* Trois colonnes : formulaire | titre | accroche (alignée à gauche sur « Audit UX/UI »).
+       La flèche est alignée sur l'accroche. */
+    .sp-hero--form .sp-hero__grid {
+      grid-template-columns: calc(33.4vw - 24 * var(--u)) 34.6vw 1fr;
+      grid-template-areas:
+        "signature titles eyebrow"
+        "form . lead"
+        ". . arrow";
+    }
+
+    .sp-hero--form .sp-hero__form-title {
+      align-self: end;
+      font-size: calc(30 * var(--u));
+      line-height: 1;
+      letter-spacing: -0.035em;
+    }
+
+    .sp-hero--form .sp-hero__eyebrow {
+      text-align: left;
+    }
+
+    .sp-hero--form .sp-hero__form {
+      grid-area: form;
+      align-self: start;
+      padding-right: calc(26 * var(--u));
+      /* Hauteur des infos des autres pages service, 10 px plus haut. */
+      margin-top: calc(102.85 * var(--u) - 10px);
+    }
+
+    /* Accroche à la même hauteur que sur les autres pages service. */
+    .sp-hero--form .sp-hero__lead {
+      max-width: 430px;
+      margin-top: calc(107.45 * var(--u));
+    }
+
+    /* Icône de l'audit : 155 px de large (250 px pour les autres services). */
+    .sp-hero--ring .sp-hero__glyph {
+      width: 155px;
     }
   }
 </style>

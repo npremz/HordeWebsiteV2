@@ -1,9 +1,13 @@
 import type { Locale } from '../../../i18n';
+import type { ServicePage2027Copy } from '../v2/types';
 
 /**
- * Page CTA « Audit UX/UI offert » (format capture sans friction, dans la DA v2).
+ * Page « Audit UX/UI offert » : même gabarit que les autres pages service (ServicePage2027),
+ * avec le formulaire d'envoi dans le hero.
  * Angle (Nicolas, 27/11/2026) : audit UX/UI d'abord, Google/RGPD vérifiés, sécurité sur demande,
  * angle reprise de sites faits avec l'IA, retour humain sous 24 h en vidéo ou en appel.
+ * Correspondance avec l'ancienne page : « À quoi ressemble un retour ? » → promesse et blocs,
+ * « En 3 temps » → planification, FAQ → FAQ, CTA final → « Encore des questions ».
  */
 export interface AuditFormCopy {
   urlLabel: string;
@@ -15,7 +19,8 @@ export interface AuditFormCopy {
   formatCall: string;
   submit: string;
   submitting: string;
-  reassurance: string;
+  /** Texte à gauche du bouton, une ligne par entrée. */
+  reassurance: string[];
   errorRequiredUrl: string;
   errorInvalidUrl: string;
   errorRequiredEmail: string;
@@ -28,56 +33,37 @@ export interface AuditFormCopy {
   successReset: string;
 }
 
-export interface AuditPageCopy {
-  hero: {
-    eyebrow: string;
-    titleLines: string[];
-    lead: string;
-  };
+export interface AuditPageCopy extends ServicePage2027Copy {
+  /** Titre du hero. */
+  name: string;
+  /** Titre au-dessus du formulaire. */
+  formTitle: string;
   form: AuditFormCopy;
-  sample: {
-    label: string;
-    title: string;
-    intro: string;
-    findings: { tag: string; text: string }[];
-    links: { label: string; href: string }[];
-  };
-  steps: {
-    title: string;
-    items: { index: string; title: string; text: string }[];
-  };
-  faq: {
-    title: string;
-    items: { q: string; a: string }[];
-  };
-  closing: {
-    label: string;
-    titleLines: string[];
-    primary: string;
-    booking: string;
-    newTab: string;
-    reassurance: string;
-  };
+  /** Titre et étiquettes du cadran de la planification. */
+  planning: { title: string; labels: [string, string] };
 }
 
 const fr: AuditPageCopy = {
+  name: 'Audit',
+  formTitle: 'Mes informations',
   hero: {
-    eyebrow: 'Audit UX/UI offert · Bruxelles',
-    titleLines: ['Ce qui fait fuir', 'vos visiteurs,', 'en 24 h.'],
+    eyebrow: 'Audit UX/UI · Bruxelles',
+    titleLines: ['À quoi ressemble un retour ?'],
     lead:
       'Envoyez-nous votre site. On le parcourt à la main et on vous présente ce qui bloque lors d’un appel de 20 min, ou en vidéo si vous préférez.',
+    facts: [],
   },
   form: {
     urlLabel: 'Adresse du site',
-    urlPlaceholder: 'votresite.be',
+    urlPlaceholder: 'Adresse du site (votresite.be)',
     emailLabel: 'Votre email',
-    emailPlaceholder: 'vous@entreprise.be',
+    emailPlaceholder: 'Votre email (vous@entreprise.be)',
     formatLabel: 'Format du retour',
-    formatVideo: 'Vidéo par email',
+    formatVideo: 'Recevoir par email',
     formatCall: 'Appel de 20 min',
     submit: 'Recevoir mon audit',
     submitting: 'Envoi en cours…',
-    reassurance: 'Offert · Retour sous 24 h · Sans engagement',
+    reassurance: ['Retour sous 24 h,', 'sans engagement'],
     errorRequiredUrl: 'Indiquez l’adresse du site à auditer.',
     errorInvalidUrl: 'Vérifiez l’adresse du site (ex. votresite.be).',
     errorRequiredEmail: 'Indiquez votre email pour recevoir l’audit.',
@@ -91,41 +77,38 @@ const fr: AuditPageCopy = {
     successBookingCta: 'Choisir un créneau d’appel',
     successReset: 'Envoyer un autre site',
   },
-  sample: {
-    label: 'Ce qu’on relève',
-    title: 'À quoi ressemble un retour ?',
-    intro:
-      'Pas un PDF généré en un clic avec des scores abstraits. On parcourt votre site comme un vrai visiteur et on vous pointe concrètement ce qui freine vos demandes, classé par priorité.',
-    findings: [
-      { tag: 'Message', text: 'Des textes génériques qui ne disent pas en cinq secondes ce que vous proposez ni à qui.' },
-      { tag: 'Parcours', text: 'Un formulaire qui ne confirme rien, un bouton difficile à trouver ou trop d’étapes avant de vous contacter.' },
-      { tag: 'Mobile', text: 'Des textes trop peu contrastés, des boutons trop petits au pouce ou une mise en page cassée sur téléphone.' },
-      { tag: 'RGPD', text: 'Bannière cookies absente ou mal réglée, politique de confidentialité manquante ou collecte sans consentement.' },
-      { tag: 'Technique', text: 'Des pages mal lues par Google, des liens cassés ou des formulaires exposés au spam.' },
-    ],
-    links: [
-      { label: 'Notre méthode d’audit UX/UI', href: '/fr/blog/audit-ux-ui-site-web/' },
-    ],
-  },
-  steps: {
-    title: 'En 3 temps',
+  formats: {
+    title: 'Ce qu’on relève',
     items: [
+      { title: 'Message', text: 'Des textes génériques qui ne disent pas en cinq secondes ce que vous proposez ni à qui.' },
+      { title: 'Parcours', text: 'Un formulaire qui ne confirme rien, un bouton difficile à trouver ou trop d’étapes avant de vous contacter.' },
+      { title: 'Mobile', text: 'Des textes trop peu contrastés, des boutons trop petits au pouce ou une mise en page cassée sur téléphone.' },
+      { title: 'RGPD', text: 'Bannière cookies absente ou mal réglée, politique de confidentialité manquante ou collecte sans consentement.' },
+      { title: 'Technique', text: 'Des pages mal lues par Google, des liens cassés ou des formulaires exposés au spam.' },
+    ],
+    link: { label: 'Notre méthode d’audit UX/UI', href: '/fr/blog/audit-ux-ui-site-web/' },
+  },
+  planning: { title: 'En 3 temps', labels: ['L’envoi', 'Le retour'] },
+  process: {
+    title: 'En 3 temps',
+    steps: [
       {
-        index: '01',
+        when: '01',
         title: 'Vous envoyez l’URL',
         text: 'L’adresse du site, votre email et le format qui vous arrange (vidéo ou appel).',
       },
       {
-        index: '02',
+        when: '02',
         title: 'On le parcourt en 24 h',
         text: 'On teste votre site sur téléphone et sur ordinateur, puis on classe ce qui freine vos visiteurs.',
       },
       {
-        index: '03',
+        when: '03',
         title: 'Vous décidez librement',
         text: 'Corriger vous-même, nous confier une optimisation ou une refonte, ou ne rien faire.',
       },
     ],
+    note: 'Pas un PDF généré en un clic : on parcourt votre site comme un vrai visiteur et on classe ce qui freine vos demandes par priorité.',
   },
   faq: {
     title: 'Questions fréquentes',
@@ -148,34 +131,29 @@ const fr: AuditPageCopy = {
       },
     ],
   },
-  closing: {
-    label: 'Audit offert',
-    titleLines: ['Envoyez votre site,', 'on s’en occupe sous 24 h.'],
-    primary: 'Demander mon audit offert',
-    booking: 'Réserver un appel de 30 min',
-    newTab: '(nouvel onglet)',
-    reassurance: 'Offert · Retour sous 24 h',
-  },
 };
 
 const en: AuditPageCopy = {
+  name: 'Audit',
+  formTitle: 'My details',
   hero: {
-    eyebrow: 'Free UX/UI audit · Brussels',
-    titleLines: ['What drives', 'your visitors away,', 'in 24 hours.'],
+    eyebrow: 'UX/UI audit · Brussels',
+    titleLines: ['What does an audit look like?'],
     lead:
       'Send us your website. We review it by hand and walk you through what is holding it back on a 20-minute call, or by video if you prefer.',
+    facts: [],
   },
   form: {
     urlLabel: 'Website address',
-    urlPlaceholder: 'yoursite.com',
+    urlPlaceholder: 'Website address (yoursite.com)',
     emailLabel: 'Your email',
-    emailPlaceholder: 'you@company.com',
+    emailPlaceholder: 'Your email (you@company.com)',
     formatLabel: 'Feedback format',
-    formatVideo: 'Video by email',
+    formatVideo: 'Get it by email',
     formatCall: '20-minute call',
-    submit: 'Get my free audit',
+    submit: 'Get my audit',
     submitting: 'Sending…',
-    reassurance: 'Free · Reply within 24 hours · No obligation',
+    reassurance: ['Reply within 24 hours,', 'no obligation'],
     errorRequiredUrl: 'Enter the address of the site to audit.',
     errorInvalidUrl: 'Check the website address (e.g. yoursite.com).',
     errorRequiredEmail: 'Enter your email so we can send the audit.',
@@ -189,41 +167,38 @@ const en: AuditPageCopy = {
     successBookingCta: 'Pick a call slot',
     successReset: 'Send another site',
   },
-  sample: {
-    label: 'What we catch',
-    title: 'What does an audit look like?',
-    intro:
-      'Not a one-click PDF full of abstract scores. We go through your site like a real visitor and point out concretely what is holding back enquiries, ranked by priority.',
-    findings: [
-      { tag: 'Message', text: 'Generic copy that doesn’t tell visitors in five seconds what you offer or who it is for.' },
-      { tag: 'Journey', text: 'A form that confirms nothing, a button that is hard to spot, or too many steps before getting in touch.' },
-      { tag: 'Mobile', text: 'Low-contrast text, buttons too small to tap comfortably, or broken layouts on phones.' },
-      { tag: 'GDPR', text: 'Missing or misconfigured cookie banner, missing privacy policy, or forms collecting data without consent.' },
-      { tag: 'Technical', text: 'Pages Google struggles to read, broken links, or forms left open to spam.' },
-    ],
-    links: [
-      { label: 'Our UX/UI audit method', href: '/en/blog/website-ui-ux-audit/' },
-    ],
-  },
-  steps: {
-    title: 'In 3 steps',
+  formats: {
+    title: 'What we catch',
     items: [
+      { title: 'Message', text: 'Generic copy that doesn’t tell visitors in five seconds what you offer or who it is for.' },
+      { title: 'Journey', text: 'A form that confirms nothing, a button that is hard to spot, or too many steps before getting in touch.' },
+      { title: 'Mobile', text: 'Low-contrast text, buttons too small to tap comfortably, or broken layouts on phones.' },
+      { title: 'GDPR', text: 'Missing or misconfigured cookie banner, missing privacy policy, or forms collecting data without consent.' },
+      { title: 'Technical', text: 'Pages Google struggles to read, broken links, or forms left open to spam.' },
+    ],
+    link: { label: 'Our UX/UI audit method', href: '/en/blog/website-ui-ux-audit/' },
+  },
+  planning: { title: 'In 3 steps', labels: ['Sending', 'Feedback'] },
+  process: {
+    title: 'In 3 steps',
+    steps: [
       {
-        index: '01',
+        when: '01',
         title: 'You send your URL',
         text: 'Your website address, your email and the format you prefer (video or call).',
       },
       {
-        index: '02',
+        when: '02',
         title: 'We review it within 24 h',
         text: 'We test your site on phone and desktop, and rank what slows your visitors down.',
       },
       {
-        index: '03',
+        when: '03',
         title: 'You decide freely',
         text: 'Fix it yourself, ask us for an optimisation or a redesign, or do nothing.',
       },
     ],
+    note: 'Not a one-click PDF: we go through your site like a real visitor and rank what holds back enquiries by priority.',
   },
   faq: {
     title: 'Common questions',
@@ -245,14 +220,6 @@ const en: AuditPageCopy = {
         a: 'No. The audit is yours to keep. If you want us to fix things afterwards, optimisation starts at €199 excl. VAT/day and a redesign from €999 excl. VAT, with zero obligation.',
       },
     ],
-  },
-  closing: {
-    label: 'Free audit',
-    titleLines: ['Send us your site,', 'we reply within 24 hours.'],
-    primary: 'Request my free audit',
-    booking: 'Book a 30-minute call',
-    newTab: '(opens in a new tab)',
-    reassurance: 'Free · Feedback within 24 hours',
   },
 };
 
