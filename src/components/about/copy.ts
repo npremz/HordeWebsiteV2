@@ -22,7 +22,7 @@ const fr = {
     statement: 'Aujourd’hui tout se numérise, ça va à une vitesse folle, mais la qualité des expériences en prend un coup.',
     offer: 'Ce qu’on propose, c’est de prendre le temps de faire des interfaces bien pensées pour l’humain et surtout durables pour votre usage.',
   },
-  marquee: ['À propos', 'Nous'],
+  marquee: ['À propos', "L'agence"],
   photos: {
     teamAlt: 'Nicolas Prémont et Alexandre Potakowski, les deux fondateurs de Horde',
     /** Légende lue par les lecteurs d’écran et les moteurs, masquée à l’écran (rôles = données structurées). */
@@ -86,7 +86,7 @@ const en: typeof fr = {
     statement: 'Today everything is going digital, at a crazy speed, but the quality of experiences is taking a hit.',
     offer: 'What we offer is taking the time to build interfaces well thought out for humans and, above all, lasting for the way you use them.',
   },
-  marquee: ['About', 'Us'],
+  marquee: ['About', 'The agency'],
   photos: {
     teamAlt: 'Nicolas Prémont and Alexandre Potakowski, the two founders of Horde',
     teamCaption: 'Nicolas Prémont, co-founder and developer, and Alexandre Potakowski, co-founder and UX designer.',

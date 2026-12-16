@@ -255,4 +255,14 @@ const copy = getAboutCopy(lang).map;
       border-radius: 1.25rem;
     }
   }
+
+  /* Fraktion Mono : 12 px fixes en desktop (10 px en mobile et tablette, règle globale). */
+  @media (min-width: 1024px) {
+    .about-map__label,
+    .about-map__line,
+    .about-map__at,
+    .about-map__email {
+      font-size: var(--fs-mono);
+    }
+  }
 </style>

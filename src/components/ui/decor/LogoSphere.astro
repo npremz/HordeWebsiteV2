@@ -1,0 +1,180 @@
+---
+/**
+ * Sphère filaire (section « L'agence » de l'accueil et page L'agence) avec le logo Horde blanc à
+ * plat, fixe, au centre et le ©. Contour fixe en SVG ; les quatre cercles du filaire (deux
+ * méridiens, deux cercles inclinés autour de l'axe horizontal) tournent en 3D de haut en bas dans un canvas,
+ * blanc à 20 %, parcourus de néons colorés comme le globe de la landing. Au repos (et en mouvements réduits) le dessin est celui de la maquette.
+ * Animation coupée hors écran.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+// Logo (viewBox 149 × 45), fixe, à 68 % du diamètre de la sphère, centré.
+const LOGO_PATH =
+  "M108.347 12.6201C112.098 16.4058 118.184 16.4058 121.935 12.6201L134.438 0.000976562L137.017 2.60254L119.545 20.2354H149V23.9238H119.713L137.184 41.5576L134.606 44.1582L122.102 31.5371C118.351 27.7515 112.266 27.7517 108.515 31.5371L96.0088 44.1592L93.4307 41.5576L110.902 23.9238H36.7773L54.2471 41.5576L51.6699 44.1582L39.165 31.5371C35.414 27.7514 29.3281 27.7514 25.5771 31.5371L13.0723 44.1592L10.4941 41.5576L27.9648 23.9238H0V20.2354H27.9678L10.4951 2.60254L13.0732 0.000976562L25.5781 12.6211C29.3291 16.4067 35.4151 16.4067 39.166 12.6211L51.6699 0.000976562L54.248 2.60254L36.7773 20.2354H110.735L93.2637 2.60156L95.8418 0L108.347 12.6201Z";
+const LOGO_SCALE = 150 / 149;
+const LOGO_X = 110.5 - 75;
+const LOGO_Y = 110.5 - (45 * LOGO_SCALE) / 2;
+---
+
+<div class:list={["logo-sphere", className]} aria-hidden="true" data-logo-sphere>
+  <canvas></canvas>
+  <svg viewBox="0 0 221 221" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="110.5" cy="110.5" r="110" stroke="white" stroke-opacity="0.2" />
+
+    <!-- Logo blanc à plat, fixe, sans bordure. -->
+    <path d={LOGO_PATH} fill="white" transform={`translate(${LOGO_X} ${LOGO_Y}) scale(${LOGO_SCALE})`} />
+    <text x="183" y="92.5" fill="white" font-size="8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">©</text>
+  </svg>
+</div>
+
+<style>
+  .logo-sphere {
+    position: relative;
+  }
+
+  .logo-sphere canvas,
+  .logo-sphere svg {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
+
+<script>
+  type Vec = [number, number, number];
+
+  // Les quatre cercles de la maquette (rayons projetés 75,5 et 29,5 sur 110,5) : deux méridiens
+  // (plan contenant l'axe vertical) et deux cercles inclinés (plan contenant l'axe horizontal).
+  const A1 = Math.asin(75.5 / 110.5);
+  const A2 = Math.asin(29.5 / 110.5);
+  const CIRCLES: [Vec, Vec][] = [
+    [[0, 1, 0], [Math.sin(A1), 0, Math.cos(A1)]],
+    [[0, 1, 0], [Math.sin(A2), 0, Math.cos(A2)]],
+    [[1, 0, 0], [0, Math.sin(A1), Math.cos(A1)]],
+    [[1, 0, 0], [0, Math.sin(A2), Math.cos(A2)]],
+  ];
+  const STEPS = 160;
+  // Néons colorés comme sur le globe de la landing (couleurs des services) : deux par cercle, qui
+  // glissent chacun sur une moitié du cercle avec une queue qui s'estompe. Atténués à l'arrière.
+  const HIGHLIGHT_COLORS = ["#0E9F3A", "#1F5BFF", "#EE1F1F", "#E2207F", "#F06A00", "#B38F00", "#6F2CFF"];
+  const HIGHLIGHT_LEN = 0.4; // longueur, en radians (un peu plus long que la landing, sur fond noir)
+  const HIGHLIGHT_SPEED = 0.176; // demi-cercle par seconde (≈ 5,7 s), avec easeInOut
+  const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const SPEED = (Math.PI * 2) / 24; // un tour en 24 s, autour de l'axe horizontal (de haut en bas)
+
+  function init(root: HTMLElement) {
+    if (root.dataset.ready) return;
+    root.dataset.ready = "true";
+    const canvas = root.querySelector("canvas");
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let size = 0;
+    let angle = 0;
+    let clock = 0;
+
+    const draw = () => {
+      if (!size) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, size, size);
+      // Trait interne de 1 unité de la maquette (221 de large), rayon jusqu'au milieu du trait.
+      const unit = size / 221;
+      const r = (110.5 - 0.5) * unit;
+      const c = size / 2;
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+      // Point du cercle (u, v) à l'angle t, tourné autour de l'axe horizontal (la face avant
+      // descend, de haut en bas) : écran + profondeur.
+      const point = ([u, v]: [Vec, Vec], t: number) => {
+        const x = Math.cos(t) * u[0] + Math.sin(t) * v[0];
+        const y = Math.cos(t) * u[1] + Math.sin(t) * v[1];
+        const z = Math.cos(t) * u[2] + Math.sin(t) * v[2];
+        return { x: c + r * x, y: c - r * (y * cos - z * sin), z: y * sin + z * cos };
+      };
+      ctx.strokeStyle = "rgb(255 255 255 / 0.2)";
+      ctx.lineWidth = unit;
+      ctx.globalAlpha = 1;
+      for (const circle of CIRCLES) {
+        ctx.beginPath();
+        for (let i = 0; i <= STEPS; i++) {
+          const p = point(circle, (i / STEPS) * Math.PI * 2);
+          if (i) ctx.lineTo(p.x, p.y);
+          else ctx.moveTo(p.x, p.y);
+        }
+        ctx.stroke();
+      }
+
+      // Un peu plus épais que sur la landing, avec un halo de leur couleur : ils ressortent sur le noir.
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = "round";
+      ctx.shadowBlur = 8;
+      const parts = 8;
+      CIRCLES.forEach((circle, n) => {
+        for (let h = 0; h < 2; h++) {
+          const k = n * 2 + h;
+          ctx.strokeStyle = HIGHLIGHT_COLORS[k % HIGHLIGHT_COLORS.length];
+          ctx.shadowColor = ctx.strokeStyle;
+          const progress = easeInOut((clock * HIGHLIGHT_SPEED + k * 0.37) % 1);
+          const head = h * Math.PI + progress * (Math.PI + HIGHLIGHT_LEN);
+          for (let j = 0; j < parts; j++) {
+            const p0 = point(circle, head - (j / parts) * HIGHLIGHT_LEN);
+            const p1 = point(circle, head - ((j + 1) / parts) * HIGHLIGHT_LEN);
+            // Plus opaque à la tête, transparent à la queue ; plus discret sur la face arrière.
+            ctx.globalAlpha = (1 - j / parts) * (p0.z >= 0 ? 1 : 0.35);
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.stroke();
+          }
+        }
+      });
+      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 0;
+      ctx.lineCap = "butt";
+    };
+
+    const resize = () => {
+      size = root.getBoundingClientRect().width;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(size * dpr);
+      canvas.height = Math.round(size * dpr);
+      draw();
+    };
+    new ResizeObserver(resize).observe(root);
+    resize();
+
+    let visible = false;
+    let frame = 0;
+    let last = 0;
+    const tick = (now: number) => {
+      frame = 0;
+      if (!visible) return;
+      const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
+      last = now;
+      angle += dt * SPEED;
+      clock += dt;
+      draw();
+      frame = requestAnimationFrame(tick);
+    };
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible && !reduce && !frame) {
+        last = 0;
+        frame = requestAnimationFrame(tick);
+      }
+    }).observe(root);
+  }
+
+  function watch() {
+    document.querySelectorAll<HTMLElement>("[data-logo-sphere]").forEach(init);
+  }
+
+  watch();
+  document.addEventListener("astro:page-load", watch);
+</script>

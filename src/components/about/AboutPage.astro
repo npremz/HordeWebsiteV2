@@ -1,23 +1,20 @@
 ---
 /**
  * Page « L’agence » (maquette « Squad ») : hero clair sous un globe filaire, bandeau
- * « About us », photos sur fond noir avec le titre en filigrane, la vitesse d'itération (schéma
+ * « About us », sphère au logo sur fond noir avec le titre en filigrane, la vitesse d'itération (schéma
  * IA), le carousel des services, puis Bruxelles (carte BXL et boussole).
  *
  * Largeur : au-delà de la maquette (1512px), le contenu reste groupé au centre, comme sur la
- * page prix (globe, hero, photos, filigrane plafonnés).
+ * page prix (globe, hero, filigrane plafonnés).
  */
-import { Image } from "astro:assets";
 import type { Locale } from "../../i18n";
-import teamPhoto from "../../assets/images/nous-opti.jpg";
-import deskPhoto from "../../assets/images/keyboard_a.jpg";
 import HomeMarquee from "../home/ui/HomeMarquee.astro";
 import AboutCompass from "./AboutCompass.astro";
-import AboutGlobe from "./AboutGlobe.astro";
 import AboutMapCard from "./AboutMapCard.astro";
 import HomeServiceTabs from "../home/HomeServiceTabs.astro";
 import GlobeSpin from "../ui/decor/GlobeSpin.astro";
 import GhostText from "../ui/decor/GhostText.astro";
+import LogoSphere from "../ui/decor/LogoSphere.astro";
 import ParenTitle from "../ui/decor/ParenTitle.astro";
 import PulseTarget from "../ui/decor/PulseTarget.astro";
 import SlideButton from "../ui/buttons/SlideButton.astro";
@@ -30,7 +27,7 @@ interface Props {
 const { lang } = Astro.props;
 const copy = getAboutCopy(lang);
 const contactHref = `/${lang}/contact/`;
-// Assez de « About · Us » pour couvrir les écrans larges (le bandeau répète la liste 3 fois).
+// Assez de « À propos · L’agence » pour couvrir les écrans larges (le bandeau répète la liste 3 fois).
 const marquee = Array.from({ length: 6 }, () => copy.marquee).flat();
 const diagramLines = [23, 35, 47.5, 59.5, 71.5];
 // Traits du schéma arrêtés à 15 px du cercle « IA » (centre x 184,5). Desktop : échelle 1, bord
@@ -73,39 +70,19 @@ const diagramPaths = diagramGaps.map(({ media, gap }) => {
   </div>
 </section>
 
-<!-- 2. Bandeau puis photos sur fond noir, titre de la page en filigrane. -->
+<!-- 2. Bandeau puis sphère au logo sur fond noir, titre de la page en filigrane. -->
 <section class="ab-photos" data-header-theme="dark">
   <HomeMarquee items={marquee} variant="dark" followScroll class="ab-photos__marquee" />
   <!-- Même filigrane que « Nos Projets » de l'accueil (GhostText). -->
   <GhostText text={copy.ghost} split />
-  <div class="ab-photos__grid">
-    <figure class="ab-photo ab-photo--team">
-      <Image
-        src={teamPhoto}
-        alt={copy.photos.teamAlt}
-        widths={[400, 560, 820, 1112]}
-        sizes="(min-width: 1024px) 556px, 51vw"
-        loading="lazy"
-        decoding="async"
-      />
-      <figcaption class="sr-only">{copy.photos.teamCaption}</figcaption>
-    </figure>
-    <div class="ab-photo ab-photo--desk">
-      <Image
-        src={deskPhoto}
-        alt={copy.photos.deskAlt}
-        widths={[320, 432, 595]}
-        sizes="(min-width: 1024px) 432px, 49vw"
-        loading="lazy"
-        decoding="async"
-      />
-    </div>
+  <!-- Sphère noire au logo qui tourne (remplace les deux photos). -->
+  <div class="ab-photos__sphere">
+    <LogoSphere class="ab-sphere" />
   </div>
 </section>
 
-<!-- 3. La vitesse d'itération, au service de l'expérience (bas du globe). -->
+<!-- 3. La vitesse d'itération, au service de l'expérience (sans globe : le filaire reste dans le hero). -->
 <section class="ab-speed" data-header-theme="light">
-  <AboutGlobe class="ab-globe ab-speed__globe" />
 
   <!-- Même titre entre parenthèses que la section Services de l'accueil. -->
   <ParenTitle class="ab-speed__title">{copy.speed.title}</ParenTitle>
@@ -202,8 +179,7 @@ const diagramPaths = diagramGaps.map(({ media, gap }) => {
 <style>
   /* ---------- Partagé ---------- */
 
-  .ab-hero :global(.ab-globe),
-  .ab-speed :global(.ab-globe) {
+  .ab-hero :global(.ab-globe) {
     position: absolute;
     left: 50%;
     width: var(--globe);
@@ -348,49 +324,23 @@ const diagramPaths = diagramGaps.map(({ media, gap }) => {
     z-index: 2;
   }
 
-  /* Bandeau « À propos · Nous » sans les carrés blancs entre les mots. */
-  .ab-photos :global(.ab-photos__marquee .home-marquee__item::after) {
-    background: none;
-  }
-
-  .ab-photos__grid {
+  /* Sphère centrée, au-dessus du filigrane ; le cercle (6 %) déborde, d'où la marge. */
+  .ab-photos__sphere {
     position: relative;
     z-index: 1;
-    display: grid;
-    grid-template-columns: 1.05fr 1fr;
-    align-items: start;
-    gap: 0.375rem;
-    width: calc(100% - 1rem);
-    max-width: 62.75rem;
-    margin: 0.75rem auto 0;
+    display: flex;
+    justify-content: center;
+    padding-block: 3.5rem 4rem;
   }
 
-  .ab-photo {
-    overflow: hidden;
-    border-radius: 0.5rem;
-    background: #24272a;
+  .ab-photos :global(.ab-sphere) {
+    width: min(70vw, 16rem);
+    aspect-ratio: 1;
   }
 
-  .ab-photo--team {
-    aspect-ratio: 556 / 770;
-  }
-
-  .ab-photo--desk {
-    aspect-ratio: 432 / 542;
-  }
-
-  .ab-photo :global(img) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  /* Titre en filigrane : sous les photos (mobile), derrière elles (desktop). */
   /* ---------- 3. Vitesse ---------- */
 
   .ab-speed {
-    --globe: min(calc(35rem + 64.4vw), 95.875rem);
     position: relative;
     overflow: hidden;
     /* Espacements de la section Services de l'accueil : 40 px (mobile) / 50 px (desktop) en haut
@@ -398,12 +348,6 @@ const diagramPaths = diagramGaps.map(({ media, gap }) => {
     padding-block: 2.5rem;
     background: var(--color-bg);
     color: var(--color-black);
-  }
-
-  /* Bas du globe, pôle sud à 252px du haut de la section : caché sur mobile (maquette). */
-  .ab-speed :global(.ab-speed__globe) {
-    display: none;
-    top: calc(15.75rem - var(--globe));
   }
 
   .ab-speed :global(.ab-speed__title) {
@@ -625,21 +569,6 @@ const diagramPaths = diagramGaps.map(({ media, gap }) => {
       line-height: 1.07;
     }
 
-    .ab-photos__grid {
-      grid-template-columns: 556fr 432fr;
-      gap: 0.75rem;
-      width: calc(100% - 4rem);
-      margin-top: 1rem;
-    }
-
-    .ab-photo {
-      border-radius: 0.875rem;
-    }
-
-    .ab-speed :global(.ab-speed__globe) {
-      display: block;
-    }
-
     .ab-speed__texts {
       grid-template-columns: repeat(2, minmax(0, 21.75rem));
       justify-content: space-between;
@@ -677,7 +606,8 @@ const diagramPaths = diagramGaps.map(({ media, gap }) => {
     /* Hero : titre et deux textes alignés en bas, sur la largeur de la maquette au plus. */
     .ab-hero {
       --apex: 17.6875rem;
-      --drop: 10rem;
+      /* Globe remonté de 200 px (10rem → -2.5rem) en desktop ; les textes ne bougent pas. */
+      --drop: -2.5rem;
       --inset: max(2rem, calc((100% - 90.5rem) / 2));
       height: 36.25rem;
       padding: 0 var(--inset);
@@ -730,18 +660,21 @@ const diagramPaths = diagramGaps.map(({ media, gap }) => {
       grid-row: 1;
     }
 
-    /* Photos centrées ; filigrane derrière, qui déborde des deux côtés. */
+    /* Sphère centrée ; filigrane derrière, qui déborde des deux côtés. */
     .ab-photos {
       display: block;
       padding-bottom: 10.6rem;
     }
 
-    .ab-photos__grid {
-      width: min(calc(100% - 2 * var(--home-gutter, 7.25rem)), 62.75rem);
-      gap: 1rem;
+    .ab-photos__sphere {
+      padding-block: 6rem 0;
     }
 
-      /* Vitesse : bas du globe, titre entre parenthèses, schéma et deux textes. */
+    .ab-photos :global(.ab-sphere) {
+      width: 24rem;
+    }
+
+      /* Vitesse : titre entre parenthèses, schéma et deux textes. */
     .ab-speed {
       padding-block: 3.125rem;
     }

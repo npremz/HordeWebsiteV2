@@ -16,15 +16,22 @@ interface Props {
   matchFirst?: boolean;
   /** Découpe le mot lettre par lettre, chaque lettre avec sa propre vitesse de parallaxe. */
   split?: boolean;
+  /** Reste à l'écran (collé au milieu) tant que sa section est visible, au lieu de défiler avec elle. */
+  sticky?: boolean;
 }
 
-const { text, matchFirst = false, split = false } = Astro.props;
+const { text, matchFirst = false, split = false, sticky = false } = Astro.props;
 // Vitesses par lettre (fraction du défilement), en motif irrégulier autour de la vitesse de base.
 const SPEEDS = [0.14, 0.26, 0.18, 0.3, 0.12, 0.24, 0.2, 0.28, 0.16, 0.22, 0.19];
 ---
 
 <div class="ghost-track" aria-hidden="true">
-  <p class:list={["ghost-text", { "ghost-text--split": split }]} data-ghost-text data-ghost-match={matchFirst ? "" : undefined}>
+  <p
+    class:list={["ghost-text", { "ghost-text--split": split, "ghost-text--sticky": sticky }]}
+    data-ghost-text
+    data-ghost-match={matchFirst ? "" : undefined}
+    data-ghost-sticky={sticky ? "" : undefined}
+  >
     {split
       ? [...text].map((char, i) =>
           char === " " ? " " : <span class="ghost-letter" data-ghost-letter={SPEEDS[i % SPEEDS.length]}>{char}</span>,
@@ -66,6 +73,12 @@ const SPEEDS = [0.14, 0.26, 0.18, 0.3, 0.12, 0.24, 0.2, 0.28, 0.16, 0.22, 0.19];
     will-change: auto;
   }
 
+  /* Collé au milieu de l'écran jusqu'au bas de la section (la piste couvre toute la section). */
+  .ghost-text--sticky {
+    position: sticky;
+    top: calc(50vh - 0.45em);
+  }
+
   .ghost-letter {
     display: inline-block;
     color: transparent;
@@ -83,6 +96,10 @@ const SPEEDS = [0.14, 0.26, 0.18, 0.3, 0.12, 0.24, 0.2, 0.28, 0.16, 0.22, 0.19];
     .ghost-text {
       top: 1.25rem;
       font-size: 17vw;
+    }
+
+    .ghost-text--sticky {
+      top: calc(50vh - 0.45em);
     }
   }
 </style>
@@ -133,7 +150,9 @@ const SPEEDS = [0.14, 0.26, 0.18, 0.3, 0.12, 0.24, 0.2, 0.28, 0.16, 0.22, 0.19];
       // Filigrane calé en bas de sa section (piste en « flex-end ») : la parallaxe part du bas de la
       // section (au repos quand ce bas atteint le bas de l'écran), sinon du haut.
       const anchoredBottom = getComputedStyle(ghost.parentElement!).justifyContent === "flex-end";
-      const travel = anchoredBottom ? window.innerHeight - rect.bottom : window.innerHeight - rect.top;
+      let travel = anchoredBottom ? window.innerHeight - rect.bottom : window.innerHeight - rect.top;
+      // Collé à l'écran : la parallaxe ne joue qu'à l'entrée de la section, puis le mot reste en place.
+      if (ghost.dataset.ghostSticky !== undefined) travel = Math.min(Math.max(travel, 0), window.innerHeight * 0.5);
       const letters = ghost.querySelectorAll<HTMLElement>("[data-ghost-letter]");
       if (letters.length) {
         letters.forEach((letter) => {

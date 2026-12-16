@@ -643,7 +643,8 @@ const languages = [
       width: calc(clamp(30rem, 38.6vw, 36.5rem) + 2.5rem);
       /* 86 px − 5 px + 10 px = 91 px de haut. */
       height: calc(5.4rem + 5px);
-      padding: 0 1.75rem 0 1.25rem;
+      /* 5 px de moins à gauche et à droite (28 → 23 px, 20 → 15 px). */
+      padding: 0 calc(1.75rem - 5px) 0 calc(1.25rem - 5px);
       border: 0;
       /* Maquette : rayon 30 px, nom en 24 px. */
       border-radius: 1.875rem;
@@ -677,9 +678,9 @@ const languages = [
       color: var(--color-white);
     }
 
-    /* Logo : 5 px de moins en hauteur (45,5 → 40,5 px), largeur selon ses proportions 280 × 118. */
+    /* Logo : largeur de l'ancien tracé 280 × 118 (≈ 96 px) + 20 % (≈ 115 px) ; la hauteur suit le nouveau (149 × 45). */
     .home-header__mark :global(.home-header__logo) {
-      width: calc((6.75rem * 118 / 280 - 5px) * 280 / 118);
+      width: calc((6.75rem * 118 / 280 - 5px) * 280 / 118 * 1.2);
       height: auto;
     }
 

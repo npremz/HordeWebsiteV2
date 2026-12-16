@@ -1,12 +1,9 @@
 ---
 /**
- * « L'agence » sur la home (maquette 2027) : fond noir, grand titre en filigrane, pièce argentée
- * frappée du logo, texte de présentation entre parenthèses, lien « Notre culture » et deux photos.
+ * « L'agence » sur la home (maquette 2027) : fond noir, grand titre en filigrane, sphère filaire
+ * au logo, texte de présentation et lien vers la page L'agence.
  */
-import { Image } from "astro:assets";
 import type { Locale } from "../../i18n";
-import teamPhoto from "../../assets/images/nous-opti.jpg";
-import deskPhoto from "../../assets/images/keyboard_a.jpg";
 import { getHomeCopy } from "./copy";
 import HomeMarquee from "./ui/HomeMarquee.astro";
 
@@ -17,18 +14,18 @@ interface Props {
 const { lang } = Astro.props;
 const copy = getHomeCopy(lang);
 const text = copy.agency2027;
-import Paren from "../ui/decor/Paren.astro";
 import GhostText from "../ui/decor/GhostText.astro";
 import SlideButton from "../ui/buttons/SlideButton.astro";
-import LowPolyHead from "../ui/decor/LowPolyHead.astro";
+import LogoSphere from "../ui/decor/LogoSphere.astro";
 ---
 
 <HomeMarquee items={copy.marquee2027} variant="dark" reverse />
 <section id="us" class="ha" data-header-theme="dark">
-  <GhostText text={text.ghost} matchFirst />
+  <!-- Même filigrane que « Nos Projets » (lettre par lettre, plein largeur), collé à l'écran tant que la section est visible. -->
+  <GhostText text={text.ghost} split sticky />
 
-    <!-- Tête en 3D low-poly qui tourne sur elle-même (remplace l’effet verre). -->
-  <LowPolyHead class="ha__head" />
+  <!-- Sphère noire flat, logo enroulé, qui tourne sur elle-même (remplace la tête 3D). -->
+  <LogoSphere class="ha__head" />
 
   <!-- « HORDE … AGENCE » déborde de part et d'autre de « Une équipe à taille humaine », centré dessous. -->
   <div class="ha__labels">
@@ -40,20 +37,14 @@ import LowPolyHead from "../ui/decor/LowPolyHead.astro";
   </div>
 
   <div class="ha__text-row">
-    <Paren class="ha__paren" />
     <p class="ha__text">{text.text}</p>
-    <Paren side="right" class="ha__paren" />
   </div>
-  <p class="ha__since" aria-hidden="true"><span>Since</span><span>2026</span></p>
 
-  <div class="ha__gallery">
+  <!-- Lien vers la page L'agence, centré, entre « Since » (à gauche) et « 2026 » (à droite). -->
+  <div class="ha__cta">
+    <span class="ha__since" aria-hidden="true">Since</span>
     <SlideButton href={`/${lang}/about/`} label={text.link} class="ha__link" onDark />
-    <div class="ha__photo ha__photo--main">
-      <Image src={teamPhoto} alt={copy.team.photo1Alt} widths={[360, 560, 820, 1112]} sizes="(max-width: 1024px) 50vw, 528px" loading="lazy" decoding="async" />
-    </div>
-    <div class="ha__photo ha__photo--side">
-      <Image src={deskPhoto} alt={copy.team.photo2Alt} widths={[300, 440, 595, 870]} sizes="(max-width: 1024px) 45vw, 412px" loading="lazy" decoding="async" />
-    </div>
+    <span class="ha__since ha__since--end" aria-hidden="true">2026</span>
   </div>
 </section>
 
@@ -73,17 +64,17 @@ import LowPolyHead from "../ui/decor/LowPolyHead.astro";
     color: var(--color-white);
   }
 
-      /* Tête 3D low-poly (canvas) : même encombrement que l'ancienne forme en verre. */
+  /* Sphère au logo (canvas carré). */
   .ha :global(.ha__head) {
-    width: 6.5rem;
-    aspect-ratio: 237 / 268;
+    width: 7.8rem;
+    aspect-ratio: 1;
     margin-top: 1.5rem;
   }
 
   .ha__labels {
     display: inline-grid;
     justify-items: center;
-    margin-top: 1rem;
+    margin-top: 1.75rem; /* laisse de l'air sous le cercle de la sphère */
   }
 
   /* Largeur du libellé + 39 px de chaque côté (52 px à 16 px, ramené à 12 px). */
@@ -117,23 +108,13 @@ import LowPolyHead from "../ui/decor/LowPolyHead.astro";
     margin-top: 6.25rem; /* 100 px entre les blocs de la section */
   }
 
-  /* « Since » sous la parenthèse gauche, « 2026 » sous la droite. */
+  /* « Since » à gauche, « 2026 » à droite, de part et d'autre du bouton. */
   .ha__since {
-    display: flex;
-    justify-content: space-between;
-    width: 100%;
-    margin-top: 1.5rem;
     font-family: var(--font-mono);
     -webkit-text-stroke: 0.2px currentColor;
     font-size: 0.625rem;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-  }
-
-  /* Parenthèses : 25 px de haut en mobile (50 px en desktop, plus bas). */
-  .ha__text-row :global(.ha__paren) {
-    display: none;
-    height: 1.5625rem;
   }
 
   .ha__text {
@@ -146,51 +127,29 @@ import LowPolyHead from "../ui/decor/LowPolyHead.astro";
     text-align: center;
   }
 
-  .ha__gallery {
-    position: relative;
+  .ha__cta {
     display: grid;
-    grid-template-columns: 1.25fr 1fr;
-    align-items: end;
-    gap: 0.6rem;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 0.75rem;
     width: 100%;
-    margin-top: 6.25rem;
+    margin-top: 4rem;
   }
 
-  .ha__gallery :global(.ha__link) {
-    grid-column: 1 / -1;
+  .ha__since--end {
     justify-self: end;
   }
 
   /* Sur fond noir, le survol (fond noir) reçoit un contour blanc pour rester visible. */
-  .ha__gallery :global(.ha__link) {
+  .ha__cta :global(.ha__link) {
     outline: 1px solid transparent;
     outline-offset: -1px;
     transition: outline-color 0.22s ease;
   }
 
-  .ha__gallery :global(.ha__link:hover),
-  .ha__gallery :global(.ha__link:focus-visible) {
+  .ha__cta :global(.ha__link:hover),
+  .ha__cta :global(.ha__link:focus-visible) {
     outline-color: var(--color-white);
-  }
-
-  .ha__photo {
-    overflow: hidden;
-    border-radius: 1.25rem;
-  }
-
-  .ha__photo :global(img) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .ha__photo--main {
-    aspect-ratio: 556 / 420;
-  }
-
-  .ha__photo--side {
-    aspect-ratio: 434 / 380;
   }
 
   @media (min-width: 1024px) {
@@ -199,23 +158,19 @@ import LowPolyHead from "../ui/decor/LowPolyHead.astro";
       padding: 6.25rem 2.5rem;
     }
 
-    /* Taille de la maquette : 237 × 268. */
+    /* Largeur de la maquette (237 px) + 20 %. */
     .ha :global(.ha__head) {
-      width: 14.8125rem;
+      width: 17.775rem;
       margin-top: 2rem;
     }
 
     .ha__labels {
-      margin-top: 1.25rem;
+      margin-top: 2.5rem;
     }
 
-    .ha__text-row :global(.ha__paren) {
-      display: block;
-    }
-
-    /* Parenthèses au même endroit que celles du titre de la méthode (à 10 % de la largeur). */
+    /* Même marge que le titre de la méthode (à 10 % de la largeur). */
     .ha__text-row,
-    .ha__since {
+    .ha__cta {
       padding-inline: max(0rem, calc(10vw - 2.5rem));
     }
 
@@ -223,36 +178,8 @@ import LowPolyHead from "../ui/decor/LowPolyHead.astro";
       font-size: clamp(1.4rem, 1.85vw, 1.8rem);
     }
 
-    .ha__gallery {
-      /* Les deux photos (écart compris) font la largeur de la vidéo Loma : 940 px. */
-      grid-template-columns: minmax(0, 477fr) minmax(0, 371fr);
-      align-items: end;
-      gap: 1rem;
-      width: min(100%, 58.75rem);
-      margin-top: 6.25rem;
-    }
-
-    /* Maquette : bouton en haut à droite, aligné sur le haut de la grande photo et le bord droit
-       de la petite. */
-    .ha__gallery :global(.ha__link) {
-      position: absolute;
-      top: 0;
-      right: 0;
-    }
-
-    /* Maquette : grande photo de 770 px de haut, petite à 70 % de cette hauteur, alignées en bas. */
-    .ha__photo--main {
-      height: 48.125rem;
-      aspect-ratio: auto;
-    }
-
-    .ha__photo--side {
-      height: calc(48.125rem * 0.702);
-      aspect-ratio: auto;
-    }
-
-    .ha__photo--side {
-      width: 100%;
+    .ha__cta {
+      margin-top: 5rem;
     }
   }
 
@@ -270,13 +197,6 @@ import LowPolyHead from "../ui/decor/LowPolyHead.astro";
 
     .ha__link {
       font-size: var(--fs-16);
-    }
-  }
-
-  /* Parenthèses : 25 px de haut en mobile, 50 px en desktop. */
-  @media (min-width: 1024px) {
-    .ha__text-row :global(.ha__paren) {
-      height: 3.125rem;
     }
   }
 
