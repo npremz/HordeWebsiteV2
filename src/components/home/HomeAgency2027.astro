@@ -65,8 +65,9 @@ import LogoSphere from "../ui/decor/LogoSphere.astro";
   }
 
   /* Sphère au logo (canvas carré). */
+  /* Même taille que sur la page L'agence. */
   .ha :global(.ha__head) {
-    width: 7.8rem;
+    width: min(70vw, 16rem);
     aspect-ratio: 1;
     margin-top: 1.5rem;
   }
@@ -158,9 +159,8 @@ import LogoSphere from "../ui/decor/LogoSphere.astro";
       padding: 6.25rem 2.5rem;
     }
 
-    /* Largeur de la maquette (237 px) + 20 %. */
     .ha :global(.ha__head) {
-      width: 17.775rem;
+      width: 24rem;
       margin-top: 2rem;
     }
 
