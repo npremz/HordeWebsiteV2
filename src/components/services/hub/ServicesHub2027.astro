@@ -27,10 +27,15 @@ const home = getHomeCopy(lang);
 const summaries = await getServiceSummaries(lang);
 const auditUrl = summaries.find((service) => service.slug === "audit-offert")?.url ?? `/${lang}/contact/`;
 
-// Filtre « J'ai besoin de » : chaque situation ouvre l'onglet de son premier service.
+// Filtre « J'ai besoin de » : chaque situation isole ses services des autres onglets.
 const needFirstService = text.needs.map((need, index) => ({
   id: need.id,
-  slug: copy.situations.groups[index]?.services[0]?.slug ?? "",
+  // Tous les services de la situation : ils sont isolés des autres onglets par un écart. L'audit
+  // (offert) rejoint le groupe « site existant », juste avant l'optimisation et la refonte.
+  group: [
+    ...(need.id === "existing" ? ["audit-offert"] : []),
+    ...(copy.situations.groups[index]?.services ?? []).map((service) => service.slug),
+  ].join(","),
 }));
 const firstNeed = text.needs[0].id;
 ---
@@ -53,7 +58,7 @@ const firstNeed = text.needs[0].id;
             value={need.id}
             checked={need.id === firstNeed}
             class="sh__need-input"
-            data-service={needFirstService.find((entry) => entry.id === need.id)?.slug}
+            data-group={needFirstService.find((entry) => entry.id === need.id)?.group}
           />
           <span>{need.label}</span>
           <span class="sh__need-radio" aria-hidden="true"></span>
@@ -224,6 +229,38 @@ const firstNeed = text.needs[0].id;
     color: var(--color-white);
   }
 
+  /* Situation choisie dans « J'ai besoin de » : ses services sont isolés des autres par un écart
+     plus large, sans filet de séparation à leurs bords. */
+  .sh__carousel {
+    --need-gap: 2rem;
+  }
+
+  .sh__carousel :global(.svc-tab) {
+    transition:
+      width var(--dur) var(--ease),
+      background-color var(--dur) var(--ease),
+      margin 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .sh__carousel :global(.svc-tab.is-need-first) {
+    margin-left: var(--need-gap);
+  }
+
+  .sh__carousel :global(.svc-tab.is-need-last) {
+    margin-right: var(--need-gap);
+  }
+
+  .sh__carousel :global(.svc-tab.is-need-first::before),
+  .sh__carousel :global(.svc-tab.is-need-last + .svc-tab::before) {
+    opacity: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .sh__carousel {
+      --need-gap: 4rem;
+    }
+  }
+
   @media (min-width: 1024px) {
     .sh {
       /* 1 px de la maquette desktop (1512 px), plafonné au-delà, comme la case study Loma. */
@@ -313,17 +350,65 @@ const firstNeed = text.needs[0].id;
 </style>
 
 <script>
-  // Filtre « J'ai besoin de » : choisir une situation ouvre l'onglet de son premier service.
+  // Filtre « J'ai besoin de » : choisir une situation isole ses services par un écart.
   function initServicesHub() {
     const root = document.querySelector<HTMLElement>("[data-services-hub]");
     if (!root || root.dataset.ready) return;
     root.dataset.ready = "true";
     const tabs = root.querySelector<HTMLElement>("[data-svc-tabs]");
+    // Services de la situation choisie : un écart les sépare des autres onglets (dans les trois
+    // copies de la boucle, pour qu'elles gardent la même largeur).
+    const scroller = tabs?.querySelector<HTMLElement>("[data-svc-tabs-scroller]");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let centerFrame = 0;
+    const markGroup = (group: string[]) => {
+      const items = [...(tabs?.querySelectorAll<HTMLElement>(".svc-tab") ?? [])];
+      items.forEach((tab) => tab.classList.remove("is-need", "is-need-first", "is-need-last"));
+      const edges: [HTMLElement, HTMLElement][] = [];
+      for (const copy of ["0", "1", "2"]) {
+        const inGroup = items.filter((tab) => tab.dataset.copy === copy && group.includes(tab.dataset.slug ?? ""));
+        inGroup.forEach((tab) => tab.classList.add("is-need"));
+        inGroup[0]?.classList.add("is-need-first");
+        inGroup[inGroup.length - 1]?.classList.add("is-need-last");
+        if (inGroup.length) edges.push([inGroup[0], inGroup[inGroup.length - 1]]);
+      }
+      if (!scroller || !edges.length) return;
+
+      // Sélection centrée dans l'écran : on prend la copie du groupe la plus proche de la vue
+      // (pas de grand saut) et on suit sa position pendant que les écarts s'ouvrent.
+      const targetOf = ([first, last]: [HTMLElement, HTMLElement]) => {
+        const view = scroller.getBoundingClientRect();
+        const center = (first.getBoundingClientRect().left + last.getBoundingClientRect().right) / 2;
+        return scroller.scrollLeft + center - (view.left + scroller.clientWidth / 2);
+      };
+      const pair = edges.reduce((best, item) =>
+        Math.abs(targetOf(item) - scroller.scrollLeft) < Math.abs(targetOf(best) - scroller.scrollLeft) ? item : best,
+      );
+      cancelAnimationFrame(centerFrame);
+      if (reduceMotion) {
+        scroller.scrollLeft = targetOf(pair);
+        return;
+      }
+      // Glissement en douceur (départ et arrivée lents), d'autant plus long que la distance est
+      // grande ; la cible est recalculée à chaque image pendant que les écarts s'ouvrent.
+      const from = scroller.scrollLeft;
+      const duration = Math.min(1600, Math.max(900, Math.abs(targetOf(pair) - from) * 1.2));
+      const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const start = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - start) / duration);
+        scroller.scrollLeft = from + (targetOf(pair) - from) * ease(t);
+        if (t < 1) centerFrame = requestAnimationFrame(step);
+      };
+      centerFrame = requestAnimationFrame(step);
+    };
     root.querySelectorAll<HTMLInputElement>('input[name="service-need"]').forEach((input) => {
-      input.addEventListener("change", () => {
-        if (input.checked && input.dataset.service) {
-          tabs?.dispatchEvent(new CustomEvent("svc:open", { detail: { slug: input.dataset.service } }));
-        }
+      // « click » et non « change » : l'option cochée au chargement réagit aussi (les flèches du
+      // clavier déclenchent aussi un clic sur le bouton radio).
+      input.addEventListener("click", () => {
+        if (!input.checked) return;
+        // Pas d'onglet ouvert : seul l'écart autour des services de la situation change.
+        markGroup((input.dataset.group ?? "").split(",").filter(Boolean));
       });
     });
   }
