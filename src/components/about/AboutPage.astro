@@ -193,7 +193,7 @@ const diagramPaths = diagramGaps.map(({ media, gap }) => {
   <div class="ab-work__places home-column">
     <AboutMapCard lang={lang} class="ab-work__map" />
     <figure class="ab-compass">
-      <span class="ab-compass__dial" aria-hidden="true"><AboutCompass labels={copy.map.compassLabels} /></span>
+      <span class="ab-compass__dial" aria-hidden="true"><AboutCompass /></span>
       <figcaption class="ab-compass__caption">{copy.map.compass[0]}<br />{copy.map.compass[1]}</figcaption>
     </figure>
   </div>
@@ -226,7 +226,7 @@ const diagramPaths = diagramGaps.map(({ media, gap }) => {
     /* Globe : 802px de diamètre à 375px, 1534px à 1512px (maquettes), plafonné au-delà. */
     --globe: min(calc(35rem + 64.4vw), 95.875rem);
     --apex: 11.25rem;
-    --drop: 5rem;
+    --drop: 3.75rem; /* mobile : 20 px plus haut que 5rem */
     --inset: 0.5rem;
     position: relative;
     overflow: hidden;
@@ -410,6 +410,15 @@ const diagramPaths = diagramGaps.map(({ media, gap }) => {
     position: relative;
   }
 
+  /* Mobile et tablette : texte du titre sur 320 px de large, centré entre les parenthèses. */
+  @media (max-width: 1023px) {
+    .ab-speed :global(.ab-speed__title .paren-title__text) {
+      justify-self: center;
+      width: 100%;
+      max-width: 20rem;
+    }
+  }
+
   /* Schéma : libellés au-dessus et au-dessous sur mobile, de part et d'autre sur desktop. */
   .ab-diagram {
     position: relative;
@@ -573,10 +582,9 @@ const diagramPaths = diagramGaps.map(({ media, gap }) => {
     gap: 2.75rem;
   }
 
-  /* Boussole réduite d'environ 30 % (360 → 250 px au plus). */
   .ab-compass__dial {
     display: block;
-    width: min(48vw, 15.5rem);
+    width: min(69vw, 22.25rem);
     color: #16191b;
   }
 
@@ -822,7 +830,7 @@ const diagramPaths = diagramGaps.map(({ media, gap }) => {
     }
 
     .ab-compass__dial {
-      width: 15.5rem;
+      width: 100%;
       margin-block: auto;
     }
 

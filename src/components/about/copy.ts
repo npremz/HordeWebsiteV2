@@ -73,7 +73,6 @@ const fr = {
     days: ['DIM', 'LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM'],
     mapAlt: 'Carte des 19 communes de la Région de Bruxelles-Capitale, avec notre position au centre-ville',
     /** Points cardinaux de la boussole, dans l'ordre N, NE, E, SE, S, SO, O, NO. */
-    compassLabels: ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'],
     /** Le même point que la carte (centre de Bruxelles), en degrés, minutes et secondes. */
     compass: ['Bruxelles-centre', '50°51\'2" N, 4°20\'56" E'],
     emailLabel: 'Nous écrire',
@@ -133,7 +132,6 @@ const en: typeof fr = {
     region: 'Region: Brussels-Capital',
     days: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
     mapAlt: 'Map of the 19 municipalities of the Brussels-Capital Region, with our location in the city centre',
-    compassLabels: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],
     compass: ['Central Brussels', '50°51\'2" N, 4°20\'56" E'],
     emailLabel: 'Email us',
   },

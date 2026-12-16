@@ -87,15 +87,16 @@ const { class: className, highlights = true, fill, axis = "horizontal" } = Astro
 
     // Point de la sphère (rayon 1) → écran. La sphère tourne autour de l'axe horizontal : la face
     // avant monte (de bas en haut). TILT décale la position de départ des pôles.
-    // Axe vertical : la sphère tourne sur elle-même (face avant vers la gauche), pôles en haut et
-    // en bas, le pôle nord penché de TILT vers l'observateur.
+    // Axe vertical : la sphère tourne sur elle-même (face avant vers la gauche), vue de face :
+    // pôles en haut et en bas, équateur à l'horizontale.
     const vertical = canvas.dataset.axis === "vertical";
     const project = (lat: number, lon: number) => {
       if (vertical) {
-        const x = Math.cos(lat) * Math.cos(lon + angle);
-        const y0 = Math.sin(lat);
-        const z0 = Math.cos(lat) * Math.sin(lon + angle);
-        return { x, y: y0 * Math.cos(TILT) - z0 * Math.sin(TILT), z: y0 * Math.sin(TILT) + z0 * Math.cos(TILT) };
+        return {
+          x: Math.cos(lat) * Math.cos(lon + angle),
+          y: Math.sin(lat),
+          z: Math.cos(lat) * Math.sin(lon + angle),
+        };
       }
       const x0 = Math.cos(lat) * Math.cos(lon);
       const y0 = Math.sin(lat);
