@@ -70,6 +70,11 @@ const MOBILE_SERVICE_LABELS: Record<Locale, Record<string, string>> = {
   },
 };
 const MOBILE_SERVICE_ORDER = Object.keys(MOBILE_SERVICE_LABELS.fr);
+/** Mention à côté de l'intitulé, en dégradé fluide (audit offert). */
+const MOBILE_SERVICE_TAGS: Record<Locale, Record<string, string>> = {
+  fr: { "audit-offert": "(Gratuit)" },
+  en: { "audit-offert": "(Free)" },
+};
 const mobileItems = items.filter((item) => item.href !== `/${lang}/services/`);
 const servicesItem = items.find((item) => item.href === `/${lang}/services/`)!;
 const mobileServices = services
@@ -79,7 +84,11 @@ const mobileServices = services
     title: service.title,
   }))
   .sort((a, b) => MOBILE_SERVICE_ORDER.indexOf(a.key) - MOBILE_SERVICE_ORDER.indexOf(b.key))
-  .map((service) => ({ ...service, label: MOBILE_SERVICE_LABELS[lang][service.key] ?? service.title }));
+  .map((service) => ({
+    ...service,
+    label: MOBILE_SERVICE_LABELS[lang][service.key] ?? service.title,
+    tag: MOBILE_SERVICE_TAGS[lang][service.key],
+  }));
 const mobileTagline = lang === "fr" ? ["Agence de site web", "située à Bruxelles"] : ["Website agency", "based in Brussels"];
 
 const languageHref = (locale: Locale) =>
@@ -173,7 +182,7 @@ const languages = [
       <ul class="home-menu__services">
         {mobileServices.map((service, index) => (
           <li class="home-menu__item" style={`--i: ${mobileItems.length + 1 + index}`}>
-            <a href={service.url}>{service.label}</a>
+            <a href={service.url}>{service.label}{service.tag && <>{" "}<span class="brand-flow">{service.tag}</span></>}</a>
           </li>
         ))}
       </ul>
@@ -399,10 +408,10 @@ const languages = [
   }
 
   /* Ouverture : chaque lien monte et apparaît à son tour (--i = son rang), après le début de
-     l'ouverture de la carte. */
+     l'ouverture de la carte ; 20 ms entre deux éléments. */
   .home-header__panel:not([hidden]):not([data-closing]) .home-menu__item {
     animation: home-menu-item-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
-    animation-delay: calc(0.15s + var(--i, 0) * 0.045s);
+    animation-delay: calc(0.15s + var(--i, 0) * 0.02s);
   }
 
   @keyframes home-menu-item-in {
@@ -487,7 +496,7 @@ const languages = [
 
   .home-header__panel:not([hidden]):not([data-closing]) .home-menu__services-head::after {
     animation: home-menu-rule-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
-    animation-delay: calc(0.15s + var(--i, 0) * 0.045s);
+    animation-delay: calc(0.15s + var(--i, 0) * 0.02s);
   }
 
   @keyframes home-menu-rule-in {

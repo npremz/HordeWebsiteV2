@@ -36,6 +36,8 @@ export interface AuditFormCopy {
 export interface AuditPageCopy extends ServicePage2027Copy {
   /** Titre du hero. */
   name: string;
+  /** Mention après le titre, en dégradé fluide. */
+  nameTag: string;
   /** Titre au-dessus du formulaire. */
   formTitle: string;
   form: AuditFormCopy;
@@ -45,6 +47,7 @@ export interface AuditPageCopy extends ServicePage2027Copy {
 
 const fr: AuditPageCopy = {
   name: 'Audit',
+  nameTag: '(Gratuit)',
   formTitle: 'Mes informations',
   hero: {
     eyebrow: 'Audit UX/UI · Bruxelles',
@@ -135,6 +138,7 @@ const fr: AuditPageCopy = {
 
 const en: AuditPageCopy = {
   name: 'Audit',
+  nameTag: '(Free)',
   formTitle: 'My details',
   hero: {
     eyebrow: 'UX/UI audit · Brussels',

@@ -541,3 +541,29 @@ svg polygon {
   font-feature-settings: "dnom" 1;
 }
 
+
+/* Dégradé fluide de la marque (couleurs des services), qui ondule lentement : « Horde Agence » du
+   hero, fin du titre du prix, « (Gratuit) » de l'audit dans le menu mobile et les onglets. */
+.brand-flow {
+  background: linear-gradient(100deg, #6f2cff, #1f5bff, #0e9f3a, #b38f00, #f06a00, #e2207f, #6f2cff);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: brand-flow 12s ease-in-out infinite alternate;
+}
+
+@keyframes brand-flow {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-flow {
+    animation: none;
+  }
+}

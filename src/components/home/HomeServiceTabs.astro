@@ -144,7 +144,11 @@ const copies = [0, 1, 2];
                 <span class="svc-tab__number">{card.number}</span>
                 <span class="svc-tab__name">
                   {real && <span class="sr-only">{card.name}</span>}
-                  <span aria-hidden="true">{card.tabName}</span>
+                  <span aria-hidden="true">{(() => {
+                    // Mention entre parenthèses (« Audit (Gratuit) ») en dégradé fluide.
+                    const match = card.tabName.match(/^(.*?) (\([^)]+\))$/);
+                    return match ? <>{match[1]} <span class="brand-flow">{match[2]}</span></> : card.tabName;
+                  })()}</span>
                 </span>
               </button>
 

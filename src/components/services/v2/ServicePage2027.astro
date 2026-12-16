@@ -15,6 +15,7 @@ import QuestionsCta from "../../ui/sections/QuestionsCta.astro";
 import PortfolioShowcase from "../../ui/sections/PortfolioShowcase.astro";
 import { getServiceIcon, getServiceIconColorMarkup } from "../../../lib/service-icons";
 import FaqAccordion from "../../ui/sections/FaqAccordion.astro";
+import SlideButton from "../../ui/buttons/SlideButton.astro";
 import relayPhoto from "../../../assets/images/services/evenements/code-relay-proximus.jpg";
 import type { ServicePage2027Copy } from "./types";
 
@@ -28,11 +29,13 @@ interface Props {
   portfolio?: boolean;
   /** Titre et étiquettes du cadran de la planification (défaut : « La planification du projet »). */
   planning?: { title: string; labels: [string, string] };
+  /** Mention après le titre du hero, en dégradé fluide (audit : « (Gratuit) »). */
+  nameTag?: string;
   /** Titre du formulaire du hero (slot « form », ex. l'audit offert : « Mes informations »). */
   formTitle?: string;
 }
 
-const { lang, serviceSlug, name, copy, portfolio = true, planning, formTitle } = Astro.props;
+const { lang, serviceSlug, name, copy, portfolio = true, planning, formTitle, nameTag } = Astro.props;
 // Page avec formulaire dans le hero (audit offert) : le formulaire prend la colonne de gauche
 // à la place des infos, l'accroche passe dans la colonne de droite.
 const hasForm = Astro.slots.has("form");
@@ -61,8 +64,8 @@ const portfolioImage =
     ? { src: relayPhoto, alt: copy.shot?.alt ?? "Code Relay" }
     : undefined;
 const t = fr
-  ? { planning: "La planification du projet", planningLabels: ["Le cadrage", "La livraison"] as [string, string], portfolio: "Portfolio", scroll: "Voir la suite", faq: "Questions fréquentes :" }
-  : { planning: "Project planning", planningLabels: ["Scoping", "Delivery"] as [string, string], portfolio: "Portfolio", scroll: "Scroll down", faq: "Frequently asked questions:" };
+  ? { planning: "La planification du projet", planningLabels: ["Le cadrage", "La livraison"] as [string, string], portfolio: "Portfolio", scroll: "Voir la suite", cta: "Travaillons ensemble", faq: "Questions fréquentes :" }
+  : { planning: "Project planning", planningLabels: ["Scoping", "Delivery"] as [string, string], portfolio: "Portfolio", scroll: "Scroll down", cta: "Let’s work together", faq: "Frequently asked questions:" };
 ---
 
 <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
@@ -85,7 +88,7 @@ const t = fr
       signature && <p class="sp-hero__signature">{signature}</p>
     )}
     <div class="sp-hero__titles">
-      <h1 class="sp-hero__title">{name}</h1>
+      <h1 class="sp-hero__title">{name}{nameTag && <>{" "}<span class="brand-flow">{nameTag}</span></>}</h1>
       {eyebrowPlace && <p class="sp-hero__place">{eyebrowPlace}</p>}
     </div>
     <p class="sp-hero__eyebrow">{eyebrowMain}</p>
@@ -93,9 +96,13 @@ const t = fr
     {hasForm ? (
       <div class="sp-hero__form"><slot name="form" /></div>
     ) : (
-      <ul class="sp-hero__facts">
-        {bullets.map((fact) => <li>{fact}</li>)}
-      </ul>
+      <div class="sp-hero__facts">
+        <ul class="sp-hero__bullets">
+          {bullets.map((fact) => <li>{fact}</li>)}
+        </ul>
+        <!-- Bouton blanc vers le contact (pas sur l'audit, qui a son formulaire). -->
+        <SlideButton href={`/${lang}/contact/`} label={t.cta} class="sp-hero__cta" onDark />
+      </div>
     )}
     <p class="sp-hero__lead">{copy.hero.lead}</p>
     <div class="sp-hero__glyph" style={`--w: ${icon.w}; --h: ${icon.h}; --cx: ${icon.cx}; --cy: ${icon.cy}`}>
@@ -257,9 +264,19 @@ const t = fr
   }
 
   .sp-hero__facts {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 0.8125rem;
+  }
+
+  .sp-hero__bullets {
     display: grid;
     gap: 0.25rem;
-    font-size: 0.8125rem;
+  }
+
+  .sp-hero__facts :global(.sp-hero__cta) {
+    margin-top: 1.5rem;
   }
 
   .sp-hero__facts li::before {
@@ -636,9 +653,20 @@ const t = fr
 
     .sp-hero__facts {
       grid-area: facts;
-      align-self: start;
-      gap: 0;
+      /* Infos jusqu'en bas du hero : le bouton y est calé, aligné sur le bas de la flèche. */
+      grid-row: 2 / 4;
+      align-self: stretch;
       margin-top: calc(102.85 * var(--u));
+    }
+
+    .sp-hero__bullets {
+      gap: 0;
+    }
+
+    .sp-hero__facts :global(.sp-hero__cta) {
+      margin-top: auto;
+      /* La flèche est remontée de 10 px (voir .sp-hero__arrow) : même décalage, bas alignés. */
+      translate: 0 -10px;
     }
 
     /* Icône hors du flux (elle n'agrandit plus le hero), en bas à droite : son bord droit est
@@ -897,7 +925,7 @@ const t = fr
       max-width: none;
       margin-left: 0;
       font-size: 0.8125rem;
-      text-indent: 4.5rem;
+      text-indent: 2.25rem; /* alinéa réduit de moitié (4,5 rem → 2,25 rem) */
     }
   }
 
