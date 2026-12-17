@@ -455,6 +455,23 @@ const description = copy.footer.description.replace(/\.\s*$/, "");
 		text-align: left;
 	}
 
+	/* Lettre de la bulle d'Arthur (créée par le script) : fondu court et léger flou qui se dissipe. */
+	.site-footer__arthur-typed :global(.site-footer__arthur-char) {
+		opacity: 0;
+		animation: site-footer-arthur-char 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+	}
+
+	@keyframes site-footer-arthur-char {
+		from {
+			opacity: 0;
+			filter: blur(3px);
+		}
+		to {
+			opacity: 1;
+			filter: blur(0);
+		}
+	}
+
 	/* Survol du bloc : des ondes partent du contour de la bulle et s'éloignent de 5 px en
 	   s'effaçant, en boucle (deux ondes décalées) ; la bulle ne bouge pas. */
 	.site-footer__arthur-bubble {
@@ -679,8 +696,10 @@ const description = copy.footer.description.replace(/\.\s*$/, "");
 </style>
 
 <script>
-	// A.R.T.H.U.R « parle » : sa bulle s'écrit lettre par lettre une seule fois, à l'arrivée du
-	// footer à l'écran (pas au survol).
+	// A.R.T.H.U.R « parle » : sa bulle s'écrit une seule fois, à l'arrivée du footer à l'écran
+	// (pas au survol). Rythme de frappe humain plutôt que régulier : petites variations entre les
+	// lettres, hésitation en début de mot, pause après la ponctuation, sigle tapé d'un trait ; chaque
+	// lettre apparaît en fondu (animation CSS, une seule passe, pas de boucle JS).
 	function initFooterArthurVoice() {
 		const link = document.querySelector<HTMLElement>(".site-footer__arthur");
 		const typed = link?.querySelector<HTMLElement>("[data-arthur-typed]");
@@ -689,18 +708,38 @@ const description = copy.footer.description.replace(/\.\s*$/, "");
 		link.dataset.voiceReady = "true";
 		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-		let frame = 0;
-		let start = 0;
-		const loop = (time: number) => {
-			const count = Math.min(text.length, Math.floor((time - start) / 70));
-			typed.textContent = text.slice(0, count);
-			frame = count < text.length ? requestAnimationFrame(loop) : 0;
-		};
+		// Pseudo-aléatoire stable (même rythme à chaque visite).
+		let seed = 7;
+		const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+		const BASE_MS = 22;
+		const delays: number[] = [];
+		let clock = 0;
+		for (let i = 0; i < text.length; i++) {
+			const char = text.charAt(i);
+			const prev = text.charAt(i - 1);
+			delays.push(clock);
+			let step = BASE_MS * (0.55 + rand() * 0.8);
+			if (/\s/.test(prev) && !/\s/.test(char)) step += 20 + rand() * 30; // début de mot
+			if (char === "." && /\S/.test(text.charAt(i + 1))) step *= 0.6; // sigle A.R.T.H.U.R
+			const next = text.charAt(i + 1);
+			if (/[!?…]/.test(char) || (char === "." && (!next || /\s/.test(next)))) step += 200 + rand() * 60;
+			else if (/[,;:]/.test(char)) step += 100 + rand() * 40;
+			clock += step;
+		}
+
+		// Bulle vide (le texte complet, invisible, garde la taille) jusqu'à ce qu'Arthur parle :
+		// pas de texte affiché puis effacé.
+		typed.textContent = "";
 		const speak = () => {
-			if (frame) return;
-			start = performance.now();
-			typed.textContent = "";
-			frame = requestAnimationFrame(loop);
+			const fragment = document.createDocumentFragment();
+			[...text].forEach((char, i) => {
+				const span = document.createElement("span");
+				span.className = "site-footer__arthur-char";
+				span.style.animationDelay = `${Math.round(delays[i])}ms`;
+				span.textContent = char;
+				fragment.append(span);
+			});
+			typed.append(fragment);
 		};
 
 		new IntersectionObserver(
