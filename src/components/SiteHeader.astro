@@ -24,9 +24,12 @@ interface Props {
   alternateUrl?: string;
   /** Thème de départ (avant le premier calcul en JS) : celui du haut de la page. */
   theme?: HeaderTheme;
+  /** La page commence par un hero qui masque la carte (home) : carte repliée dès le rendu
+   * serveur, sinon elle s'affiche puis se replie au chargement. */
+  brandHidden?: boolean;
 }
 
-const { lang, alternateUrl, theme = "light" } = Astro.props;
+const { lang, alternateUrl, theme = "light", brandHidden = false } = Astro.props;
 const path = getPathWithoutLocale(Astro.url.pathname);
 const isSection = (base: string) => (base === "/" ? path === "/" : path === base || path.startsWith(base));
 const copy = getHomeCopy(lang);
@@ -99,7 +102,13 @@ const languages = [
 ];
 ---
 
-<header class="home-header" data-site-header data-theme={theme}>
+<header
+  class="home-header"
+  data-site-header
+  data-theme={theme}
+  data-brand={brandHidden ? "hidden" : undefined}
+  data-header-instant
+>
   <div class="home-header__row">
     <a
       href={`/${lang}/`}
@@ -638,6 +647,12 @@ const languages = [
       pointer-events: none;
       clip-path: inset(0 0 100% 0 round 1.875rem);
     }
+
+    /* Premier calcul après le chargement : état posé sans animation (rechargement en milieu de
+       page, où la carte doit être là tout de suite). */
+    .home-header[data-header-instant] .home-header__brand {
+      transition: none;
+    }
   }
 
   /* Carte complète dès 1280 px (maquette 1512 : 586 × 87, coins 24 px, sans bordure). */
@@ -786,6 +801,10 @@ const languages = [
     const hideBrand = !!hideZone && hideZone.getBoundingClientRect().bottom > window.innerHeight * 0.45;
     if (hideBrand) header.dataset.brand = "hidden";
     else delete header.dataset.brand;
+    // Les animations de la carte reprennent une fois ce premier état affiché.
+    if (header.hasAttribute("data-header-instant")) {
+      requestAnimationFrame(() => requestAnimationFrame(() => header.removeAttribute("data-header-instant")));
+    }
   };
   const scheduleHeaderTheme = () => {
     if (!themeFrame) themeFrame = requestAnimationFrame(updateHeaderTheme);

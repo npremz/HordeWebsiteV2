@@ -131,7 +131,7 @@ const initialHeaderTheme = headerVariant ?? pageHeaderTheme;
   </head>
   <body class:list={[bodyClasses, className, { 'is-homepage': isHomepage }]} data-header-theme={pageHeaderTheme}>
     <a href="#main-content" class="skip-link" title={t.a11y.skipToContent}>{t.a11y.skipToContent}</a>
-    <SiteHeader lang={lang} alternateUrl={alternateUrl} theme={initialHeaderTheme} />
+    <SiteHeader lang={lang} alternateUrl={alternateUrl} theme={initialHeaderTheme} brandHidden={isHomepage} />
 
     {bare ? (
       <>
