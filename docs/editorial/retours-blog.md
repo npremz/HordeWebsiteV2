@@ -185,3 +185,10 @@ Journal des retours de Nicolas sur les propositions et les articles. À relire a
 - Ajouts : H2 « Claude ou Gemini pour coder ? », H3 Codex réécrit, Opus 5.5 « le plus fiable et constant », Neon pour la réflexion et le brainstorming. Titre SEO et extrait avec « Gemini 4 » et GPT-6.3. Classement Artificial Analysis retiré (chiffres du 23/11 périmés).
 - Citation signée sur GPT-6.3 Astra reconstruite à partir de ses phrases : à valider.
 - Validé le 15 décembre 2026 (« oui c'est good »), citation Astra acceptée, phrase sur la lenteur de Codex gardée.
+
+## 2026-12-17 — C2 Accessibilité (`accessibilite-design-web` / `accessibility-in-web-design`)
+
+- Proposition du mercredi 16/12 acceptée le 17/12 (« On part là-dessus, mais repull, il y a eu une huge update design »). Master repris à `b4c971a` (merge refonte-2027) : gabarit d'article quasi inchangé (couleur noire #111212, trait des polices mono), covers du blog toujours au style ivoire/cobalt/lime.
+- Preuve : les 4 apps Loma en ligne revérifiées le 17/12 (axe identique au 30/11 : v0 1, Lovable 10, Figma Make 10, Bolt 60) + passage manuel : focus absent sur le champ newsletter Lovable, focus corail 2,3:1 (1 px chez Bolt), carte v0 qui déborde à 320 px, titre Figma coupé, badges Lovable/Bolt dans le parcours. Figure avant/après avec corrections injectées dans le navigateur (apps non modifiées).
+- Nuance EAA : la réservation sans paiement est exclue par le SPF Économie (lignes directrices du 07/10/2026), donc Loma n'est pas visé. Micro-entreprises : 28/06/2030. EN 301 549 v4.1.1 pas encore citée au JO à la date d'écriture (dates annoncées glissantes) : non datée dans l'article.
+- Constats sur hordeagence.com (refonte), signalés à Nicolas, hors article : sur l'accueil, Entrée/Espace sur un onglet services renvoie le focus sur body (le Tab suivant reprend dans le panneau) ; axe label-content-name-mismatch sur le lien logo (aria-label « Horde Agence — Accueil ») ; bouton de fermeture du menu mobile nommé « Close » en FR.

@@ -1,0 +1,130 @@
+Nous avons passé six sites générés par IA, tous issus du même brief, dans l’outil d’accessibilité le plus répandu. Le meilleur affiche une seule erreur, le pire soixante. Puis nous les avons parcourus au clavier et zoomés comme le ferait une personne malvoyante. Ce que l’outil ne voit pas compte davantage que ce qu’il compte : un champ dont on ne sait pas s’il est sélectionné, un bouton qui sort de l’écran au zoom, des contours qu’on devine à peine.
+
+L’accessibilité ne s’ajoute pas à la fin. Elle se décide dans le design, se vérifie dans le code, et l’IA n’en fait que la moitié.
+
+## En bref
+
+* **Ce que l’IA fait bien :** sur les quatre apps en ligne que nous avons retestées, chaque champ de formulaire a une étiquette, les fiches dépliantes s’ouvrent au clavier et annoncent leur état, et les animations se coupent quand le système le demande.
+* **Ce qu’elle laisse passer :** un focus invisible ou trop pâle, une mise en page qui casse au zoom, des éléments de la plateforme glissés dans le parcours clavier.
+* **Un outil automatique ne suffit pas :** le site le mieux noté par axe-core (une erreur) est aussi celui dont la carte déborde de l’écran au zoom.
+* **Ce que la loi impose en Belgique :** depuis le 28 juin 2025, les sites qui vendent en ligne aux consommateurs doivent être accessibles, avec un délai jusqu’au 28 juin 2030 pour les micro-entreprises. Un site vitrine avec réservation gratuite n’est pas visé, mais il perd des clients s’il n’est pas utilisable.
+* **Notre réponse :** écrire les règles d’accessibilité dans le design system que l’IA utilise, puis vérifier chaque écran à la main.
+
+## Le test : un brief, six générations, deux méthodes
+
+Loma est un bar à cocktails d’Ixelles dont nous avons dessiné le site. Depuis novembre, nous donnons le même brief à chaque outil que nous testons : une page d’accueil avec sa direction artistique, la carte, la réservation d’une table, une newsletter et un espace pour le patron. Les résultats complets sont dans [notre comparatif des générateurs d’app](/fr/blog/outils-ia-prototyper-application/) et dans nos avis sur [Lovable](/fr/blog/lovable-avis/), [Bolt](/fr/blog/bolt-avis/), [Claude Code](/fr/blog/claude-code-avis/) et [Gemini](/fr/blog/gemini-pour-coder/).
+
+Chaque fois, nous avons lancé [axe-core](https://github.com/dequelabs/axe-core), l’outil de contrôle automatique le plus utilisé, sur la page d’accueil. Le 17 décembre 2026, nous avons repris les quatre apps toujours en ligne pour un second passage, à la main cette fois : parcours complet à la touche Tab, contraste du focus, page affichée sur 320 pixels de large, ce qui correspond à un zoom de 400 % sur un écran de 1 280 pixels, et réglage « réduire les animations » activé.
+
+| Généré avec | Erreurs axe-core (accueil) | Ce que le passage manuel a montré |
+| --- | --- | --- |
+| v0 | 1 | Au zoom, le « + » qui ouvre chaque cocktail sort de l’écran |
+| Claude Code | 4 | Non revérifié à la main (version locale, mesurée le 7 décembre) |
+| Lovable | 10 | Le champ newsletter ne montre jamais qu’il est sélectionné ; le bouton « Edit with Lovable » s’invite dans le parcours |
+| Figma Make | 10 | Focus corail peu visible ; au zoom, un titre est coupé |
+| Antigravity (Gemini) | 26 | Non revérifié à la main (version locale, mesurée le 9 décembre) |
+| Bolt | 60 | Focus corail de 1 pixel ; le badge « Made in Bolt », deux arrêts sans nom en fin de parcours |
+
+Les quatre chiffres des apps en ligne n’ont pas bougé depuis notre premier relevé du 30 novembre : 1, 10, 10 et 60.
+
+## Ce que l’IA fait bien
+
+Il faut le dire, parce que c’était loin d’être acquis il y a deux ans.
+
+* **Les formulaires sont étiquetés.** Sur les 27 champs des quatre apps, aucun ne repose sur un simple texte d’exemple : chacun a une étiquette qu’un lecteur d’écran peut annoncer.
+* **Les fiches dépliantes fonctionnent au clavier.** Lovable, Bolt et v0 utilisent des boutons qui indiquent s’ils sont ouverts ou fermés ; Figma Make s’appuie sur l’élément natif du navigateur. Entrée ou Espace ouvre la fiche, et le focus reste où il était.
+* **Les animations respectent le réglage du système.** Les quatre apps prévoient le cas où l’utilisateur demande moins de mouvement.
+* **Figma Make ajoute même un lien d’évitement**, « Aller à la carte », qui permet de sauter le menu au clavier.
+
+Pour un premier jet, c’est une base correcte. Le problème est ailleurs : dans ce qu’aucune règle automatique ne peut juger.
+
+## Ce qu’elle laisse passer
+
+![Trois composants générés par IA, avant et après correction : le champ newsletter de Lovable au clavier, une fiche cocktail de Bolt au clavier, la carte de v0 sur un écran de 320 pixels.](/src/assets/images/blog/accessibility-in-web-design/clavier-fr.png "Trois composants du même brief, tels que générés puis corrigés. Les corrections ont été appliquées dans le navigateur pour la capture ; les apps en ligne n’ont pas été modifiées. Mesures du 17 décembre 2026. Cliquez pour agrandir.")
+
+### Un focus qu’on ne voit pas
+
+Quand on navigue au clavier, le focus est le seul repère : il montre où l’on se trouve. Sur l’app Lovable, le champ newsletter le supprime purement et simplement. On peut y taper son adresse sans jamais avoir vu qu’on y était.
+
+Bolt et Figma Make, eux, dessinent bien un contour, mais dans le corail du brief, sur un fond sable. Le contraste est de 2,3 pour 1, sous le minimum de 3 pour 1 que [WCAG 2.2](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) demande pour un élément d’interface. Sur la bande plus sombre de la newsletter, il tombe à 1,3 pour 1 : autant dire rien. Et chez Bolt, ce contour ne fait qu’un pixel.
+
+Les outils ont choisi la couleur d’accent de la marque. C’est logique pour un designer pressé, pas pour quelqu’un qui doit voir où il est. La correction tient en une ligne de CSS : un contour sombre de 2 pixels, décalé de l’élément.
+
+### Une page qui casse au zoom
+
+Une personne malvoyante agrandit souvent la page à 200 ou 400 %. Le site doit alors se réorganiser sur une seule colonne, sans défilement horizontal.
+
+Sur l’app v0, la carte des cocktails ne suit pas : la colonne du nom refuse de rétrécir, et le signe « + » qui ouvre chaque fiche sort de l’écran. C’est le site qui a le moins d’erreurs selon axe-core. Chez Figma Make, le titre « Discover our selection » dépasse lui aussi, et il est coupé des deux côtés de l’écran.
+
+La correction est d’autoriser la colonne du titre à rétrécir et de réduire un peu le titre sur petit écran. C’est une décision de design autant que de code : à 320 pixels, il faut savoir ce qu’on garde.
+
+### Des éléments en trop dans le parcours
+
+Sur l’offre gratuite, Lovable et Bolt ajoutent leur propre badge à l’app. Au clavier, on le rencontre comme un lien du site : « Edit with Lovable », puis « Dismiss ». Chez Bolt, le badge « Made in Bolt » arrête le parcours deux fois, sans aucun nom : un lecteur d’écran l’annonce sans pouvoir dire ce qu’il fait.
+
+### Une navigation qui disparaît sur mobile
+
+Sur téléphone, aucune des quatre apps ne propose de menu. La navigation se réduit à la réservation, et parfois à la carte : les autres liens sont simplement masqués. Ce n’est pas une faute au sens strict des règles, puisque tout reste accessible en faisant défiler la page. Mais pour quelqu’un qui navigue au clavier ou à la voix, il n’y a plus de raccourci vers les autres sections, comme le contact.
+
+## Pourquoi un score propre ne veut pas dire accessible
+
+axe-core vérifie des règles qu’une machine peut trancher : une image a-t-elle un texte alternatif, un texte est-il assez contrasté, un attribut est-il autorisé. Il ne peut pas savoir si le focus se voit, si la page tient au zoom, si l’ordre de lecture a un sens ou si un message d’erreur est compréhensible.
+
+Notre test le montre bien : v0 obtient la meilleure note automatique et rate un critère que personne ne détecte sans zoomer. À l’inverse, les 60 erreurs de Bolt sont surtout des attributs mal placés, faciles à corriger en série.
+
+Nous l’avions déjà constaté sur [notre propre site](/fr/blog/audit-ux-ui-site-web/) : l’outil relevait des contrastes, mais pas le défaut le plus grave, qu’on ne trouvait qu’en remplissant le formulaire. Un score automatique est un point de départ. Le parcours à la main reste indispensable.
+
+## Ce que la loi impose en Belgique
+
+L’European Accessibility Act, la directive européenne 2019/882, s’applique depuis le 28 juin 2025. En Belgique, pour les entreprises privées, elle a été transposée par la loi du 5 novembre 2023, dans le Code de droit économique. Le SPF Économie en détaille la portée dans [ses lignes directrices pour le commerce électronique](https://economie.fgov.be/sites/default/files/Files/Entreprises/Guidelines-services-commerce-electronique-accessibles.pdf), mises à jour le 7 octobre 2026.
+
+**Qui est concerné.** Les services de commerce électronique destinés aux consommateurs, c’est-à-dire tout site ou application qui permet de conclure un contrat à distance : boutique en ligne, réservation payante, abonnement, billetterie. Les services bancaires aux consommateurs sont également visés.
+
+**Qui ne l’est pas.** Le SPF cite trois cas : les sites réservés aux entreprises, les sites purement éditoriaux, et ceux qui permettent seulement de réserver sans payer, comme une table au restaurant ou un rendez-vous chez le coiffeur. Le site de Loma, avec sa réservation gratuite, n’est donc pas visé. Il le deviendrait le jour où il vendrait des bons cadeaux ou des places de concert en ligne.
+
+**Les micro-entreprises** (moins de dix personnes et au plus 2 millions d’euros de chiffre d’affaires ou de bilan) ont jusqu’au 28 juin 2030. Le délai couvre aussi le site lui-même : il devra être accessible à cette date.
+
+**Ce qu’il faut faire.** Rendre le site perceptible, utilisable, compréhensible et robuste, et publier des informations sur son accessibilité, par exemple dans les conditions générales. Les deux seules exceptions, une charge disproportionnée ou une modification fondamentale du service, doivent être évaluées par écrit et signalées à l’Inspection économique.
+
+**Les sanctions.** L’Inspection économique contrôle et peut proposer une transaction de 26 à 60 000 euros, ou infliger une amende de 260 à 100 000 euros ou jusqu’à 4 % du chiffre d’affaires. En cas de mauvaise foi, ces plafonds montent à 150 000 euros pour la transaction, et à 250 000 euros ou 6 % du chiffre d’affaires pour l’amende.
+
+**La norme technique.** La loi ne cite aucune version des règles WCAG. Elle renvoie aux normes harmonisées européennes, dont la référence pour le numérique est l’EN 301 549. Sa nouvelle version, publiée en septembre 2026, s’aligne sur WCAG 2.2 niveau AA ([annonce d’AccessibleEU](https://accessible-eu-centre.ec.europa.eu/content-corner/news/european-accessibility-standard-en-301-549-has-been-updated-2026-09-07_en)). Elle ne deviendra la référence légale qu’une fois citée au Journal officiel de l’Union européenne. Viser WCAG 2.2 AA dès maintenant couvre l’ancienne version et la nouvelle.
+
+Les associations de personnes handicapées jugent cette transposition minimale : la Belgique a repris toutes les exceptions possibles ([AnySurfer](https://www.anysurfer.be/fr/blog/detail/european-accessibility-act-le-point-de-vue-des-personnes-en-situation-de-handicap)). Pour un site qui n’est pas visé, la question reste la même : chaque personne qui ne parvient pas à réserver est un client perdu.
+
+## Ce que nous corrigeons à la main
+
+Sur un projet construit avec l’IA, nous ne repassons pas tout. Nous vérifions ce que l’outil rate, dans cet ordre :
+
+1. **Le parcours au clavier.** Tab, Maj+Tab, Entrée, Espace et Échap, de l’arrivée sur la page jusqu’à l’envoi du formulaire. Le focus doit toujours se voir, avec un contraste d’au moins 3 pour 1, et ne jamais disparaître derrière un bandeau.
+2. **Le zoom.** La page à 320 pixels de large, puis le texte agrandi à 200 %. Rien ne doit déborder ni être coupé.
+3. **Les formulaires.** Une erreur doit dire quoi corriger, à côté du champ, et être annoncée au lecteur d’écran.
+4. **Les contrastes et les tailles de cible.** 4,5 pour 1 pour le texte, 24 pixels au moins pour une cible tactile, ou assez d’espace autour.
+5. **Les ajouts de la plateforme.** Badges, bandeaux de cookies, widgets de chat : ils entrent dans le parcours et doivent respecter les mêmes règles.
+6. **La langue et les noms.** La langue de la page déclarée, chaque bouton et chaque lien nommés par ce qu’ils font.
+
+Le plus efficace reste d’écrire ces règles une fois, là où l’IA les lira à chaque écran. C’est le rôle d’un [design system](/fr/blog/design-system/) : un focus défini dans les tokens, des composants déjà testés au clavier, des règles que l’agent doit respecter. Une IA qui part de composants accessibles produit des écrans accessibles ; une IA qui part de rien reproduit les réflexes des sites qu’elle a vus.
+
+## Faites le test sur votre site en quinze minutes
+
+1. Posez la souris. Appuyez sur Tab depuis le haut de la page et essayez de réserver, d’acheter ou de nous écrire. Voyez-vous toujours où vous êtes ?
+2. Zoomez à 400 % dans votre navigateur. Faut-il faire défiler la page de côté pour lire ?
+3. Activez « réduire les animations » dans les réglages de votre téléphone, puis rechargez le site.
+4. Envoyez le formulaire vide. Comprenez-vous ce qu’il faut corriger ?
+5. Installez l’extension gratuite axe DevTools et lancez-la sur la page d’accueil. Corrigez d’abord les erreurs « critiques » et « sérieuses ».
+
+Pour aller plus loin, [notre méthode d’audit UX/UI](/fr/blog/audit-ux-ui-site-web/) part des mêmes tâches, et [notre grille pour juger une interface](/fr/blog/bonne-interface-web/) y consacre une question entière.
+
+Si votre site ou votre app a été construit avec l’IA et que ce test vous a arrêté en route, c’est notre métier : nous finissons ce que l’IA a commencé. Demandez notre [audit offert](/fr/services/audit-ux-ui-bruxelles/) pour savoir ce qui bloque, ou parlez-nous d’une [refonte](/fr/services/refonte-site-web-bruxelles/) si la base est à reprendre.
+
+## Sources
+
+* [SPF Économie, Accessibilité des services de commerce électronique, lignes directrices](https://economie.fgov.be/sites/default/files/Files/Entreprises/Guidelines-services-commerce-electronique-accessibles.pdf), version du 7 octobre 2026 : champ d’application, exclusions, micro-entreprises, sanctions.
+* [SPF Économie, Cadre légal de l’accessibilité aux services bancaires et au commerce électronique](https://economie.fgov.be/fr/themes/entreprises/guidance/cadre-legal-concernant)
+* [Directive (UE) 2019/882 relative aux exigences en matière d’accessibilité des produits et services](https://eur-lex.europa.eu/eli/dir/2019/882/oj)
+* [AccessibleEU, The European accessibility standard EN 301 549 has been updated](https://accessible-eu-centre.ec.europa.eu/content-corner/news/european-accessibility-standard-en-301-549-has-been-updated-2026-09-07_en), 7 septembre 2026.
+* [ETSI, EN 301 549 V4.1.1 (2026-09)](https://www.etsi.org/deliver/etsi_en/301500_301599/301549/04.01.01_60/en_301549v040101p.pdf)
+* [W3C, WCAG 2.2](https://www.w3.org/TR/WCAG22/) et [Understanding Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
+* [AnySurfer, European Accessibility Act : le point de vue des personnes en situation de handicap](https://www.anysurfer.be/fr/blog/detail/european-accessibility-act-le-point-de-vue-des-personnes-en-situation-de-handicap), 13 mai 2026.
+* [Service public fédéral BOSA, accessibility.belgium.be](https://accessibility.belgium.be/fr)
+* Test Horde : brief Loma publié dans [notre comparatif des générateurs d’app](/fr/blog/outils-ia-prototyper-application/). Apps Lovable, Bolt, v0 et Figma Make revérifiées le 17 décembre 2026 avec Chromium 159 et [axe-core 4.14](https://github.com/dequelabs/axe-core) (règles WCAG 2.2 niveaux A et AA), à 1 440 × 900 et 320 × 640 pixels, au clavier et avec le réglage « réduire les animations ». Requêtes autres que GET bloquées : aucune donnée envoyée. Claude Code et Antigravity : mesures axe-core des 7 et 9 décembre 2026 sur les versions locales.

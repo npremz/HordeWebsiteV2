@@ -1,0 +1,130 @@
+We ran six AI-generated sites, all built from the same brief, through the most widely used accessibility checker. The best one shows a single error, the worst sixty. Then we went through them with a keyboard and zoomed in, the way a person with low vision would. What the tool cannot see matters more than what it counts: a field that never shows it is selected, a button that falls off the screen when zoomed, outlines you can barely make out.
+
+Accessibility is not something you add at the end. It is decided in the design and checked in the code, and AI only does half of it.
+
+## The short answer
+
+* **What AI gets right:** on the four live apps we retested, every form field has a label, expandable cards open with the keyboard and announce their state, and animations stop when the system asks them to.
+* **What it lets through:** invisible or faint focus, layouts that break when zoomed, platform elements slipped into the keyboard path.
+* **An automated tool is not enough:** the site axe-core rates best (one error) is also the one whose menu overflows the screen when zoomed.
+* **What the law requires in Belgium:** since 28 June 2025, sites that sell online to consumers must be accessible, with micro-enterprises given until 28 June 2030. A showcase site with free booking is not covered, but it still loses customers if people cannot use it.
+* **Our answer:** write the accessibility rules into the design system the AI works from, then check every screen by hand.
+
+## The test: one brief, six generations, two methods
+
+Loma is a cocktail bar in Ixelles, Brussels, whose website we designed. Since November, we have given the same brief to every tool we test: a home page with its art direction, the menu, table booking, a newsletter and an area for the owner. The full results are in [our AI app builder comparison](/en/blog/ai-app-prototyping-tools/) and in our reviews of [Lovable](/en/blog/lovable-review/), [Bolt](/en/blog/bolt-review/), [Claude Code](/en/blog/claude-code-review/) and [Gemini](/en/blog/gemini-for-coding/).
+
+Each time, we ran [axe-core](https://github.com/dequelabs/axe-core), the most widely used automated checker, on the home page. On 17 December 2026, we went back to the four apps still online for a second pass, by hand this time: a full walk with the Tab key, focus contrast, the page shown 320 pixels wide (the equivalent of 400% zoom on a 1,280-pixel screen) and the “reduce motion” setting switched on.
+
+| Built with | axe-core errors (home page) | What the manual pass found |
+| --- | --- | --- |
+| v0 | 1 | When zoomed, the “+” that opens each cocktail falls off the screen |
+| Claude Code | 4 | Not rechecked by hand (local build, measured on 7 December) |
+| Lovable | 10 | The newsletter field never shows it is selected; the “Edit with Lovable” button joins the keyboard path |
+| Figma Make | 10 | Faint coral focus; when zoomed, a heading is cut off |
+| Antigravity (Gemini) | 26 | Not rechecked by hand (local build, measured on 9 December) |
+| Bolt | 60 | 1-pixel coral focus; the “Made in Bolt” badge, two unnamed stops at the end of the path |
+
+The four live apps score exactly as they did in our first check on 30 November: 1, 10, 10 and 60.
+
+## What AI gets right
+
+This is worth saying, because it was far from a given two years ago.
+
+* **Forms are labelled.** Of the 27 fields across the four apps, none relies on placeholder text alone: each has a label a screen reader can announce.
+* **Expandable cards work with the keyboard.** Lovable, Bolt and v0 use buttons that say whether they are open or closed; Figma Make relies on the browser’s native element. Enter or Space opens the card, and focus stays where it was.
+* **Animations respect the system setting.** All four apps handle the case where the user asks for less motion.
+* **Figma Make even adds a skip link**, “Aller à la carte”, so keyboard users can jump past the navigation.
+
+For a first draft, that is a decent base. The problem lies elsewhere: in what no automated rule can judge.
+
+## What it lets through
+
+![Three AI-generated components, before and after our fix: Lovable’s newsletter field by keyboard, a Bolt cocktail card by keyboard, v0’s menu on a 320-pixel screen.](/src/assets/images/blog/accessibility-in-web-design/clavier-en.png "Three components from the same brief, as generated and then fixed. The fixes were applied in the browser for the capture; the live apps were not changed. Measured on 17 December 2026. Click to enlarge.")
+
+### Focus you cannot see
+
+When you navigate with a keyboard, the focus indicator is your only landmark: it shows where you are. On the Lovable app, the newsletter field simply removes it. You can type your address there without ever seeing that you were in the field.
+
+Bolt and Figma Make do draw an outline, but in the brief’s coral, on a sand background. The contrast is 2.3 to 1, below the 3 to 1 minimum [WCAG 2.2](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) requires for interface elements. On the darker newsletter band, it drops to 1.3 to 1, which is as good as nothing. And at Bolt, that outline is a single pixel wide.
+
+The tools picked the brand’s accent colour. That makes sense for a designer in a hurry, not for someone who needs to see where they are. The fix is one line of CSS: a dark 2-pixel outline, offset from the element.
+
+### A page that breaks when zoomed
+
+People with low vision often enlarge the page to 200 or 400%. The site should then reflow into a single column, with no sideways scrolling.
+
+On the v0 app, the cocktail menu does not follow: the name column refuses to shrink, and the “+” that opens each card falls off the screen. This is the site with the fewest errors according to axe-core. At Figma Make, the “Discover our selection” heading overflows too, and is cut off on both sides of the screen.
+
+The fix is to let the title column shrink and to reduce the title slightly on small screens. That is a design decision as much as a code one: at 320 pixels, you have to know what to keep.
+
+### Extra stops in the keyboard path
+
+On the free plan, Lovable and Bolt add their own badge to the app. With a keyboard, you meet it as if it were a link on the site: “Edit with Lovable”, then “Dismiss”. At Bolt, the “Made in Bolt” badge stops the path twice, with no name at all: a screen reader announces it without being able to say what it does.
+
+### Navigation that disappears on mobile
+
+On a phone, none of the four apps offers a menu. Navigation shrinks to the booking button, and sometimes the menu link: the other links are simply hidden. This is not a failure in the strict sense of the rules, since everything can still be reached by scrolling. But for someone navigating by keyboard or by voice, there is no longer a shortcut to the other sections, such as contact.
+
+## Why a clean score does not mean accessible
+
+axe-core checks rules a machine can settle: does an image have alternative text, is the text contrasted enough, is an attribute allowed here. It cannot tell whether focus is visible, whether the page holds up when zoomed, whether the reading order makes sense or whether an error message can be understood.
+
+Our test shows it clearly: v0 gets the best automated score and fails a criterion nobody spots without zooming. Conversely, most of Bolt’s 60 errors are misplaced attributes, easy to fix in bulk.
+
+We had already seen this on [our own site](/en/blog/website-ui-ux-audit/): the tool flagged contrast issues, but not the most serious flaw, which only showed up when filling in the form. An automated score is a starting point. The manual walk-through is still essential.
+
+## What the law requires in Belgium
+
+The European Accessibility Act, EU Directive 2019/882, has applied since 28 June 2025. In Belgium, for private businesses, it was transposed by the law of 5 November 2023, into the Code of Economic Law. The Federal Public Service Economy sets out its scope in [its guidelines for e-commerce services](https://economie.fgov.be/sites/default/files/Files/Entreprises/Guidelines-services-commerce-electronique-accessibles.pdf) (in French), updated on 7 October 2026.
+
+**Who is covered.** E-commerce services for consumers, meaning any site or app that lets someone conclude a contract at a distance: online shop, paid booking, subscription, ticketing. Consumer banking services are covered too.
+
+**Who is not.** The FPS gives three cases: sites only open to businesses, purely editorial sites, and sites that only let you book without paying, such as a restaurant table or a hairdresser’s appointment. Loma’s site, with its free booking, is therefore not covered. It would be the day it started selling gift vouchers or concert tickets online.
+
+**Micro-enterprises** (fewer than ten people and no more than €2 million in turnover or balance sheet) have until 28 June 2030. The deadline covers the site itself: it must be accessible by then.
+
+**What to do.** Make the site perceivable, operable, understandable and robust, and publish information about its accessibility, for example in the terms and conditions. The only two exceptions, a disproportionate burden or a fundamental change to the service, must be assessed in writing and reported to the Economic Inspectorate.
+
+**Penalties.** The Economic Inspectorate enforces the rules and can offer a settlement of €26 to €60,000, or impose a fine of €260 to €100,000 or up to 4% of turnover. In bad faith, the caps rise to €150,000 for the settlement, and €250,000 or 6% of turnover for the fine.
+
+**The technical standard.** The law names no version of WCAG. It refers to European harmonised standards, and the one for digital services is EN 301 549. Its new version, published in September 2026, aligns with WCAG 2.2 level AA ([AccessibleEU announcement](https://accessible-eu-centre.ec.europa.eu/content-corner/news/european-accessibility-standard-en-301-549-has-been-updated-2026-09-07_en)). It will only become the legal reference once cited in the Official Journal of the European Union. Aiming for WCAG 2.2 AA now covers both the old version and the new one.
+
+Disability organisations call this transposition minimal: Belgium kept every possible exception ([AnySurfer](https://www.anysurfer.be/fr/blog/detail/european-accessibility-act-le-point-de-vue-des-personnes-en-situation-de-handicap), in French). For a site that is not covered, the question stays the same: everyone who fails to book is a lost customer.
+
+## What we fix by hand
+
+On a project built with AI, we do not redo everything. We check what the tool misses, in this order:
+
+1. **The keyboard path.** Tab, Shift+Tab, Enter, Space and Escape, from landing on the page to sending the form. Focus must always be visible, with at least 3 to 1 contrast, and never hidden behind a banner.
+2. **Zoom.** The page at 320 pixels wide, then text enlarged to 200%. Nothing should overflow or be cut off.
+3. **Forms.** An error must say what to fix, next to the field, and be announced to screen readers.
+4. **Contrast and target size.** 4.5 to 1 for text, at least 24 pixels for a touch target, or enough space around it.
+5. **What the platform adds.** Badges, cookie banners, chat widgets: they join the keyboard path and must follow the same rules.
+6. **Language and names.** The page language declared, every button and link named after what it does.
+
+The most effective step is to write these rules down once, where the AI will read them for every screen. That is what a [design system](/en/blog/design-system/) is for: focus styles defined in the tokens, components already tested with a keyboard, rules the agent must follow. An AI that starts from accessible components produces accessible screens; an AI that starts from nothing repeats the habits of the sites it has seen.
+
+## Test your own site in fifteen minutes
+
+1. Put the mouse down. Press Tab from the top of the page and try to book, buy or get in touch. Can you always see where you are?
+2. Zoom your browser to 400%. Do you have to scroll sideways to read?
+3. Turn on “reduce motion” in your phone’s settings, then reload the site.
+4. Send the form empty. Do you understand what needs fixing?
+5. Install the free axe DevTools extension and run it on the home page. Fix the “critical” and “serious” errors first.
+
+To go further, [our UX/UI audit method](/en/blog/website-ui-ux-audit/) starts from the same tasks, and [our checklist for judging an interface](/en/blog/what-makes-a-good-web-interface/) gives it a whole question.
+
+If your site or app was built with AI and this test stopped you halfway, that is our job: we finish what AI started. Ask for our [free audit](/en/services/ux-ui-audit-brussels/) to find out what is blocking, or talk to us about a [redesign](/en/services/website-redesign-brussels/) if the foundations need rework.
+
+## Sources
+
+* [FPS Economy, Accessibility of e-commerce services, guidelines](https://economie.fgov.be/sites/default/files/Files/Entreprises/Guidelines-services-commerce-electronique-accessibles.pdf) (in French), version of 7 October 2026: scope, exclusions, micro-enterprises, penalties.
+* [FPS Economy, Legal framework for accessible banking and e-commerce services](https://economie.fgov.be/fr/themes/entreprises/guidance/cadre-legal-concernant) (in French)
+* [Directive (EU) 2019/882 on the accessibility requirements for products and services](https://eur-lex.europa.eu/eli/dir/2019/882/oj)
+* [AccessibleEU, The European accessibility standard EN 301 549 has been updated](https://accessible-eu-centre.ec.europa.eu/content-corner/news/european-accessibility-standard-en-301-549-has-been-updated-2026-09-07_en), 7 September 2026.
+* [ETSI, EN 301 549 V4.1.1 (2026-09)](https://www.etsi.org/deliver/etsi_en/301500_301599/301549/04.01.01_60/en_301549v040101p.pdf)
+* [W3C, WCAG 2.2](https://www.w3.org/TR/WCAG22/) and [Understanding Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
+* [AnySurfer, European Accessibility Act: the point of view of people with disabilities](https://www.anysurfer.be/fr/blog/detail/european-accessibility-act-le-point-de-vue-des-personnes-en-situation-de-handicap) (in French), 13 May 2026.
+* [Belgian federal government, accessibility.belgium.be](https://accessibility.belgium.be/fr)
+* Horde test: the Loma brief published in [our AI app builder comparison](/en/blog/ai-app-prototyping-tools/). Lovable, Bolt, v0 and Figma Make apps rechecked on 17 December 2026 with Chromium 159 and [axe-core 4.14](https://github.com/dequelabs/axe-core) (WCAG 2.2 level A and AA rules), at 1,440 × 900 and 320 × 640 pixels, by keyboard and with “reduce motion” on. Non-GET requests blocked: no data sent. Claude Code and Antigravity: axe-core measurements of 7 and 9 December 2026 on the local builds.

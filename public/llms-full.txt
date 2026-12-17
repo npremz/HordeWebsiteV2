@@ -397,7 +397,7 @@ Projet d'application web en cours de realisation. Le projet est liste dans le po
 ### Une belle interface ne devrait jamais demander un mode d'emploi
 
 - URL: https://hordeagence.com/fr/blog/bonne-interface-web/
-- Publication: 2026-11-07 | Categorie: ux-design | 12 min
+- Publication: 2026-11-07 | Modification: 2026-12-17 | Categorie: ux-design | 12 min
 - Resume: six criteres observables d'une bonne interface web, de la tache principale a l'usage mobile.
 
 ### Auditer une interface, c'est regarder ce qu'elle fait faire, pas seulement ce qu'elle montre
@@ -465,6 +465,12 @@ Projet d'application web en cours de realisation. Le projet est liste dans le po
 - URL: https://hordeagence.com/fr/blog/bolt-avis/
 - Publication: 2026-12-15 | Categorie: strategie | 10 min
 - Resume: avis sur Bolt apres un vrai test (brief Loma, offre gratuite, ~3 min) : prix releves en Belgique (Free 1M tokens/mois et 300K/jour, Pro 25 $/mois ou 18 $/mois a l'annee, Teams 30 $/siege, TVA 21 % ajoutee via Link), code exporte standard (React, Vite, Supabase) mais mot de passe admin ecrit en clair dans .bolt/memory.md, inscriptions ouvertes sans confirmation deux semaines apres, adresse inventee, 60 erreurs axe, page vide sans JavaScript, base qui reste chez Bolt sur l'offre gratuite, checklist avant publication.
+
+### L'accessibilite n'est pas une couche ajoutee avant la mise en ligne.
+
+- URL: https://hordeagence.com/fr/blog/accessibilite-design-web/
+- Publication: 2026-12-17 | Categorie: ux-design | 12 min
+- Resume: test de six sites generes par IA sur le meme brief Loma (axe-core : v0 1, Claude Code 4, Lovable 10, Figma Make 10, Antigravity 26, Bolt 60 erreurs) puis passage manuel le 17/12/2026 (clavier, focus, zoom 320 px, reduction des animations) : formulaires etiquetes et accordeons accessibles au clavier, mais focus invisible (Lovable) ou trop pale (corail 2,3:1 chez Bolt et Figma Make), carte v0 qui deborde au zoom, badges de plateforme dans le parcours. EAA en Belgique (loi du 5 novembre 2023, Code de droit economique) : commerce electronique et banque aux consommateurs depuis le 28/06/2025, micro-entreprises au 28/06/2030, reservation gratuite exclue selon le SPF Economie, sanctions jusqu'a 100 000 EUR ou 4 % (250 000 EUR ou 6 % en cas de mauvaise foi), EN 301 549 v4.1.1 (WCAG 2.2) publiee en septembre 2026. Checklist de corrections et test en 15 minutes.
 
 ## Ressources techniques exposees
 

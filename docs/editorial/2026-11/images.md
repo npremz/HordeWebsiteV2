@@ -102,3 +102,8 @@ Planche (capture, pas d'image générée) : premier écran du site Loma livré p
 - Couverture : composition SVG (docs/editorial/2026-12/bolt-review-cover.svg), tuile ivoire avec le glyphe « b » du favicon officiel de bolt.new, flèche cobalt vers une fenêtre d'app marquée « 3 MIN » (pastille lime), moitié haute remplie, moitié basse en pointillés (ce qui reste à faire). Recadrage carré vérifié.
 - premiers-ecrans-{fr,en}.png : app Loma Bolt (loma-cocktail-bar-we-wppp.bolt.host) à 1440 et 390 px, 15/12/2026, pastilles 1-4 (scripts d4audit.cjs, d4fig.cjs, non-GET bloqués).
 - memoire-{fr,en}.png : extrait de `.bolt/memory.md` du dépôt npremz/loma-bolt, lignes 26-34, mot de passe remplacé par des puces noires (jamais rendu dans l'image).
+
+## accessibility-in-web-design (C2, décembre 2026)
+
+- Couverture : composition SVG (docs/editorial/2026-12/accessibility-in-web-design-cover.svg), touche Tab sur tuile ivoire, chemin pointillé cobalt vers un lien (1), un champ (2) et un bouton (3) portant un contour de focus épais sur halo lime ; cadre pointillé avec étincelle cobalt (élément généré). Recadrage carré vérifié.
+- clavier-{fr,en}.png : avant/après de 3 composants (Lovable champ newsletter au clavier, Bolt fiche cocktail au clavier, v0 carte à 320 px), 17/12/2026, corrections CSS injectées dans le navigateur pour la capture (scripts c2ba.cjs, c2fig.cjs ; non-GET bloqués).

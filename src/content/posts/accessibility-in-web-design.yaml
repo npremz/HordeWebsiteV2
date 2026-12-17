@@ -1,0 +1,44 @@
+slug: accessibility-in-web-design
+slug_fr: accessibilite-design-web
+title_fr: 'L’accessibilité n’est pas une couche ajoutée avant la mise en ligne.'
+title_en: 'Accessibility is not a layer you add just before launch.'
+seoTitle_fr: 'Accessibilité web (WCAG) : ce que l’IA ne fait pas à votre place'
+seoTitle_en: 'Web accessibility (WCAG): what AI will not do for you'
+excerpt_fr: >-
+  Six sites générés par IA sur le même brief, passés dans axe-core puis au
+  clavier et au zoom. Ce que l’IA fait bien, ce qu’elle laisse passer, et ce que
+  l’European Accessibility Act impose en Belgique.
+excerpt_en: >-
+  Six AI-generated sites from the same brief, run through axe-core, then tested
+  by keyboard and zoom. What AI gets right, what it lets through, and what the
+  European Accessibility Act requires in Belgium.
+seoDescription_fr: >-
+  Accessibilité web et WCAG 2.2 : notre test de six sites générés par IA (axe-core,
+  clavier, zoom), les corrections à faire à la main et l’EAA en Belgique.
+seoDescription_en: >-
+  Web accessibility and WCAG 2.2: our test of six AI-generated sites (axe-core,
+  keyboard, zoom), the fixes to make by hand and the EAA in Belgium.
+featuredImageAlt_fr: >-
+  Une touche Tab sur une tuile ivoire, d’où part un chemin en pointillés cobalt
+  qui passe par un lien, un champ puis un bouton numérotés 1, 2 et 3 ; le bouton
+  porte un épais contour de focus sur un halo vert acide.
+featuredImageAlt_en: >-
+  A Tab key on an ivory tile, with a dotted cobalt path running through a link,
+  a field and a button numbered 1, 2 and 3; the button has a thick focus outline
+  on an acid-green halo.
+featuredImage: /src/assets/images/blog/accessibility-in-web-design/featuredImage.png
+author: nicolas-premont
+category: ux-design
+publishedDate: 2026-12-17
+readingTime: 12
+keyTakeaways_fr:
+  - 'Sur six sites générés par IA à partir du même brief, axe-core relève de 1 à 60 erreurs ; les formulaires sont étiquetés et les fiches s’ouvrent au clavier.'
+  - 'Le passage à la main montre ce que l’outil rate : focus invisible ou trop pâle, page qui casse au zoom, badges de la plateforme dans le parcours clavier.'
+  - 'En Belgique, l’EAA vise depuis juin 2025 les sites qui vendent en ligne aux consommateurs, micro-entreprises en 2030 ; visez WCAG 2.2 AA dès maintenant.'
+keyTakeaways_en:
+  - 'Across six AI-generated sites from the same brief, axe-core finds 1 to 60 errors; forms are labelled and cards open with the keyboard.'
+  - 'The manual pass shows what the tool misses: invisible or faint focus, pages that break when zoomed, platform badges in the keyboard path.'
+  - 'In Belgium, the EAA has covered sites selling online to consumers since June 2025, micro-enterprises from 2030; aim for WCAG 2.2 AA now.'
+featured: false
+draft: false
+seoRobots: index, follow

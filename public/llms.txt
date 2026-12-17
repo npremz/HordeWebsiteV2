@@ -174,6 +174,7 @@ Les equivalents anglais sont accessibles sous `/en/...`.
 - En 2027, Gemini est un excellent modele. L'offre autour l'est moins. (2026-12-09, strategie): https://hordeagence.com/fr/blog/gemini-pour-coder/
 - Un design system ne sert pas a faire joli. Il evite de tout redecider a chaque ecran. (2026-12-11, ux-design): https://hordeagence.com/fr/blog/design-system/
 - En 2027, Bolt va vite. Ce qu'il livre ne tient pas encore tout seul. (2026-12-15, strategie): https://hordeagence.com/fr/blog/bolt-avis/
+- L'accessibilite n'est pas une couche ajoutee avant la mise en ligne. (2026-12-17, ux-design): https://hordeagence.com/fr/blog/accessibilite-design-web/
 
 ## Stack technique du site
 
