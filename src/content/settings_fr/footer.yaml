@@ -17,6 +17,15 @@ columns:
       - label: Instagram
         url: https://www.instagram.com/hordeagencebxl/
         isExternal: true
+      - label: Facebook
+        url: https://www.facebook.com/people/Horde-Agence/61596445306495/
+        isExternal: true
+      - label: YouTube
+        url: https://www.youtube.com/@hordeagence
+        isExternal: true
+      - label: TikTok
+        url: https://www.tiktok.com/@hordeagencebxl
+        isExternal: true
 socialLinks: []
 copyright: ©2026 Horde Agence
 legalLinks:
