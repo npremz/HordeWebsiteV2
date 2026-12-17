@@ -81,6 +81,12 @@ const SPEEDS = [0.14, 0.26, 0.18, 0.3, 0.12, 0.24, 0.2, 0.28, 0.16, 0.22, 0.19];
 
   .ghost-letter {
     display: inline-block;
+    /* Le dégradé n'est peint que dans la boîte de la lettre : avec l'interlettrage négatif et
+       l'interligne serré, le glyphe déborde de sa boîte et ses bords étaient coupés (panse du
+       « a », « c », « e », apostrophe). Marge intérieure pour couvrir tout le glyphe, compensée
+       par une marge négative : la mise en page ne bouge pas. */
+    padding: 0.12em 0.12em 0.22em;
+    margin: -0.12em -0.12em -0.22em;
     color: transparent;
     background: linear-gradient(to bottom, rgb(244 241 248 / 0.1) 0%, var(--color-black) 100%);
     -webkit-background-clip: text;
