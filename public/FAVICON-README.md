@@ -18,3 +18,7 @@ Les favicons du site sont servis depuis `public/favicons`.
 
 - [RealFaviconGenerator](https://realfavicongenerator.net/) - Génère tous les fichiers à partir d'une image
 - [Favicon.io](https://favicon.io/) - Alternative simple
+
+## Motif actuel
+
+Étoile à 5 branches de la landing (`.pf__star` dans `PortfolioShowcase.astro`), #F4F1F8 sur #111212 : 72 % de la largeur pour les onglets (coins arrondis), 60 % pour iOS, 50 % pour les icônes masquables (zone sûre).
