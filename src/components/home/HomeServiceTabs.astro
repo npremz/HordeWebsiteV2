@@ -236,14 +236,6 @@ const GROUPS = [[REAL_COPY]];
     cursor: grab;
   }
 
-  /* Rangée en boucle : au doigt, le glissement horizontal est géré par le script (comme à la
-     souris), qui recentre la rangée à chaque image ; le défilement natif ne le permettait qu'à
-     l'arrêt complet de l'élan (bout de la rangée atteint en lançant fort). Le défilement vertical
-     de la page reste natif. */
-  .svc-tabs.is-looping .svc-tabs__scroller {
-    touch-action: pan-y pinch-zoom;
-  }
-
   .svc-tabs__scroller::-webkit-scrollbar {
     display: none;
   }
@@ -412,13 +404,6 @@ const GROUPS = [[REAL_COPY]];
 
   /* Onglet fermé : sa grande icône est masquée, ses boucles (ondes, anneau) sont en pause. */
   .svc-tab:not(.is-open) .svc-tab__art :global(*) {
-    animation-play-state: paused;
-  }
-
-  /* Rangée glissée au doigt ou lancée (élan) : les boucles de la carte ouverte (ondes, anneau)
-     attendent la fin du mouvement. Safari redessine et remet en page tout le SVG à chaque image de
-     ces boucles ; ajouté au déplacement de la rangée à chaque image, le glissement saccadait. */
-  .svc-tabs.is-sliding .svc-tab__art :global(*) {
     animation-play-state: paused;
   }
 
@@ -956,19 +941,7 @@ const GROUPS = [[REAL_COPY]];
     if (!firstReal || !firstCopy2) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    // Largeur d'une copie et début de la vraie liste, gardées en mémoire tant qu'aucun onglet ne
-    // change de taille : le recentrage, appelé à chaque image d'un glissement, ne force plus une
-    // remise en page pour les relire.
-    let geometry: { width: number; origin: number } | null = null;
-    const readGeometry = () =>
-      (geometry ??= { width: firstCopy2.offsetLeft - firstReal.offsetLeft, origin: firstReal.offsetLeft });
-    const geometryWatch = new ResizeObserver(() => {
-      geometry = null;
-    });
-    tabs.filter((tab) => isReal(tab) || tab === firstCopy2).forEach((tab) => geometryWatch.observe(tab));
-    geometryWatch.observe(scroller);
-    if (firstReal.parentElement) geometryWatch.observe(firstReal.parentElement);
-    const period = () => readGeometry().width;
+    const period = () => firstCopy2.offsetLeft - firstReal.offsetLeft;
     // Position de défilement qui centre un onglet.
     const centerLeft = (tab: HTMLElement) => tab.offsetLeft + tab.offsetWidth / 2 - scroller.clientWidth / 2;
 
@@ -977,7 +950,8 @@ const GROUPS = [[REAL_COPY]];
     // jamais le bout, elle est infinie. Renvoie le décalage appliqué, pour que l'animation en
     // cours décale ses repères d'autant.
     const recenter = () => {
-      const { width, origin } = readGeometry();
+      const width = period();
+      const origin = firstReal.offsetLeft;
       const left = scroller.scrollLeft;
       let shift = 0;
       if (left < origin - width / 2) shift = width;
@@ -1055,7 +1029,7 @@ const GROUPS = [[REAL_COPY]];
     const stop = () => {
       cancelAnimationFrame(frame);
       frame = 0;
-      if (!dragging) root.classList.remove("is-dragging", "is-sliding");
+      if (!dragging) root.classList.remove("is-dragging");
     };
     const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const easeOut = (t: number) => 1 - Math.pow(1 - t, 4);
@@ -1149,9 +1123,8 @@ const GROUPS = [[REAL_COPY]];
       }
     });
 
-    // ---- Glisser à la souris et au doigt (le trackpad défile nativement) ----
+    // ---- Glisser à la souris (le tactile et le trackpad défilent nativement) ----
     let pointerId: number | null = null;
-    let pointerIsTouch = false;
     let startX = 0;
     let startLeft = 0;
     let lastX = 0;
@@ -1168,8 +1141,7 @@ const GROUPS = [[REAL_COPY]];
         scroller.scrollLeft = dragTarget;
         return;
       }
-      // Au doigt, la rangée suit le doigt sans retard ; à la souris, avec un léger lissage.
-      scroller.scrollLeft += delta * (reduceMotion.matches || pointerIsTouch ? 1 : SMOOTHING);
+      scroller.scrollLeft += delta * (reduceMotion.matches ? 1 : SMOOTHING);
       const shift = recenter();
       dragTarget += shift;
       startLeft += shift;
@@ -1187,10 +1159,7 @@ const GROUPS = [[REAL_COPY]];
         scroller.scrollLeft = from + distance * easeOut(t);
         from += recenter();
         if (t < 1) frame = requestAnimationFrame(step);
-        else {
-          frame = 0;
-          root.classList.remove("is-sliding");
-        }
+        else frame = 0;
       };
       frame = requestAnimationFrame(step);
     };
@@ -1198,14 +1167,10 @@ const GROUPS = [[REAL_COPY]];
     scroller.addEventListener("dragstart", (event) => event.preventDefault());
 
     scroller.addEventListener("pointerdown", (event) => {
-      const touch = event.pointerType === "touch" || event.pointerType === "pen";
-      if (touch ? !event.isPrimary : event.pointerType !== "mouse" || event.button !== 0) return;
-      // À la souris, le texte de la carte ouverte reste sélectionnable ; au doigt, on glisse de
-      // partout.
-      if (!touch && (event.target as Element).closest(".svc-tab__info")) return;
+      if (event.pointerType !== "mouse" || event.button !== 0) return;
+      if ((event.target as Element).closest(".svc-tab__info")) return;
       stop();
       pointerId = event.pointerId;
-      pointerIsTouch = touch;
       dragging = false;
       startX = lastX = event.clientX;
       startLeft = dragTarget = scroller.scrollLeft;
@@ -1220,7 +1185,6 @@ const GROUPS = [[REAL_COPY]];
         if (Math.abs(dx) < 5) return;
         dragging = true;
         root.classList.add("is-dragging");
-        if (pointerIsTouch) root.classList.add("is-sliding");
         scroller.setPointerCapture(event.pointerId);
       }
       const now = performance.now();
@@ -1243,12 +1207,10 @@ const GROUPS = [[REAL_COPY]];
       // Les onglets redeviennent cliquables et survolables dès le lâcher, pendant l'élan :
       // pas besoin d'un clic pour « sortir » du glisser.
       root.classList.remove("is-dragging");
-      // Élan un peu plus long au doigt, proche du défilement natif.
-      const target = dragTarget - velocity * (pointerIsTouch ? 420 : 320);
+      const target = dragTarget - velocity * 320;
       if (reduceMotion.matches) {
         scroller.scrollLeft = target;
         recenter();
-        root.classList.remove("is-sliding");
         return;
       }
       glideTo(target);
