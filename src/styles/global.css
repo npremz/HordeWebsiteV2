@@ -1,25 +1,29 @@
 @import "tailwindcss";
 
+/* Neue Montreal : Regular pour tout le site (elle couvre 400 à 900 pour que le navigateur ne
+   fabrique pas de faux gras) ; Light (300 et moins) seulement pour les grands textes fantômes. */
 @font-face {
   font-family: 'PP Neue Montreal';
+  src: url('../assets/fonts/PPNeueMontreal-Light.woff2') format('woff2');
+  font-weight: 100 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PP Neue Montreal';
+  src: url('../assets/fonts/PPNeueMontreal-Regular.woff2') format('woff2');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Neue Montreal Book : gardée seulement pour le carrousel de services de la page « L'agence »,
+   tel qu'il était avant la refonte 2027. */
+@font-face {
+  font-family: 'PP Neue Montreal Book';
   src: url('../assets/fonts/PPNeueMontreal-Book.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'PP Neue Montreal';
-  src: url('../assets/fonts/PPNeueMontreal-Medium.woff2') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'PP Neue Montreal';
-  src: url('../assets/fonts/PPNeueMontreal-Bold.woff2') format('woff2');
-  font-weight: 700;
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
@@ -33,16 +37,8 @@
 }
 
 @font-face {
-  font-family: 'PP Neue Montreal';
-  src: url('../assets/fonts/PPNeueMontreal-Light.woff') format('woff');
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
   font-family: 'PP Fraktion Mono';
-  src: url('../assets/fonts/PPFraktionMono-Bold.woff') format('woff');
+  src: url('../assets/fonts/PPFraktionMono-Bold.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -90,7 +86,7 @@
   --color-bg: #C5C1CD;
   --color-bg-light: #E3DEE3;
   --color-button-white: #FFFFFF;
-  --color-black: #0F1011;
+  --color-black: #111212;
   --color-lines: #9E9AA4;
   --color-lines-dark: #4C4B4B;
   --color-err: #FF5858;
@@ -101,6 +97,26 @@
   --font-mono: 'PP Fraktion Mono', monospace;
   --font-display: 'PP Neue Montreal', system-ui, sans-serif;
   --tracking-display: -0.03em;
+}
+
+/* Échelle typographique desktop (maquettes 2027) : Neue Montreal en 72 / 56 / 32 / 16 px,
+   Fraktion Mono en 12 px. Appliquée à partir de 1024 px dans les composants. */
+:root {
+  --fs-72: 4.5rem;
+  --fs-56: 3.5rem;
+  --fs-32: 2rem;
+  --fs-16: 1rem;
+  --fs-mono: 0.75rem;
+}
+
+/* Fraktion Mono : contour de 0,2 px de la couleur du texte, partout (maquettes 2027).
+   Les règles en font-family: var(--font-mono) portent la même ligne dans leur composant. */
+.font-mono,
+code,
+kbd,
+samp,
+pre {
+  -webkit-text-stroke: 0.2px currentColor;
 }
 
 @layer base {
@@ -117,7 +133,7 @@
 
     /* Scrollbar normalisée - Firefox */
     scrollbar-width: thin;
-    scrollbar-color: var(--color-lines) transparent;
+    scrollbar-color: var(--color-lines) var(--color-black);
   }
 
   /* Scrollbar normalisée - Webkit (Chrome, Safari, Edge) */
@@ -126,7 +142,7 @@
   }
 
   html::-webkit-scrollbar-track {
-    background: transparent;
+    background: var(--color-black);
   }
 
   html::-webkit-scrollbar-thumb {
@@ -135,7 +151,7 @@
   }
 
   html::-webkit-scrollbar-thumb:hover {
-    background-color: var(--color-black);
+    background-color: var(--color-bg);
   }
 
   /* Focus styles for accessibility (WCAG 2.1 AA) */
@@ -210,6 +226,7 @@ body:not(.is-homepage) h1 {
   /* Section headers - monospace uppercase labels */
   .section-label {
     @apply font-mono text-[0.875rem] uppercase text-black;
+    -webkit-text-stroke: 0.2px currentColor;
   }
 
   /* Dark variant for dark backgrounds */
@@ -460,4 +477,129 @@ svg polygon {
     max-width: none;
     padding-inline: 0;
   }
+}
+
+/* Mobile et tablette : tous les textes en Fraktion Mono à 10 px (les composants les fixent à
+   11 px, 9 px ou en unités proportionnelles ; !important pour passer devant leurs styles). */
+@media (max-width: 1023px) {
+  .hh__cell,
+  .home-marquee__item,
+  .site-footer__bottom,
+  .page-crumbs,
+  .ms__tag,
+  .aud-mono,
+  .audit-form__label,
+  .audit-form__reassurance,
+  .ab-diagram__label,
+  .ab-work__where,
+  .about-map__label,
+  .about-map__at,
+  .about-map__line,
+  .about-map__email,
+  .pr-card__count,
+  .pr-card__label,
+  .lm-crumbs ol,
+  .lm-abstract__generated,
+  .lm-note__label {
+    font-size: 0.625rem !important;
+  }
+}
+
+/* Fractions « n/x » (ronds des étapes, schéma de la méthode) : composées avec les chiffres
+   « numérateur » et « dénominateur » de Fraktion et la barre de fraction (U+2044), resserrés
+   pour reproduire le glyphe de fraction de la police (chiffres empilés en diagonale), pour
+   toutes les combinaisons (la police n'a que les fractions courantes toutes faites). */
+.frac {
+  display: inline-flex;
+  align-items: center;
+  /* Boîte d'une hauteur entière (18 px) : le centrage dans le rond tombe sur un pixel entier. */
+  height: 18px;
+  line-height: 18px;
+  white-space: nowrap;
+  letter-spacing: 0;
+  /* Le glyphe composé déborde un peu à droite de sa boîte : recentrage optique en pixels entiers (pas d'arrondi au demi-pixel), puis 1 px
+     plus haut dans le rond (demande de la maquette). */
+  translate: -2px -1px;
+}
+
+.sp-item__fraction .frac,
+.home-method__fraction .frac {
+  translate: -2px -2px;
+}
+
+.frac__n {
+  font-feature-settings: "numr" 1;
+}
+
+.frac__s {
+  margin-left: -0.52em;
+}
+
+.frac__d {
+  margin-left: -0.42em;
+  margin-right: -0.27em;
+  font-feature-settings: "dnom" 1;
+}
+
+
+/* Dégradé fluide de la marque (couleurs des services), qui ondule lentement : « Horde Agence » du
+   hero, fin du titre du prix, « (Gratuit) » de l'audit dans le menu mobile et les onglets. */
+.brand-flow {
+  background: linear-gradient(100deg, #6f2cff, #1f5bff, #0e9f3a, #b38f00, #f06a00, #e2207f, #6f2cff);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: brand-flow 12s ease-in-out infinite alternate;
+}
+
+@keyframes brand-flow {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-flow {
+    animation: none;
+  }
+}
+
+/* Lien interne dans un texte courant (copy « [libellé](/chemin/) », src/lib/inline-links.ts) :
+   même couleur et même taille que le texte, seul le soulignement le signale. Hors @layer : un
+   reset `a { text-decoration: inherit }` non layéré l'écraserait. */
+.inline-link {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.12em;
+  /* Trait discret (30 % de la couleur du texte) qui se fonce au survol. */
+  text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+  transition: text-decoration-color 0.3s;
+}
+
+@media (hover: hover) {
+  .inline-link:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Dans un titre ou un texte de taille titre (intro prix en 32 px) : le lien reste pour Google mais
+   ne se voit pas (ni soulignement ni survol). */
+:is(h1, h2, h3, h4, h5, h6, .sp-price__intro) .inline-link {
+  text-decoration-line: none;
+}
+
+@media (hover: hover) {
+  :is(h1, h2, h3, h4, h5, h6, .sp-price__intro) .inline-link:hover {
+    text-decoration-line: none;
+  }
+}
+
+/* Animations en boucle hors de l'écran : en pause, image courante gardée (src/lib/pause-offscreen.ts). */
+[data-offscreen],
+[data-offscreen] * {
+  animation-play-state: paused !important;
 }

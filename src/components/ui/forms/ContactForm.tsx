@@ -282,7 +282,7 @@ export default function ContactForm({
                     ? (variant === 'dark' ? 'text-button-white border-white' : 'text-black border-black')
                     : errors.besoin
                       ? 'border-err text-err'
-                      : (variant === 'dark' ? 'text-[#A29FA9] border-transparent hover:text-button-white hover:border-white' : 'text-[#A29FA9] border-transparent hover:text-black hover:border-black')
+                      : (variant === 'dark' ? 'text-[#A29FA9] border-transparent hover:text-button-white hover:border-white' : 'text-[#504D56] border-transparent hover:text-black hover:border-black')
                     }`}
                 >
                   <input

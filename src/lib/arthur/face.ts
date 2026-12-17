@@ -56,6 +56,18 @@ export interface FaceOptions {
   glow?: string;
 }
 
+/**
+ * Canvas de dessin : élément <canvas> dans la page, OffscreenCanvas dans le worker de rendu
+ * (./body.worker), où le visage est dessiné hors du thread principal. Même API 2D des deux côtés.
+ */
+function makeCanvas(width: number, height: number): HTMLCanvasElement {
+  if (typeof document === 'undefined') return new OffscreenCanvas(width, height) as unknown as HTMLCanvasElement;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  return canvas;
+}
+
 export class FaceRenderer {
   readonly canvas: HTMLCanvasElement;
   autoBlink = true;
@@ -91,27 +103,31 @@ export class FaceRenderer {
     this.color = options.color ?? '#ffffff';
     this.glow = options.glow ?? 'rgba(175, 208, 255, 0.8)';
 
-    this.canvas = document.createElement('canvas');
-    this.canvas.width = OUT_W;
-    this.canvas.height = OUT_H;
+    this.canvas = makeCanvas(OUT_W, OUT_H);
     this.ctx = this.canvas.getContext('2d')!;
 
     // L'encre est dessinée directement à la résolution de la matrice : un pixel = une diode.
-    this.ink = document.createElement('canvas');
-    this.ink.width = LED_COLS;
-    this.ink.height = LED_ROWS;
+    this.ink = makeCanvas(LED_COLS, LED_ROWS);
     this.ictx = this.ink.getContext('2d')!;
 
-    this.led = document.createElement('canvas');
-    this.led.width = OUT_W;
-    this.led.height = OUT_H;
+    this.led = makeCanvas(OUT_W, OUT_H);
     this.lctx = this.led.getContext('2d')!;
 
-    // Masque : une pastille par diode, et un fond faible pour que les formes restent lisibles en petit.
-    this.mask = document.createElement('canvas');
-    this.mask.width = OUT_W;
-    this.mask.height = OUT_H;
-    const m = this.mask.getContext('2d')!;
+    this.mask = FaceRenderer.sharedMask();
+
+    this.setExpression('neutral', true);
+  }
+
+  /**
+   * Masque : une pastille par diode, et un fond faible pour que les formes restent lisibles en
+   * petit. Identique pour tous les visages : dessiné une seule fois (3 072 pastilles), puis partagé
+   * (les vignettes du lab en créent une vingtaine).
+   */
+  private static maskCache: HTMLCanvasElement | null = null;
+  private static sharedMask(): HTMLCanvasElement {
+    if (FaceRenderer.maskCache) return FaceRenderer.maskCache;
+    const mask = makeCanvas(OUT_W, OUT_H);
+    const m = mask.getContext('2d')!;
     const cw = OUT_W / LED_COLS;
     const ch = OUT_H / LED_ROWS;
     m.fillStyle = 'rgba(255,255,255,0.3)';
@@ -124,8 +140,8 @@ export class FaceRenderer {
         m.fill();
       }
     }
-
-    this.setExpression('neutral', true);
+    FaceRenderer.maskCache = mask;
+    return mask;
   }
 
   setExpression(name: ExpressionName, immediate = false): void {
@@ -211,8 +227,11 @@ export class FaceRenderer {
   }
 
   /** Dessine une expression figée dans un autre canvas (vignettes). */
+  /** Visage réutilisé par les vignettes aux couleurs par défaut (pas de canvas recréés à chaque fois). */
+  private static thumbFace: FaceRenderer | null = null;
+
   static thumbnail(name: ExpressionName, target: HTMLCanvasElement, options?: FaceOptions): void {
-    const face = new FaceRenderer(options);
+    const face = options ? new FaceRenderer(options) : (FaceRenderer.thumbFace ??= new FaceRenderer());
     face.autoBlink = false;
     face.setExpression(name, true);
     face.time = 0.6;

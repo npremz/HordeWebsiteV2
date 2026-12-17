@@ -7,7 +7,7 @@ import Container from '../components/ui/layout/Container.astro';
 import { DEFAULT_LOCALE, HTML_LOCALE_CODES, type Locale, useTranslations } from '../i18n';
 
 // Preload critical fonts
-import fontBody from '../assets/fonts/PPNeueMontreal-Book.woff2';
+import fontBody from '../assets/fonts/PPNeueMontreal-Regular.woff2';
 
 interface Props {
   // i18n
@@ -86,6 +86,8 @@ const initialHeaderTheme = headerVariant ?? pageHeaderTheme;
   <head>
     <!-- Preload critical fonts for faster LCP -->
     <link rel="preload" href={fontBody} as="font" type="font/woff2" crossorigin />
+    <!-- Préchargements propres à la page (image principale…). -->
+    <slot name="head" />
 
     <SEO
       lang={lang}
@@ -131,7 +133,7 @@ const initialHeaderTheme = headerVariant ?? pageHeaderTheme;
   </head>
   <body class:list={[bodyClasses, className, { 'is-homepage': isHomepage }]} data-header-theme={pageHeaderTheme}>
     <a href="#main-content" class="skip-link" title={t.a11y.skipToContent}>{t.a11y.skipToContent}</a>
-    <SiteHeader lang={lang} alternateUrl={alternateUrl} theme={initialHeaderTheme} />
+    <SiteHeader lang={lang} alternateUrl={alternateUrl} theme={initialHeaderTheme} brandHidden={isHomepage} />
 
     {bare ? (
       <>
@@ -264,14 +266,37 @@ const initialHeaderTheme = headerVariant ?? pageHeaderTheme;
 </script>
 
 <script>
+  // Décors en boucle hors de l'écran : en pause (src/lib/pause-offscreen.ts).
+  import { initPauseOffscreen } from '../lib/pause-offscreen';
+  initPauseOffscreen();
+  document.addEventListener('astro:after-swap', initPauseOffscreen);
+</script>
+
+<script>
   // Lenis désactivé sur mobile pour alléger le chargement
   const isMobile = window.matchMedia('(max-width: 768px)').matches;
   let lenisLoaded = false;
+
+  // Accélération matérielle disponible ? (failIfMajorPerformanceCaveat : pas de contexte si le
+  // rendu serait logiciel — pas de carte graphique, pilote bloqué).
+  function hasHardwareRendering() {
+    try {
+      const gl = document.createElement('canvas').getContext('webgl', { failIfMajorPerformanceCaveat: true });
+      gl?.getExtension('WEBGL_lose_context')?.loseContext();
+      return !!gl;
+    } catch {
+      return true;
+    }
+  }
 
   async function initLenis() {
     // Ne pas charger Lenis sur mobile
     if (isMobile || lenisLoaded) return;
     lenisLoaded = true;
+    // Sans carte graphique : défilement natif. Lenis fait défiler la page en JS à chaque image,
+    // au rythme du thread principal ; sur un appareil qui peine déjà, le défilement natif (géré
+    // hors du thread principal) reste fluide. Avec carte graphique, rien ne change.
+    if (!hasHardwareRendering()) return;
 
     const { default: Lenis } = await import('lenis');
 

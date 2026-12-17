@@ -1,0 +1,219 @@
+---
+/**
+ * « L'agence » sur la home (maquette 2027) : fond noir, grand titre en filigrane, sphère filaire
+ * au logo, texte de présentation et lien vers la page L'agence.
+ */
+import type { Locale } from "../../i18n";
+import { getHomeCopy } from "./copy";
+import HomeMarquee from "./ui/HomeMarquee.astro";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const copy = getHomeCopy(lang);
+const text = copy.agency2027;
+import GhostText from "../ui/decor/GhostText.astro";
+import SlideButton from "../ui/buttons/SlideButton.astro";
+import LogoSphere from "../ui/decor/LogoSphere.astro";
+import { linkify } from "../../lib/inline-links";
+---
+
+<HomeMarquee items={copy.marquee2027} variant="dark" reverse />
+<section id="us" class="ha" data-header-theme="dark">
+  <!-- Même filigrane que « Nos Projets » et la page L'agence : lettre par lettre, plein largeur, chaque
+       lettre à sa vitesse pendant tout le passage de la section (plus de mot collé à l'écran). -->
+  <GhostText text={text.ghost} split />
+
+  <!-- Sphère noire flat, logo enroulé, qui tourne sur elle-même (remplace la tête 3D). -->
+  <LogoSphere class="ha__head" />
+
+  <!-- « HORDE … AGENCE » déborde de part et d'autre de « Une équipe à taille humaine », centré dessous. -->
+  <div class="ha__labels">
+    <p class="ha__brand" aria-hidden="true">
+      <span>{text.brandLeft}</span>
+      <span>{text.brandRight}</span>
+    </p>
+    <h2 class="ha__label">{text.label}</h2>
+  </div>
+
+  <div class="ha__text-row">
+    <p class="ha__text" set:html={linkify(text.text)} />
+  </div>
+
+  <!-- Lien vers la page L'agence, centré, entre « Since » (à gauche) et « 2026 » (à droite). -->
+  <div class="ha__cta">
+    <span class="ha__since" aria-hidden="true">Since</span>
+    <SlideButton href={`/${lang}/about/`} label={text.link} class="ha__link" onDark />
+    <span class="ha__since ha__since--end" aria-hidden="true">2026</span>
+  </div>
+</section>
+
+<style>
+  .ha {
+    position: relative;
+    /* Au-dessus de la section Avis : ses carrés de repère passent derrière en parallaxe. */
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem 0.75rem 3.5rem;
+    /* clip + isolate : le filigrane (GhostText) reste coupé par le bloc, derrière le contenu. */
+    overflow: clip;
+    isolation: isolate;
+    background: var(--color-black);
+    color: var(--color-white);
+  }
+
+  /* Sphère au logo (canvas carré). */
+  /* Même taille que sur la page L'agence. */
+  .ha :global(.ha__head) {
+    width: min(70vw, 16rem);
+    aspect-ratio: 1;
+    margin-top: 1.5rem;
+  }
+
+  .ha__labels {
+    display: inline-grid;
+    justify-items: center;
+    margin-top: 1.75rem; /* laisse de l'air sous le cercle de la sphère */
+  }
+
+  /* Largeur du libellé + 39 px de chaque côté (52 px à 16 px, ramené à 12 px). */
+  .ha__brand {
+    display: flex;
+    justify-content: space-between;
+    width: calc(100% + 4.875rem);
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
+    font-size: 0.625rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .ha__label {
+    margin-top: 0.35rem;
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
+    font-size: 0.625rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .ha__text-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    margin-top: 6.25rem; /* 100 px entre les blocs de la section */
+  }
+
+  /* « Since » à gauche, « 2026 » à droite, de part et d'autre du bouton. */
+  .ha__since {
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
+    font-size: 0.625rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .ha__text {
+    grid-column: 2;
+    max-width: 52rem;
+    margin-inline: auto;
+    font-size: 1.25rem;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    text-align: center;
+  }
+
+  .ha__cta {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    margin-top: 4rem;
+  }
+
+  .ha__since--end {
+    justify-self: end;
+  }
+
+  /* Sur fond noir, le survol (fond noir) reçoit un contour blanc pour rester visible. */
+  .ha__cta :global(.ha__link) {
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+    transition: outline-color 0.22s ease;
+  }
+
+  .ha__cta :global(.ha__link:hover),
+  .ha__cta :global(.ha__link:focus-visible) {
+    outline-color: var(--color-white);
+  }
+
+  @media (min-width: 1024px) {
+    /* 100 px en haut et en bas. */
+    .ha {
+      padding: 6.25rem 2.5rem;
+    }
+
+    .ha :global(.ha__head) {
+      width: 24rem;
+      margin-top: 2rem;
+    }
+
+    .ha__labels {
+      margin-top: 2.5rem;
+    }
+
+    /* Même marge que le titre de la méthode (à 10 % de la largeur). */
+    .ha__text-row,
+    .ha__cta {
+      padding-inline: max(0rem, calc(10vw - 2.5rem));
+    }
+
+    .ha__text {
+      font-size: clamp(1.4rem, 1.85vw, 1.8rem);
+    }
+
+    .ha__cta {
+      margin-top: 5rem;
+    }
+  }
+
+  /* Échelle typographique desktop : 72 / 56 / 32 / 16 px, mono 12 px. */
+  @media (min-width: 1024px) {
+    /* « HORDE / AGENCE » et le libellé : 12 px (mono de l'échelle). */
+    .ha__brand,
+    .ha__label {
+      font-size: var(--fs-mono);
+    }
+
+    .ha__text {
+      font-size: var(--fs-32);
+    }
+
+    .ha__link {
+      font-size: var(--fs-16);
+    }
+  }
+
+  /* Fraktion : 10 px en mobile, 12 px en desktop. */
+  @media (min-width: 1024px) {
+    .ha__since {
+      font-size: var(--fs-mono);
+    }
+  }
+
+  /* Mobile et tablette : 40 px en haut et en bas de chaque section. */
+  @media (max-width: 1023px) {
+    .ha {
+      padding-block: 2.5rem;
+    }
+  }
+</style>
+

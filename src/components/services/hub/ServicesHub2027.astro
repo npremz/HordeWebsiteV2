@@ -1,0 +1,422 @@
+---
+/**
+ * Page services (maquette 2027) : haut noir avec l'offre, l'appel « Demander un audit » et le
+ * filtre « J'ai besoin de » (trois situations) qui trie les cartes du carrousel ; méthode en
+ * 3 étapes ; « Encore des questions à poser ? » ; portfolio. Les offres et leurs accroches
+ * viennent des situations du hub (copy.ts), les prix des fiches services.
+ */
+import type { Locale } from "../../../i18n";
+import { getServiceSummaries } from "../../../lib/content/services";
+import { getHomeCopy } from "../../home/copy";
+import PageCrumbs from "../../ui/navigation/PageCrumbs.astro";
+import SlideButton from "../../ui/buttons/SlideButton.astro";
+import HomeMethod from "../../home/HomeMethod.astro";
+import HomeServiceTabs from "../../home/HomeServiceTabs.astro";
+import QuestionsCta from "../../ui/sections/QuestionsCta.astro";
+import PortfolioShowcase from "../../ui/sections/PortfolioShowcase.astro";
+import { getHubCopy } from "./copy";
+import { linkify } from "../../../lib/inline-links";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const copy = getHubCopy(lang);
+const text = copy.v2027;
+const home = getHomeCopy(lang);
+const summaries = await getServiceSummaries(lang);
+const auditUrl = summaries.find((service) => service.slug === "audit-offert")?.url ?? `/${lang}/contact/`;
+
+// Filtre « J'ai besoin de » : chaque situation isole ses services des autres onglets.
+const needFirstService = text.needs.map((need, index) => ({
+  id: need.id,
+  // Tous les services de la situation : ils sont isolés des autres onglets par un écart. L'audit
+  // (offert) rejoint le groupe « site existant », juste avant l'optimisation et la refonte.
+  group: [
+    ...(need.id === "existing" ? ["audit-offert"] : []),
+    ...(copy.situations.groups[index]?.services ?? []).map((service) => service.slug),
+  ].join(","),
+}));
+const firstNeed = text.needs[0].id;
+---
+
+<section class="sh" data-header-theme="dark" data-services-hub>
+  <PageCrumbs items={[{ label: home.nav.home, href: `/${lang}/` }, { label: home.nav.services }]} tone="light" />
+
+  <div class="sh__top">
+    <h1 class="sh__title">{text.title}</h1>
+    <p class="sh__text" set:html={linkify(text.text)} />
+    <SlideButton href={auditUrl} label={text.audit} class="sh__audit" onDark />
+
+    <fieldset class="sh__needs">
+      <legend class="sh__needs-label">{text.needLabel}</legend>
+      {text.needs.map((need) => (
+        <label class="sh__need">
+          <input
+            type="radio"
+            name="service-need"
+            value={need.id}
+            checked={need.id === firstNeed}
+            class="sh__need-input"
+            data-group={needFirstService.find((entry) => entry.id === need.id)?.group}
+          />
+          <span>{need.label}</span>
+          <span class="sh__need-radio" aria-hidden="true"></span>
+        </label>
+      ))}
+    </fieldset>
+  </div>
+
+  <div class="sh__carousel">
+    <HomeServiceTabs lang={lang} idPrefix="hub-svc" />
+  </div>
+</section>
+
+<HomeMethod
+  lang={lang}
+  id="methode"
+  title={text.methodTitle}
+  labels={text.methodLabels}
+  steps={copy.principles.items.map((item, index) => ({ title: text.methodSteps[index] ?? item.title, text: item.text }))}
+/>
+
+<QuestionsCta lang={lang} />
+
+<PortfolioShowcase lang={lang} ghost={text.portfolioGhost} label={text.portfolioLabel} marquee={text.marquee} />
+
+<style>
+  .sh {
+    position: relative;
+    /* Mobile : titre à 45 px sous le fil d'Ariane (lui-même à 5 px sous le header). */
+    padding: 5.6875rem 0 2rem;
+    background: var(--color-black);
+    color: var(--color-white);
+  }
+
+  .sh__top {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 0 0.75rem 2rem;
+  }
+
+  /* Mobile : titre en 22 px sur toute la largeur. */
+  .sh__title {
+    grid-column: 1 / -1;
+    font-size: 1.375rem;
+    font-weight: 400;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+
+  /* Mobile : bouton blanc à gauche et texte à droite, sur la même ligne. */
+  .sh__text {
+    grid-row: 2;
+    grid-column: 2;
+    align-self: end;
+    max-width: 17rem;
+    justify-self: end;
+    font-size: 0.875rem;
+    line-height: 1.2;
+  }
+
+  /* Bouton blanc commun (SlideButton) : même taille que les autres boutons du site, seul son
+     placement est réglé ici. */
+  .sh__top :global(.sh__audit) {
+    grid-row: 2;
+    grid-column: 1;
+    align-self: end;
+    justify-self: start;
+    white-space: nowrap;
+  }
+
+  .sh__needs {
+    grid-column: 1 / -1;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .sh__needs-label {
+    margin-bottom: 0.9rem;
+    font-size: 1.125rem;
+    letter-spacing: -0.02em;
+  }
+
+  .sh__need {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid rgb(244 241 248 / 0.25);
+    font-size: 0.875rem;
+    line-height: 1.2;
+    cursor: pointer;
+    position: relative;
+  }
+
+  /* ligne blanche qui se dessine de gauche à droite au survol, par-dessus la bordure grise */
+  .sh__need::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: #ffffff;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+
+  .sh__need:first-of-type {
+    border-top: 1px solid rgb(244 241 248 / 0.25);
+  }
+
+  .sh__need-input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .sh__need-radio {
+    position: relative;
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+  }
+
+  .sh__need-radio::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 0.45rem;
+    height: 0.45rem;
+    margin: auto;
+    border-radius: 999px;
+    background: currentColor;
+    transform: scale(0);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .sh__need:has(:checked) .sh__need-radio::after {
+    transform: scale(1);
+  }
+
+  .sh__need:has(:focus-visible) {
+    outline: 2px solid var(--color-white);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    .sh__need:hover::after {
+      transform: scaleX(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sh__need::after {
+      transition: none;
+    }
+  }
+
+  .sh :global(.sh__carousel) {
+    color: var(--color-white);
+  }
+
+  /* Situation choisie dans « J'ai besoin de » : ses services sont isolés des autres par un écart
+     plus large, sans filet de séparation à leurs bords. */
+  .sh__carousel {
+    --need-gap: 2rem;
+  }
+
+  .sh__carousel :global(.svc-tab) {
+    transition:
+      width var(--dur) var(--ease),
+      background-color var(--dur) var(--ease),
+      margin 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .sh__carousel :global(.svc-tab.is-need-first) {
+    margin-left: var(--need-gap);
+  }
+
+  .sh__carousel :global(.svc-tab.is-need-last) {
+    margin-right: var(--need-gap);
+  }
+
+  .sh__carousel :global(.svc-tab.is-need-first::before),
+  .sh__carousel :global(.svc-tab.is-need-last + .svc-tab::before) {
+    opacity: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .sh__carousel {
+      --need-gap: 4rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .sh {
+      /* 1 px de la maquette desktop (1512 px), plafonné au-delà, comme la case study Loma. */
+      --u: calc(min(100vw, 1512px) / 1512);
+      /* Titre, texte et « J'ai besoin de » à la hauteur du h1 des pages service et de Loma
+         (282 px de la maquette) ; peu d’espace noir sous les onglets. */
+      padding: calc(282 * var(--u)) 0 1rem;
+    }
+
+    .sh__top {
+      grid-template-columns: 1.15fr 1fr 1.25fr;
+      grid-template-areas:
+        "title text needs"
+        "audit . needs";
+      align-items: start;
+      /* 100 px entre le titre et le bouton, 80 px entre le bouton et les onglets. */
+      gap: 6.25rem 3rem;
+      padding: 0 1rem 5rem;
+    }
+
+    .sh__title {
+      grid-area: title;
+      max-width: 22.5rem; /* 360 px */
+      font-size: 1.75rem;
+    }
+
+    .sh__text {
+      grid-area: text;
+      align-self: start;
+      justify-self: start;
+      max-width: 21.25rem; /* 340 px */
+      font-size: 0.875rem;
+    }
+
+    .sh__top :global(.sh__audit) {
+      grid-area: audit;
+      align-self: start;
+    }
+
+    /* « J'ai besoin de » aligné en bas sur le bouton blanc et calé à droite de sa colonne. */
+    .sh__needs {
+      grid-area: needs;
+      align-self: end;
+      justify-self: end;
+      width: 100%;
+      max-width: 28.75rem; /* 460 px */
+      margin-top: 0;
+    }
+
+    .sh__needs-label {
+      margin-bottom: 2.25rem;
+      font-size: 1.375rem;
+    }
+
+    .sh__need {
+      padding: 0.75rem 0;
+      font-size: 0.8125rem;
+    }
+  }
+
+  /* Échelle typographique desktop : 72 / 56 / 32 / 16 px, mono 12 px. */
+  @media (min-width: 1024px) {
+    .sh__title {
+      font-size: var(--fs-32);
+    }
+
+    .sh__text {
+      font-size: var(--fs-16);
+    }
+
+    /* « J'ai besoin de » en 26 px. */
+    .sh__needs-label {
+      font-size: 1.625rem;
+    }
+
+    .sh__need {
+      font-size: var(--fs-16);
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .sh {
+      /* Peu d'espace noir sous les onglets. */
+      padding-bottom: 0.75rem;
+    }
+  }
+</style>
+
+<script>
+  // Filtre « J'ai besoin de » : choisir une situation isole ses services par un écart.
+  function initServicesHub() {
+    const root = document.querySelector<HTMLElement>("[data-services-hub]");
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = "true";
+    const tabs = root.querySelector<HTMLElement>("[data-svc-tabs]");
+    // Services de la situation choisie : un écart les sépare des autres onglets (dans toutes les
+    // copies de la boucle, pour qu'elles gardent la même largeur).
+    const scroller = tabs?.querySelector<HTMLElement>("[data-svc-tabs-scroller]");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let centerFrame = 0;
+    const markGroup = (group: string[]) => {
+      // Rangée démarrée (copies de la boucle insérées) avant de marquer les onglets.
+      tabs?.dispatchEvent(new CustomEvent("svc:init"));
+      const items = [...(tabs?.querySelectorAll<HTMLElement>(".svc-tab") ?? [])];
+      items.forEach((tab) => tab.classList.remove("is-need", "is-need-first", "is-need-last"));
+      const edges: [HTMLElement, HTMLElement][] = [];
+      const copies = [...new Set(items.map((tab) => tab.dataset.copy ?? ""))];
+      for (const copy of copies) {
+        const inGroup = items.filter((tab) => tab.dataset.copy === copy && group.includes(tab.dataset.slug ?? ""));
+        inGroup.forEach((tab) => tab.classList.add("is-need"));
+        inGroup[0]?.classList.add("is-need-first");
+        inGroup[inGroup.length - 1]?.classList.add("is-need-last");
+        if (inGroup.length) edges.push([inGroup[0], inGroup[inGroup.length - 1]]);
+      }
+      if (!scroller || !edges.length) return;
+
+      // Sélection centrée dans l'écran : on prend la copie du groupe la plus proche de la vue
+      // (pas de grand saut) et on suit sa position pendant que les écarts s'ouvrent.
+      const targetOf = ([first, last]: [HTMLElement, HTMLElement]) => {
+        const view = scroller.getBoundingClientRect();
+        const center = (first.getBoundingClientRect().left + last.getBoundingClientRect().right) / 2;
+        return scroller.scrollLeft + center - (view.left + scroller.clientWidth / 2);
+      };
+      const pair = edges.reduce((best, item) =>
+        Math.abs(targetOf(item) - scroller.scrollLeft) < Math.abs(targetOf(best) - scroller.scrollLeft) ? item : best,
+      );
+      cancelAnimationFrame(centerFrame);
+      if (reduceMotion) {
+        scroller.scrollLeft = targetOf(pair);
+        return;
+      }
+      // Glissement en douceur (départ et arrivée lents), d'autant plus long que la distance est
+      // grande ; la cible est recalculée à chaque image pendant que les écarts s'ouvrent.
+      const from = scroller.scrollLeft;
+      const duration = Math.min(1600, Math.max(900, Math.abs(targetOf(pair) - from) * 1.2));
+      const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const start = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - start) / duration);
+        scroller.scrollLeft = from + (targetOf(pair) - from) * ease(t);
+        if (t < 1) centerFrame = requestAnimationFrame(step);
+      };
+      centerFrame = requestAnimationFrame(step);
+    };
+    root.querySelectorAll<HTMLInputElement>('input[name="service-need"]').forEach((input) => {
+      // « click » et non « change » : l'option cochée au chargement réagit aussi (les flèches du
+      // clavier déclenchent aussi un clic sur le bouton radio).
+      input.addEventListener("click", () => {
+        if (!input.checked) return;
+        // Pas d'onglet ouvert : seul l'écart autour des services de la situation change.
+        markGroup((input.dataset.group ?? "").split(",").filter(Boolean));
+      });
+    });
+  }
+
+  initServicesHub();
+  document.addEventListener("astro:page-load", initServicesHub);
+</script>

@@ -33,10 +33,21 @@ export function formatEuro(value: number): string {
 }
 
 /**
+ * Version courte du total (maquette 2027 : « €4k à €12k ») : milliers arrondis au dixième,
+ * montants sous 1 000 € gardés tels quels (« €999 », « €199 »).
+ */
+export function formatEuroCompact(value: number): string {
+  if (value < 1000) return formatEuro(value);
+  const thousands = Math.round(value / 100) / 10;
+  return `€${thousands}k`;
+}
+
+/**
  * Fourchette totale des offres choisies : bas et hauts de fourchette additionnés ; une offre
  * sans plafond donne « Dès … » ; les tarifs à la journée s'ajoutent à part (« + €199 / jour »).
  */
-export function formatTotal(items: PriceSpec[], labels: TotalLabels): string {
+export function formatTotal(items: PriceSpec[], labels: TotalLabels, compact = false): string {
+  const euro = compact ? formatEuroCompact : formatEuro;
   const fixed = items.filter((item) => !item.unit);
   const from = fixed.reduce((sum, item) => sum + item.from, 0);
   const to = fixed.reduce((sum, item) => sum + (item.to ?? item.from), 0);
@@ -48,13 +59,13 @@ export function formatTotal(items: PriceSpec[], labels: TotalLabels): string {
     const fromLabel = labels.fromShort.charAt(0).toUpperCase() + labels.fromShort.slice(1);
     parts.push(
       openEnded
-        ? `${fromLabel} ${formatEuro(from)}`
+        ? `${fromLabel} ${euro(from)}`
         : to > from
-          ? `${formatEuro(from)} ${labels.range} ${formatEuro(to)}`
-          : formatEuro(from),
+          ? `${euro(from)} ${labels.range} ${euro(to)}`
+          : euro(from),
     );
   }
-  if (daily > 0) parts.push(`${formatEuro(daily)} / ${labels.perDay}`);
+  if (daily > 0) parts.push(`${euro(daily)} / ${labels.perDay}`);
   if (parts.length) return parts.join(' + ');
-  return items.length ? labels.free : formatEuro(0);
+  return items.length ? labels.free : euro(0);
 }

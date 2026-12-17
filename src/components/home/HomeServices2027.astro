@@ -1,0 +1,141 @@
+---
+/**
+ * Services de la home (maquette 2027) : titre entre parenthèses, cadran, phrase d'accroche,
+ * puis les onglets services (HomeServiceTabs).
+ */
+import type { Locale } from "../../i18n";
+import { getHomeCopy } from "./copy";
+import ParenTitle from "../ui/decor/ParenTitle.astro";
+import ServicesDial from "../ui/decor/ServicesDial.astro";
+import HomeServiceTabs from "./HomeServiceTabs.astro";
+import { getServiceSummaries } from "../../lib/content/services";
+import { linkify } from "../../lib/inline-links";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const copy = getHomeCopy(lang);
+const text = copy.services2027;
+// À droite du cadran : le nombre de services, entre parenthèses (« (07) »), comme dans le menu.
+const serviceCount = `(${(await getServiceSummaries(lang)).length.toString().padStart(2, "0")})`;
+---
+
+<section id="services" class="hs" data-header-theme="light">
+  <ParenTitle class="hs__title">{text.title}</ParenTitle>
+
+  <div class="hs__dial-row" aria-hidden="true">
+    <span class="hs__dial-label">{text.dialLeft}</span>
+    <!-- Cadran (composant partagé avec la planification des pages service). -->
+    <ServicesDial class="hs__dial" />
+    <span class="hs__dial-label">{serviceCount}</span>
+  </div>
+  <p class="hs__text" set:html={linkify(text.text)} />
+
+  <div class="hs__carousel">
+    <HomeServiceTabs lang={lang} heading={false} />
+  </div>
+</section>
+
+<style>
+  /* 50 px entre le bloc noir du dessus et le titre. */
+  .hs {
+    padding: 3.125rem 0;
+    background: var(--color-bg);
+    color: var(--color-black);
+  }
+
+  /* Deux colonnes égales autour du cadran : il reste centré sous le titre, quelle que soit
+     la longueur des étiquettes (« Tous » / « Défiler »). */
+  .hs__dial-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 2rem;
+    /* 50 px entre le titre, le cadran et le texte. */
+    margin-top: 3.125rem;
+  }
+
+  .hs__dial-label:first-child {
+    justify-self: end;
+  }
+
+  .hs__dial-label {
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
+    font-size: 0.625rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+
+
+
+
+
+
+
+
+  /* Cadran (SVG fournis, 234 × 234 une fois superposés). */
+  .hs :global(.hs__dial) {
+    width: 10rem;
+    height: auto;
+  }
+
+  .hs__text {
+    /* Maquette : texte sur 350 px de large. */
+    max-width: 21.875rem;
+    margin: 3.125rem auto 0;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .hs :global(.hs__carousel) {
+    margin-top: 2.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .hs__dial-row {
+      gap: 6rem;
+    }
+
+    .hs :global(.hs__dial) {
+      width: 14.625rem;
+    }
+
+    .hs__text {
+      font-size: 0.875rem;
+    }
+
+    .hs :global(.hs__carousel) {
+      margin-top: 3.5rem;
+    }
+  }
+
+  /* Échelle typographique desktop : 72 / 56 / 32 / 16 px, mono 12 px. */
+  @media (min-width: 1024px) {
+    .hs__dial-label {
+      font-size: var(--fs-mono);
+    }
+
+    .hs__text {
+      font-size: var(--fs-16);
+    }
+  }
+
+  /* Maquette : titre « Services » en 56 px sur desktop. */
+  @media (min-width: 1024px) {
+    .hs :global(.hs__title .paren-title__text) {
+      font-size: var(--fs-56);
+    }
+  }
+
+  /* Mobile et tablette : 40 px en haut et en bas de chaque section. */
+  @media (max-width: 1023px) {
+    .hs {
+      padding-block: 2.5rem;
+    }
+  }
+</style>

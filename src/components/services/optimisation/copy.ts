@@ -52,7 +52,7 @@ const fr: ServicePageCopy = {
     items: [
       {
         title: 'Ce qui bloque vos visiteurs',
-        text: 'Un formulaire qui n’envoie rien, un bouton qu’on ne trouve pas, une page illisible sur téléphone, un chargement qui fait fuir.',
+        text: 'Un formulaire qui n’envoie rien, un bouton qu’on ne trouve pas, une page illisible sur téléphone, un [chargement qui fait fuir](/fr/blog/c-est-quoi-un-site-vraiment-rapide/).',
       },
       {
         title: 'Ce qui gêne Google',
@@ -98,7 +98,7 @@ const fr: ServicePageCopy = {
     label: 'Le prix',
     title: '199 € HTVA par jour,',
     titleRest: 'souvent un seul.',
-    intro: 'Le nombre de jours est estimé après l’audit offert.',
+    intro: 'Le nombre de jours est estimé après [l’audit offert](/fr/services/audit-ux-ui-bruxelles/).',
     factors: [
       {
         title: 'Ce que vous payez',
@@ -106,7 +106,7 @@ const fr: ServicePageCopy = {
       },
       {
         title: 'Si ça ne suffit pas',
-        text: 'Si l’audit montre qu’il faut repenser les parcours ou le design, on vous le dit : c’est une refonte, à partir de 999 € HTVA.',
+        text: 'Si l’audit montre qu’il faut repenser les parcours ou le design, on vous le dit : c’est une [refonte](/fr/services/refonte-site-web-bruxelles/), à partir de 999 € HTVA.',
       },
     ],
     note: 'Et si votre site n’a besoin de rien, on vous le dit aussi.',
@@ -128,7 +128,7 @@ const fr: ServicePageCopy = {
       },
       {
         q: 'Mon site a été fait avec l’IA. Vous pouvez le corriger ?',
-        a: 'Oui. Souvent, il ne manque que des finitions : un formulaire qui ne prévient personne, des mentions RGPD, des détails sur téléphone.',
+        a: 'Oui. Souvent, il ne manque [que des finitions](/fr/blog/creer-site-ia-builder-ou-agence/) : un formulaire qui ne prévient personne, des mentions RGPD, des détails sur téléphone.',
       },
       {
         q: 'Je ne suis pas technique, je vais comprendre ?',
@@ -191,7 +191,7 @@ const en: ServicePageCopy = {
     items: [
       {
         title: 'What blocks your visitors',
-        text: 'A form that sends nothing, a button nobody finds, a page unreadable on a phone, loading that drives people away.',
+        text: 'A form that sends nothing, a button nobody finds, a page unreadable on a phone, [loading that drives people away](/en/blog/what-is-a-really-fast-website/).',
       },
       {
         title: 'What gets in Google’s way',
@@ -237,7 +237,7 @@ const en: ServicePageCopy = {
     label: 'Pricing',
     title: '€199 excl. VAT per day,',
     titleRest: 'often just one.',
-    intro: 'The number of days is estimated after the free audit.',
+    intro: 'The number of days is estimated after [the free audit](/en/services/ux-ui-audit-brussels/).',
     factors: [
       {
         title: 'What you pay for',
@@ -245,7 +245,7 @@ const en: ServicePageCopy = {
       },
       {
         title: 'If that isn’t enough',
-        text: 'If the audit shows the journeys or the design need rethinking, we tell you: that is a redesign, from €999 excl. VAT.',
+        text: 'If the audit shows the journeys or the design need rethinking, we tell you: that is a [redesign](/en/services/website-redesign-brussels/), from €999 excl. VAT.',
       },
     ],
     note: 'And if your site needs nothing, we tell you that too.',
@@ -267,7 +267,7 @@ const en: ServicePageCopy = {
       },
       {
         q: 'My site was made with AI. Can you fix it?',
-        a: 'Yes. Often only the finishing touches are missing: a form that notifies nobody, GDPR notices, details on phones.',
+        a: 'Yes. Often only the [finishing touches](/en/blog/website-ai-builder-or-agency/) are missing: a form that notifies nobody, GDPR notices, details on phones.',
       },
       {
         q: 'I’m not technical. Will I understand?',

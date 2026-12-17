@@ -128,7 +128,7 @@ const fr: ServicePageCopy = {
       {
         when: '02',
         title: 'Spécification courte',
-        text: 'On écrit ce que le produit doit faire avant de le construire. Vous validez.',
+        text: 'On écrit [ce que le produit doit faire](/fr/blog/brief-design-web-cadrer-experience/) avant de le construire. Vous validez.',
       },
       {
         when: '03',
@@ -186,7 +186,7 @@ const fr: ServicePageCopy = {
       },
       {
         q: 'Vous utilisez l’IA ?',
-        a: 'Oui, pour itérer plus vite. Tout est relu, testé et vérifié par nous avant la mise en production.',
+        a: 'Oui, pour [itérer plus vite](/fr/blog/vibe-coding/). Tout est relu, testé et vérifié par nous avant la mise en production.',
       },
     ],
   },
@@ -317,7 +317,7 @@ const en: ServicePageCopy = {
       {
         when: '02',
         title: 'Short specification',
-        text: 'We write down what the product must do before building it. You approve it.',
+        text: 'We write down [what the product must do](/en/blog/web-design-brief-before-screens/) before building it. You approve it.',
       },
       {
         when: '03',
@@ -375,7 +375,7 @@ const en: ServicePageCopy = {
       },
       {
         q: 'Do you use AI?',
-        a: 'Yes, to iterate faster. Everything is reviewed, tested and checked by us before going to production.',
+        a: 'Yes, to [iterate faster](/en/blog/vibe-coding-explained/). Everything is reviewed, tested and checked by us before going to production.',
       },
     ],
   },

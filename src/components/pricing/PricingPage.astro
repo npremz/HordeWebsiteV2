@@ -1,14 +1,17 @@
 ---
 /**
- * Page « Prix d'un site web » (maquette Prix) : hero clair à lignes de construction avec la
- * fourchette totale des offres cochées, bandeau défilant de la home, liste des offres sur fond
- * noir (chaque ligne se coche), puis la FAQ des pages services.
+ * Page « Prix d'un site web » (maquette Prix 2027) : titre sur fond lilas, carte noire avec le
+ * nombre d'offres cochées, le cadran et la fourchette totale ; bandeau défilant ; liste des offres
+ * sur fond noir (chaque ligne se coche) ; puis la FAQ des pages services (absente de la maquette,
+ * gardée pour le contenu et le référencement).
  */
 import type { Locale } from "../../i18n";
 import { getServiceSummaries } from "../../lib/content/services";
 import { getHomeCopy } from "../home/copy";
-import { HOME_ICONS } from "../home/svg/icons";
 import HomeMarquee from "../home/ui/HomeMarquee.astro";
+import ServicesDial from "../ui/decor/ServicesDial.astro";
+import PageCrumbs from "../ui/navigation/PageCrumbs.astro";
+import GhostText from "../ui/decor/GhostText.astro";
 import ServiceFaqSection from "../services/ServiceFaqSection.astro";
 import { getPricingCopy } from "./copy";
 import { formatTotal, type TotalLabels } from "./format";
@@ -21,9 +24,14 @@ interface Props {
 const { lang } = Astro.props;
 const copy = getPricingCopy(lang);
 const rows = await getPricingRows(lang);
-// Par défaut, seule la première offre (l'audit, gratuit) est cochée.
+// Par défaut, seule l'offre gratuite (l'audit) est cochée.
 const labels: TotalLabels = copy.price;
-const initialTotal = formatTotal([rows[0].pricing], labels);
+/** Flèche des questions fréquentes (FaqAccordion, 12 × 8), reprise sur les lignes d'offres. */
+const FAQ_ARROW =
+  "M4.7886 8L10.8456 1.90681L11.0594 7.77061L12 7.74194L11.715 0.286738L4.30404 0L4.27553 0.946237L10.1045 1.16129L4.71734 6.58065L0.669834 2.50896L0 3.1828L4.7886 8Z";
+const isDefault = (row: (typeof rows)[number]) => row.pricing.from === 0;
+const initialTotal = formatTotal(rows.filter(isDefault).map((row) => row.pricing), labels, true);
+const home = getHomeCopy(lang);
 // FAQ : `{slug|texte}` devient un lien vers la page du service (maillage interne).
 const serviceUrls = new Map((await getServiceSummaries(lang)).map((service) => [service.slug, service.url]));
 const withServiceLinks = (text: string) =>
@@ -43,54 +51,74 @@ const faq = {
 };
 ---
 
-<!-- 1. Hero -->
+<!-- 1. Hero : titre, puis carte noire (compteur, cadran, fourchette totale). -->
 <section class="pr-hero" data-header-theme="light" data-pricing data-labels={JSON.stringify(labels)}>
-  <div class="pr-figure">
-    <!-- Lignes de construction : losange et rayons, axes, carré arrondi et astérisque. -->
-    <svg class="pr-figure__lines" viewBox="0 0 608 365" fill="none" aria-hidden="true">
-      <!-- Traits fins : 1px à toutes les tailles. -->
-      <g stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke">
-        <path d="M0 182.5H608M182 0V365M426 0V365" vector-effect="non-scaling-stroke" />
-        <path d="M54 54.5 304 304.5M54 310.5 304 60.5M554 54.5 304 304.5M554 310.5 304 60.5" vector-effect="non-scaling-stroke" />
-      </g>
-      <rect x="228.25" y="106.75" width="151.5" height="151.5" rx="38.5" stroke="currentColor" stroke-width="21" transform="rotate(45 304 182.5)" />
-      <g stroke="currentColor" stroke-width="3.2">
-        <path d="M304 113V136M294 118.75 314 130.25M314 118.75 294 130.25" />
-      </g>
-    </svg>
-    <span class="pr-figure__pct pr-figure__pct--tl" aria-hidden="true">%</span>
-    <span class="pr-figure__pct pr-figure__pct--tr" aria-hidden="true">%</span>
-    <span class="pr-figure__pct pr-figure__pct--bl" aria-hidden="true">%</span>
-    <span class="pr-figure__pct pr-figure__pct--br" aria-hidden="true">%</span>
-    <p class="pr-figure__vat">{copy.hero.vat}</p>
+  <PageCrumbs items={[{ label: home.nav.home, href: `/${lang}/` }, { label: home.nav.pricing }]} />
+
+  <div class="pr-hero__head">
+    <h1 class="pr-hero__title">
+      <span class="pr-hero__muted">{copy.hero.titleLines[0].split(" ")[0]}</span>{" "}
+      {copy.hero.titleLines[0].split(" ").slice(1).join(" ")}<br />
+      {copy.hero.titleLines[1]}
+    </h1>
+    <p class="pr-hero__lead">{copy.hero.lead}</p>
   </div>
 
-  <span class="pr-hero__target" aria-hidden="true"></span>
-
-  <div class="pr-hero__bottom">
-    <div class="pr-hero__intro">
-      <h1 class="pr-hero__title">
-        {copy.hero.titleLines.map((line, index) => (
-          <>{index > 0 && " "}<span class="block">{line}</span></>
-        ))}
-      </h1>
-      <p class="pr-hero__lead">{copy.hero.lead}</p>
+  <div class="pr-card" data-header-theme="dark">
+    <!-- Losange du compteur, sur ses lignes de construction (SVG fourni, 150 × 258). -->
+    <div class="pr-card__counter">
+      <svg class="pr-card__diamond" viewBox="0 0 150 258" fill="none" aria-hidden="true">
+        <g stroke="#30353A">
+          <line x1="127.823" y1="28.0723" x2="25.9295" y2="129.966" />
+          <line x1="149.735" y1="80.0117" x2="0" y2="80.0117" />
+          <line x1="124.976" y1="130.107" x2="22.9484" y2="28.0802" />
+          <line x1="75.1807" y1="0" x2="75.1807" y2="258" />
+          <path d="M88.6997 97.9336L107.551 116.785C114.776 124.01 114.776 135.723 107.551 142.948L88.8425 161.656C81.6178 168.881 69.9043 168.881 62.6796 161.656L43.8282 142.805C36.6035 135.58 36.6035 123.867 43.8282 116.642L62.5368 97.9336C69.7615 90.7089 81.475 90.7089 88.6997 97.9336Z" fill="#111212" stroke-width="7" />
+          <line x1="125.542" y1="129.955" x2="21.3865" y2="234.111" />
+          <line x1="149.735" y1="179.768" x2="0" y2="179.768" stroke-width="0.878738" />
+          <line x1="129.351" y1="234.107" x2="25.195" y2="129.952" />
+        </g>
+      </svg>
+      <span class="pr-card__count" data-pricing-count>(01)</span>
     </div>
 
-    <div class="pr-total">
-      <p class="pr-total__chip">
-        <span>{copy.hero.total}</span>
-        <span class="pr-total__index" data-pricing-count>(01)</span>
-        <span class="pr-total__radio" aria-hidden="true"></span>
-      </p>
-      <div class="pr-total__row">
-        <span class="pr-info">
-          <button type="button" class="pr-info__button" aria-label={copy.hero.infoLabel} aria-describedby="pr-info-text">i</button>
-          <span id="pr-info-text" class="pr-info__text" role="tooltip">{copy.hero.info}</span>
-        </span>
-        <p class="pr-total__price" aria-live="polite" data-pricing-total>{initialTotal}</p>
-      </div>
+    <p class="pr-card__label pr-card__label--count">
+      <span>{copy.hero.count[0]}</span><span>{copy.hero.count[1]}</span>
+    </p>
+    <!-- Bouton radio fourni (23 × 23) : disque clair, anneau gris, point vert. -->
+    <span class="pr-card__radio" aria-hidden="true">
+      <svg viewBox="0 0 23 23" fill="none">
+        <circle cx="11.5" cy="11.5" r="11.5" fill="#E3DEE3" />
+        <circle cx="11.5011" cy="11.5011" r="6.07143" stroke="#9D9AA3" />
+        <circle cx="11.4967" cy="11.5006" r="3.28571" fill="#09B350" />
+      </svg>
+    </span>
+
+    <div class="pr-card__dial" aria-hidden="true">
+      <svg class="pr-card__rays" viewBox="0 0 520 260" fill="none">
+        <path d="M0 130H520M260 0V260" stroke="#30353a" />
+      </svg>
+      <!-- Cadran de la section Services (animé), aux couleurs de la carte noire. -->
+      <ServicesDial class="pr-card__dial-svg" />
     </div>
+
+    <p class="pr-card__label pr-card__label--total">
+      <span>{copy.hero.totalLines[0]}</span><span>{copy.hero.totalLines[1]}</span>
+    </p>
+    <span class="pr-info">
+      <button type="button" class="pr-info__button" aria-label={copy.hero.infoLabel} aria-describedby="pr-info-text">
+        <!-- Icône ⓘ fournie (25 × 25) : cercle gris, « i » blanc. -->
+        <svg viewBox="0 0 25 25" fill="none" aria-hidden="true">
+          <circle cx="12.5" cy="12.5" r="12.0968" stroke-width="0.806452" stroke="#9F98A6" />
+          <path d="M12.04 8.13838H13.4743V9.54879H12.04V8.13838ZM13.4982 16.039H15.5062V16.8398H13.6894C12.793 16.8398 12.3149 16.2542 12.3149 15.3936V11.8078H10.0081V11.007H13.1994V15.7044C13.1994 15.9434 13.295 16.039 13.4982 16.039Z" fill="currentColor" />
+        </svg>
+      </button>
+      <span id="pr-info-text" class="pr-info__text" role="tooltip">{copy.hero.info}</span>
+    </span>
+    <!-- Prix affiché (avec l'effet calculette) ; les lecteurs d'écran lisent la copie ci-dessous, mise
+         à jour une seule fois par changement. -->
+    <p class="pr-card__price" aria-hidden="true" data-pricing-total>{initialTotal}</p>
+    <p class="sr-only" aria-live="polite" data-pricing-total-sr>{initialTotal}</p>
   </div>
 </section>
 
@@ -98,22 +126,24 @@ const faq = {
 
 <!-- 2. Offres : les lignes cochées s'additionnent dans la fourchette totale du hero. -->
 <section class="pr-offers" data-header-theme="dark" aria-labelledby="pr-offers-title">
-  <h2 id="pr-offers-title" class="pr-offers__title">{copy.offersTitle}</h2>
+  <!-- « Nos Offres » en filigrane, comme « Nos Projets » : lettres en parallaxe. -->
+  <GhostText text={copy.offersTitle} split />
+  <h2 id="pr-offers-title" class="sr-only">{copy.offersTitle}</h2>
   <fieldset class="pr-offers__list">
     <legend class="sr-only">{copy.chooseLabel}</legend>
-    {rows.map((row, index) => (
+    {rows.map((row) => (
       <label class="pr-offer">
         <input
           type="checkbox"
           name="pricing-offer"
           class="pr-offer__input sr-only"
-          checked={index === 0}
+          checked={isDefault(row)}
           data-from={row.pricing.from}
           data-to={row.pricing.to}
           data-unit={row.pricing.unit}
         />
         <span class="pr-offer__name">
-          {splitName(row.name)[0]}<span class="pr-offer__last">{splitName(row.name)[1]}<a href={row.url} class="pr-offer__link"><span class="sr-only">{copy.seeOffer} {row.name}</span><svg viewBox="0 0 16 20" fill="currentColor" aria-hidden="true"><path d={HOME_ICONS.arrowDown.paths[0].d} /></svg></a></span>
+          {splitName(row.name)[0]}<span class="pr-offer__last">{splitName(row.name)[1]}<a href={row.url} class="pr-offer__link"><span class="sr-only">{copy.seeOffer} {row.name}</span><svg viewBox="0 0 12 8" fill="currentColor" aria-hidden="true"><path d={FAQ_ARROW} /></svg></a></span>
         </span>
         <span class="pr-offer__price">
           <span class="pr-price-long">{row.priceText}</span><span class="pr-price-short">{row.priceShort}</span>
@@ -122,176 +152,190 @@ const faq = {
       </label>
     ))}
   </fieldset>
-  <div class="pr-offers__dots" aria-hidden="true"><i></i><i></i><i></i></div>
 </section>
 
 <!-- 3. FAQ (même accordéon que les pages services). -->
-<div class="pr-faq" data-header-theme="dark">
-  <div class="home-column home-column--wide">
-    <ServiceFaqSection service={faq} />
-  </div>
-</div>
+<ServiceFaqSection service={faq} dark />
 
 <style>
   /* ---------- Hero ---------- */
 
   .pr-hero {
     position: relative;
-    padding: 3.75rem 0.625rem 1.15rem;
+    padding: 7.5rem 0.375rem 0;
     background: var(--color-bg);
     color: var(--color-black);
   }
 
-  .pr-figure {
-    position: relative;
-    width: calc(100% - 0.875rem);
-    max-width: 38rem;
-    margin-inline: auto;
-    aspect-ratio: 608 / 365;
+  .pr-hero__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0 0.4rem 1.6rem;
   }
 
-  .pr-figure__lines {
+  .pr-hero__title {
+    font-size: 1.375rem; /* 22 px en mobile */
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+
+  /* « Prix » : même dégradé fluide que « Horde Agence » dans le hero de l'accueil. */
+  .pr-hero__muted {
+    background: linear-gradient(100deg, #6f2cff, #1f5bff, #0e9f3a, #b38f00, #f06a00, #e2207f, #6f2cff);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: pr-brand-flow 12s ease-in-out infinite alternate;
+  }
+
+  @keyframes pr-brand-flow {
+    from {
+      background-position: 0% 50%;
+    }
+    to {
+      background-position: 100% 50%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pr-hero__muted {
+      animation: none;
+    }
+  }
+
+  .pr-hero__lead {
+    max-width: 11rem;
+    font-size: 0.8125rem; /* 13 px en mobile */
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  /* Carte noire : arrondie en haut, posée sur le bandeau défilant. */
+  .pr-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(7.5rem, 0.8fr) minmax(0, 1.2fr);
+    grid-template-areas:
+      "count radio"
+      "dial dial"
+      "total price";
+    align-items: start;
+    gap: 0.5rem 1rem;
+    height: 13.125rem; /* 210 px en mobile */
+    padding: 0.9rem 0.85rem 0.85rem;
+    overflow: hidden;
+    border-radius: 0.75rem 0.75rem 0 0;
+    background: var(--color-black);
+    color: var(--color-white);
+  }
+
+  /* Mobile : le losange est masqué, seul le compteur « (03) » reste, en haut au centre. */
+  .pr-card__counter {
+    position: absolute;
+    top: 0.9rem;
+    left: 50%;
+    z-index: 1;
+    /* « (02) » centré dans la carte. */
+    translate: -50% 0;
+  }
+
+  .pr-card__diamond {
+    display: none;
+  }
+
+  .pr-card__label {
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
+    font-size: 0.6875rem;
+    line-height: 1.45;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .pr-card__label--count {
+    grid-area: count;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Compteur « (03) » : à côté du libellé sur mobile, dans le losange sur desktop. */
+  .pr-card__count {
+    display: block;
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
+    font-size: 0.6875rem;
+    /* Même interligne que le libellé : « (03) » sur la ligne de « Nombre services ». */
+    line-height: 1.45;
+    letter-spacing: 0.04em;
+  }
+
+  .pr-card__radio {
+    grid-area: radio;
+    justify-self: end;
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 1.4375rem;
+    height: 1.4375rem;
+  }
+
+  .pr-card__radio svg {
     display: block;
     width: 100%;
     height: 100%;
   }
 
-  .pr-figure__pct,
-  .pr-figure__vat {
+  /* Cadran : 128 px en mobile (20 % de moins que sur l'accueil), 234 px en desktop. */
+  .pr-card__dial {
     position: absolute;
-    font-family: var(--font-mono);
-    font-size: 0.5625rem;
-    line-height: 1;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-
-  /* Mobile : « % » à l'extérieur des axes verticaux ; desktop : à l'intérieur. */
-  .pr-figure__pct--tl,
-  .pr-figure__pct--bl {
-    left: 24.5%;
-  }
-
-  .pr-figure__pct--tr,
-  .pr-figure__pct--br {
-    right: 24.5%;
-  }
-
-  .pr-figure__pct--tl,
-  .pr-figure__pct--tr {
-    top: 0.2rem;
-  }
-
-  .pr-figure__pct--bl,
-  .pr-figure__pct--br,
-  .pr-figure__vat {
-    bottom: 0;
-  }
-
-  .pr-figure__vat {
+    top: 50%;
     left: 50%;
-    transform: translateX(-50%);
-    white-space: nowrap;
+    width: 8rem;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
   }
 
-  .pr-hero__target {
-    display: none;
-  }
-
-  .pr-hero__bottom {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    align-items: end;
-    gap: 0.75rem;
-    margin-top: 2.6rem;
-  }
-
-  .pr-hero__title {
-    font-size: 1.3125rem;
-    font-weight: 400;
-    line-height: 1.02;
-    letter-spacing: -0.03em;
-  }
-
-  .pr-hero__lead {
-    margin-top: 1rem;
-    font-size: 0.8125rem;
-    line-height: 1.12;
-  }
-
-  .pr-total {
-    --pr-price-size: 1.25rem;
-    --pr-info-size: 1.375rem;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 1rem;
-  }
-
-  .pr-total__chip {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    height: 1.875rem;
-    padding: 0 0.25rem 0 0.35rem;
-    border-radius: 4px;
-    background: var(--color-bg-light);
-    font-size: 0.75rem;
-    line-height: 1;
-  }
-
-  .pr-total__chip > span:first-child {
-    flex: 1;
-    white-space: nowrap;
-  }
-
-  .pr-total__index {
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-  }
-
-  .pr-total__radio {
-    position: relative;
-    width: 1.375rem;
-    height: 1.375rem;
-    flex: none;
-    border-radius: 999px;
-    background: var(--color-white);
-  }
-
-  .pr-total__radio::before,
-  .pr-total__radio::after {
-    content: "";
+  .pr-card__rays {
     position: absolute;
-    inset: 0;
-    margin: auto;
-    border-radius: 999px;
+    top: 50%;
+    left: 50%;
+    /* Plus large que le cadran (le reset global limitait les SVG à 100 %). */
+    width: 300%;
+    max-width: none;
+    height: auto;
+    transform: translate(-50%, -50%);
   }
 
-  .pr-total__radio::before {
-    width: 54%;
-    height: 54%;
-    border: 1px solid #3ee06b;
+  .pr-card__dial :global(.pr-card__dial-svg) {
+    position: relative;
+    display: block;
+    width: 100%;
+    --dial-line: #30353a;
+    --dial-ink: var(--color-white); /* anneau central, ondes et astérisque en blanc */
+    --dial-bg: var(--color-black);
   }
 
-  .pr-total__radio::after {
-    width: 30%;
-    height: 30%;
-    background: #3ee06b;
+  .pr-card__label--total {
+    grid-area: total;
+    align-self: end;
+    position: relative;
+    z-index: 1;
   }
 
-  /* ⓘ calé sur la dernière ligne du prix (un total sur deux lignes ne le remonte pas). */
-  .pr-total__row {
-    display: flex;
-    align-items: flex-end;
-    justify-content: flex-end;
-    gap: 0.6rem;
-  }
-
-  .pr-total__price {
-    font-size: var(--pr-price-size);
-    line-height: 1.05;
-    letter-spacing: -0.035em;
+  .pr-card__price {
+    grid-area: price;
+    align-self: end;
+    position: relative;
+    z-index: 1;
+    font-size: 1.375rem; /* 22 px en mobile */
+    line-height: 1;
+    letter-spacing: -0.04em;
     text-align: right;
     text-wrap: balance;
     transition:
@@ -299,45 +343,57 @@ const faq = {
       transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .pr-total__price.is-swapping {
+  .pr-card__price.is-swapping {
     opacity: 0;
     transform: translateY(0.3em);
     transition: none;
   }
 
+  /* Mobile : ⓘ à droite, 10 px au-dessus du prix (prix sur une ligne de 22 px, calé en bas). */
   .pr-info {
+    grid-area: price;
+    justify-self: end;
+    align-self: end;
     position: relative;
-    flex: none;
-    /* Centré sur la hauteur d'une ligne de prix (line-height 1.05). */
-    margin-bottom: max(0px, calc((1.05 * var(--pr-price-size) - var(--pr-info-size)) / 2));
+    z-index: 2;
+    margin-bottom: calc(1.375rem + 10px);
   }
 
+  /* Bouton ⓘ : icône fournie (25 × 25), « i » en blanc. */
   .pr-info__button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--pr-info-size);
-    height: var(--pr-info-size);
-    border: 1px solid currentColor;
+    display: block;
+    width: 1.5625rem;
+    height: 1.5625rem;
     border-radius: 999px;
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-    line-height: 1;
+    color: var(--color-white);
     cursor: help;
   }
 
+  .pr-info__button svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Mobile : la bulle s'ouvre au-dessus du bouton (en dessous, elle était coupée par le bas de la
+     carte). */
   .pr-info__text {
     position: absolute;
-    right: -0.5rem;
+    right: 0;
     bottom: calc(100% + 0.6rem);
     z-index: 5;
     width: min(16rem, 70vw);
     padding: 0.7rem 0.8rem;
     border-radius: 6px;
-    background: var(--color-black);
-    color: var(--color-white);
-    font-size: 0.8125rem;
-    line-height: 1.35;
+    background: var(--color-white);
+    color: var(--color-black);
+    /* Comme les bulles ⓘ des onglets services : Fraktion Mono en capitales. */
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
+    font-size: 0.625rem;
+    line-height: 1.4;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     opacity: 0;
     visibility: hidden;
     transform: translateY(0.25rem);
@@ -361,31 +417,16 @@ const faq = {
 
   .pr-offers {
     position: relative;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
-    padding: 0.6rem 0.625rem 5.5rem;
-    overflow: hidden;
+    /* Mobile : filigrane « Nos Offres » sous la liste, comme avant. */
+    padding: 0.6rem 0.625rem 6.5rem;
+    overflow: clip;
     background: var(--color-black);
     color: var(--color-black);
   }
 
-  /* Grand titre en filigrane : derrière la liste (desktop), sous la liste (mobile). */
-  .pr-offers__title {
-    order: 2;
-    margin-top: 2.2rem;
-    font-size: 23vw;
-    font-weight: 400;
-    line-height: 0.8;
-    letter-spacing: -0.05em;
-    text-align: center;
-    white-space: nowrap;
-    background: linear-gradient(to bottom, rgb(255 255 255 / 0.075), rgb(255 255 255 / 0) 85%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    pointer-events: none;
-    user-select: none;
-  }
 
   .pr-offers__list {
     position: relative;
@@ -408,8 +449,8 @@ const faq = {
     min-height: 2.125rem;
     padding: 0.2rem 1.15rem 0.2rem 0.75rem;
     border-radius: 0.5rem;
-    background: var(--color-bg-light);
-    font-size: 1.125rem;
+    background: var(--color-white);
+    font-size: 1rem; /* 16 px en mobile */
     line-height: 1.1;
     letter-spacing: -0.03em;
     cursor: pointer;
@@ -449,10 +490,10 @@ const faq = {
 
   /* Flèche descendue sur la ligne de base du texte (mesuré au pixel) ; un transform ne
      modifie pas la hauteur de ligne, contrairement à vertical-align. */
+  /* Même flèche que les questions fréquentes (12 × 8 px). */
   .pr-offer__link svg {
-    width: 0.32em;
-    height: 0.4em;
-    transform: translateY(var(--pr-arrow-drop, 0.083em)) rotate(-135deg);
+    width: 0.75rem;
+    height: auto;
   }
 
   .pr-offer__link:hover,
@@ -490,6 +531,7 @@ const faq = {
     height: 0.4375rem;
     border: 1px solid #9c99a1;
     border-radius: 999px;
+    background: var(--color-white);
     transition:
       background-color 0.2s ease,
       border-color 0.2s ease;
@@ -507,96 +549,44 @@ const faq = {
 
   @media (hover: hover) {
     .pr-offer:hover {
-      background: var(--color-white);
+      background: #fff;
     }
   }
 
-  .pr-offers__dots {
-    order: 3;
-    position: relative;
-    height: 2rem;
-    margin-top: -1rem;
-  }
 
-  .pr-offers__dots i {
-    position: absolute;
-    top: 0;
-    width: 4px;
-    height: 4px;
-    background: var(--color-white);
-  }
 
-  .pr-offers__dots i:nth-child(1) {
-    left: 0.15rem;
-  }
 
-  .pr-offers__dots i:nth-child(2) {
-    top: 1.55rem;
-    left: calc(50% - 2px);
-  }
 
-  .pr-offers__dots i:nth-child(3) {
-    right: 0.15rem;
-  }
 
   /* ---------- FAQ ---------- */
 
-  .pr-faq {
-    position: relative;
-    isolation: isolate;
-    overflow-x: clip;
-    background: var(--color-black);
-  }
 
   /* ---------- Tablette ---------- */
 
   @media (min-width: 640px) {
     .pr-hero {
-      padding: 5rem 2rem 1.75rem;
+      padding: 9rem 0.75rem 0;
+    }
+
+    .pr-hero__head {
+      padding: 0 0.5rem 1.75rem;
     }
 
     .pr-hero__title {
-      font-size: 1.75rem;
+      font-size: 2.25rem;
     }
 
     .pr-hero__lead {
+      max-width: 17rem;
       font-size: 1rem;
     }
 
-    .pr-hero__bottom {
-      grid-template-columns: minmax(11rem, 1fr) auto;
-      margin-top: 3rem;
+    .pr-card__dial {
+      width: 8rem;
     }
 
-    .pr-total {
-      --pr-price-size: 1.75rem;
-      --pr-info-size: 1.65rem;
-      min-width: 14rem;
-    }
-
-    .pr-total__chip {
-      height: 2.5rem;
-      padding-inline: 0.75rem 0.4rem;
-      font-size: 1rem;
-    }
-
-    .pr-total__index {
-      font-size: 0.6875rem;
-    }
-
-    .pr-total__radio {
-      width: 1.65rem;
-      height: 1.65rem;
-    }
-
-    /* Une ligne pour une offre ; plusieurs offres (« … + 199 € / jour ») passent sur deux. */
-    .pr-total__price {
-      max-width: 19rem;
-    }
-
-    .pr-figure__pct,
-    .pr-figure__vat {
-      font-size: 0.6875rem;
+    .pr-card__price {
+      font-size: 2.5rem;
     }
 
     .pr-offers {
@@ -605,167 +595,199 @@ const faq = {
 
     .pr-offer {
       gap: 1rem;
-      min-height: 3.375rem;
+      min-height: 3.5rem;
       padding: 0.35rem 1.3rem 0.35rem 0.875rem;
       border-radius: 0.95rem;
-      font-size: 1.75rem;
+      font-size: 1.45rem;
     }
 
     .pr-offer__dot {
-      top: 0.75rem;
-      right: 0.875rem;
-    }
-
-    .pr-offer__link {
-      --pr-arrow-drop: 0.107em;
+      top: 0.55rem;
+      right: 0.55rem;
     }
 
     .pr-offers__list {
-      gap: 0.3rem;
+      gap: 0.2rem;
     }
   }
 
-  /* ---------- Desktop : figure au centre, titre et fourchette en bas de part et d'autre ---------- */
+  /* ---------- Desktop : carte en trois zones (compteur, cadran, fourchette) ---------- */
 
   @media (min-width: 1024px) {
-    /* Contenu du hero limité à la largeur de la maquette (1512 − 2 × 2rem) : au-delà, titre,
-       fourchette et cible restent groupés au lieu de partir vers les bords de l'écran. */
     .pr-hero {
-      --pr-inset: max(2rem, calc((100% - 90.5rem) / 2));
-      height: 36.25rem;
-      padding: 0;
+      --pr-inset: max(1.25rem, calc((100% - 92rem) / 2));
+      padding: 13rem var(--pr-inset) 0;
     }
 
-    .pr-figure {
-      position: absolute;
-      top: 10rem;
-      left: 50%;
-      width: min(38rem, 56vw);
-      transform: translateX(-50%);
+    .pr-hero__head {
+      padding: 0 0 2.2rem;
     }
 
-    .pr-figure__pct--tl,
-    .pr-figure__pct--bl {
-      left: 35.2%;
-    }
-
-    .pr-figure__pct--tr,
-    .pr-figure__pct--br {
-      right: 35.2%;
-    }
-
-    .pr-hero__target {
-      position: absolute;
-      top: calc(10rem + min(38rem, 56vw) * 365 / 608 / 2);
-      right: var(--pr-inset);
-      display: block;
-      width: 1.7rem;
-      height: 1.7rem;
-      border: 3px solid currentColor;
-      border-radius: 999px;
-      transform: translateY(-50%);
-    }
-
-    .pr-hero__target::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      width: 0.55rem;
-      height: 0.55rem;
-      margin: auto;
-      border-radius: 999px;
-      background: currentColor;
-    }
-
-    .pr-hero__bottom {
-      position: absolute;
-      right: var(--pr-inset);
-      bottom: 3.45rem;
-      left: var(--pr-inset);
-      display: flex;
-      justify-content: space-between;
-      margin: 0;
-    }
-
-    .pr-hero__intro {
-      max-width: 14rem;
+    .pr-hero__title {
+      font-size: 2.1rem;
     }
 
     .pr-hero__lead {
-      margin-top: 2rem;
+      max-width: 23.5rem;
+      margin-right: 0.25rem;
+      font-size: 1.0625rem;
     }
 
-    .pr-total {
-      width: 14rem;
-      gap: 1.35rem;
-      margin-bottom: -0.3rem;
+    .pr-card {
+      display: block;
+      height: 17.6rem;
+      padding: 0;
+      border-radius: 1.6rem 1.6rem 0 0;
     }
 
-    .pr-total__row {
-      width: max-content;
-      align-self: flex-end;
+    .pr-card__counter {
+      top: 50%;
+      left: 2.3rem;
+      width: 9.375rem; /* 150 px, la taille du SVG */
+      translate: none;
+      transform: translateY(-50%);
     }
 
-    /* Assez étroit pour ne jamais croiser les lignes de la figure quand tout est coché. */
-    .pr-total__price {
-      max-width: 20rem;
+    .pr-card__diamond {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .pr-card__counter .pr-card__count {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #c9c6cf;
+    }
+
+    .pr-card__label--count {
+      position: absolute;
+      /* Calé par son bord droit (335 px), pour que le bouton vert / blanc s'y aligne quelle que
+         soit la langue. */
+      top: 2.1rem;
+      right: calc(100% - 20.9375rem);
+      align-items: flex-end;
+      text-align: right;
+    }
+
+    .pr-card__radio {
+      position: absolute;
+      /* Bord droit sur celui du libellé ; centré en hauteur sur les chiffres du prix (dernière
+         ligne) : ligne de base à 0,14 em du bas, capitales de 0,73 em, donc milieu à 0,51 em. */
+      top: auto;
+      bottom: calc(2.6rem + 0.51 * var(--pr-price-fs) - 1.4375rem / 2);
+      left: calc(20.9375rem - 1.4375rem);
+      width: 1.4375rem;
+      height: 1.4375rem;
+    }
+
+    .pr-card__dial {
+      width: 14.625rem;
+    }
+
+    .pr-card__rays {
+      width: 330%;
+    }
+
+    .pr-card__label--total {
+      position: absolute;
+      top: 2.1rem;
+      left: 75.5%;
+    }
+
+    .pr-info {
+      position: absolute;
+      top: 1.9rem;
+      right: 1.9rem;
+      margin: 0;
+    }
+
+    /* Un total long (« Dès €17k + €199 / jour ») passe sur deux lignes sans sortir de la carte. */
+    .pr-card__price {
+      position: absolute;
+      left: 75.5%;
+      right: 1.5rem;
+      bottom: 2.6rem;
+      font-size: var(--pr-price-fs);
+      text-align: left;
     }
 
     .pr-offers {
-      padding-bottom: 14.5rem;
+      padding-top: 0.6rem;
+      padding-bottom: 9rem;
     }
 
-    .pr-offers__title {
-      position: absolute;
-      top: 5.25rem;
-      left: 50%;
-      margin: 0;
-      font-size: 23.5vw;
-      transform: translateX(-50%);
+
+  }
+
+  @media (min-width: 1512px) {
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pr-card__price,
+    .pr-info__text {
+      transition: none;
+    }
+  }
+
+  /* Échelle typographique desktop : 72 / 56 / 32 / 16 px, mono 12 px. */
+  @media (min-width: 1024px) {
+    .pr-hero__title {
+      font-size: var(--fs-32);
     }
 
-    /* Points espacés comme sur la maquette (1136px à 1512), sans s'écarter au-delà. */
-    .pr-offers__dots {
-      position: absolute;
-      bottom: 3rem;
-      left: 50%;
-      width: min(75.2%, 71rem);
-      transform: translateX(-50%);
-      height: 2rem;
-      margin: 0;
+    .pr-hero__lead {
+      font-size: var(--fs-16);
     }
 
-    .pr-offers__dots i:nth-child(1) {
-      left: 0;
+    .pr-card__label {
+      font-size: var(--fs-mono);
     }
 
-    .pr-offers__dots i:nth-child(3) {
-      right: 0;
+    .pr-card__count {
+      font-size: var(--fs-mono);
+    }
+
+    /* Desktop : le bouton est en haut de la carte, la bulle s'ouvre en dessous. */
+    .pr-info__text {
+      top: calc(100% + 0.6rem);
+      bottom: auto;
+      font-size: var(--fs-mono);
+    }
+
+    /* Bandeau défilant (composant partagé, 11 px) : Fraktion 12 px sur la page prix. */
+    :global(body:has(.pr-offers) .home-marquee) {
+      font-size: var(--fs-mono);
+    }
+
+    /* Lignes des offres : 22 px en desktop. */
+    .pr-offer {
+      font-size: 1.375rem;
+    }
+  }
+  /* Taille du prix en desktop, partagée avec le bouton vert / blanc qui s'aligne dessus. */
+  @media (min-width: 1024px) {
+    .pr-card {
+      --pr-price-fs: clamp(2.1rem, 3.2vw, 3.25rem);
     }
   }
 
   @media (min-width: 1280px) {
-    .pr-total {
-      --pr-price-size: 2.4rem;
+    .pr-card {
+      --pr-price-fs: var(--fs-56);
     }
   }
 
-  @media (min-width: 1440px) {
-    .pr-total__price {
-      max-width: 24rem;
-    }
-  }
-
-  @media (min-width: 1512px) {
-    .pr-offers__title {
-      font-size: 22.2rem;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .pr-total__price,
-    .pr-info__text {
-      transition: none;
+  /* Mobile et tablette : le filigrane « Nos Offres » est calé en bas de la section, sous la liste
+     (en desktop, il reste derrière la liste). */
+  @media (max-width: 1023px) {
+    .pr-offers :global(.ghost-track) {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding-bottom: 0.75rem;
     }
   }
 </style>
@@ -778,6 +800,7 @@ const faq = {
     const root = document.querySelector<HTMLElement>("[data-pricing]");
     const count = root?.querySelector<HTMLElement>("[data-pricing-count]");
     const total = root?.querySelector<HTMLElement>("[data-pricing-total]");
+    const totalSr = root?.querySelector<HTMLElement>("[data-pricing-total-sr]");
     if (!root || !count || !total || root.dataset.pricingReady !== undefined) return;
     root.dataset.pricingReady = "";
 
@@ -792,12 +815,43 @@ const faq = {
         unit: input.dataset.unit === "day" ? "day" : undefined,
       }));
       count.textContent = `(${String(checked.length).padStart(2, "0")})`;
-      const text = formatTotal(items, labels);
-      if (text === total.textContent) return;
-      total.textContent = text;
-      if (!animate) return;
-      total.classList.add("is-swapping");
-      requestAnimationFrame(() => requestAnimationFrame(() => total.classList.remove("is-swapping")));
+      const text = formatTotal(items, labels, true);
+      if (text === total.dataset.value) return;
+      total.dataset.value = text;
+      if (totalSr) totalSr.textContent = text;
+      if (!animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        total.textContent = text;
+        return;
+      }
+      roll(text);
+    };
+
+    // Effet calculette : les chiffres défilent au hasard puis se fixent un à un, de gauche à
+    // droite ; le reste du texte (€, « à », « k »…) s'affiche tout de suite.
+    let rollFrame = 0;
+    const roll = (target: string) => {
+      cancelAnimationFrame(rollFrame);
+      const digits = [...target].map((char, index) => (/\d/.test(char) ? index : -1)).filter((index) => index >= 0);
+      const start = performance.now();
+      const DURATION = 520;
+      let lastTick = 0;
+      const step = (now: number) => {
+        const t = Math.min(1, (now - start) / DURATION);
+        // Nouveau tirage toutes les 45 ms, comme l'afficheur d'une calculette.
+        if (now - lastTick > 45 || t === 1) {
+          lastTick = now;
+          const settled = Math.floor(t * (digits.length + 1));
+          total.textContent = [...target]
+            .map((char, index) => {
+              const order = digits.indexOf(index);
+              if (order === -1 || order < settled || t === 1) return char;
+              return String(Math.floor(Math.random() * 10));
+            })
+            .join("");
+        }
+        if (t < 1) rollFrame = requestAnimationFrame(step);
+      };
+      rollFrame = requestAnimationFrame(step);
     };
 
     inputs.forEach((input) => input.addEventListener("change", () => update(true)));

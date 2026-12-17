@@ -3,7 +3,7 @@ import type { Locale } from '../../i18n';
 const fr = {
   brand: {
     name: 'Horde Agence',
-    tagline: 'Website design agency',
+    tagline: 'Web agency',
   },
   nav: {
     home: 'Accueil',
@@ -32,6 +32,39 @@ const fr = {
     days: ['DIM', 'LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM'],
     weatherLabel: 'Météo actuelle à Bruxelles',
   },
+  hero2027: {
+    brand: 'Horde Agence',
+    text: 'est une agence web bruxelloise qui conçoit des sites web pensés pour l’humain (IA friendly) et qui transforment vos visiteurs en clients. Audit offert, refonte ou création from scratch : on livre des sites légers, bien référencés et pensés pour durer.',
+    cta: 'Toc-toc, commencer un nouveau projet ?',
+    start: 'Commencer',
+    scroll: 'Voir la suite',
+  },
+  marquee2027: ['Refonte', 'Audit (offert)', 'MVP SaaS', 'Landing page', 'E-commerce', 'Optimisation'],
+  works2027: {
+    ghost: 'Nos Projets',
+    marquee: ['Refonte', 'Audit (offert)', 'MVP SaaS', 'Landing page', 'E-commerce', 'Optimisation'],
+  },
+  services2027: {
+    title: 'Services',
+    text: 'Aujourd’hui tout se mesure, ça va à une vitesse folle, mais la qualité des expériences en prend un coup.',
+    priceLabel: ['Prix', 'hors TVA'],
+    from: 'àpd',
+    infoLabel: 'Voir l’offre',
+    prev: 'Service précédent',
+    next: 'Service suivant',
+    dialLeft: 'Tous',
+    free: 'Gratuit',
+    perDay: 'jour',
+    open: 'Voir l’offre',
+  },
+  agency2027: {
+    ghost: 'L’agence',
+    brandLeft: 'Horde',
+    brandRight: 'Agence',
+    label: 'Une équipe à taille humaine',
+    text: 'On est une agence de petite taille qui met en avant le côté humain, on prend le temps avec vous de trouver les solutions qui vous conviennent et on vous aide à ce que votre présence numérique soit à la hauteur de vos projets.',
+    link: 'Notre agence',
+  },
   marquee: ['Refonte', 'Audit (offert)', 'MVP SaaS', 'Landing page', 'E-commerce', 'Optimisation'],
   intro: {
     cta: 'Toc-toc, lancez votre nouveau projet !',
@@ -56,10 +89,10 @@ const fr = {
     title: 'Services',
   },
   method: {
-    titleLine1: 'Notre Stratégie, Méthode',
-    titleLine2: '& Processus dans la Horde',
+    titleLine1: 'Notre Stratégie, Méthode et',
+    titleLine2: 'Workflow dans la Horde',
     stepsLabel: 'Nos 3 étapes',
-    mindLabel: 'To grow your mind',
+    mindLabel: 'Pour vous éclairer',
     steps: [
       {
         title: 'Vous nous expliquez',
@@ -89,7 +122,7 @@ const fr = {
     title: 'Avis',
     heading: 'Avis clients',
     scoreLabel: 'Note',
-    googleLink: 'Voir tous nos avis sur Google',
+    googleLink: 'Avis Google',
     googleLinkSr: '(s’ouvre dans un nouvel onglet)',
     // Avis Google, recopiés tels quels (captures _assets/avis*.png), groupés par longueur pour équilibrer les rangées.
     items: [
@@ -110,7 +143,7 @@ const fr = {
     title: 'Let’s Talk',
     ctaLabel: 'Démarrer un projet avec Horde',
     menu: 'Menu',
-    social: 'Réseaux',
+    social: 'Social',
     email: 'E-mail',
     contact: 'Contact',
     services: 'Services',
@@ -119,6 +152,9 @@ const fr = {
     copyright: '©2026 Horde Agence,',
     description: 'Agence web à Bruxelles. Des expériences web pensées pour l’humain.',
     assistant: 'Des questions ? Demandez à A.R.T.H.U.R',
+    assistantLine1: 'Des questions ?',
+    assistantLine2: 'Demandez à A.R.T.H.U.R',
+    arthurHello: 'Bonjour ! Je m’appelle A.R.T.H.U.R, tu as besoin de quoi ?',
     legal: 'Liens légaux',
   },
 };
@@ -128,7 +164,7 @@ type HomeCopy = typeof fr;
 const en: HomeCopy = {
   brand: {
     name: 'Horde Agence',
-    tagline: 'Website design agency',
+    tagline: 'Web agency',
   },
   nav: {
     home: 'Home',
@@ -157,6 +193,39 @@ const en: HomeCopy = {
     days: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
     weatherLabel: 'Current weather in Brussels',
   },
+  hero2027: {
+    brand: 'Horde Agence',
+    text: 'is a Brussels web agency designing websites built for humans (AI friendly) that turn your visitors into customers. Free audit, redesign or built from scratch: we ship light, well-ranked websites made to last.',
+    cta: 'Knock knock, starting a new project?',
+    start: 'Start',
+    scroll: 'Scroll down',
+  },
+  marquee2027: ['Redesign', 'Audit (free)', 'SaaS MVP', 'Landing page', 'E-commerce', 'Optimisation'],
+  works2027: {
+    ghost: 'Our Projects',
+    marquee: ['Redesign', 'Audit (free)', 'SaaS MVP', 'Landing page', 'E-commerce', 'Optimisation'],
+  },
+  services2027: {
+    title: 'Services',
+    text: 'Everything is measured today and moves at a crazy speed, but the quality of experiences takes a hit.',
+    priceLabel: ['Price', 'excl. VAT'],
+    from: 'from',
+    infoLabel: 'See the offer',
+    prev: 'Previous service',
+    next: 'Next service',
+    dialLeft: 'All',
+    free: 'Free',
+    perDay: 'day',
+    open: 'See the offer',
+  },
+  agency2027: {
+    ghost: 'The agency',
+    brandLeft: 'Horde',
+    brandRight: 'Agency',
+    label: 'A human-sized team',
+    text: 'We are a small agency that puts people first: we take the time to find the solutions that suit you and help make your online presence live up to your projects.',
+    link: 'Our agency',
+  },
   marquee: ['Redesign', 'Audit (free)', 'SaaS MVP', 'Landing page', 'E-commerce', 'Optimisation'],
   intro: {
     cta: 'Knock knock, start your new project!',
@@ -181,10 +250,10 @@ const en: HomeCopy = {
     title: 'Services',
   },
   method: {
-    titleLine1: 'Our Strategy, Method',
-    titleLine2: '& Workflow at Horde',
+    titleLine1: 'Our Strategy, Method &',
+    titleLine2: 'Workflow at Horde',
     stepsLabel: 'Our 3 steps',
-    mindLabel: 'To grow your mind',
+    mindLabel: 'To light your way',
     steps: [
       {
         title: 'You walk us through it',
@@ -214,7 +283,7 @@ const en: HomeCopy = {
     title: 'Reviews',
     heading: 'Client reviews',
     scoreLabel: 'Rating',
-    googleLink: 'See all our reviews on Google',
+    googleLink: 'Google reviews',
     googleLinkSr: '(opens in a new tab)',
     // Our translations of the Google reviews (originals in French), grouped by length for balanced rows.
     items: [
@@ -243,6 +312,9 @@ const en: HomeCopy = {
     copyright: '©2026 Horde Agence,',
     description: 'Web agency in Brussels. Web experiences designed for humans.',
     assistant: 'Any questions? Ask A.R.T.H.U.R',
+    assistantLine1: 'Any questions?',
+    assistantLine2: 'Ask A.R.T.H.U.R',
+    arthurHello: 'Hello! I’m A.R.T.H.U.R, what do you need?',
     legal: 'Legal links',
   },
 };

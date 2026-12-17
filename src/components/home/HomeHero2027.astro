@@ -1,0 +1,446 @@
+---
+/**
+ * Hero de la home (maquette 2027) : fond lilas et globe en fil de fer, grand logo X—X
+ * (desktop : il remplace la carte du header tant que le hero est visible), ligne d'infos
+ * (h1, horloge et météo de Bruxelles), texte d'intro et appel « Commencer ».
+ */
+import type { Locale } from "../../i18n";
+import { getHomeCopy } from "./copy";
+import HomeIcon from "./svg/HomeIcon.astro";
+import HordeLogo from "../ui/decor/HordeLogo.astro";
+import GlobeSpin from "../ui/decor/GlobeSpin.astro";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const copy = getHomeCopy(lang);
+const hero = copy.hero2027;
+const weatherIcons = [
+  { kind: "sun", name: "sun" },
+  { kind: "cloud", name: "weatherCloud" },
+  { kind: "rain", name: "weatherRain" },
+  { kind: "snow", name: "weatherSnow" },
+  { kind: "storm", name: "weatherStorm" },
+] as const;
+// Jours en toutes lettres pour l'horloge du hero (« Vendredi »), dimanche en premier.
+const fullDays = Array.from({ length: 7 }, (_, day) =>
+  new Intl.DateTimeFormat(lang, { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2024, 0, 7 + day))),
+);
+import SlideButton from "../ui/buttons/SlideButton.astro";
+import { linkify } from "../../lib/inline-links";
+---
+
+<section id="hero" class="hh" data-header-theme="light" data-header-brand-hide>
+  <GlobeSpin class="hh__globe" />
+
+  <a href={`/${lang}/`} class="hh__logo" aria-label={copy.brand.name}>
+    <HordeLogo />
+  </a>
+
+  <div class="hh__row" data-home-clock data-days={JSON.stringify(fullDays)}>
+    <h1 class="hh__tagline">{copy.hero.tagline}</h1>
+    <span class="hh__cell hh__cell--day"><span data-home-clock-day>---</span></span>
+    <span class="hh__cell hh__cell--time"><span data-home-clock-time>--:--:--</span></span>
+    <span class="hh__cell hh__cell--temp"><span data-home-clock-temp>--</span>°</span>
+    <span class="hh__cell hh__cell--weather" role="img" aria-label={copy.hero.weatherLabel}>
+      {weatherIcons.map((icon) => (
+        <HomeIcon
+          name={icon.name}
+          class="hh__weather"
+          data-home-weather={icon.kind}
+          style={icon.kind === "sun" ? undefined : "display: none"}
+        />
+      ))}
+    </span>
+    <!-- Invitation à faire tourner le globe à la souris : « Drag it » + main ouverte animée (haut → bas). -->
+    <span class="hh__drag" aria-hidden="true">
+      <span class="hh__drag-text">Drag it</span>
+      <!-- Curseur animé : main ouverte (doigts visibles) en haut, puis le poing qui attrape et
+           descend, comme un glisser vers le bas. -->
+      <span class="hh__drag-hand">
+        <svg class="hh__drag-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2" style="vector-effect: none" />
+          <path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2" style="vector-effect: none" />
+          <path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8" style="vector-effect: none" />
+          <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" style="vector-effect: none" />
+          <path d="M11 15.5v3M13.5 15.5v3M16 15.5v3" style="vector-effect: none" />
+        </svg>
+        <svg class="hh__drag-fist" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 11.5V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1.4" style="vector-effect: none" />
+          <path d="M14 10V8a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2" style="vector-effect: none" />
+          <path d="M10 9.9V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v5" style="vector-effect: none" />
+          <path d="M6 14a2 2 0 0 0-2-2a2 2 0 0 0-2 2" style="vector-effect: none" />
+          <path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8 2 2 0 1 1 4 0" style="vector-effect: none" />
+          <path d="M9.5 15.5v3M12 15.5v3M14.5 15.5v3" style="vector-effect: none" />
+        </svg>
+      </span>
+    </span>
+  </div>
+
+  <div class="hh__bottom">
+    <p class="hh__text">
+      <span class="hh__brand">{hero.brand}</span> <Fragment set:html={linkify(hero.text)} />
+    </p>
+    <div class="hh__cta">
+      <p class="hh__cta-text">{hero.cta}</p>
+      <SlideButton href={`/${lang}/contact/`} label={hero.start} />
+    </div>
+  </div>
+</section>
+
+
+<style>
+  .hh {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "row logo"
+      "bottom bottom";
+    align-content: start;
+    gap: 0;
+    /* Sous la barre du header (30 px en mobile). */
+    padding: 2.85rem 0.75rem 1.5rem;
+    overflow: hidden;
+    background: var(--color-bg);
+    color: var(--color-black);
+  }
+
+  .hh :global(.hh__globe) {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 0;
+    /* Mobile : globe de 600 px de large, centré (il déborde du hero). */
+    width: 37.5rem;
+    max-width: none;
+    height: auto;
+    color: var(--color-lines);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .hh > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .hh__logo {
+    grid-area: logo;
+    display: block;
+    width: 6.25rem;
+  }
+
+  .hh__logo :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Ligne d'infos. Mobile : tagline sur deux lignes à côté du logo, puis jour, heure, température
+     et météo sur une seule ligne, bien plus bas (maquette mobile). */
+  .hh__row {
+    grid-area: row;
+    display: grid;
+    grid-template-columns: repeat(4, auto) 1fr;
+    align-items: center;
+    justify-content: start;
+    gap: 4.5rem 0.6rem;
+  }
+
+  .hh__tagline {
+    grid-column: 1 / -1;
+    max-width: 8.5rem;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .hh__cell {
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
+    font-size: 0.6875rem;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .hh__cell--weather {
+    display: inline-flex;
+  }
+
+  .hh :global(.hh__weather) {
+    width: 0.8rem;
+  }
+
+  /* « Drag it » (Fraktion Mono) et curseur animé (main ouverte puis poing qui descend) : desktop seulement. */
+  /* Même typo que les cellules (12px, interligne 1) ; la main est sortie du flux pour que le texte
+     reste sur la ligne des autres éléments. */
+  .hh__drag {
+    position: relative;
+    display: none;
+    align-items: center;
+    padding-right: 2rem;
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
+    font-size: 0.75rem;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .hh__drag-hand {
+    position: absolute;
+    top: calc(50% - 0.625rem);
+    right: 0;
+    display: block;
+    width: 1.25rem;
+    aspect-ratio: 1;
+    animation: hh-drag-move 2.2s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  }
+
+  /* Main affinée : 15 % plus étroite que le dessin d'origine. */
+  .hh__drag-hand svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: scaleX(0.85);
+  }
+
+  .hh__drag-open {
+    animation: hh-drag-open 2.2s steps(1, end) infinite;
+  }
+
+  .hh__drag-fist {
+    animation: hh-drag-fist 2.2s steps(1, end) infinite;
+  }
+
+  /* 0–25 % : main ouverte en haut ; 25 % : elle se ferme (poing) ; 25–80 % : le poing descend ;
+     80–100 % : il s'efface, puis tout recommence. */
+  @keyframes hh-drag-move {
+    0% {
+      transform: translateY(-7px);
+      opacity: 0;
+    }
+    10%,
+    25% {
+      transform: translateY(-7px);
+      opacity: 1;
+    }
+    80% {
+      transform: translateY(7px);
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(7px);
+      opacity: 0;
+    }
+  }
+
+  @keyframes hh-drag-open {
+    0% {
+      opacity: 1;
+    }
+    25%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes hh-drag-fist {
+    0% {
+      opacity: 0;
+    }
+    25%,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hh__drag-hand,
+    .hh__drag-open,
+    .hh__drag-fist {
+      animation: none;
+    }
+
+    .hh__drag-fist {
+      opacity: 0;
+    }
+  }
+
+  .hh__bottom {
+    grid-area: bottom;
+    display: flex;
+    flex-direction: column;
+    gap: 4.25rem;
+    margin-top: 1.75rem;
+  }
+
+  .hh__text {
+    /* Mobile : 22 px. */
+    font-size: 1.375rem;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+  }
+
+  /* « Horde Agence » : dégradé fluide qui ondule lentement (couleurs des services du site). */
+  .hh__brand {
+    background: linear-gradient(100deg, #6f2cff, #1f5bff, #0e9f3a, #b38f00, #f06a00, #e2207f, #6f2cff);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: hh-brand-flow 12s ease-in-out infinite alternate;
+  }
+
+  @keyframes hh-brand-flow {
+    from {
+      background-position: 0% 50%;
+    }
+    to {
+      background-position: 100% 50%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hh__brand {
+      animation: none;
+    }
+  }
+
+  .hh__cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .hh__cta-text {
+    max-width: 10.5rem;
+    font-size: 0.75rem;
+    line-height: 1.15;
+  }
+
+  @media (min-width: 640px) {
+    .hh {
+      padding-inline: 1.5rem;
+    }
+
+    .hh__logo {
+      width: 7rem;
+    }
+
+    .hh__text {
+      font-size: 1.5rem;
+    }
+  }
+
+  /* Desktop : logo en haut à gauche, ligne d'infos sur un filet, texte et appel en bas. */
+  @media (min-width: 1024px) {
+    .hh {
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        "logo"
+        "row"
+        "bottom";
+      min-height: 0;
+      /* Fond noir remonté de 10 % : hauteur du hero × 0,9. */
+      height: calc(0.9 * max(41rem, min(100svh - 1.25rem, 48rem)));
+      padding: 2.25rem 1.6rem 2.6rem;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    .hh :global(.hh__globe) {
+      /* Ligne centrale du globe juste sous la rangée « Agence de site web… ». */
+      top: 52%;
+      /* Largeur du contenu du hero (1.6rem de marge de chaque côté), agrandie de 2 %. */
+      width: calc((100% - 3.2rem) * 1.02);
+    }
+
+    /* Maquette : logo de 370 px de large. */
+    .hh__logo {
+      width: 20rem;
+    }
+
+    .hh__row {
+      align-self: center;
+      display: grid;
+      grid-template-columns: 1.9fr 1fr 1fr 1fr 1fr auto;
+      align-items: end;
+      gap: 0;
+      margin-inline: -1.6rem;
+      padding: 0 1.6rem 0.75rem;
+    }
+
+    .hh__tagline {
+      grid-column: auto;
+      max-width: none;
+      font-size: 0.875rem;
+    }
+
+    /* Flèche fournie (30 × 26), à sa taille d'origine. */
+    .hh__drag {
+      display: inline-flex;
+      grid-column: -2;
+      justify-self: end;
+    }
+
+    .hh__bottom {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 3rem;
+      margin: 0;
+    }
+
+    .hh__text {
+      max-width: 54rem;
+      font-size: clamp(1.5rem, 1.85vw, 1.8rem);
+      line-height: 1.08;
+    }
+
+    .hh__cta {
+      flex: none;
+      gap: 2.5rem;
+    }
+
+    .hh__cta-text {
+      max-width: 10rem;
+      font-size: 0.8125rem;
+    }
+
+  }
+
+  /* Échelle typographique desktop : 72 / 56 / 32 / 16 px, mono 12 px. */
+  @media (min-width: 1024px) {
+    .hh__tagline {
+      font-size: var(--fs-16);
+    }
+
+    .hh__cell {
+      font-size: var(--fs-mono);
+    }
+
+    .hh__text {
+      font-size: var(--fs-32);
+    }
+
+    .hh__cta-text {
+      font-size: var(--fs-16);
+    }
+
+  }
+</style>
+
+<script>
+  import { initHomeClock } from "../../lib/home-clock";
+
+  initHomeClock();
+  document.addEventListener("astro:after-swap", initHomeClock);
+</script>

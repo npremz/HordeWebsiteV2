@@ -1,0 +1,199 @@
+---
+/**
+ * Grand mot en filigrane derrière un bloc noir (« Nos Projets », « L'agence »…) : Neue Montreal
+ * Light, dégradé de sa couleur vers le noir du bloc, taille ajustée à toute la largeur du bloc et
+ * léger parallaxe au défilement.
+ *
+ * À poser en premier enfant d'une section `position: relative; isolation: isolate;
+ * overflow: clip` (clip et non hidden, pour ne pas en faire un conteneur de défilement).
+ */
+interface Props {
+  text: string;
+  /**
+   * Reprend la taille du premier filigrane « plein largeur » de la page (ex. « L'agence » à la
+   * taille de « Nos Projets ») au lieu de s'ajuster à sa propre largeur.
+   */
+  matchFirst?: boolean;
+  /** Découpe le mot lettre par lettre, chaque lettre avec sa propre vitesse de parallaxe. */
+  split?: boolean;
+  /** Reste à l'écran (collé au milieu) tant que sa section est visible, au lieu de défiler avec elle. */
+  sticky?: boolean;
+}
+
+const { text, matchFirst = false, split = false, sticky = false } = Astro.props;
+// Vitesses par lettre (fraction du défilement), en motif irrégulier autour de la vitesse de base.
+const SPEEDS = [0.14, 0.26, 0.18, 0.3, 0.12, 0.24, 0.2, 0.28, 0.16, 0.22, 0.19];
+---
+
+<div class="ghost-track" aria-hidden="true">
+  <p
+    class:list={["ghost-text", { "ghost-text--split": split, "ghost-text--sticky": sticky }]}
+    data-ghost-text
+    data-ghost-match={matchFirst ? "" : undefined}
+    data-ghost-sticky={sticky ? "" : undefined}
+  >
+    {split
+      ? [...text].map((char, i) =>
+          char === " " ? " " : <span class="ghost-letter" data-ghost-letter={SPEEDS[i % SPEEDS.length]}>{char}</span>,
+        )
+      : text}
+  </p>
+</div>
+
+<style>
+  .ghost-track {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* Invisible jusqu'à ce que le script ait ajusté sa taille : il apparaît directement à la bonne
+     taille au lieu de sauter de la taille CSS à la taille ajustée (décalage de mise en page). */
+  .ghost-text:not([data-fitted]) {
+    visibility: hidden;
+  }
+
+  .ghost-text {
+    position: relative;
+    top: 0.25rem;
+    width: max-content;
+    margin-inline: auto;
+    font-size: 22vw;
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    white-space: nowrap;
+    /* Dégradé vertical : sa couleur en haut, fondu dans le noir du bloc en bas. */
+    color: transparent;
+    background: linear-gradient(to bottom, rgb(244 241 248 / 0.1) 0%, var(--color-black) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    user-select: none;
+    will-change: transform;
+  }
+
+  /* Découpé : le dégradé passe sur chaque lettre (un parent ne détoure pas des enfants transformés). */
+  .ghost-text--split {
+    background: none;
+    will-change: auto;
+  }
+
+  /* Collé au milieu de l'écran jusqu'au bas de la section (la piste couvre toute la section). */
+  .ghost-text--sticky {
+    position: sticky;
+    top: calc(50vh - 0.45em);
+  }
+
+  .ghost-letter {
+    display: inline-block;
+    /* Le dégradé n'est peint que dans la boîte de la lettre : avec l'interlettrage négatif et
+       l'interligne serré, le glyphe déborde de sa boîte et ses bords étaient coupés (panse du
+       « a », « c », « e », apostrophe). Marge intérieure pour couvrir tout le glyphe, compensée
+       par une marge négative : la mise en page ne bouge pas. */
+    padding: 0.12em 0.12em 0.22em;
+    margin: -0.12em -0.12em -0.22em;
+    color: transparent;
+    background: linear-gradient(to bottom, rgb(244 241 248 / 0.1) 0%, var(--color-black) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    will-change: transform;
+  }
+
+  @media (min-width: 1024px) {
+    .ghost-track {
+      padding-top: 1.25rem;
+    }
+
+    .ghost-text {
+      top: 1.25rem;
+      font-size: 17vw;
+    }
+
+    .ghost-text--sticky {
+      top: calc(50vh - 0.45em);
+    }
+  }
+</style>
+
+<script>
+  // Affiché une fois les polices chargées (la taille ajustée dépend de la police).
+  let fontsReady = !document.fonts;
+
+  // Taille : le mot couvre toute la largeur du bloc, quel qu'il soit (FR/EN…).
+  function fitGhosts() {
+    let reference = "";
+    const ghosts = [...document.querySelectorAll<HTMLElement>("[data-ghost-text]")];
+    // D'abord les filigranes plein largeur ; la première taille obtenue sert de référence.
+    ghosts
+      .filter((ghost) => ghost.dataset.ghostMatch === undefined)
+      .forEach((ghost) => {
+        const section = ghost.parentElement?.parentElement;
+        if (!section) return;
+        ghost.style.fontSize = "";
+        const size = parseFloat(getComputedStyle(ghost).fontSize);
+        const width = ghost.getBoundingClientRect().width;
+        if (width > 0) ghost.style.fontSize = `${(size * section.clientWidth) / width}px`;
+        if (fontsReady) ghost.dataset.fitted = "";
+        reference ||= ghost.style.fontSize;
+      });
+    // Puis ceux qui reprennent cette taille (sans référence sur la page : taille CSS par défaut).
+    ghosts
+      .filter((ghost) => ghost.dataset.ghostMatch !== undefined)
+      .forEach((ghost) => {
+        ghost.style.fontSize = reference;
+        if (fontsReady) ghost.dataset.fitted = "";
+      });
+  }
+
+  let fitFrame = 0;
+  const scheduleFit = () => {
+    cancelAnimationFrame(fitFrame);
+    fitFrame = requestAnimationFrame(fitGhosts);
+  };
+
+  // Parallaxe : il bouge dès que le bloc entre à l'écran (au repos à ce moment-là), à 20 % de la
+  // vitesse de la page ; il traîne un peu derrière le contenu sans descendre jusqu'en bas.
+  const PARALLAX = 0.2;
+  let parallaxFrame = 0;
+  function updateParallax() {
+    parallaxFrame = 0;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    document.querySelectorAll<HTMLElement>("[data-ghost-text]").forEach((ghost) => {
+      const section = ghost.parentElement?.parentElement;
+      if (!section) return;
+      const rect = section.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+      // Filigrane calé en bas de sa section (piste en « flex-end ») : la parallaxe part du bas de la
+      // section (au repos quand ce bas atteint le bas de l'écran), sinon du haut.
+      const anchoredBottom = getComputedStyle(ghost.parentElement!).justifyContent === "flex-end";
+      let travel = anchoredBottom ? window.innerHeight - rect.bottom : window.innerHeight - rect.top;
+      // Collé à l'écran : la parallaxe ne joue qu'à l'entrée de la section, puis le mot reste en place.
+      if (ghost.dataset.ghostSticky !== undefined) travel = Math.min(Math.max(travel, 0), window.innerHeight * 0.5);
+      const letters = ghost.querySelectorAll<HTMLElement>("[data-ghost-letter]");
+      if (letters.length) {
+        letters.forEach((letter) => {
+          letter.style.transform = `translate3d(0, ${travel * Number(letter.dataset.ghostLetter)}px, 0)`;
+        });
+      } else {
+        ghost.style.transform = `translate3d(0, ${travel * PARALLAX}px, 0)`;
+      }
+    });
+  }
+  const scheduleParallax = () => {
+    if (!parallaxFrame) parallaxFrame = requestAnimationFrame(updateParallax);
+  };
+
+  const refresh = () => {
+    scheduleFit();
+    scheduleParallax();
+  };
+  refresh();
+  document.fonts?.ready.then(() => {
+    fontsReady = true;
+    refresh();
+  });
+  window.addEventListener("scroll", scheduleParallax, { passive: true });
+  window.addEventListener("resize", refresh);
+  document.addEventListener("astro:page-load", refresh);
+</script>

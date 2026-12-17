@@ -1,0 +1,24 @@
+---
+/**
+ * Logo « X—X » (celui de la sphère de L'agence, SVG fourni corrigé, 149 × 45), rempli en currentColor.
+ * Remplace l'ancien tracé 280 × 118 partout : header, footer, hero de l'accueil.
+ */
+interface Props {
+  class?: string;
+  title?: string;
+}
+
+const { class: className, title } = Astro.props;
+---
+
+<svg
+  class={className}
+  viewBox="0 0 149 45"
+  fill="currentColor"
+  xmlns="http://www.w3.org/2000/svg"
+  role={title ? "img" : undefined}
+  aria-label={title}
+  aria-hidden={title ? undefined : "true"}
+>
+  <path d="M108.347 12.6201C112.098 16.4058 118.184 16.4058 121.935 12.6201L134.438 0.000976562L137.017 2.60254L119.545 20.2354H149V23.9238H119.713L137.184 41.5576L134.606 44.1582L122.102 31.5371C118.351 27.7515 112.266 27.7517 108.515 31.5371L96.0088 44.1592L93.4307 41.5576L110.902 23.9238H36.7773L54.2471 41.5576L51.6699 44.1582L39.165 31.5371C35.414 27.7514 29.3281 27.7514 25.5771 31.5371L13.0723 44.1592L10.4941 41.5576L27.9648 23.9238H0V20.2354H27.9678L10.4951 2.60254L13.0732 0.000976562L25.5781 12.6211C29.3291 16.4067 35.4151 16.4067 39.166 12.6211L51.6699 0.000976562L54.248 2.60254L36.7773 20.2354H110.735L93.2637 2.60156L95.8418 0L108.347 12.6201Z" />
+</svg>

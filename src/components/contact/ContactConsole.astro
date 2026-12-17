@@ -86,7 +86,15 @@ const ticks = Array.from({ length: 22 });
 
       <div class="cc__stage">
         <div class="cc__main">
-          <div class="cc__chips" data-cc-chips role="group" aria-label={copy.prompt.choose}></div>
+          <div class="cc__chips" data-cc-chips role="group" aria-label={copy.prompt.choose}>
+            <!-- Place réservée : les mêmes boutons que la première étape, invisibles, pour que la
+                 page ait sa hauteur finale avant le script (qui les remplace par les vrais, avec
+                 leur apparition). Sans eux, tout le bas de page sautait au démarrage. -->
+            {[copy.intents.project, copy.intents.team, copy.intents.culture, copy.intents.word].map((label) => (
+              <span class="cc__chip cc__chip--ssr" aria-hidden="true">{label}</span>
+            ))}
+            <span class="cc__chip cc__chip--ssr" aria-hidden="true">{copy.intents.write}{email}<svg viewBox="0 0 16 16" aria-hidden="true"></svg></span>
+          </div>
           <!-- Tablette et desktop : aux étapes de saisie, le champ vient ici, sous la question. -->
           <div class="cc__slot cc__slot--top" data-cc-slot-top></div>
           <div class="cc__recap" data-cc-recap></div>
@@ -112,7 +120,7 @@ const ticks = Array.from({ length: 22 });
               <circle cx="93" cy="93" r="80" stroke="#3f4245" />
               <circle cx="93" cy="93" r="73" stroke="#5c5e5f" stroke-width="4" />
               <circle class="cc__dial-progress" cx="93" cy="93" r="73" stroke="currentColor" stroke-width="4" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 93 93)" data-cc-dial-progress />
-              <circle cx="93" cy="93" r="34" fill="#0F1011" stroke="#3f4245" />
+              <circle cx="93" cy="93" r="34" fill="#111212" stroke="#3f4245" />
             </svg>
             <span data-cc-dial-text>(1/7)</span>
           </div>
@@ -253,6 +261,7 @@ const ticks = Array.from({ length: 22 });
   .cc__name,
   .cc__rail {
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: 0.75rem;
     line-height: 1.35;
     letter-spacing: 0.06em;
@@ -401,6 +410,12 @@ const ticks = Array.from({ length: 22 });
     display: none;
   }
 
+  /* Place réservée avant le script (voir le balisage) : invisible, sans animation. */
+  .cc__chip--ssr {
+    visibility: hidden;
+    animation: none;
+  }
+
   .cc__chip {
     display: inline-flex;
     align-items: center;
@@ -411,6 +426,7 @@ const ticks = Array.from({ length: 22 });
     background: var(--color-button-white);
     color: var(--color-black);
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: 0.875rem;
     line-height: 1.1;
     letter-spacing: 0.02em;
@@ -483,6 +499,7 @@ const ticks = Array.from({ length: 22 });
 
   .cc__row-key {
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: 0.6875rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -501,6 +518,7 @@ const ticks = Array.from({ length: 22 });
 
   .cc__row-edit {
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: 0.6875rem;
     letter-spacing: 0.04em;
     color: var(--cc-mute);
@@ -518,6 +536,7 @@ const ticks = Array.from({ length: 22 });
     top: calc(100% + 0.9rem);
     right: var(--cc-note-right, 0.75rem);
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: 0.75rem;
     line-height: 1.35;
     letter-spacing: 0.06em;
@@ -587,6 +606,12 @@ const ticks = Array.from({ length: 22 });
       display: block;
     }
 
+    /* Tablette et desktop : le champ de l'étape vit sous la question (le script l'y déplace). Avant
+       le script, il est encore en bas : masqué, pour que la page ait déjà sa mise en page finale. */
+    .cc__slot--bottom > .cc__prompt {
+      display: none;
+    }
+
     /* Le champ du haut n'apparaît qu'aux étapes de saisie. */
     .cc:not([data-mode="type"]) .cc__slot--top {
       display: none;
@@ -650,6 +675,7 @@ const ticks = Array.from({ length: 22 });
     gap: 0.2rem 0.75rem;
     padding-top: 0.2rem;
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -690,6 +716,7 @@ const ticks = Array.from({ length: 22 });
     align-items: center;
     justify-content: center;
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: 0.6875rem;
     font-weight: 600;
     letter-spacing: 0.04em;
@@ -699,7 +726,8 @@ const ticks = Array.from({ length: 22 });
     font-size: 1.0625rem;
     line-height: 1.3;
     letter-spacing: 0;
-    color: var(--cc-mute);
+    /* Un cran plus clair que --cc-mute : contraste 4,7:1 sur le fond noir (texte lisible). */
+    color: #7d7f84;
   }
 
   .cc__aside {
@@ -729,6 +757,7 @@ const ticks = Array.from({ length: 22 });
     background: transparent;
     color: var(--color-white);
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: 1rem;
     line-height: 1.4;
     letter-spacing: 0;
@@ -792,9 +821,10 @@ const ticks = Array.from({ length: 22 });
     border-radius: 999px;
     background: #fff;
     box-shadow:
-      inset 0 2px 5px rgb(15 16 17 / 0.16),
-      inset 0 -1px 0 rgb(15 16 17 / 0.04);
+      inset 0 2px 5px rgb(17 18 18 / 0.16),
+      inset 0 -1px 0 rgb(17 18 18 / 0.04);
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: 0.875rem;
     letter-spacing: 0.02em;
     white-space: nowrap;
@@ -810,8 +840,8 @@ const ticks = Array.from({ length: 22 });
 
   .cc__pill:hover {
     box-shadow:
-      inset 0 3px 9px rgb(15 16 17 / 0.3),
-      inset 0 -1px 0 rgb(15 16 17 / 0.04);
+      inset 0 3px 9px rgb(17 18 18 / 0.3),
+      inset 0 -1px 0 rgb(17 18 18 / 0.04);
   }
 
   .cc__sight {
@@ -848,6 +878,7 @@ const ticks = Array.from({ length: 22 });
     background: var(--color-button-white);
     color: var(--color-black);
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: 0.9375rem;
     letter-spacing: 0.02em;
     cursor: pointer;
@@ -1588,11 +1619,20 @@ const ticks = Array.from({ length: 22 });
      * Arthur « parle » : machine à écrire calée sur le temps écoulé, avec un temps de réaction
      * au départ, une pause après chaque phrase et une plus courte après les virgules.
      */
+    // Ligne dont la hauteur est retenue pendant la toute première frappe (voir plus bas, au
+    // démarrage) ; rendue à sa hauteur naturelle dès que cette frappe est finie ou interrompue.
+    let heldLine: HTMLElement | null = null;
+    const releaseLine = () => {
+      heldLine?.style.removeProperty("min-height");
+      heldLine = null;
+    };
     const type = (target: HTMLElement, text: string, delay = REPLY_DELAY_MS) => {
       window.cancelAnimationFrame(typingFrame);
       silence();
+      if (heldLine && target.parentElement !== heldLine) releaseLine();
       if (reducedMotion) {
         target.textContent = text;
+        releaseLine();
         return;
       }
       // Instant d'apparition de chaque lettre.
@@ -1617,6 +1657,7 @@ const ticks = Array.from({ length: 22 });
         target.textContent = text.slice(0, count);
         if (count >= text.length) {
           silence();
+          releaseLine();
           return;
         }
         if (elapsed >= delay) {
@@ -1680,7 +1721,8 @@ const ticks = Array.from({ length: 22 });
         const write = chip(`${copy.intents.write}${config.email}`, intents.length, {
           "data-copy-text": config.email,
           "data-copied-label": copy.actions.copied,
-          "aria-label": `${copy.actions.copyEmail} ${config.email}`,
+          // Nom accessible = texte visible, puis l'action (le texte visible doit y figurer).
+          "aria-label": `${copy.intents.write}${config.email} (${copy.actions.copyEmail})`,
         });
         write.insertAdjacentHTML("beforeend", COPY_ICON);
         chipsEl.append(write);
@@ -2279,6 +2321,11 @@ const ticks = Array.from({ length: 22 });
       { signal },
     );
 
+    // Première question : sa ligne garde la hauteur du texte rendu par le serveur pendant qu'Arthur
+    // la retape (sinon tout le bas de page remonte puis redescend au chargement).
+    const questionLine = questionEl.parentElement as HTMLElement;
+    questionLine.style.minHeight = `${questionLine.getBoundingClientRect().height}px`;
+    heldLine = questionLine;
     render({ focus: true, delay: FIRST_DELAY_MS });
 
     void whenArthurReady(document.getElementById("contact-arthur"))

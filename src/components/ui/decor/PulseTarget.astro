@@ -1,0 +1,86 @@
+---
+/**
+ * Cible animée de la refonte 2027 (« Encore des questions à poser ? », « On travaille depuis
+ * Bruxelles… ») : anneau, point central et trois ondes de 1 px qui partent du centre en boucle.
+ * Taille réglable avec --target-size (28 px par défaut).
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<span class:list={["pulse-target", className]} aria-hidden="true">
+  <span class="pulse-target__pulse"></span>
+  <span class="pulse-target__pulse pulse-target__pulse--2"></span>
+  <span class="pulse-target__pulse pulse-target__pulse--3"></span>
+</span>
+
+<style>
+  .pulse-target {
+    --size: var(--target-size, 1.75rem);
+    position: relative;
+    display: block;
+    width: var(--size);
+    height: var(--size);
+    flex: none;
+    border: 2px solid currentColor;
+    border-radius: 999px;
+  }
+
+  .pulse-target::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: calc(var(--size) * 0.297);
+    height: calc(var(--size) * 0.297);
+    margin: auto;
+    border-radius: 999px;
+    background: currentColor;
+  }
+
+  /* Un point de 1 px grandit jusqu'au bord de la cible à vitesse constante, trois ondes décalées.
+     On anime la taille (et non un scale) pour garder un trait de 1 px du début à la fin. */
+  .pulse-target__pulse {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--size);
+    height: var(--size);
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    translate: -50% -50%;
+    animation: pulse-target 2.4s linear infinite;
+  }
+
+  .pulse-target__pulse--2 {
+    animation-delay: -0.8s;
+  }
+
+  .pulse-target__pulse--3 {
+    animation-delay: -1.6s;
+  }
+
+  @keyframes pulse-target {
+    0% {
+      width: 1px;
+      height: 1px;
+      opacity: 1;
+    }
+    90% {
+      opacity: 1;
+    }
+    100% {
+      width: var(--size);
+      height: var(--size);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pulse-target__pulse {
+      display: none;
+    }
+  }
+</style>

@@ -15,6 +15,21 @@ export type HubServiceSlug =
   | 'applications-evenementielles';
 
 interface HubCopy {
+  /** Maquette 2027 : haut de page, filtre « J'ai besoin de », méthode et portfolio. */
+  v2027: {
+    title: string;
+    text: string;
+    audit: string;
+    needLabel: string;
+    needs: { id: 'existing' | 'new' | 'event'; label: string }[];
+    methodTitle: string;
+    methodLabels: [string, string];
+    methodSteps: string[];
+    portfolioGhost: string;
+    portfolioLabel: string;
+    marquee: string[];
+    cards: { price: string[]; from: string; free: string; perDay: string; prev: string; next: string; open: string };
+  };
   hero: { eyebrow: string; titleLines: string[]; lead: string; cta: string; secondary: string };
   entry: { label: string; title: string; text: string; link: string };
   situations: {
@@ -50,6 +65,24 @@ interface HubCopy {
 }
 
 const fr: HubCopy = {
+  v2027: {
+    title: 'Nos différentes offres de service selon vos besoins.',
+    text: 'Dites-nous où vous en êtes : un site qui coince, un produit à lancer, un événement à animer. On vous oriente vers la bonne offre, [prix affichés](/fr/prix-site-web/).',
+    audit: 'Demander un audit',
+    needLabel: 'J’ai besoin de',
+    needs: [
+      { id: 'existing', label: 'J’ai déjà un site qui existe et je souhaite l’améliorer' },
+      { id: 'new', label: 'Je veux lancer un nouveau projet' },
+      { id: 'event', label: 'J’organise un événement' },
+    ],
+    methodTitle: 'Notre méthode pour un projet en 3 étapes',
+    methodLabels: ['Nos 3 étapes', 'To clean your mind'],
+    methodSteps: ['On cadre', 'On pense pour l’humain', 'On teste avant de livrer'],
+    portfolioGhost: 'Expérience',
+    portfolioLabel: 'Portfolio',
+    marquee: ['Portfolio', 'Let’s talk'],
+    cards: { price: ['Prix', 'hors TVA'], from: 'àpd', free: 'Gratuit', perDay: 'jour', prev: 'Offre précédente', next: 'Offre suivante', open: 'Voir l’offre' },
+  },
   hero: {
     eyebrow: 'Services web · Bruxelles',
     titleLines: ['On part de', 'votre situation.'],
@@ -169,6 +202,24 @@ const fr: HubCopy = {
 };
 
 const en: HubCopy = {
+  v2027: {
+    title: 'Our service offers, depending on what you need.',
+    text: 'Tell us where you stand: a site that isn’t working, a product to launch, an event to run. We point you to the right offer, with [prices shown](/en/website-prices/).',
+    audit: 'Request an audit',
+    needLabel: 'I need',
+    needs: [
+      { id: 'existing', label: 'I already have a website and want to improve it' },
+      { id: 'new', label: 'I want to launch a new project' },
+      { id: 'event', label: 'I’m organising an event' },
+    ],
+    methodTitle: 'Our method for a project in 3 steps',
+    methodLabels: ['Our 3 steps', 'To clean your mind'],
+    methodSteps: ['We frame it', 'We design for humans', 'We test before delivery'],
+    portfolioGhost: 'Experience',
+    portfolioLabel: 'Portfolio',
+    marquee: ['Portfolio', 'Let’s talk'],
+    cards: { price: ['Price', 'excl. VAT'], from: 'from', free: 'Free', perDay: 'day', prev: 'Previous offer', next: 'Next offer', open: 'See the offer' },
+  },
   hero: {
     eyebrow: 'Web services · Brussels',
     titleLines: ['We start from', 'where you are.'],

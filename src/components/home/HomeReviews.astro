@@ -2,7 +2,7 @@
 import type { Locale } from "../../i18n";
 import { getHomeCopy } from "./copy";
 import { BUSINESS } from "../../lib/business-info";
-import HomeLink from "./ui/HomeLink.astro";
+import SlideButton from "../ui/buttons/SlideButton.astro";
 
 interface Props {
   lang: Locale;
@@ -12,26 +12,82 @@ const { lang } = Astro.props;
 const copy = getHomeCopy(lang);
 const reviews = copy.reviews.items;
 const MAX_SCORE = 5;
+// Parallaxe des avis : chaque carte glisse à sa propre vitesse (en rem pour un passage complet
+// de la section ; négatif = sens inverse), sans apparition en fondu. La dernière rangée (cartes 5
+// et 6) et le bouton finissent alignés en bas.
+const LAST_ROW_SPEED = 2;
+const CARD_SPEEDS = [-4, 3, -2.5, 5, 5, LAST_ROW_SPEED];
+// Kevin (5e carte) va plus vite qu'Anne : il part plus haut et la rejoint pile en bas de page
+// (décalage --card-base calculé par le script pour la position de fin de défilement).
+const CONVERGE_INDEX = 4;
+// Avis coupés à 200 caractères (au dernier mot entier) suivis de « … », pour garder des cartes
+// de hauteur raisonnable ; le texte complet reste lu par les lecteurs d'écran.
+const MAX_CHARS = 200;
+const shorten = (text: string) => {
+  if (text.length <= MAX_CHARS) return text;
+  const cut = text.slice(0, MAX_CHARS);
+  return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,;:.!?–-]+$/, "")}…`;
+};
+// Carrés de repère (centres, dans le repère 1469 × 292 du SVG desktop), repris en mobile.
+const DOTS = [
+  [734.141, 4.407],
+  [1127.217, 78.407],
+  [1464.217, 287.407],
+  [343.22, 78.407],
+  [4.407, 287.407],
+];
 ---
 
 <section id="avis" data-header-theme="light" class="home-reviews relative bg-bg" aria-labelledby="home-reviews-title" data-reviews-parallax>
-  <span class="home-construction__node hidden md:block" style="left: 50%; top: 4.5rem" aria-hidden="true"></span>
+  <!-- Cinq carrés de repère (SVG fourni, 1469 × 292) : au centre en haut, aux quarts, puis aux bords. -->
+  <svg class="home-reviews__squares" viewBox="0 0 1469 292" fill="#686868" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <rect x="729.734" y="0" width="8.814" height="8.814" />
+    <rect x="1122.81" y="74" width="8.814" height="8.814" />
+    <rect x="1459.81" y="283" width="8.814" height="8.814" />
+    <rect x="338.813" y="74" width="8.814" height="8.814" />
+    <rect x="0" y="283" width="8.814" height="8.814" />
+  </svg>
+  <!-- Les mêmes, inversés, en bas de la section. -->
+  <svg class="home-reviews__squares home-reviews__squares--bottom" viewBox="0 0 1469 292" fill="#686868" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <rect x="729.734" y="0" width="8.814" height="8.814" />
+    <rect x="1122.81" y="74" width="8.814" height="8.814" />
+    <rect x="1459.81" y="283" width="8.814" height="8.814" />
+    <rect x="338.813" y="74" width="8.814" height="8.814" />
+    <rect x="0" y="283" width="8.814" height="8.814" />
+  </svg>
+  <!-- Mobile et tablette : les mêmes repères en carrés de 3 px (en haut, puis retournés en bas). -->
+  {["top", "bottom"].map((side) => (
+    <div class:list={["home-reviews__squares home-reviews__dots", `home-reviews__dots--${side}`]} aria-hidden="true">
+      {DOTS.map(([x, y]) => (
+        <span style={`left: ${((x / 1469) * 100).toFixed(3)}%; top: ${(((side === "top" ? y : 292 - y) / 292) * 100).toFixed(3)}%`} />
+      ))}
+    </div>
+  ))}
   <div class="home-reviews__stage home-column home-column--wide">
-    <h2 id="home-reviews-title" class:list={["home-reviews__title", lang === "en" && "home-reviews__title--en"]}>
-      <span aria-hidden="true">-{copy.reviews.title}-</span>
-      <span class="sr-only">{copy.reviews.heading}</span>
-    </h2>
+    <!-- Grand titre décoratif (« Avis » + ¯\_(ツ)_/¯) hors du h2 : le titre lu est « Avis clients ». -->
+    <div class:list={["home-reviews__title", lang === "en" && "home-reviews__title--en"]}>
+      <span class="home-reviews__title-desk" aria-hidden="true">
+        <span class="block">{copy.reviews.title}</span>
+        <span class="home-reviews__shrug block">¯\_(ツ)_/¯</span>
+      </span>
+      <!-- Mobile : l'ancien grand titre « Avis », sans tirets. -->
+      <span class="home-reviews__title-mob" aria-hidden="true">{copy.reviews.title}</span>
+      <h2 id="home-reviews-title" class="sr-only">{copy.reviews.heading}</h2>
+    </div>
 
     <ul class="home-reviews__grid">
       {reviews.map((review, index) => (
-        <li class="home-reviews__card" data-home-reveal style={`--reveal-delay: ${(index % 2) * 0.12}s`}>
+        <li class="home-reviews__card" style={`--card-speed: ${CARD_SPEEDS[index % CARD_SPEEDS.length]}`} data-converge-to={index === CONVERGE_INDEX ? LAST_ROW_SPEED : undefined}>
           <figure class="home-reviews__inner">
             <span class="home-reviews__avatar" style={`background: ${review.color}`} aria-hidden="true">
               {review.name.charAt(0).toLowerCase()}
             </span>
             <span class="home-reviews__dot" aria-hidden="true"></span>
             <figcaption class="home-reviews__name">{review.name}</figcaption>
-            <blockquote class="home-reviews__quote">“{review.text}”</blockquote>
+            <blockquote class="home-reviews__quote">
+              <span aria-hidden="true">“{shorten(review.text)}”</span>
+              <span class="sr-only">“{review.text}”</span>
+            </blockquote>
             <p class="home-reviews__score">
               <span class="sr-only">{copy.reviews.scoreLabel} : </span>({review.score}/{MAX_SCORE})
             </p>
@@ -59,11 +115,10 @@ const MAX_SCORE = 5;
       ))}
     </ul>
 
-    <div class="home-reviews__more">
-      <HomeLink
+    <div class="home-reviews__more" style={`--card-speed: ${LAST_ROW_SPEED}`}>
+      <SlideButton
         href={BUSINESS.googleBusinessProfileUrl}
         label={copy.reviews.googleLink}
-        icon="arrow"
         external
         newTabLabel={copy.reviews.googleLinkSr}
       />
@@ -72,6 +127,35 @@ const MAX_SCORE = 5;
 </section>
 
 <style>
+  /* Carrés de repère : sur toute la largeur du contenu, en haut de la section (desktop). */
+  .home-reviews__squares {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .home-reviews__squares {
+      position: absolute;
+      top: 4.5rem;
+      left: 50%;
+      z-index: 0;
+      display: block;
+      width: min(1469px, calc(100% - 2.6rem));
+      height: auto;
+      transform: translateX(-50%);
+      /* Même parallaxe que le grand « Avis ». */
+      translate: 0 calc(var(--reviews-shift, 0) * clamp(3rem, 10vw, 9rem));
+      will-change: translate;
+      pointer-events: none;
+    }
+
+    /* Copie retournée verticalement, posée en bas de la section. */
+    .home-reviews__squares--bottom {
+      top: auto;
+      bottom: 4.5rem;
+      transform: translateX(-50%) scaleY(-1);
+    }
+  }
+
   .home-reviews {
     padding-block: 3.5rem 4.5rem;
     overflow-x: clip;
@@ -81,24 +165,26 @@ const MAX_SCORE = 5;
     position: relative;
   }
 
-  /* Mot géant : devant sur mobile (au-dessus des cartes), derrière les cartes en desktop. */
+  /* Titre « Avis ¯\_(ツ)_/¯ » au-dessus des avis : 72 px en desktop (échelle 72 / 56 / 32 / 16). */
   .home-reviews__title {
-    margin-bottom: -0.36em;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 2.5rem;
     font-family: var(--font-sans);
-    font-size: 31vw;
-    font-weight: 300; /* PP Neue Montreal Light */
-    /* Parallax : --reviews-shift (-1 → 1) posé en JS ; le titre descend pendant que la page monte,
-       il défile donc plus lentement que les avis, comme un fond. `translate` se cumule avec `transform`. */
-    translate: 0 calc(var(--reviews-shift, 0) * clamp(3rem, 10vw, 9rem));
-    will-change: translate;
-    line-height: 0.9;
-    letter-spacing: -0.05em;
+    font-size: 2.5rem;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.035em;
     text-align: center;
     white-space: nowrap;
   }
 
-  .home-reviews__title--en {
-    font-size: 20.8vw;
+  /* Deuxième ligne du titre : le haussement d'épaules en Fraktion Mono, même taille. */
+  .home-reviews__shrug {
+    margin-top: 2.5rem;
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
+    letter-spacing: 0;
   }
 
   .home-reviews__more {
@@ -109,10 +195,11 @@ const MAX_SCORE = 5;
     margin-top: 2.5rem;
   }
 
-  /* Mobile : les cartes sont centrées sur une colonne, le lien aussi. */
+  /* Mobile : le lien « Avis Google » à droite, calé sur le bord droit des cartes (300 px max). */
   @media (max-width: 639px) {
     .home-reviews__more {
-      justify-content: center;
+      max-width: 300px;
+      margin-inline: auto;
     }
   }
 
@@ -131,6 +218,9 @@ const MAX_SCORE = 5;
     width: 100%;
     max-width: 300px;
     container-type: inline-size;
+    /* Parallaxe : --reviews-shift (-1 → 1, posé en JS sur la liste) × vitesse propre de la carte. */
+    translate: 0 calc((var(--reviews-shift, 0) * var(--card-speed, 0) + var(--card-base, 0)) * 1rem);
+    will-change: translate;
   }
 
   .home-reviews__quote {
@@ -162,6 +252,7 @@ const MAX_SCORE = 5;
     height: 2.25em;
     border-radius: 999px;
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: 1em;
     font-weight: 700;
     line-height: 1;
@@ -182,6 +273,7 @@ const MAX_SCORE = 5;
     top: 3.25em;
     right: 1.3em;
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: 0.8125em;
     font-weight: 700;
     line-height: 1;
@@ -198,6 +290,7 @@ const MAX_SCORE = 5;
   .home-reviews__score {
     margin-top: auto;
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: 0.8125em;
     font-weight: 700;
     line-height: 1;
@@ -234,11 +327,8 @@ const MAX_SCORE = 5;
     }
 
     .home-reviews__title {
-      font-size: 27vw;
-    }
-
-    .home-reviews__title--en {
-      font-size: 18.1vw;
+      margin-bottom: 3.5rem;
+      font-size: var(--fs-56);
     }
 
     .home-reviews__grid {
@@ -253,18 +343,19 @@ const MAX_SCORE = 5;
       padding-block: 5.5rem 11rem;
     }
 
+    /* Desktop : dans la colonne du milieu, à hauteur de la première rangée d'avis. */
     .home-reviews__title {
       position: absolute;
-      top: 50%;
+      top: 11.25rem;
       left: 50%;
       margin: 0;
-      font-size: min(38vw, 36.5rem);
-      top: 37%;
-      transform: translate(-50%, -58%);
+      font-size: var(--fs-72);
+      transform: translate(-50%, -50%);
     }
 
-    .home-reviews__title--en {
-      font-size: min(25.5vw, 24.5rem);
+    /* 100 px entre « Avis » et le haussement d'épaules. */
+    .home-reviews__shrug {
+      margin-top: 6.25rem;
     }
 
     /* 3 colonnes : 1 et 3 en haut, 2 et 3 en bas. */
@@ -281,40 +372,228 @@ const MAX_SCORE = 5;
     .home-reviews__card:nth-child(4) { grid-area: 2 / 3; }
     .home-reviews__card:nth-child(5) { grid-area: 3 / 1; }
     .home-reviews__card:nth-child(6) { grid-area: 3 / 2; }
+
+    /* Bas de section : les cartes 5 et 6 et le bouton « Avis Google » posés sur la même ligne
+       (le bouton remonte de sa propre hauteur, 18 px + 2 × 20 px, dans la 3e colonne). */
+    .home-reviews__card:nth-child(5),
+    .home-reviews__card:nth-child(6) {
+      align-self: end;
+    }
+
+    .home-reviews__more {
+      margin-top: -3.625rem;
+      translate: 0 calc(var(--reviews-shift, 0) * var(--card-speed, 0) * 1rem);
+      pointer-events: none;
+    }
+
+    .home-reviews__more > :global(*) {
+      pointer-events: auto;
+    }
+  }
+
+  /* Mobile et tablette : texte des avis en 13 px. */
+  @media (max-width: 1023px) {
+    .home-reviews__quote {
+      font-size: 0.8125rem;
+    }
+  }
+
+  /* Mobile et tablette : 40 px en haut et en bas de chaque section. */
+  @media (max-width: 1023px) {
+    .home-reviews {
+      padding-block: 2.5rem;
+    }
+  }
+
+  /* Mobile : seulement les 3 premiers avis, sur deux colonnes (deux rangées) ; textes en
+     Fraktion à 10 px. */
+  @media (max-width: 639px) {
+    .home-reviews__card:nth-child(n + 4) {
+      display: none;
+    }
+
+    /* Disposition en quinconce : 1 et 3 empilés à gauche, 2 à droite, décalé vers le bas
+       (entre les deux). */
+    .home-reviews__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      align-items: start;
+    }
+
+    .home-reviews__card:nth-child(1) {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .home-reviews__card:nth-child(2) {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: center;
+    }
+
+    .home-reviews__card:nth-child(3) {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .home-reviews__card {
+      max-width: none;
+    }
+
+    .home-reviews__avatar,
+    .home-reviews__name,
+    .home-reviews__score {
+      font-size: 0.625rem;
+    }
+
+    /* Le bouton remonte dans la colonne de droite : son bas s'aligne sur celui de la dernière
+       carte (Philippe, à gauche). */
+    .home-reviews__more {
+      max-width: none;
+      margin-top: -2.1875rem;
+    }
+  }
+
+  /* Mobile : ancien titre géant « Avis » (derrière le haut des cartes), sans le haussement
+     d'épaules ; desktop : « Avis » + « ¯\\_(ツ)_/¯ ». */
+  .home-reviews__title-mob {
+    display: none;
+  }
+
+  @media (max-width: 639px) {
+    .home-reviews__title {
+      z-index: 0;
+      /* Moins recouvert par les cartes qu'avant (-0,36 em). */
+      margin-bottom: -0.2em;
+      font-size: 31vw;
+      font-weight: 300;
+      line-height: 0.9;
+      letter-spacing: -0.05em;
+    }
+
+    .home-reviews__title--en {
+      font-size: 20.8vw;
+    }
+
+    .home-reviews__title-desk {
+      display: none;
+    }
+
+    .home-reviews__title-mob {
+      display: inline;
+    }
+  }
+
+  /* Repères carrés en mobile et tablette : même disposition que le SVG desktop, carrés de 3 px. */
+  .home-reviews__dots {
+    display: block;
+    position: absolute;
+    z-index: 0;
+    left: 50%;
+    width: calc(100% - 1.5rem);
+    aspect-ratio: 1469 / 292;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .home-reviews__dots--top {
+    top: 1.5rem;
+  }
+
+  .home-reviews__dots--bottom {
+    bottom: 1.5rem;
+  }
+
+  .home-reviews__dots span {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: #686868;
+    translate: -50% -50%;
+  }
+
+  @media (min-width: 1024px) {
+    .home-reviews__dots {
+      display: none;
+    }
   }
 </style>
 
 <script>
-  /* Parallax du grand titre « Avis ». Coupé si l'utilisateur préfère moins d'animations. */
+  /* Parallax du grand titre « Avis » et des cartes. Coupé si l'utilisateur préfère moins d'animations. */
   function initReviewsParallax() {
     const section = document.querySelector<HTMLElement>("[data-reviews-parallax]");
     if (!section || section.dataset.parallaxReady === "true") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     section.dataset.parallaxReady = "true";
-    // Perf : variable posée sur le titre seul, pas sur la section (sinon recalcul de style de tous les avis).
+    // Perf : on pose directement `translate` sur chaque élément mobile (titre, cartes, carrés,
+    // bouton). Une variable CSS posée sur la grille forçait à recalculer le style de toutes les
+    // cartes et de leur contenu (requêtes de conteneur) à chaque image.
     const title = section.querySelector<HTMLElement>(".home-reviews__title");
+    const cards = [...section.querySelectorAll<HTMLElement>(".home-reviews__card")];
+    const more = section.querySelector<HTMLElement>(".home-reviews__more");
+    const squares = [...section.querySelectorAll<SVGElement>(".home-reviews__squares")];
+    const convergeCard = section.querySelector<HTMLElement>("[data-converge-to]");
     if (!title) return;
-    let last = "";
 
+    // Mesures mises en cache (recalculées au redimensionnement).
+    let rem = 16;
+    let titleRange = 48;
+    let sectionHeight = section.offsetHeight;
+    let viewport = window.innerHeight;
+    const speeds = cards.map((card) => parseFloat(card.style.getPropertyValue("--card-speed")) || 0);
+    const moreSpeed = parseFloat(more?.style.getPropertyValue("--card-speed") ?? "") || 0;
+    const measure = () => {
+      rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      titleRange = Math.min(9 * rem, Math.max(3 * rem, window.innerWidth * 0.1));
+      sectionHeight = section.offsetHeight;
+      viewport = window.innerHeight;
+    };
+    measure();
+
+    // Kevin rejoint la dernière rangée quand le bas de la section atteint le bas de l'écran (fin de
+    // lecture des avis), puis suit Anne : avant, il est plus haut.
+    const convergeOffset = (shift: number, speed: number) => {
+      const endShift = (sectionHeight - viewport) / (viewport + sectionHeight);
+      const target = Number(convergeCard?.dataset.convergeTo) || 0;
+      return target * shift + (speed - target) * (Math.min(shift, endShift) - endShift);
+    };
+
+    let last = NaN;
     let frame = 0;
+    // Mobile et tablette : parallaxe limitée (30 % de l'amplitude desktop).
+    const mobile = window.matchMedia("(max-width: 1023px)");
+    mobile.addEventListener("change", () => {
+      last = NaN;
+      update();
+    });
+
     const update = () => {
       frame = 0;
+      const factor = mobile.matches ? 0.3 : 1;
       const rect = section.getBoundingClientRect();
-      const viewport = window.innerHeight;
       if (rect.bottom < 0 || rect.top > viewport) return;
       // 0 quand le centre de la section passe au centre de l'écran.
-      const progress = (viewport / 2 - (rect.top + rect.height / 2)) / ((viewport + rect.height) / 2);
-      const next = Math.max(-1, Math.min(1, progress)).toFixed(4);
-      if (next === last) return;
-      last = next;
-      title.style.setProperty("--reviews-shift", next);
+      const shift = Math.max(-1, Math.min(1, (viewport / 2 - (rect.top + sectionHeight / 2)) / ((viewport + sectionHeight) / 2)));
+      if (Math.abs(shift - last) < 0.0005) return;
+      last = shift;
+      squares.forEach((el) => (el.style.translate = `0 ${(shift * titleRange * factor).toFixed(2)}px`));
+      cards.forEach((card, i) => {
+        const offset = card === convergeCard ? convergeOffset(shift, speeds[i]) : shift * speeds[i];
+        card.style.translate = `0 ${(offset * rem * factor).toFixed(2)}px`;
+      });
+      if (more) more.style.translate = `0 ${(shift * moreSpeed * rem * factor).toFixed(2)}px`;
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
 
+    window.addEventListener("resize", () => {
+      measure();
+      last = NaN;
+      schedule();
+    });
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
     update();
   }
 

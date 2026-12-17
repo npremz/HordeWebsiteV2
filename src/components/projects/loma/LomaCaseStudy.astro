@@ -13,6 +13,7 @@ import { Image } from "astro:assets";
 import type { Locale } from "../../../i18n";
 import { getProjectServiceHref } from "../../../lib/projectServices";
 import LomaVideo from "./LomaVideo.astro";
+import SlideButton from "../../ui/buttons/SlideButton.astro";
 import { getLomaCopy, type LomaNote } from "./copy";
 import heroBg from "../../../assets/images/projects/cafe-loma/hero-bg.png";
 import sinceBg from "../../../assets/images/projects/cafe-loma/since-bg.png";
@@ -22,9 +23,6 @@ import almostBg from "../../../assets/images/projects/cafe-loma/almost-bg.png";
 import almostScreen from "../../../assets/images/projects/cafe-loma/almost-screen.png";
 import oval from "../../../assets/images/projects/cafe-loma/oval-1978.png";
 import ovalPortrait from "../../../assets/images/projects/cafe-loma/oval-1978-portrait.png";
-import phoneNav from "../../../assets/images/projects/cafe-loma/phone-nav.png";
-import phoneSelection from "../../../assets/images/projects/cafe-loma/phone-selection.png";
-import phoneFooter from "../../../assets/images/projects/cafe-loma/phone-footer.png";
 import artistsBg from "../../../assets/images/projects/cafe-loma/artists-bg.png";
 import eventsBg from "../../../assets/images/projects/cafe-loma/events-bg.png";
 import featuredBg from "../../../assets/images/projects/cafe-loma/featured-bg.png";
@@ -61,8 +59,6 @@ const halfWidths = [320, 480, 606];
 <article id="page-content" class="lm">
   <!-- 1. En-tête : fil d'Ariane, titre, lieu, lien vers le site, prestations. -->
   <header class="lm-hero" aria-labelledby="lm-title">
-    <span class="lm-hero__dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-
     <nav class="lm-crumbs" aria-label={breadcrumbAriaLabel}>
       <ol>
         {crumbs.map((item, index) => (
@@ -93,11 +89,17 @@ const halfWidths = [320, 480, 606];
           </li>
         ))}
       </ul>
+      <!-- Même flèche que le hero des pages service (flèche de la FAQ tournée vers le bas), alignée sur le h1. -->
+      <a href="#lm-media" class="lm-hero__arrow" aria-label={lang === "fr" ? "Voir la suite" : "Scroll down"}>
+        <svg viewBox="0 0 12 8" fill="currentColor" aria-hidden="true">
+          <path d="M4.7886 8L10.8456 1.90681L11.0594 7.77061L12 7.74194L11.715 0.286738L4.30404 0L4.27553 0.946237L10.1045 1.16129L4.71734 6.58065L0.669834 2.50896L0 3.1828L4.7886 8Z" />
+        </svg>
+      </a>
     </div>
   </header>
 
   <!-- 2. Le site sur desktop, sur la carte beige ; une ligne passe derrière la carte. -->
-  <div class="lm-hero-media">
+  <div class="lm-hero-media" id="lm-media">
     <span class="lm-hero-media__line" aria-hidden="true"></span>
     <figure class="lm-card lm-card--hero" data-header-theme="light">
       <Image src={heroBg} alt="" class="lm-card__bg" widths={fullWidths} sizes={fullSizes} loading="eager" />
@@ -112,16 +114,23 @@ const halfWidths = [320, 480, 606];
   <section class="lm-abstract" aria-labelledby="lm-abstract-title">
     <div class="lm-abstract__head">
       <h2 id="lm-abstract-title" class="lm-abstract__title">{copy.abstract.title}</h2>
-      <svg class="lm-abstract__icon" viewBox="0 0 58 40" fill="none" aria-hidden="true">
-        <path d="M0 20.5H58" stroke="currentColor" />
-        <circle cx="29" cy="20" r="17.5" stroke="currentColor" stroke-width="3.6" />
-        <circle cx="29" cy="20" r="9.3" stroke="currentColor" />
+      <!-- Même icône d'Arthur que le footer : point vert « en ligne » et ondes au centre. -->
+      <svg class="lm-abstract__icon" viewBox="0 0 43 37" fill="none" aria-hidden="true">
+        <circle class="lm-arthur__dot" cx="39.5" cy="3.5" r="3.5" fill="#4BC33B" />
+        <circle cx="21.5" cy="21.5" r="14" stroke-width="3" stroke="currentColor" />
+        <path d="M0 21.5H43" stroke="currentColor" />
+        <circle class="lm-arthur__pulse" cx="21.5" cy="21.5" r="15" stroke="currentColor" />
+        <circle class="lm-arthur__pulse lm-arthur__pulse--2" cx="21.5" cy="21.5" r="15" stroke="currentColor" />
+        <circle class="lm-arthur__pulse lm-arthur__pulse--3" cx="21.5" cy="21.5" r="15" stroke="currentColor" />
       </svg>
     </div>
-    <p class="lm-abstract__text">{copy.abstract.text}</p>
+    <p class="lm-abstract__text" data-lm-type>
+      <span class="lm-type__full">{copy.abstract.text}</span>
+      <span class="lm-type__live" aria-hidden="true"><span data-lm-typed></span><span class="lm-type__caret"></span></span>
+    </p>
     <div class="lm-abstract__foot">
       <p class="lm-abstract__generated">{copy.abstract.generated}</p>
-      <a class="lm-abstract__cta" href={contactHref}>{copy.abstract.cta}</a>
+      <SlideButton href={contactHref} label={copy.abstract.cta} class="lm-abstract__cta" onDark />
     </div>
   </section>
 
@@ -153,9 +162,9 @@ const halfWidths = [320, 480, 606];
     <div class="lm-note__body">
       <span class="lm-note__rule" aria-hidden="true"></span>
       <p class="lm-note__text">{note("story").note.text}</p>
-      <svg class="lm-note__quote" viewBox="0 0 10 7.5" fill="currentColor" aria-hidden="true">
-        <path d="M3.3 0.2C1.4 0.7 0.1 2 0.1 4V7.5H2.2V3.7C2.2 2.6 2.6 1.7 3.4 1.2Z" />
-        <path d="M6.7 7.3C8.6 6.8 9.9 5.5 9.9 3.5V0H7.8V3.8C7.8 4.9 7.4 5.8 6.6 6.3Z" />
+      <svg class="lm-note__quote" viewBox="0 0 10 8" fill="currentColor" aria-hidden="true">
+        <path d="M2.88 7.44H0V4.56C0 2.36 0.44 0.799999 2.88 0V1.44C1.72 1.88 1.44 2.68 1.44 4.56H2.88V7.44Z" />
+        <path d="M6.91125 7.44V6C8.07125 5.56 8.35125 4.76 8.31125 2.88H6.87125V0H9.75125V2.88C9.75125 5.08 9.35125 6.64 6.91125 7.44Z" />
       </svg>
     </div>
   </section>
@@ -174,9 +183,10 @@ const halfWidths = [320, 480, 606];
     <div class="lm-phones__frame">
       <Image src={oval} alt="" class="lm-phones__oval lm-phones__oval--wide" widths={[756, 1134, 1512]} sizes="min(100vw, 1512px)" loading="lazy" />
       <Image src={ovalPortrait} alt="" class="lm-phones__oval lm-phones__oval--tall" widths={[590, 885]} sizes="min(157vw, 880px)" loading="lazy" />
-      <Image src={phoneSelection} alt="" class="lm-phone lm-phone--selection" loading="lazy" />
-      <Image src={phoneNav} alt="" class="lm-phone lm-phone--nav" loading="lazy" />
-      <Image src={phoneFooter} alt="" class="lm-phone lm-phone--footer" loading="lazy" />
+      <!-- Écrans du site Loma en mobile (375 px), filmés sur le site : même format que la carte « mobile ». -->
+      <LomaVideo name="phone-selection" width={518} height={1114} class="lm-phone lm-phone--selection" />
+      <LomaVideo name="phone-nav" width={518} height={1114} class="lm-phone lm-phone--nav" />
+      <LomaVideo name="phone-footer" width={518} height={1114} class="lm-phone lm-phone--footer" />
     </div>
     <figcaption class="sr-only">{copy.media.phones}</figcaption>
   </figure>
@@ -187,9 +197,9 @@ const halfWidths = [320, 480, 606];
     <div class="lm-note__body">
       <span class="lm-note__rule" aria-hidden="true"></span>
       <p class="lm-note__text">{note("process").note.text}</p>
-      <svg class="lm-note__quote" viewBox="0 0 10 7.5" fill="currentColor" aria-hidden="true">
-        <path d="M3.3 0.2C1.4 0.7 0.1 2 0.1 4V7.5H2.2V3.7C2.2 2.6 2.6 1.7 3.4 1.2Z" />
-        <path d="M6.7 7.3C8.6 6.8 9.9 5.5 9.9 3.5V0H7.8V3.8C7.8 4.9 7.4 5.8 6.6 6.3Z" />
+      <svg class="lm-note__quote" viewBox="0 0 10 8" fill="currentColor" aria-hidden="true">
+        <path d="M2.88 7.44H0V4.56C0 2.36 0.44 0.799999 2.88 0V1.44C1.72 1.88 1.44 2.68 1.44 4.56H2.88V7.44Z" />
+        <path d="M6.91125 7.44V6C8.07125 5.56 8.35125 4.76 8.31125 2.88H6.87125V0H9.75125V2.88C9.75125 5.08 9.35125 6.64 6.91125 7.44Z" />
       </svg>
     </div>
   </section>
@@ -226,9 +236,9 @@ const halfWidths = [320, 480, 606];
     <div class="lm-note__body">
       <span class="lm-note__rule" aria-hidden="true"></span>
       <p class="lm-note__text">{note("conclusion").note.text}</p>
-      <svg class="lm-note__quote" viewBox="0 0 10 7.5" fill="currentColor" aria-hidden="true">
-        <path d="M3.3 0.2C1.4 0.7 0.1 2 0.1 4V7.5H2.2V3.7C2.2 2.6 2.6 1.7 3.4 1.2Z" />
-        <path d="M6.7 7.3C8.6 6.8 9.9 5.5 9.9 3.5V0H7.8V3.8C7.8 4.9 7.4 5.8 6.6 6.3Z" />
+      <svg class="lm-note__quote" viewBox="0 0 10 8" fill="currentColor" aria-hidden="true">
+        <path d="M2.88 7.44H0V4.56C0 2.36 0.44 0.799999 2.88 0V1.44C1.72 1.88 1.44 2.68 1.44 4.56H2.88V7.44Z" />
+        <path d="M6.91125 7.44V6C8.07125 5.56 8.35125 4.76 8.31125 2.88H6.87125V0H9.75125V2.88C9.75125 5.08 9.35125 6.64 6.91125 7.44Z" />
       </svg>
     </div>
   </section>
@@ -252,7 +262,6 @@ const halfWidths = [320, 480, 606];
     --col: calc(351 * var(--m));
     --radius: calc(10 * var(--m));
     --beige: #ebe5de;
-    --dot: #353636;
     --hairline: #313234;
     position: relative;
     overflow-x: clip;
@@ -284,10 +293,6 @@ const halfWidths = [320, 480, 606];
     padding-top: calc(52 * var(--m));
   }
 
-  .lm-hero__dots {
-    display: none;
-  }
-
   .lm-crumbs ol {
     display: flex;
     flex-wrap: wrap;
@@ -295,6 +300,7 @@ const halfWidths = [320, 480, 606];
     padding: 0;
     list-style: none;
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: calc(10 * var(--m));
     font-weight: 300;
     line-height: 1;
@@ -317,13 +323,37 @@ const halfWidths = [320, 480, 606];
     margin-inline: 0.6em;
   }
 
+  /* Flèche des pages service : pointée vers le haut-droite, tournée de 135° vers le bas. */
+  .lm .lm-hero__arrow {
+    display: block;
+    grid-area: arrow;
+    width: 1.125rem;
+    margin-top: 1.875rem;
+    rotate: 135deg;
+    translate: 0.1rem 0; /* la flèche tournée dépasse : bord gauche sur celui du h1 */
+    opacity: 0.3;
+    text-decoration: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .lm .lm-hero__arrow:hover,
+  .lm .lm-hero__arrow:focus-visible {
+    opacity: 1;
+  }
+
+  .lm-hero__arrow svg {
+    display: block;
+    width: 100%;
+  }
+
   .lm-hero__grid {
     display: grid;
     grid-template-columns: 1fr auto;
     grid-template-areas:
       "title place"
       "lead lead"
-      "site tags";
+      "site tags"
+      "arrow arrow";
     margin-top: calc(29 * var(--m));
   }
 
@@ -333,7 +363,7 @@ const halfWidths = [320, 480, 606];
 
   .lm-hero__title h1 {
     margin: 0;
-    font-size: calc(28 * var(--m));
+    font-size: 1.75rem; /* 28 px en mobile */
     font-weight: 400;
     line-height: 1;
     letter-spacing: -0.04em;
@@ -376,11 +406,9 @@ const halfWidths = [320, 480, 606];
     line-height: calc(19 / 14);
   }
 
-  /* Prestations sans page dédiée : même trait que les liens, comme sur la maquette. */
-  .lm-hero__tags span {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.18em;
+  /* Prestations (landing page, branding, logo) : sans soulignement, liens compris. */
+  .lm .lm-hero__tags :global(a) {
+    text-decoration: none;
   }
 
   /* ---------- Cartes ---------- */
@@ -577,23 +605,118 @@ const halfWidths = [320, 480, 606];
 
   .lm-abstract__title {
     margin: 0;
-    font-size: calc(30 * var(--m));
+    font-size: 1.375rem; /* 22 px en mobile */
     font-weight: 400;
     line-height: 1;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.04em;
   }
 
   .lm-abstract__icon {
     flex: none;
-    width: calc(31 * var(--m));
+    width: 2.6875rem; /* 43 px, comme dans le footer */
     height: auto;
     overflow: visible;
   }
 
+  /* Animations reprises du footer : point vert qui respire, trois ondes de 1 px au centre. */
+  .lm-arthur__dot {
+    animation: lm-arthur-online 2.4s ease-in-out infinite;
+  }
+
+  .lm-arthur__pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    vector-effect: non-scaling-stroke;
+    animation: lm-arthur-pulse 2.4s linear infinite;
+  }
+
+  .lm-arthur__pulse--2 {
+    animation-delay: -0.8s;
+  }
+
+  .lm-arthur__pulse--3 {
+    animation-delay: -1.6s;
+  }
+
+  @keyframes lm-arthur-pulse {
+    0% {
+      transform: scale(0.032);
+      opacity: 1;
+    }
+    90% {
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 0;
+    }
+  }
+
+  @keyframes lm-arthur-online {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lm-arthur__dot,
+    .lm-type__caret {
+      animation: none;
+    }
+
+    .lm-arthur__pulse {
+      display: none;
+    }
+  }
+
   .lm-abstract__text {
     margin: calc(27 * var(--m)) 0 0;
-    font-size: calc(17 * var(--m));
-    line-height: calc(20 / 17);
+    font-size: 0.9375rem; /* 15 px, comme les paragraphes des pages services */
+    line-height: 1.2;
+  }
+
+  /* Machine à écrire d'Arthur (comme sur la page contact). Le texte complet garde la place
+     (invisible mais lu par les lecteurs d'écran) ; la frappe s'écrit par-dessus, sans décaler la page.
+     Sans JS, rien n'est armé et le texte complet reste visible. */
+  .lm-abstract__text[data-lm-type] {
+    display: grid;
+  }
+
+  .lm-type__full,
+  .lm-type__live {
+    grid-area: 1 / 1;
+  }
+
+  .lm-type__live {
+    display: none;
+  }
+
+  .lm-abstract__text.is-armed .lm-type__full {
+    visibility: hidden;
+  }
+
+  .lm-abstract__text.is-armed .lm-type__live {
+    display: block;
+  }
+
+  .lm-type__caret {
+    display: inline-block;
+    width: 0.5em;
+    height: 0.95em;
+    margin-left: 0.3em;
+    background: currentColor;
+    vertical-align: -0.12em;
+    animation: lm-caret 1.1s steps(2, start) infinite;
+  }
+
+  .lm-abstract__text.is-done .lm-type__caret {
+    display: none;
+  }
+
+  @keyframes lm-caret {
+    to {
+      visibility: hidden;
+    }
   }
 
   .lm-abstract__foot {
@@ -608,31 +731,17 @@ const halfWidths = [320, 480, 606];
     max-width: 15em;
     margin: calc(2 * var(--m)) 0 0;
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: calc(10 * var(--m));
     font-weight: 300;
     line-height: 1.2;
     text-transform: uppercase;
   }
 
-  .lm .lm-abstract__cta {
+  /* Bouton blanc commun (SlideButton), aux mêmes tailles que sur les autres pages. */
+  .lm :global(.lm-abstract__cta) {
     flex: none;
-    display: inline-flex;
-    align-items: center;
-    height: calc(32 * var(--m));
-    padding-inline: calc(11 * var(--m));
-    border-radius: calc(9 * var(--m));
-    background: var(--color-button-white);
-    color: var(--color-black);
-    font-size: calc(15 * var(--m));
-    line-height: 1;
     text-decoration: none;
-    transition: background-color 0.2s ease-out;
-  }
-
-  @media (hover: hover) {
-    .lm .lm-abstract__cta:hover {
-      background: var(--color-bg-light);
-    }
   }
 
   /* ---------- Story, process, conclusion ---------- */
@@ -642,7 +751,7 @@ const halfWidths = [320, 480, 606];
     --note-gap: calc(41 * var(--m));
     --note-w: calc(250 * var(--m));
     --rule: calc(26 * var(--m));
-    --rule-top: calc(8 * var(--m));
+    --rule-top: 0.25rem; /* haut des capitales de la première ligne (texte 15 px) */
     padding-left: var(--note-pad);
   }
 
@@ -664,6 +773,7 @@ const halfWidths = [320, 480, 606];
   .lm-note__label {
     margin: 0;
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: calc(11 * var(--m));
     font-weight: 300;
     line-height: 1;
@@ -692,8 +802,8 @@ const halfWidths = [320, 480, 606];
     grid-column: 2;
     grid-row: 1;
     margin: 0;
-    font-size: calc(17 * var(--m));
-    line-height: calc(22 / 17);
+    font-size: 0.9375rem;
+    line-height: 1.2;
   }
 
   /* Guillemets fins de la maquette, calés sur le bas du texte. */
@@ -701,7 +811,7 @@ const halfWidths = [320, 480, 606];
     position: absolute;
     bottom: calc(1 * var(--m));
     left: 0;
-    width: calc(10 * var(--m));
+    width: 10px;
     height: auto;
   }
 
@@ -737,10 +847,16 @@ const halfWidths = [320, 480, 606];
     transform: translateX(-50%);
   }
 
+  /* Écran nu aux coins arrondis et ombre douce, comme le téléphone de la carte « mobile ». */
   .lm-phones :global(.lm-phone) {
     position: absolute;
     width: calc(134 * var(--m));
     height: auto;
+    aspect-ratio: 518 / 1114;
+    object-fit: cover;
+    border-radius: 6.5% / 3%;
+    background: #ece6dd;
+    box-shadow: 0 1.2rem 2.5rem rgb(0 0 0 / 0.22);
   }
 
   .lm-phones :global(.lm-phone--selection) {
@@ -765,7 +881,7 @@ const halfWidths = [320, 480, 606];
       /* 1 px de la maquette desktop, plafonné au-delà de 1512 px. */
       --u: calc(min(100vw, 1512px) / 1512);
       --col: calc(1280 * var(--u));
-      --radius: calc(16 * var(--u));
+      --radius: calc(20 * var(--u)); /* 20 px à 1512+ */
       padding-bottom: calc(150 * var(--u));
     }
 
@@ -775,26 +891,15 @@ const halfWidths = [320, 480, 606];
       padding: calc(109 * var(--u)) calc(26 * var(--u)) 0 calc(24 * var(--u));
     }
 
-    .lm-hero__dots {
-      position: absolute;
-      inset: 0;
-      display: block;
-      pointer-events: none;
+    /* Flèche dans la colonne du h1, sur la ligne de l'intro (haut aligné sur le paragraphe) ;
+       la flèche tournée dépasse de sa boîte : on la recale. */
+    .lm .lm-hero__arrow {
+      align-self: start;
+      justify-self: start;
+      width: 1.875rem;
+      margin-top: calc(107.45 * var(--u)); /* même marge que l'intro */
+      translate: 0.2rem 0.3rem;
     }
-
-    .lm-hero__dots i {
-      position: absolute;
-      width: calc(8.5 * var(--u));
-      height: calc(8.5 * var(--u));
-      background: var(--dot);
-      transform: translate(-50%, -50%);
-    }
-
-    .lm-hero__dots i:nth-child(1) { top: calc(153 * var(--u)); left: 50%; }
-    .lm-hero__dots i:nth-child(2) { top: calc(227 * var(--u)); left: 24.14%; }
-    .lm-hero__dots i:nth-child(3) { top: calc(227 * var(--u)); left: 75.99%; }
-    .lm-hero__dots i:nth-child(4) { top: calc(436 * var(--u)); left: 1.72%; }
-    .lm-hero__dots i:nth-child(5) { top: calc(436 * var(--u)); left: 98.28%; }
 
     .lm-crumbs ol {
       font-size: max(11px, calc(12 * var(--u)));
@@ -806,7 +911,7 @@ const halfWidths = [320, 480, 606];
       grid-template-columns: calc(33.4vw - 24 * var(--u)) 1fr auto;
       grid-template-areas:
         "place title site"
-        "lead . tags";
+        "lead arrow tags";
       margin-top: calc(161.4 * var(--u));
     }
 
@@ -845,8 +950,8 @@ const halfWidths = [320, 480, 606];
 
     .lm-hero__tags {
       margin-top: calc(102.85 * var(--u));
-      font-size: max(15px, calc(17 * var(--u)));
-      line-height: calc(24 / 17);
+      font-size: 1rem; /* 16 px */
+      line-height: 1.5;
     }
 
     .lm-hero-media {
@@ -886,18 +991,13 @@ const halfWidths = [320, 480, 606];
     }
 
     .lm-abstract__title {
-      font-size: calc(58 * var(--u));
-    }
-
-    .lm-abstract__icon {
-      width: calc(58 * var(--u));
-      margin-top: calc(12 * var(--u));
+      font-size: calc(32 * var(--u)); /* 32 px à 1512+ */
     }
 
     .lm-abstract__text {
       margin-top: calc(53.4 * var(--u));
-      font-size: max(20px, calc(32 * var(--u)));
-      line-height: calc(38 / 32);
+      font-size: max(17px, calc(26 * var(--u))); /* 26 px à 1512+ */
+      line-height: calc(31 / 26);
     }
 
     .lm-abstract__foot {
@@ -910,13 +1010,6 @@ const halfWidths = [320, 480, 606];
       font-size: max(11px, calc(12 * var(--u)));
     }
 
-    .lm .lm-abstract__cta {
-      height: calc(58 * var(--u));
-      min-height: 44px;
-      padding-inline: calc(24 * var(--u));
-      border-radius: calc(14 * var(--u));
-      font-size: max(16px, calc(18 * var(--u)));
-    }
 
     .lm-card--since {
       aspect-ratio: 1280 / 745;
@@ -1016,13 +1109,12 @@ const halfWidths = [320, 480, 606];
     }
 
     .lm-note__text {
-      font-size: max(19px, calc(28 * var(--u)));
-      line-height: calc(34 / 28);
+      font-size: max(17px, calc(26 * var(--u)));
+      line-height: calc(31 / 26);
     }
 
     .lm-note__quote {
       bottom: calc(-0.5 * var(--u));
-      width: calc(10 * var(--u));
     }
 
     /* Téléphones : cadre de 1512 px, positions relevées sur la maquette. */
@@ -1064,6 +1156,43 @@ const halfWidths = [320, 480, 606];
       left: calc(1060 * var(--u));
     }
   }
+
+  /* Mobile et tablette : même mise en page que le hero des pages service — fil d'Ariane à 5 px
+     sous le header (30 px), titre à 45 px sous le fil d'Ariane, textes en 13 / 14 px
+     séparés de 30 px. Pas de hero plein écran : les images suivent directement. */
+  @media (max-width: 1023px) {
+    .lm-hero {
+      padding-top: 2.1875rem;
+    }
+
+    .lm-hero__grid {
+      margin-top: 2.8125rem;
+      row-gap: 1.875rem;
+    }
+
+    .lm-hero__year,
+    .lm-hero__place {
+      margin-top: 0.375rem;
+      font-size: 0.8125rem;
+    }
+
+    .lm-hero__lead {
+      margin: 0;
+      font-size: 0.875rem;
+      line-height: 1.25;
+    }
+
+    .lm .lm-hero__arrow {
+      margin-top: 0;
+    }
+
+    .lm-hero__site,
+    .lm-hero__tags {
+      margin: 0;
+      font-size: 0.8125rem;
+      line-height: 1.414;
+    }
+  }
 </style>
 
 <script>
@@ -1097,9 +1226,80 @@ const halfWidths = [320, 480, 606];
     videos.forEach((video) => observer!.observe(video));
   }
 
+  /*
+   * Abstract : le texte s'écrit lettre à lettre quand il arrive à l'écran, comme Arthur sur la
+   * page contact mais plus vite (16 ms par lettre, pauses courtes après phrases et virgules). Une seule fois.
+   */
+  const CHAR_MS = 16;
+  const SENTENCE_PAUSE_MS = 260;
+  const COMMA_PAUSE_MS = 90;
+  const START_DELAY_MS = 150;
+  let typeObserver: IntersectionObserver | null = null;
+  let typingFrame = 0;
+
+  function typeText(root: HTMLElement) {
+    const full = root.querySelector<HTMLElement>(".lm-type__full");
+    const target = root.querySelector<HTMLElement>("[data-lm-typed]");
+    if (!full || !target) return;
+    const text = (full.textContent ?? "").trim();
+
+    const times: number[] = [];
+    let clock = START_DELAY_MS;
+    for (let i = 0; i < text.length; i++) {
+      clock += CHAR_MS;
+      times.push(clock);
+      const next = text.charAt(i + 1);
+      if (next === " " || next === "\u00a0") {
+        if (/[.!?…]/.test(text.charAt(i))) clock += SENTENCE_PAUSE_MS;
+        else if (/[,;:]/.test(text.charAt(i))) clock += COMMA_PAUSE_MS;
+      }
+    }
+
+    const start = performance.now();
+    let count = 0;
+    const tick = (now: number) => {
+      const elapsed = now - start;
+      while (count < text.length && times[count] <= elapsed) count++;
+      target.textContent = text.slice(0, count);
+      if (count >= text.length) {
+        root.classList.add("is-done");
+        return;
+      }
+      typingFrame = window.requestAnimationFrame(tick);
+    };
+    typingFrame = window.requestAnimationFrame(tick);
+  }
+
+  function initLomaTyping() {
+    const blocks = document.querySelectorAll<HTMLElement>("[data-lm-type]");
+    if (blocks.length === 0 || reduceMotion.matches) return;
+
+    typeObserver?.disconnect();
+    typeObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          typeObserver?.unobserve(entry.target);
+          typeText(entry.target as HTMLElement);
+        }
+      },
+      { rootMargin: "0px 0px -20% 0px" },
+    );
+    blocks.forEach((block) => {
+      // Déjà visible au chargement (au-dessus du pli de déclenchement) : on n'arme pas.
+      if (block.getBoundingClientRect().bottom < 0) return;
+      block.classList.add("is-armed");
+      typeObserver!.observe(block);
+    });
+  }
+
   document.addEventListener("astro:page-load", initLomaVideos);
+  document.addEventListener("astro:page-load", initLomaTyping);
   document.addEventListener("astro:before-swap", () => {
     observer?.disconnect();
     observer = null;
+    typeObserver?.disconnect();
+    typeObserver = null;
+    window.cancelAnimationFrame(typingFrame);
   });
 </script>

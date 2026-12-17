@@ -1,0 +1,34 @@
+---
+/**
+ * Parenthèse de la refonte 2027 (SVG fourni, 9 × 49), remplie en currentColor.
+ * `side="right"` : la même, retournée. La hauteur vient du parent (la largeur suit).
+ */
+interface Props {
+  side?: "left" | "right";
+  class?: string;
+}
+
+const { side = "left", class: className } = Astro.props;
+---
+
+<svg
+  class:list={["paren", side === "right" && "paren--right", className]}
+  viewBox="0 0 9 49"
+  fill="currentColor"
+  aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <path d="M7.02253 0H8.8203C4.77532 6.79781 1.79777 14.2136 1.79777 24.607C1.79777 34.7756 4.77532 42.1914 8.8203 48.9892H7.02253C3.48318 43.315 0 34.7756 0 24.607C0 14.1012 3.48318 5.67421 7.02253 0Z" />
+</svg>
+
+<style>
+  .paren {
+    display: block;
+    flex: none;
+    width: auto;
+  }
+
+  .paren--right {
+    transform: scaleX(-1);
+  }
+</style>

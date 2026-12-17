@@ -1,0 +1,341 @@
+---
+/**
+ * Carrousel de cartes services (refonte 2027) : grandes cartes blanches, nom en haut, motif du
+ * service au centre, « Prix hors TVA » et prix de départ en bas ; chaque carte mène à la page du
+ * service. Défilement natif (doigt, trackpad), boutons précédent / suivant pour la souris.
+ * Les cartes peuvent porter `data-situations` pour être filtrées par la page services.
+ */
+import type { Locale } from "../../i18n";
+import { formatEuro } from "../pricing/format";
+import ServiceGlyph from "./ServiceGlyph.astro";
+
+export interface ServiceCardItem {
+  slug: string;
+  title: string;
+  url: string;
+  pricing?: { from: number; unit?: string };
+  /** Situations de la page services (« existing », « new », « event »). */
+  situations?: string[];
+  /** Phrase d'accroche, affichée au survol par-dessus le motif. */
+  pitch?: string;
+}
+
+interface Props {
+  lang: Locale;
+  items: ServiceCardItem[];
+  variant?: "venn" | "arcs";
+  /** Libellés : prix, « àpd », boutons. */
+  labels: { price: string[]; from: string; free: string; perDay: string; prev: string; next: string; open: string };
+  class?: string;
+}
+
+const { items, variant = "venn", labels, class: className } = Astro.props;
+const priceOf = (item: ServiceCardItem) => {
+  if (!item.pricing) return "";
+  if (item.pricing.from === 0) return labels.free;
+  if (item.pricing.unit === "day") return `${formatEuro(item.pricing.from)} / ${labels.perDay}`;
+  return `${labels.from} ${formatEuro(item.pricing.from)}`;
+};
+---
+
+<div class:list={["svc-carousel", `svc-carousel--${variant}`, className]} data-svc-carousel>
+  <ul class="svc-carousel__track" data-svc-track>
+    {items.map((item) => (
+      <li class="svc-card" data-situations={item.situations?.join(" ")}>
+        <a href={item.url} class="svc-card__link">
+          <span class="svc-card__head">
+            <span class="svc-card__title">{item.title}</span>
+            <span class="svc-card__info" aria-hidden="true">i</span>
+          </span>
+          <span class="svc-card__glyph">
+            <ServiceGlyph slug={item.slug} variant={variant} />
+            {item.pitch && <span class="svc-card__pitch">{item.pitch}</span>}
+          </span>
+          <span class="svc-card__foot">
+            <span class="svc-card__price-label">
+              <span>{labels.price[0]}</span><span>{labels.price[1]}</span>
+            </span>
+            <span class="svc-card__price">{priceOf(item)}</span>
+          </span>
+          <span class="svc-card__plus" aria-hidden="true">+</span>
+          <span class="sr-only">{labels.open}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <div class="svc-carousel__nav">
+    <button type="button" class="svc-carousel__btn" data-svc-prev aria-label={labels.prev}>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M10 3 5 8l5 5" style="vector-effect: none" /></svg>
+    </button>
+    <button type="button" class="svc-carousel__btn" data-svc-next aria-label={labels.next}>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m6 3 5 5-5 5" style="vector-effect: none" /></svg>
+    </button>
+  </div>
+</div>
+
+<style>
+  .svc-carousel {
+    position: relative;
+  }
+
+  .svc-carousel__track {
+    display: flex;
+    gap: 0.3rem;
+    padding: 0 0.3rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 0.3rem;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .svc-carousel__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .svc-card {
+    flex: 0 0 min(82vw, 22rem);
+    scroll-snap-align: start;
+  }
+
+  .svc-card[hidden] {
+    display: none;
+  }
+
+  .svc-card__link {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 24rem;
+    padding: 0.85rem 0.85rem 0.9rem;
+    border-radius: 0.6rem;
+    background: #fff;
+    color: var(--color-black);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .svc-card__link:hover {
+    transform: translateY(-0.25rem);
+  }
+
+  .svc-card__link:focus-visible {
+    outline: 2px solid var(--color-black);
+    outline-offset: 2px;
+  }
+
+  .svc-card__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .svc-card__title {
+    font-size: 1.125rem;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .svc-card__info {
+    display: grid;
+    place-items: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    flex: none;
+    border: 1px solid #8f8c95;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
+    font-size: 0.5625rem;
+  }
+
+  .svc-card__glyph {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem 0.5rem;
+  }
+
+  .svc-card__glyph {
+    position: relative;
+  }
+
+  .svc-card__glyph :global(.service-glyph) {
+    width: min(100%, 15rem);
+    transition: opacity 0.35s ease;
+  }
+
+  /* Accroche : visible au survol (souris) ; sur écran tactile, sous le motif. */
+  .svc-card__pitch {
+    margin-top: 1rem;
+    font-size: 0.875rem;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-align: center;
+    color: #4a4850;
+  }
+
+  @media (hover: hover) {
+    .svc-card__pitch {
+      position: absolute;
+      inset-inline: 0;
+      top: 50%;
+      margin: 0;
+      padding-inline: 1rem;
+      font-size: 1.05rem;
+      color: var(--color-black);
+      opacity: 0;
+      transform: translateY(calc(-50% + 0.5rem));
+      transition:
+        opacity 0.3s ease,
+        transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .svc-card__link:hover .svc-card__pitch,
+    .svc-card__link:focus-visible .svc-card__pitch {
+      opacity: 1;
+      transform: translateY(-50%);
+    }
+
+    .svc-card__link:hover .svc-card__glyph:has(.svc-card__pitch) :global(.service-glyph),
+    .svc-card__link:focus-visible .svc-card__glyph:has(.svc-card__pitch) :global(.service-glyph) {
+      opacity: 0.12;
+    }
+  }
+
+  .svc-card__foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .svc-card__price-label {
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
+    font-size: 0.625rem;
+    line-height: 1.3;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .svc-card__price {
+    font-size: 1.125rem;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+
+  .svc-card__plus {
+    display: none;
+  }
+
+  /* Variante page services : bouton « + » noir dans le coin, prix caché sur desktop. */
+  .svc-carousel--arcs .svc-card__glyph :global(.service-glyph) {
+    width: min(100%, 17rem);
+  }
+
+  .svc-carousel__nav {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+    padding-inline: 0.3rem;
+  }
+
+  .svc-carousel__btn {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .svc-carousel__btn:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  .svc-carousel__btn svg {
+    width: 0.9rem;
+  }
+
+  @media (min-width: 1024px) {
+    .svc-card {
+      flex-basis: clamp(18rem, 23vw, 22.5rem);
+    }
+
+    .svc-card__link {
+      min-height: 30rem;
+      padding: 1rem 1rem 1.1rem;
+      border-radius: 0.75rem;
+    }
+
+    .svc-card__title {
+      font-size: 1.25rem;
+    }
+
+    .svc-card__price {
+      font-size: 1.25rem;
+    }
+
+    .svc-carousel--arcs .svc-card__link {
+      padding-bottom: 1rem;
+    }
+
+    .svc-carousel--arcs .svc-card__foot {
+      display: none;
+    }
+
+    .svc-carousel--arcs .svc-card__plus {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      display: grid;
+      place-items: center;
+      width: 2.6rem;
+      height: 2.6rem;
+      border-radius: 0.6rem 0 0.75rem 0;
+      background: var(--color-black);
+      color: var(--color-white);
+      font-size: 1rem;
+    }
+  }
+</style>
+
+<script>
+  function initServiceCarousels() {
+    document.querySelectorAll<HTMLElement>("[data-svc-carousel]").forEach((root) => {
+      if (root.dataset.ready) return;
+      root.dataset.ready = "true";
+      const track = root.querySelector<HTMLElement>("[data-svc-track]");
+      const prev = root.querySelector<HTMLButtonElement>("[data-svc-prev]");
+      const next = root.querySelector<HTMLButtonElement>("[data-svc-next]");
+      if (!track || !prev || !next) return;
+      const step = () => {
+        const card = track.querySelector<HTMLElement>(".svc-card:not([hidden])");
+        return card ? card.offsetWidth + 5 : track.clientWidth * 0.8;
+      };
+      const update = () => {
+        prev.disabled = track.scrollLeft <= 2;
+        next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+      };
+      prev.addEventListener("click", () => track.scrollBy({ left: -step(), behavior: "smooth" }));
+      next.addEventListener("click", () => track.scrollBy({ left: step(), behavior: "smooth" }));
+      track.addEventListener("scroll", update, { passive: true });
+      window.addEventListener("resize", update);
+      root.addEventListener("svc:filter", update);
+      update();
+    });
+  }
+
+  initServiceCarousels();
+  document.addEventListener("astro:page-load", initServiceCarousels);
+</script>

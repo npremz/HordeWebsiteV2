@@ -1,0 +1,187 @@
+---
+/**
+ * « Encore des questions à poser ? » (refonte 2027, page services et pages service) :
+ * titre et phrase à gauche, cible et mention « Retour sous 24 h » à droite, deux boutons blancs
+ * (appel Calendly, page contact).
+ */
+import type { Locale } from "../../../i18n";
+import { BUSINESS } from "../../../lib/business-info";
+import SlideButton from "../buttons/SlideButton.astro";
+import PulseTarget from "../decor/PulseTarget.astro";
+
+interface Props {
+  lang: Locale;
+  title?: string;
+  text?: string;
+}
+
+const COPY = {
+  fr: {
+    title: "Encore des questions à poser ?",
+    text: "Décrivez votre situation en deux lignes. On vous répond sous 24 h avec la bonne piste.",
+    reassurance: ["Retour sous 24h,", "sans engagement"],
+    booking: "Réserver un appel de 30 min",
+    contact: "Parlez-nous de votre projet",
+    newTab: "(nouvel onglet)",
+  },
+  en: {
+    title: "Still have questions?",
+    text: "Describe your situation in two lines. We reply within 24 hours with the right lead.",
+    reassurance: ["Reply within 24h,", "no commitment"],
+    booking: "Book a 30-min call",
+    contact: "Tell us about your project",
+    newTab: "(new tab)",
+  },
+} as const;
+
+const { lang } = Astro.props;
+const copy = COPY[lang];
+const title = Astro.props.title ?? copy.title;
+const text = Astro.props.text ?? copy.text;
+---
+
+<section class="qc" data-header-theme="light">
+  <div class="qc__left">
+    <h2 class="qc__title">{title}</h2>
+    <p class="qc__text">{text}</p>
+  </div>
+  <div class="qc__right">
+    <p class="qc__note">
+      <PulseTarget />
+      <span class="qc__note-text"><span>{copy.reassurance[0]}</span><span>{copy.reassurance[1]}</span></span>
+    </p>
+    <div class="qc__actions">
+      <SlideButton href={BUSINESS.bookingUrl} label={copy.booking} class="qc__button" external newTabLabel={copy.newTab} />
+      <span class="qc__bar" aria-hidden="true"></span>
+      <SlideButton href={`/${lang}/contact/`} label={copy.contact} class="qc__button" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .qc {
+    display: grid;
+    gap: 2.25rem;
+    padding: 3rem 1rem 3.5rem;
+    background: var(--color-bg);
+    color: var(--color-black);
+  }
+
+  .qc__title {
+    font-size: 1.625rem;
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+  }
+
+  .qc__text {
+    max-width: 16rem;
+    margin-top: 1.25rem;
+    font-size: 0.875rem;
+    line-height: 1.2;
+  }
+
+  .qc__note {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .qc__note-text {
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
+    font-size: 0.625rem;
+    line-height: 1.35;
+    letter-spacing: 0.04em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  .qc__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+
+  /* Barre entre les deux boutons : trait de 1 px de 100 px de long au plus (mobile et desktop),
+     alignée comme les boutons, même gris que les séparateurs de la FAQ. */
+  .qc__bar {
+    width: min(100%, 100px);
+    height: 1px;
+    background: rgb(17 18 18 / 0.4);
+  }
+
+  @media (min-width: 1024px) {
+    .qc {
+      grid-template-columns: 1fr auto;
+      align-items: stretch;
+      gap: 3rem;
+      /* Même colonne de 72rem que les autres sections (promesse, prix, FAQ). */
+      padding: 5rem max(2.5rem, calc((100% - 72rem) / 2)) 6rem;
+    }
+
+    .qc__title {
+      font-size: 2.1rem;
+    }
+
+    .qc__text {
+      max-width: 21rem;
+      margin-top: auto; /* calé en bas */
+    }
+
+    /* Paragraphe en bas de la colonne gauche, au moins 80 px sous le titre ; son bas tombe sur
+       celui des boutons. */
+    .qc__left {
+      display: flex;
+      flex-direction: column;
+      gap: 5rem;
+    }
+
+    /* Colonne droite à la hauteur de la gauche : mention en haut, boutons en bas (le bas du
+       dernier bouton tombe sur celui du paragraphe). */
+    .qc__right {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      width: 18rem;
+    }
+
+    /* Boutons et trait centrés entre eux ; le groupe reste calé à droite de la colonne. */
+    .qc__actions {
+      width: fit-content;
+      margin-left: auto;
+      align-items: center;
+      gap: 0.9rem;
+      margin-top: auto;
+    }
+  }
+
+  /* Échelle typographique desktop : 72 / 56 / 32 / 16 px, mono 12 px. */
+  @media (min-width: 1024px) {
+    /* Titre à 56 px, 500 px de large au plus. */
+    .qc__title {
+      max-width: 500px;
+      font-size: var(--fs-56);
+    }
+
+    .qc__text {
+      font-size: var(--fs-16);
+    }
+
+    .qc__note-text {
+      font-size: var(--fs-mono);
+    }
+  }
+
+  /* Mobile et tablette : 40 px en haut et en bas de chaque section. */
+  @media (max-width: 1023px) {
+    .qc {
+      padding-block: 2.5rem;
+    }
+  }
+</style>

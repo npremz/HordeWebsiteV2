@@ -8,7 +8,9 @@ import ServiceDeliverablesSection from '../../../components/services/ServiceDeli
 import ServiceExclusionsSection from '../../../components/services/ServiceExclusionsSection.astro';
 import ServiceFaqSection from '../../../components/services/ServiceFaqSection.astro';
 import ServiceCtaSection from '../../../components/services/ServiceCtaSection.astro';
-import ServicePageV2 from '../../../components/services/v2/ServicePageV2.astro';
+import ServicePage2027 from '../../../components/services/v2/ServicePage2027.astro';
+import { getHubCopy } from '../../../components/services/hub/copy';
+import '../../../components/home/home.css';
 import AuditCtaPage from '../../../components/services/audit/AuditCtaPage.astro';
 import type { ServicePageCopy } from '../../../components/services/v2/types';
 import { getEventsCopy } from '../../../components/services/events/copy';
@@ -60,6 +62,10 @@ const V2_COPIES: Record<string, (lang: Locale) => ServicePageCopy> = {
   'optimisation-site-web': getOptimisationCopy,
 };
 const v2Copy = V2_COPIES[service.data.slug]?.(lang);
+// Titre du hero 2027 : le nom court de l'offre, tel qu'il apparaît sur la page services.
+const hubName = getHubCopy(lang)
+  .situations.groups.flatMap((group) => group.services)
+  .find((item) => item.slug === service.data.slug)?.name;
 
 const siteUrl = (Astro.site?.href || 'https://hordeagence.com/').replace(/\/$/, '');
 const pageUrl = new URL(localizedService.data.seoUrl, `${siteUrl}/`).href;
@@ -138,7 +144,7 @@ const serviceSchema = {
       {auditCopy ? (
         <AuditCtaPage lang={lang} pagePath={localizedService.data.seoUrl} copy={auditCopy} />
       ) : (
-        <ServicePageV2 lang={lang} serviceSlug={service.data.slug} copy={v2Copy!} />
+        <ServicePage2027 lang={lang} serviceSlug={service.data.slug} name={hubName ?? serviceName} copy={v2Copy!} />
       )}
     </article>
     <div slot="footer" class="service-page__footer">

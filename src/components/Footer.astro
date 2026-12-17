@@ -1,19 +1,17 @@
 ---
 /**
- * Footer global : « Let’s Talk », colonnes Services / Social / Menu,
- * bande From / Since, copyright, liens légaux et accès à Arthur.
- * Fond lilas par défaut ; fond noir avec `variant="dark"` (pages à fond sombre),
- * fond blanc cassé avec `variant="white"` (blog).
+ * Footer global (refonte 2027, maquette 1512 px) : filet pleine largeur avec « Human first » /
+ * « IA secondly » et « ( Let’s Talk ) » au centre, puis trois colonnes (Social, A.R.T.H.U.R,
+ * Menu), les onglets services (les mêmes que sur l'accueil) et, sous un filet, les liens légaux,
+ * le logo et le copyright.
+ * Fond lilas par défaut ; `variant="dark"` : fond noir ; `variant="white"` : fond blanc cassé (blog).
  */
 import { DEFAULT_LOCALE, type Locale } from "../i18n";
 import { getSiteChrome } from "../lib/site-data";
-import { getFooterServiceLinks } from "../lib/content/services";
 import { getHomeCopy } from "./home/copy";
-import ArthurBubble from "./arthur/ArthurBubble.astro";
-import HomeIcon from "./home/svg/HomeIcon.astro";
-import HomeBadge from "./home/ui/HomeBadge.astro";
-import footerMark from "../assets/svg/contact/footer-mark.svg?raw";
-import footerTalk from "../assets/svg/footer-talk.svg?raw";
+import HomeServiceTabs from "./home/HomeServiceTabs.astro";
+import HordeLogo from "./ui/decor/HordeLogo.astro";
+import Paren from "./ui/decor/Paren.astro";
 
 interface Props {
 	lang?: Locale;
@@ -28,354 +26,588 @@ const { lang = DEFAULT_LOCALE, variant = "light" } = Astro.props;
 const isDark = variant === "dark";
 const copy = getHomeCopy(lang);
 const { footer, navigation } = await getSiteChrome(lang);
-const serviceLinks = await getFooterServiceLinks(lang);
 
-const socialLinks = (footer.columns ?? []).flatMap((column) => column.links);
+const isMail = (url: string) => url.startsWith("mailto:");
+// La maquette n'affiche pas le téléphone dans le footer (il reste sur la page contact).
+const socialLinks = (footer.columns ?? [])
+	.flatMap((column) => column.links)
+	.filter((link) => !link.url.startsWith("tel:"));
 const menuItems = navigation.items ?? [];
 const legalOrder = ["/cookies/", "/confidentialite/", "/mentions-legales/"];
 const legalLinks = [...(footer.legalLinks ?? [])].sort(
 	(a, b) => legalOrder.findIndex((path) => a.url.includes(path)) - legalOrder.findIndex((path) => b.url.includes(path)),
 );
 const contactHref = `/${lang}/contact/`;
-const isMail = (url: string) => url.startsWith("mailto:");
-const copyLabel = lang === "fr" ? "Copier l’adresse e-mail" : "Copy the email address";
-const copiedLabel = lang === "fr" ? "Copié" : "Copied";
-
-/**
- * Ligne du footer : prolongation exacte de la barre horizontale du logo (x 0→191, y 65→67),
- * dessinée dans le même SVG, même épaisseur et même hauteur, jusqu'aux bords de l'écran.
- * Les segments chevauchent la barre d'une unité pour éviter toute couture à la jonction.
- */
-const LINE_LENGTH = 6000; // en unités du viewBox, assez pour atteindre les bords de l'écran
-const markSvg = footerMark
-	.replace(/<svg([^>]*)>/, (_, attrs) =>
-		`<svg${attrs} overflow="visible">` +
-		`<path class="site-footer__line" d="M1 65H${-LINE_LENGTH}V67H1Z" fill="currentColor" />` +
-		`<path class="site-footer__line" d="M190 65H${191 + LINE_LENGTH}V67H190Z" fill="currentColor" />`,
-	);
+const copyright = copy.footer.copyright.replace(/,\s*$/, "");
+const description = copy.footer.description.replace(/\.\s*$/, "");
+// « Agence web à Bruxelles. » / « Des expériences web pensées pour l’humain » : deux lignes en
+// desktop ; en mobile, la seconde phrase est coupée en deux moitiés équilibrées (trois lignes).
+const [taglineFirst, ...taglineRest] = description.split(/(?<=\.)\s+/);
+const taglineSecond = taglineRest.join(" ");
+const taglineHalves = (() => {
+	const words = taglineSecond.split(" ");
+	let best: [string, string] = [taglineSecond, ""];
+	let bestLength = Infinity;
+	for (let cut = 1; cut < words.length; cut++) {
+		const left = words.slice(0, cut).join(" ");
+		const right = words.slice(cut).join(" ");
+		const longest = Math.max(left.length, right.length);
+		if (longest < bestLength) {
+			bestLength = longest;
+			best = [left, right];
+		}
+	}
+	return best;
+})();
 ---
 
 <footer
 	class:list={["site-footer", isDark && "site-footer--dark", variant === "white" && "site-footer--white"]}
 	data-header-theme={isDark ? "dark" : "light"}
 >
-	<p class="site-footer__title">
-		<a href={contactHref} class="site-footer__title-link" title={copy.talk.ctaLabel}>
-			<Fragment set:html={footerTalk} />
-			<span class="sr-only">{copy.talk.title} — {copy.talk.ctaLabel}</span>
-		</a>
-	</p>
-
-	<div class="site-footer__inner">
-
-		<div class="site-footer__columns">
-			{
-				serviceLinks.length > 0 && (
-					<nav class="site-footer__col site-footer__col--services" aria-label={copy.talk.services}>
-						<h2 class="site-footer__heading">{copy.talk.services}</h2>
-						<ul>
-							{serviceLinks.map((link) => (
-								<li><a href={link.url} class="site-footer__link site-footer__link--plain">{link.label}</a></li>
-							))}
-						</ul>
-					</nav>
-				)
-			}
-			<div class="site-footer__col site-footer__col--social">
-				<h2 class="site-footer__heading">{copy.talk.social}</h2>
-				<ul>
-					{socialLinks.map((link) => (
-						<li class="flex items-center gap-2.5">
-							<a
-								href={link.url}
-								class="site-footer__link"
-								target={link.isExternal && !isMail(link.url) ? "_blank" : undefined}
-								rel={link.isExternal && !isMail(link.url) ? "noopener noreferrer" : undefined}
-							>
-								{isMail(link.url) ? copy.talk.email : link.label}
-							</a>
-							{isMail(link.url) && (
-								<button
-									type="button"
-									class="site-footer__copy"
-									data-copy-text={link.url.replace("mailto:", "")}
-									data-copied-label={copiedLabel}
-									aria-label={copyLabel}
-									title={copyLabel}
-								>
-									<svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="4.5" y="4.5" width="8" height="8" rx="2" stroke="currentColor" /><path d="M9.5 2.5a1 1 0 0 0-1-1h-5a2 2 0 0 0-2 2v5a1 1 0 0 0 1 1" stroke="currentColor" stroke-linecap="round" /></svg>
-								</button>
-							)}
-						</li>
-					))}
-				</ul>
-			</div>
-			<nav class="site-footer__col site-footer__col--menu" aria-label={copy.talk.menu}>
-				<h2 class="site-footer__heading">{copy.talk.menu}</h2>
-				<ul>
-					{menuItems.map((item) => (
-						<li><a href={item.url} class="site-footer__link">{item.label}</a></li>
-					))}
-				</ul>
-			</nav>
-		</div>
-
-		<div class="site-footer__band">
-			<HomeBadge lang={lang} kind="from" tone={isDark ? "light" : "dark"} class="site-footer__badge" />
-			<a href={`/${lang}/`} class="site-footer__mark" aria-label={copy.brand.name} title={copy.brand.name}>
-				<Fragment set:html={markSvg} />
+	<!-- Filet pleine largeur : étiquettes aux bords, « ( Let’s Talk ) » au centre. -->
+	<div class="site-footer__head">
+		<span class="site-footer__tag" aria-hidden="true">{copy.team.human}</span>
+		<p class="site-footer__title">
+			<a href={contactHref} class="site-footer__title-link" title={copy.talk.ctaLabel}>
+				<Paren class="site-footer__paren" />
+				<span class="site-footer__talk">{copy.talk.title}</span>
+				<Paren side="right" class="site-footer__paren" />
+				<span class="sr-only"> — {copy.talk.ctaLabel}</span>
 			</a>
-			<HomeBadge lang={lang} kind="since" tone={isDark ? "light" : "dark"} class="site-footer__badge" />
-		</div>
+		</p>
+		<span class="site-footer__tag" aria-hidden="true">{copy.team.ai}</span>
+	</div>
 
-		<div class="site-footer__bottom">
-			<p class="site-footer__copyright">
-				{copy.footer.copyright} <span class="site-footer__muted">{copy.footer.description}</span>
-			</p>
-			<nav class="site-footer__legal" aria-label={copy.footer.legal}>
-				{legalLinks.map((link) => (
-					<a href={link.url} class="site-footer__link">{link.label}</a>
+	<div class="site-footer__columns">
+		<div class="site-footer__col site-footer__col--social">
+			<p class="site-footer__heading">{copy.talk.social}</p>
+			<ul>
+				{socialLinks.map((link) => (
+					<li>
+						<a
+							href={link.url}
+							class="site-footer__link"
+							target={link.isExternal && !isMail(link.url) ? "_blank" : undefined}
+							rel={link.isExternal && !isMail(link.url) ? "noopener noreferrer" : undefined}
+						>
+							{isMail(link.url) ? link.url.replace("mailto:", "") : link.label}
+						</a>
+					</li>
 				))}
-			</nav>
-			<a href={contactHref} class="site-footer__assistant">
-				<span class="site-footer__link">{copy.footer.assistant}</span>
-				<span class="site-footer__avatar">
-					<ArthurBubble class="site-footer__arthur" interactive={false} />
-				</span>
-			</a>
+			</ul>
 		</div>
+
+		<!-- A.R.T.H.U.R : mène à la page contact, où il répond. -->
+		<a href={contactHref} class="site-footer__col site-footer__arthur">
+			<!-- Icône fournie (43 × 37), sans le petit cercle intérieur. -->
+			<svg class="site-footer__arthur-icon" viewBox="0 0 43 37" fill="none" aria-hidden="true">
+				<circle class="site-footer__arthur-dot" cx="39.5" cy="3.5" r="3.5" fill="#4BC33B" />
+				<circle cx="21.5" cy="21.5" r="14" stroke-width="3" stroke="currentColor" style="vector-effect: none" />
+				<path d="M0 21.5H43" stroke="currentColor" style="vector-effect: none" />
+				<!-- Ondes au centre, même boucle que les icônes services : 1 px → bord du grand cercle. -->
+				<circle class="site-footer__arthur-pulse" cx="21.5" cy="21.5" r="15" stroke="currentColor" />
+				<circle class="site-footer__arthur-pulse site-footer__arthur-pulse--2" cx="21.5" cy="21.5" r="15" stroke="currentColor" />
+				<circle class="site-footer__arthur-pulse site-footer__arthur-pulse--3" cx="21.5" cy="21.5" r="15" stroke="currentColor" />
+			</svg>
+			<!-- Bulle : le texte s'écrit pendant qu'il « parle » (le texte entier, invisible, garde la taille). -->
+			<span class="site-footer__arthur-bubble" data-arthur-say={copy.footer.arthurHello}>
+				<span class="sr-only">{copy.footer.arthurHello}</span>
+				<span class="site-footer__arthur-text" aria-hidden="true">
+					<span class="site-footer__arthur-full">{copy.footer.arthurHello}</span>
+					<span class="site-footer__arthur-typed" data-arthur-typed>{copy.footer.arthurHello}</span>
+				</span>
+				<!-- Flèche (celle des questions fréquentes) : le bloc mène à la page contact. -->
+				<svg class="site-footer__arthur-arrow" viewBox="0 0 12 8" fill="currentColor" aria-hidden="true">
+					<path d="M4.7886 8L10.8456 1.90681L11.0594 7.77061L12 7.74194L11.715 0.286738L4.30404 0L4.27553 0.946237L10.1045 1.16129L4.71734 6.58065L0.669834 2.50896L0 3.1828L4.7886 8Z" />
+				</svg>
+			</span>
+		</a>
+
+		<nav class="site-footer__col site-footer__col--menu" aria-label={copy.talk.menu}>
+			<p class="site-footer__heading">{copy.talk.menu}</p>
+			<ul>
+				{menuItems.map((item) => (
+					<li><a href={item.url} class="site-footer__link">{item.label}</a></li>
+				))}
+			</ul>
+		</nav>
+	</div>
+
+	<!-- Les onglets services de l'accueil. -->
+	<div class="site-footer__tabs">
+		<HomeServiceTabs lang={lang} idPrefix="footer-svc" heading={false} titles={false} />
+	</div>
+
+	<div class="site-footer__bottom">
+		<nav class="site-footer__legal" aria-label={copy.footer.legal}>
+			{legalLinks.map((link) => (
+				<a href={link.url} class="site-footer__link site-footer__link--underline">{link.label}</a>
+			))}
+		</nav>
+		<a href={`/${lang}/`} class="site-footer__mark" aria-label={copy.brand.name} title={copy.brand.name}>
+			<HordeLogo />
+		</a>
+		<p class="site-footer__copyright">
+			<span class="site-footer__muted">{copyright}</span>
+			<span class="site-footer__tagline">
+				<span class="site-footer__tagline-line">{taglineFirst}</span>
+				{taglineSecond && (
+					<span class="site-footer__tagline-line">
+						<span class="site-footer__tagline-half">{taglineHalves[0]}</span>
+						{taglineHalves[1] && <span class="site-footer__tagline-half">{taglineHalves[1]}</span>}
+					</span>
+				)}
+			</span>
+		</p>
 	</div>
 </footer>
 
 <style>
-	/* Le footer sort toujours de son conteneur : pleine largeur d'écran, quelle que soit la page.
-	   Le contenu (.site-footer__inner) respecte la largeur max du site ; seuls le « Let's Talk »
-	   et la ligne du logo vont d'un bord à l'autre. */
+	/* Pleine largeur d'écran, quelle que soit la page (le footer sort de son conteneur). */
 	.site-footer {
+		--footer-pad: 1rem;
+		--footer-bg: var(--color-bg);
+		--footer-line: rgb(0 0 0 / 0.75);
 		position: relative;
 		z-index: 0;
 		width: 100vw;
 		margin-inline: calc(50% - 50vw);
+		padding: 3.5rem 0 2.5rem;
+		overflow: hidden;
+		background: var(--footer-bg);
 		color: var(--color-black);
 	}
 
-	/* Fond lilas pleine largeur, même quand le footer vit dans un conteneur centré. */
-	.site-footer::before {
-		content: "";
-		position: absolute;
-		inset-block: 0;
-		left: 50%;
-		z-index: -1;
-		width: 100vw;
-		background: var(--color-bg);
-		transform: translateX(-50%);
-	}
-
-	/* Variante sombre : fond noir, texte clair ; le survol du « Let's Talk » s'inverse (bandeau blanc, texte noir). */
 	.site-footer--dark {
+		--footer-bg: var(--color-black);
+		--footer-line: rgb(244 241 248 / 0.5);
 		color: var(--color-white);
 	}
 
-	.site-footer--dark::before {
+	.site-footer--white {
+		--footer-bg: var(--color-white);
+	}
+
+	/* ---------- Filet, étiquettes et « ( Let's Talk ) » ---------- */
+
+	/* Trois colonnes (1fr / auto / 1fr) : le titre reste au centre de la page, quelle que soit la
+	   largeur des deux étiquettes. */
+	.site-footer__head {
+		position: relative;
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		align-items: center;
+		gap: 0.75rem;
+		padding-inline: var(--footer-pad);
+	}
+
+	.site-footer__head > .site-footer__tag:first-child {
+		justify-self: start;
+	}
+
+	.site-footer__head > .site-footer__tag:last-child {
+		justify-self: end;
+	}
+
+	.site-footer__head::before {
+		content: "";
+		position: absolute;
+		inset-inline: 0;
+		top: 50%;
+		height: 1px;
+		background: var(--footer-line);
+	}
+
+	.site-footer__tag {
+		position: relative;
+		flex: none;
+		padding: 0.35rem 0.45rem;
+		border-radius: 4px;
 		background: var(--color-black);
+		color: var(--color-white);
+		font-family: var(--font-mono);
+		-webkit-text-stroke: 0.2px currentColor;
+		font-size: 0.625rem;
+		line-height: 1;
+		letter-spacing: 0.02em;
+		text-transform: uppercase;
 	}
 
-	.site-footer--white::before {
-		background: var(--color-white);
+	/* Petits écrans : étiquettes gardées de part et d'autre, titre un peu plus petit pour que tout
+	   tienne sur la ligne. */
+	@media (max-width: 639px) {
+		.site-footer__head {
+			gap: 0.5rem;
+			padding-inline: 0.75rem;
+		}
+
+		.site-footer__tag {
+			white-space: nowrap;
+		}
+
+		.site-footer__head .site-footer__title-link {
+			gap: 0.35em;
+			font-size: 1.5rem;
+		}
 	}
 
-	.site-footer--dark .site-footer__title-link::before {
-		background: var(--color-white);
-	}
-
-	.site-footer--dark .site-footer__title-link:hover :global(svg) {
-		color: var(--color-black);
-	}
-
-	.site-footer--dark .site-footer__heading {
-		border-bottom-color: var(--color-white);
-	}
-
-	.site-footer--dark .site-footer__muted {
-		color: rgb(244 241 248 / 0.5);
-	}
-
-	.site-footer--dark .site-footer__avatar {
-		border-color: var(--color-white);
-	}
-
-	.site-footer--dark .site-footer__copy[data-copied]::after {
-		background: var(--color-white);
-		color: var(--color-black);
-	}
-
-	/* Même largeur que le Container du site : gouttière en dessous de lg, 1320px max au-delà. */
-	.site-footer__inner {
-		margin-inline: auto;
-		padding: 0 var(--gutter) 2.5rem;
-		container-type: inline-size;
-	}
-
-	/* « Let's Talk » bord à bord, avec l'animation de master : bandeau noir qui monte, texte en blanc. */
+	/* Le titre coupe le filet (fond de la page derrière lui) : le filet s'arrête pile contre
+	   les parenthèses. */
 	.site-footer__title {
-		padding: 4rem 1rem 0;
+		position: relative;
+		background: var(--footer-bg);
 	}
 
 	.site-footer__title-link {
-		position: relative;
-		display: block;
-		cursor: pointer;
+		display: flex;
+		align-items: center;
+		gap: 0.6em;
+		font-size: 2.25rem;
+		transition: gap 0.6s cubic-bezier(0.77, 0, 0.18, 1);
+		font-weight: 400;
+		line-height: 1;
+		letter-spacing: -0.045em;
+		white-space: nowrap;
 	}
 
-	.site-footer__title-link::before {
+	/* Les mêmes parenthèses que les autres titres de section (SVG Paren). */
+	.site-footer__title-link :global(.site-footer__paren) {
+		height: 1.5625rem;
+	}
+
+	/* Survol : une ligne se dessine sous « Let's Talk », de gauche à droite. */
+	.site-footer__talk {
+		position: relative;
+		padding-bottom: 0.08em;
+		transition: letter-spacing 0.6s cubic-bezier(0.77, 0, 0.18, 1);
+	}
+
+	.site-footer__talk::after {
 		content: "";
 		position: absolute;
-		top: 50%;
-		left: 50%;
-		z-index: -1;
-		width: calc(100vw - 32px);
-		height: calc(100% + 60px);
-		background: var(--color-black);
-		transform: translate(-50%, -50%) scaleY(0);
-		transform-origin: center bottom;
-		transition: transform 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+		left: 0;
+		right: 0;
+		bottom: -0.12em;
+		height: 2px;
+		background: currentColor;
+		transform: scaleX(0);
+		transform-origin: right center;
+		transition: transform 0.6s cubic-bezier(0.77, 0, 0.18, 1);
 	}
 
-	.site-footer__title-link :global(svg) {
-		display: block;
-		width: 100%;
-		height: auto;
-		transition: color 0.15s ease-out 0.1s;
+	/* Survol : les parenthèses s'écartent (le filet raccourcit, il les touche toujours). */
+	.site-footer__title-link:hover,
+	.site-footer__title-link:focus-visible {
+		gap: 1.6em;
 	}
 
-	.site-footer__title-link:hover::before {
-		transform: translate(-50%, -50%) scaleY(1);
+	/* … et les lettres de « Let's Talk » s'espacent. */
+	.site-footer__title-link:hover .site-footer__talk,
+	.site-footer__title-link:focus-visible .site-footer__talk {
+		letter-spacing: 0.02em;
 	}
 
-	.site-footer__title-link:hover :global(svg) {
-		color: var(--color-button-white);
-	}
-
-	@media (min-width: 640px) {
-		.site-footer__title {
-			padding-inline: 2rem;
-		}
-
-		.site-footer__title-link::before {
-			width: calc(100vw - 60px);
+	@media (prefers-reduced-motion: reduce) {
+		.site-footer__title-link,
+		.site-footer__talk {
+			transition: none;
 		}
 	}
 
-	@media (min-width: 768px) {
-		.site-footer__title {
-			padding-inline: 4rem;
-		}
+	.site-footer__title-link:hover .site-footer__talk::after,
+	.site-footer__title-link:focus-visible .site-footer__talk::after {
+		transform: scaleX(1);
+		transform-origin: left center;
 	}
+
+	/* ---------- Colonnes Social / A.R.T.H.U.R / Menu ---------- */
 
 	.site-footer__columns {
 		display: grid;
-		grid-template-columns: 1fr auto;
-		gap: 2.75rem 1.5rem;
-		margin-top: 2.5rem;
+		grid-template-columns: 1fr 1fr;
+		gap: 3rem 1rem;
+		margin-top: 4rem;
+		padding-inline: var(--footer-pad);
 	}
 
-	.site-footer__col--services {
-		grid-column: 1 / -1;
+	.site-footer__heading {
+		display: block;
+		font-size: 1.125rem;
+		font-weight: 400;
+		line-height: 1.2;
+		letter-spacing: -0.02em;
+	}
+
+	.site-footer__col ul {
+		display: grid;
+		/* Liens à 24 px d'axe en axe au moins (cibles tactiles, accessibilité) : interligne 1,35 em
+		   + l'écart qui manque (≈ 4 px en mobile au lieu de 1,6 px, ≈ 2,6 px en desktop). */
+		gap: max(0.1rem, calc(24.25px - 1.35em));
+		margin-top: 1.4rem;
+		font-size: 0.9375rem;
+		line-height: 1.35;
 	}
 
 	.site-footer__col--menu {
 		text-align: right;
 	}
 
-	.site-footer__heading {
-		padding-bottom: 0.5rem;
-		margin-bottom: 0.9rem;
-		border-bottom: 1px solid var(--color-black);
-		font-family: var(--font-sans);
-		font-size: 1.375rem;
-		line-height: 1;
-		letter-spacing: -0.01em;
+	/* Contraste suffisant (4,5:1 au moins) : 0,65 sur le fond lilas, 0,6 sur le blanc ; sur le
+	   noir, 0,5 suffisait déjà (inchangé). */
+	.site-footer__muted {
+		opacity: 0.65;
 	}
 
-	/* Sur mobile, le filet des titres Social et Menu ne fait qu'un. */
-	.site-footer__col--social .site-footer__heading {
-		margin-right: -1.5rem;
-		padding-right: 1.5rem;
+	.site-footer--white .site-footer__muted {
+		opacity: 0.6;
 	}
 
-	.site-footer__col ul {
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-		font-size: 1.0625rem;
-		line-height: 1.25;
+	.site-footer--dark .site-footer__muted {
+		opacity: 0.5;
 	}
 
-	.site-footer__link {
+	@media (hover: hover) and (pointer: fine) {
+		.site-footer__link:hover {
+			text-decoration: underline;
+			text-decoration-thickness: 1px;
+			text-underline-offset: 0.15em;
+		}
+	}
+
+	.site-footer__link--underline {
 		text-decoration: underline;
 		text-decoration-thickness: 1px;
-		text-underline-offset: 0.22em;
-		transition: opacity 0.2s ease;
+		text-underline-offset: 0.2em;
 	}
 
-	a.site-footer__link:hover,
-	a:hover > .site-footer__link {
-		opacity: 0.55;
+	/* A.R.T.H.U.R : avant Social et Menu sur mobile, au milieu en desktop ; tout centré. */
+	.site-footer__arthur {
+		grid-column: 1 / -1;
+		grid-row: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
 	}
 
-	.site-footer__copy {
-		position: relative;
-		display: inline-flex;
-		width: 0.95rem;
-		height: 0.95rem;
-		cursor: pointer;
-		transition: opacity 0.2s ease;
+
+	.site-footer__arthur-icon {
+		width: 2.6875rem;
+		overflow: visible;
+		margin-top: 0;
 	}
 
-	.site-footer__copy:hover {
-		opacity: 0.55;
+	.site-footer__arthur-dot {
+		animation: footer-arthur-online 2.4s ease-in-out infinite;
 	}
 
-	.site-footer__copy svg {
-		width: 100%;
-		height: 100%;
+	/* Même boucle que les icônes services : un point de 1 px grandit jusqu'au bord du grand
+	   cercle à vitesse constante, trois ondes décalées (trait de 1 px). */
+	.site-footer__arthur-pulse {
+		transform-box: fill-box;
+		transform-origin: center;
+		vector-effect: non-scaling-stroke;
+		animation: footer-arthur-pulse 2.4s linear infinite;
 	}
 
-	.site-footer__copy[data-copied]::after {
-		content: attr(data-copied-label);
-		position: absolute;
-		left: calc(100% + 0.5rem);
-		top: 50%;
-		padding: 0.2rem 0.45rem;
-		border-radius: 4px;
-		background: var(--color-black);
-		color: var(--color-white);
-		font-family: var(--font-mono);
-		font-size: 0.6875rem;
-		line-height: 1;
+	.site-footer__arthur-pulse--2 {
+		animation-delay: -0.8s;
+	}
+
+	.site-footer__arthur-pulse--3 {
+		animation-delay: -1.6s;
+	}
+
+	@keyframes footer-arthur-pulse {
+		0% {
+			transform: scale(0.032);
+			opacity: 1;
+		}
+		90% {
+			opacity: 1;
+		}
+		100% {
+			transform: scale(1);
+			opacity: 0;
+		}
+	}
+
+	@keyframes footer-arthur-online {
+		50% {
+			opacity: 0.35;
+		}
+	}
+
+	.site-footer__arthur-bubble {
+		margin-top: 1.1rem;
+		padding: 0.55rem 0.9rem;
+		border-radius: 0.6rem;
+		background: var(--color-bg-light);
+		color: rgb(22 25 27 / 0.6);
+		font-size: 0.8125rem; /* 13 px en mobile */
+		line-height: 1.2;
 		white-space: nowrap;
-		transform: translateY(-50%);
+		transition: scale 0.6s cubic-bezier(0.25, 0.1, 0.25, 1);
 	}
 
-	.site-footer__band {
-		position: relative;
+	/* Survol : toute la bulle rétrécit (scale 0,95) vers son centre, en douceur ; rien autour ne bouge. */
+	.site-footer__arthur:hover .site-footer__arthur-bubble,
+	.site-footer__arthur:focus-visible .site-footer__arthur-bubble {
+		scale: 0.95;
+	}
+
+	/* Texte entier (invisible) et texte tapé superposés : la bulle garde sa taille. */
+	.site-footer__arthur-bubble {
 		display: flex;
 		align-items: center;
-		justify-content: center;
-		margin-top: 3.5rem;
+		gap: 0.6rem;
 	}
 
-	.site-footer__band :global(.site-footer__badge) {
-		display: none;
+	.site-footer__arthur-text {
+		display: grid;
+	}
+
+	/* Même flèche que les questions fréquentes (12 × 8). */
+	.site-footer__arthur-arrow {
+		flex: none;
+		width: 0.75rem;
+		height: auto;
+		color: var(--color-black);
+		transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	.site-footer__arthur:hover .site-footer__arthur-arrow {
+		transform: translate(2px, -2px);
+	}
+
+	.site-footer__arthur-full,
+	.site-footer__arthur-typed {
+		grid-area: 1 / 1;
+	}
+
+	.site-footer__arthur-full {
+		visibility: hidden;
+	}
+
+	.site-footer__arthur-typed {
+		text-align: left;
+	}
+
+	/* Lettre de la bulle d'Arthur (créée par le script) : fondu court et léger flou qui se dissipe. */
+	/* Remplissage « backwards » : invisible pendant son délai, puis, l'animation finie, la lettre
+	   reste dans son style normal (opaque, nette) au lieu de garder une animation de flou active,
+	   qui faisait de chaque lettre une couche composée à part (≈ 60 couches en permanence). */
+	.site-footer__arthur-typed :global(.site-footer__arthur-char) {
+		animation: site-footer-arthur-char 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+	}
+
+	@keyframes site-footer-arthur-char {
+		from {
+			opacity: 0;
+			filter: blur(3px);
+		}
+		to {
+			opacity: 1;
+			filter: blur(0);
+		}
+	}
+
+	/* Survol du bloc : des ondes partent du contour de la bulle et s'éloignent de 5 px en
+	   s'effaçant, en boucle (deux ondes décalées) ; la bulle ne bouge pas. */
+	.site-footer__arthur-bubble {
 		position: relative;
-		z-index: 1;
-		border-radius: 10px;
+	}
+
+	.site-footer__arthur-bubble::before,
+	.site-footer__arthur-bubble::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		pointer-events: none;
+		opacity: 0;
+	}
+
+	.site-footer__arthur:hover .site-footer__arthur-bubble::before,
+	.site-footer__arthur:focus-visible .site-footer__arthur-bubble::before {
+		animation: footer-arthur-ring 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+	}
+
+	.site-footer__arthur:hover .site-footer__arthur-bubble::after,
+	.site-footer__arthur:focus-visible .site-footer__arthur-bubble::after {
+		animation: footer-arthur-ring 2.4s cubic-bezier(0.16, 1, 0.3, 1) 1.2s infinite;
+	}
+
+	@keyframes footer-arthur-ring {
+		0% {
+			opacity: 1;
+			box-shadow: 0 0 0 0 rgb(var(--ring, 17 18 18) / 0.35);
+		}
+		100% {
+			opacity: 1;
+			box-shadow: 0 0 0 5px rgb(var(--ring, 17 18 18) / 0);
+		}
+	}
+
+	.site-footer--dark .site-footer__arthur-bubble::before,
+	.site-footer--dark .site-footer__arthur-bubble::after {
+		--ring: 244 241 248;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.site-footer__arthur-bubble::before,
+		.site-footer__arthur-bubble::after {
+			animation: none !important;
+		}
+	}
+
+
+	@media (prefers-reduced-motion: reduce) {
+		.site-footer__arthur-dot {
+			animation: none;
+		}
+
+		.site-footer__arthur-pulse {
+			display: none;
+		}
+	}
+
+	/* ---------- Onglets services ---------- */
+
+	.site-footer__tabs {
+		margin-top: 4.5rem;
+	}
+
+	/* ---------- Bas : filet, liens légaux, logo, copyright ---------- */
+
+	.site-footer__bottom {
+		display: grid;
+		grid-template-columns: 1fr;
+		justify-items: center;
+		gap: 1.5rem;
+		margin: 4rem var(--footer-pad) 0;
+		padding-top: 2rem;
+		border-top: 1px solid var(--footer-line);
+		font-family: var(--font-mono);
+		-webkit-text-stroke: 0.2px currentColor;
+		font-size: 0.6875rem;
+		line-height: 1.6;
+		letter-spacing: 0.04em;
+		text-align: center;
+		text-transform: uppercase;
+	}
+
+	.site-footer__legal {
+		display: grid;
+		justify-items: center;
+		/* Liens à 24 px d'axe en axe au moins (cibles tactiles) : interligne 1,6 em + l'écart. */
+		row-gap: max(0px, calc(24.25px - 1.6em));
 	}
 
 	.site-footer__mark {
-		position: relative;
 		display: block;
-		width: 8.25rem;
+		width: 4.75rem;
 	}
 
 	.site-footer__mark :global(svg) {
@@ -384,211 +616,196 @@ const markSvg = footerMark
 		height: auto;
 	}
 
-	/* La ligne déborde du SVG : elle ne doit pas déclencher le survol du logo. */
-	.site-footer__mark :global(.site-footer__line) {
-		pointer-events: none;
-	}
-
-	.site-footer__bottom {
-		display: grid;
-		justify-items: center;
-		gap: 2rem;
-		margin-top: 1.5rem;
-		text-align: center;
+	/* Logo un peu plus gras : contour de 0,3 px autour du tracé. */
+	.site-footer__mark :global(svg path) {
+		stroke: currentColor;
+		stroke-width: 0.3px;
+		vector-effect: non-scaling-stroke;
 	}
 
 	.site-footer__copyright {
-		order: -2;
-		font-size: 1.5rem;
-		line-height: 1.12;
-		letter-spacing: -0.03em;
-		text-wrap: balance;
+		display: grid;
+		justify-items: center;
 	}
 
-	.site-footer__muted {
-		color: rgb(15 16 17 / 0.45);
+	/* « Agence web à Bruxelles. / Des expériences web pensées pour l’humain » : une phrase par
+	   ligne en desktop ; en mobile, la seconde sur deux lignes (voir plus bas). */
+	.site-footer__tagline-line {
+		display: block;
+		white-space: nowrap;
 	}
 
-	.site-footer__legal {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 0.5rem;
-		font-size: 1.0625rem;
-		line-height: 1.25;
-	}
-
-	.site-footer__assistant {
-		order: -1;
-		display: flex;
-		flex-direction: column-reverse;
-		align-items: center;
-		gap: 0.9rem;
-		font-size: 1.0625rem;
-	}
-
-	.site-footer__avatar {
-		position: relative;
-		width: 3.4rem;
-		height: 3.4rem;
-		flex: none;
-		border: 3px solid var(--color-black);
-		border-radius: 999px;
-	}
-
-
-	/* Arthur en 3D (même rendu que la page contact), à la taille de la pastille. */
-	.site-footer__avatar :global(.site-footer__arthur) {
-		--arthur-size: 100%;
-		box-shadow: none;
-		cursor: inherit;
-	}
-
-	.site-footer__avatar::after {
-		content: "";
-		position: absolute;
-		top: -0.3rem;
-		right: -0.3rem;
-		width: 0.55rem;
-		height: 0.55rem;
-		border-radius: 999px;
-		background: #3ee06b;
-	}
-
-
-	@media (min-width: 640px) {
-		.site-footer__title {
-			padding-top: 5rem;
+	@media (max-width: 1023px) {
+		.site-footer__tagline-half {
+			display: block;
 		}
+	}
 
+	/* Mobile et tablette : liens légaux à gauche, « ©2026 Horde Agence… » à droite, logo centré
+	   en dessous. */
+	@media (max-width: 1023px) {
 		.site-footer__bottom {
-			grid-template-columns: 1fr auto;
+			grid-template-columns: 1fr 1fr;
+			align-items: start;
 			justify-items: stretch;
-			align-items: end;
-			gap: 2.5rem 2rem;
+			column-gap: 1rem;
 			text-align: left;
 		}
 
-		.site-footer__copyright {
-			max-width: 22rem;
-			text-wrap: initial;
-		}
-
-		.site-footer__assistant {
-			align-items: flex-end;
-		}
-
 		.site-footer__legal {
+			grid-column: 1;
+			grid-row: 1;
+			justify-items: start;
+		}
+
+		.site-footer__copyright {
+			grid-column: 2;
+			grid-row: 1;
+			justify-items: end;
+			text-align: right;
+		}
+
+		.site-footer__mark {
 			grid-column: 1 / -1;
+			grid-row: 2;
+			justify-self: center;
+			/* Plus petit en mobile (76 → 56 px). */
+			width: 3.5rem;
 		}
 	}
 
+	/* ---------- Desktop (maquette 1512 px) ---------- */
+
 	@media (min-width: 1024px) {
-		.site-footer__title {
-			padding-top: 7rem;
+		.site-footer {
+			--footer-pad: 4.25rem;
+			padding: 4.5rem 0 3.25rem;
 		}
 
-		.site-footer__inner {
-			max-width: 1320px;
-			padding: 0 0 3.25rem;
+		.site-footer__tag {
+			font-size: var(--fs-mono);
+		}
+
+		.site-footer__title-link {
+			font-size: var(--fs-72);
 		}
 
 		.site-footer__columns {
-			grid-template-columns: 1fr auto auto;
-			gap: 2rem clamp(5rem, 12cqw, 12rem);
-			margin-top: 4.5rem;
+			grid-template-columns: 1fr auto 1fr;
+			align-items: start;
+			margin-top: 6.5rem;
 		}
 
-		.site-footer__col--services {
-			grid-column: auto;
+		.site-footer__arthur {
+			grid-column: 2;
+			grid-row: 1;
 		}
 
-		.site-footer__heading,
-		.site-footer__col--social .site-footer__heading {
-			margin: 0 0 1.9rem;
-			padding: 0;
-			border-bottom: 0;
-			font-size: 1.625rem;
+		.site-footer__heading {
+			font-size: 1.25rem;
 		}
 
 		.site-footer__col ul {
-			gap: 0.6rem;
+			margin-top: 1.6rem;
+			font-size: var(--fs-16);
 		}
 
-		.site-footer__link--plain {
-			text-decoration: none;
+		.site-footer__arthur-bubble {
+			font-size: var(--fs-16);
 		}
 
-		/* Bande et ligne du bas : grilles à trois colonnes dont les côtés font exactement
-		   la même largeur, pour que le logo et les liens légaux tombent pile au centre,
-		   quelle que soit la largeur des badges, du copyright ou du lien Arthur. */
-		.site-footer__band {
-			display: grid;
-			grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-			margin-top: 6rem;
-		}
-
-		.site-footer__band :global(.site-footer__badge) {
-			display: inline-flex;
-			justify-self: start;
-		}
-
-		.site-footer__band :global(.site-footer__badge:last-child) {
-			justify-self: end;
+		.site-footer__tabs {
+			margin-top: 5.5rem;
 		}
 
 		.site-footer__bottom {
-			grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-			margin-top: 4.5rem;
+			grid-template-columns: 1fr auto 1fr;
+			align-items: center;
+			justify-items: stretch;
+			margin-top: 5.5rem;
+			padding-top: 2.75rem;
+			font-size: var(--fs-mono);
+			text-align: left;
 		}
 
 		.site-footer__legal {
-			display: grid;
-			grid-column: 2;
-			justify-items: center;
-			gap: 0.75rem;
+			justify-items: start;
 		}
 
 		.site-footer__copyright {
-			grid-column: 1;
+			justify-items: end;
+			text-align: right;
 		}
+	}
 
-		.site-footer__assistant {
-			grid-column: 3;
-		}
-
-		.site-footer__assistant {
-			order: 0;
-			flex-direction: row;
-			align-items: center;
-			justify-self: end;
+	/* Parenthèses : 25 px de haut en mobile, 50 px en desktop. */
+	@media (min-width: 1024px) {
+		.site-footer__title-link :global(.site-footer__paren) {
+			height: 3.125rem;
 		}
 	}
 </style>
 
 <script>
-	import { whenArthurReady } from "../lib/arthur/mount";
-	import type { Reaction } from "../lib/arthur/expressions";
+	// A.R.T.H.U.R « parle » : sa bulle s'écrit une seule fois, à l'arrivée du footer à l'écran
+	// (pas au survol). Rythme de frappe humain plutôt que régulier : petites variations entre les
+	// lettres, hésitation en début de mot, pause après la ponctuation, sigle tapé d'un trait ; chaque
+	// lettre apparaît en fondu (animation CSS, une seule passe, pas de boucle JS).
+	function initFooterArthurVoice() {
+		const link = document.querySelector<HTMLElement>(".site-footer__arthur");
+		const typed = link?.querySelector<HTMLElement>("[data-arthur-typed]");
+		const text = link?.querySelector<HTMLElement>("[data-arthur-say]")?.dataset.arthurSay ?? "";
+		if (!link || !typed || link.dataset.voiceReady) return;
+		link.dataset.voiceReady = "true";
+		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-	// Survol du lien Arthur : il sursaute, choqué.
-	const FOOTER_SHOCK: Reaction = { face: "surprised", gesture: "jump", hold: 1000 };
+		// Pseudo-aléatoire stable (même rythme à chaque visite).
+		let seed = 7;
+		const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+		const BASE_MS = 22;
+		const delays: number[] = [];
+		let clock = 0;
+		for (let i = 0; i < text.length; i++) {
+			const char = text.charAt(i);
+			const prev = text.charAt(i - 1);
+			delays.push(clock);
+			let step = BASE_MS * (0.55 + rand() * 0.8);
+			if (/\s/.test(prev) && !/\s/.test(char)) step += 20 + rand() * 30; // début de mot
+			if (char === "." && /\S/.test(text.charAt(i + 1))) step *= 0.6; // sigle A.R.T.H.U.R
+			const next = text.charAt(i + 1);
+			if (/[!?…]/.test(char) || (char === "." && (!next || /\s/.test(next)))) step += 200 + rand() * 60;
+			else if (/[,;:]/.test(char)) step += 100 + rand() * 40;
+			clock += step;
+		}
 
-	const initFooterArthur = () => {
-		const link = document.querySelector<HTMLElement>(".site-footer__assistant");
-		const bubble = link?.querySelector<HTMLElement>("[data-arthur]");
-		if (!link || !bubble || link.dataset.anticsBound) return;
-		link.dataset.anticsBound = "true";
+		// Bulle vide (le texte complet, invisible, garde la taille) jusqu'à ce qu'Arthur parle :
+		// pas de texte affiché puis effacé.
+		typed.textContent = "";
+		const speak = () => {
+			const fragment = document.createDocumentFragment();
+			[...text].forEach((char, i) => {
+				const span = document.createElement("span");
+				span.className = "site-footer__arthur-char";
+				span.style.animationDelay = `${Math.round(delays[i])}ms`;
+				span.textContent = char;
+				fragment.append(span);
+			});
+			typed.append(fragment);
+		};
 
-		let busyUntil = 0;
-		link.addEventListener("pointerenter", (event) => {
-			if (event.pointerType !== "mouse" || performance.now() < busyUntil) return;
-			busyUntil = performance.now() + (FOOTER_SHOCK.hold ?? 1000);
-			whenArthurReady(bubble).then((arthur) => arthur.react(FOOTER_SHOCK), () => {});
-		});
-	};
+		new IntersectionObserver(
+			(entries, observer) => {
+				if (entries[0].isIntersecting) {
+					speak();
+					observer.disconnect();
+				}
+			},
+			{ threshold: 0.6 },
+		).observe(link);
+	}
 
-	initFooterArthur();
-	document.addEventListener("astro:page-load", initFooterArthur);
+	initFooterArthurVoice();
+	document.addEventListener("astro:page-load", initFooterArthurVoice);
 
 	// Boutons « copier » ([data-copy-text]) : footer et page contact.
 	const win = window as Window & { __hordeCopyBound?: boolean };

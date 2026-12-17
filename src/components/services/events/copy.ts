@@ -11,7 +11,7 @@ const fr: ServicePageCopy = {
     eyebrow: 'Applications événementielles · Bruxelles',
     titleLines: ['Votre public ne regarde', 'plus l’écran.', 'Il joue dessus.'],
     lead:
-      'Jeux d’équipe, défis en direct, écrans qui se remplissent depuis les téléphones de la salle : on conçoit et on développe l’application qui fait participer votre public, du QR code d’accueil au classement final.',
+      'Jeux d’équipe, défis en direct, écrans qui se remplissent depuis les téléphones de la salle : on conçoit et on développe [l’application qui fait participer votre public](/fr/blog/webapp-evenementielle-ia/), du QR code d’accueil au classement final.',
     facts: ['À partir de 1 999 € HTVA', '3 semaines du brief au jour J', 'Rien à installer pour les participants'],
     cta: 'Parlez-nous de votre événement',
     secondary: 'Voir nos projets',
@@ -181,7 +181,7 @@ const fr: ServicePageCopy = {
       },
       {
         q: 'Vous parlez néerlandais ?',
-        a: 'Nous travaillons en français et en anglais. Les interfaces, elles, peuvent être en français, en anglais et en néerlandais : Rocket Mission tournait dans les trois langues.',
+        a: 'Nous travaillons en français et en anglais. Les interfaces, elles, peuvent être en français, en anglais et en néerlandais : [Rocket Mission](/fr/blog/vibe-coding/) tournait dans les trois langues.',
       },
     ],
   },
@@ -201,7 +201,7 @@ const en: ServicePageCopy = {
     eyebrow: 'Event web apps · Brussels',
     titleLines: ['Your audience stops', 'watching the screen.', 'They play on it.'],
     lead:
-      'Team games, live challenges, screens that fill up from the phones in the room: we design and build the app that gets your audience taking part, from the welcome QR code to the final leaderboard.',
+      'Team games, live challenges, screens that fill up from the phones in the room: we design and build [the app that gets your audience taking part](/en/blog/ai-assisted-event-web-apps/), from the welcome QR code to the final leaderboard.',
     facts: ['From €1,999 excl. VAT', '3 weeks from brief to event day', 'Nothing for attendees to install'],
     cta: 'Tell us about your event',
     secondary: 'See our projects',
@@ -371,7 +371,7 @@ const en: ServicePageCopy = {
       },
       {
         q: 'Do you speak Dutch?',
-        a: 'We work in French and English. The interfaces themselves can be in French, English and Dutch: Rocket Mission ran in all three.',
+        a: 'We work in French and English. The interfaces themselves can be in French, English and Dutch: [Rocket Mission](/en/blog/vibe-coding-explained/) ran in all three.',
       },
     ],
   },

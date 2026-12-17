@@ -1,0 +1,266 @@
+---
+/**
+ * Questions fréquentes (refonte 2027), commune à toutes les pages qui en ont : pages service,
+ * page prix, audit offert. Titre à gauche (desktop), accordéon à droite : puce carrée de 3 px,
+ * question, flèche fournie (12 × 8) qui tourne d'un quart de tour.
+ *
+ * `bare` : sans fond ni marges de section, pour l'insérer dans une section existante.
+ * `schema` : ajoute le balisage FAQPage (JSON-LD) des questions.
+ */
+interface Item {
+  q: string;
+  /** Réponse ; peut contenir du HTML simple (liens) avec `html`. */
+  a: string;
+}
+
+interface Props {
+  title: string;
+  items: Item[];
+  /** Les réponses contiennent du HTML (liens, gras…). */
+  html?: boolean;
+  bare?: boolean;
+  schema?: boolean;
+  /** Fond noir, texte clair (page prix). */
+  dark?: boolean;
+  id?: string;
+}
+
+const { title, items, html = false, bare = false, schema = false, dark = false, id } = Astro.props;
+const strip = (value: string) => value.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+const faqSchema = schema && items.length
+  ? {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: items.map((item) => ({
+        "@type": "Question",
+        name: strip(item.q),
+        acceptedAnswer: { "@type": "Answer", text: strip(item.a) },
+      })),
+    }
+  : undefined;
+const Tag = bare ? "div" : "section";
+---
+
+{faqSchema && <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
+
+<Tag id={id} class:list={["faq", bare && "faq--bare", dark && "faq--dark"]} data-header-theme={bare ? undefined : dark ? "dark" : "light"}>
+  <h2 class="faq__title">{title}</h2>
+  <div class="faq__list">
+    {items.map((item) => (
+      <details class="faq__item">
+        <summary class="faq__q">
+          <span class="faq__bullet" aria-hidden="true"></span>
+          {html ? <span class="faq__question" set:html={item.q} /> : <span class="faq__question">{item.q}</span>}
+          <!-- Flèche fournie (12 × 8). -->
+          <svg class="faq__icon" viewBox="0 0 12 8" fill="currentColor" aria-hidden="true">
+            <path d="M4.7886 8L10.8456 1.90681L11.0594 7.77061L12 7.74194L11.715 0.286738L4.30404 0L4.27553 0.946237L10.1045 1.16129L4.71734 6.58065L0.669834 2.50896L0 3.1828L4.7886 8Z" />
+          </svg>
+        </summary>
+        {html ? <div class="faq__a" set:html={item.a} /> : <p class="faq__a">{item.a}</p>}
+      </details>
+    ))}
+  </div>
+</Tag>
+
+<style>
+  .faq {
+    padding: 3.5rem 1rem;
+    background: var(--color-bg);
+    color: var(--color-black);
+  }
+
+  .faq--bare {
+    padding: 0;
+    background: none;
+  }
+
+  .faq--dark {
+    background: var(--color-black);
+    color: var(--color-white);
+  }
+
+  .faq--dark .faq__item {
+    border-bottom-color: rgb(244 241 248 / 0.25);
+  }
+
+  .faq__title {
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .faq__list {
+    margin-top: 1.75rem;
+  }
+
+  .faq__item {
+    border-bottom: 1px solid rgb(17 18 18 / 0.4);
+  }
+
+  .faq__q {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.9rem 0;
+    font-size: 0.9375rem;
+    line-height: 1.2;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq__q::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__q:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  /* Puce : petit carré plein de 3 px. */
+  .faq__bullet {
+    width: 3px;
+    height: 3px;
+    background: currentColor;
+  }
+
+  .faq__icon {
+    flex: none;
+    width: 0.75rem;
+    height: auto;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* La flèche se referme dès le clic, sans attendre la fin de l'animation de hauteur. */
+  .faq__item[open]:not([data-closing]) .faq__icon {
+    transform: rotate(90deg);
+  }
+
+  .faq__a {
+    max-width: 40rem;
+    padding: 0 1.5rem 1.1rem 1.3rem;
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  .faq__a :global(a) {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .faq__a :global(p + p) {
+    margin-top: 0.6em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .faq__icon {
+      transition: none;
+    }
+  }
+
+  /* Mobile et tablette : 40 px en haut et en bas de la section. */
+  @media (max-width: 1023px) {
+    .faq:not(.faq--bare) {
+      padding-block: 2.5rem;
+    }
+  }
+
+  /* Desktop : titre à gauche (1/3), accordéon à droite (2/3). */
+  @media (min-width: 1024px) {
+    .faq {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 3rem;
+      padding: 5.5rem max(2.5rem, calc((100% - 72rem) / 2));
+    }
+
+    .faq--bare {
+      padding: 0;
+    }
+
+    .faq__title {
+      max-width: 12rem;
+      font-size: var(--fs-32);
+    }
+
+    .faq__list {
+      margin: 0;
+    }
+
+    .faq__q {
+      font-size: var(--fs-16);
+    }
+
+    .faq__a {
+      font-size: var(--fs-16);
+    }
+  }
+</style>
+
+<script>
+  /*
+   * Ouverture / fermeture fluides : la hauteur de la question glisse jusqu'à celle de la réponse
+   * et la réponse apparaît en fondu. On garde <details> (clavier, lecteurs d'écran, recherche
+   * dans la page) ; sans JS ou avec « réduire les animations », il s'ouvre d'un coup.
+   */
+  const EASE = "cubic-bezier(0.65, 0, 0.35, 1)";
+  const DURATION = 350;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const running = new WeakMap<HTMLDetailsElement, Animation>();
+
+  function toggle(item: HTMLDetailsElement, summary: HTMLElement, answer: HTMLElement | null) {
+    const from = item.getBoundingClientRect().height;
+    running.get(item)?.cancel();
+
+    // Ouvre si fermé ou en train de se fermer ; sinon ferme.
+    const opening = !item.open || item.hasAttribute("data-closing");
+    if (opening) {
+      item.removeAttribute("data-closing");
+      item.open = true;
+    } else {
+      item.setAttribute("data-closing", "");
+    }
+    // Hauteurs bordure basse comprise (box-sizing: border-box).
+    const border = parseFloat(getComputedStyle(item).borderBottomWidth) || 0;
+    const to = (opening ? item.scrollHeight : summary.getBoundingClientRect().height) + border;
+
+    item.style.overflow = "hidden";
+    const animation = item.animate({ height: [`${from}px`, `${to}px`] }, { duration: DURATION, easing: EASE });
+    answer?.animate(
+      opening
+        ? { opacity: [0, 1], transform: ["translateY(-0.35rem)", "translateY(0)"] }
+        : { opacity: [1, 0], transform: ["translateY(0)", "translateY(-0.35rem)"] },
+      { duration: opening ? DURATION : DURATION * 0.6, easing: EASE, fill: "both" },
+    );
+    running.set(item, animation);
+
+    animation.onfinish = () => {
+      if (!opening) {
+        item.open = false;
+        item.removeAttribute("data-closing");
+      }
+      answer?.getAnimations().forEach((a) => a.cancel());
+      item.style.overflow = "";
+      running.delete(item);
+    };
+  }
+
+  function initFaq() {
+    document.querySelectorAll<HTMLDetailsElement>(".faq__item").forEach((item) => {
+      if (item.dataset.faqReady) return;
+      item.dataset.faqReady = "true";
+      const summary = item.querySelector<HTMLElement>(".faq__q");
+      const answer = item.querySelector<HTMLElement>(".faq__a");
+      summary?.addEventListener("click", (event) => {
+        if (reduceMotion.matches) return;
+        event.preventDefault();
+        toggle(item, summary, answer);
+      });
+    });
+  }
+
+  initFaq();
+  document.addEventListener("astro:page-load", initFaq);
+</script>

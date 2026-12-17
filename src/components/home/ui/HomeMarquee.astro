@@ -9,7 +9,10 @@ interface Props {
 }
 
 const { items, variant = "dark", class: className = "", reverse = false, followScroll = false } = Astro.props;
-const group = Array.from({ length: 3 }, () => items).flat();
+// Chaque moitié de la piste doit dépasser la largeur de l'écran, sinon le bandeau se coupe :
+// on répète la liste jusqu'à au moins 18 éléments (une liste courte comme « À propos · L’agence » comprise).
+const repeat = Math.max(3, Math.ceil(18 / Math.max(items.length, 1)));
+const group = Array.from({ length: repeat }, () => items).flat();
 ---
 
 <div
@@ -31,13 +34,15 @@ const group = Array.from({ length: 3 }, () => items).flat();
 
 <style>
   .home-marquee {
-    --marquee-height: 1.875rem;
+    /* Maquette 2027 : bandeau de 20 px de haut (bordures comprises). */
+    --marquee-height: 1.25rem;
     position: relative;
     height: var(--marquee-height);
     overflow: hidden;
     display: flex;
     align-items: center;
     font-family: var(--font-mono);
+    -webkit-text-stroke: 0.2px currentColor;
     font-size: 0.6875rem;
     line-height: 1;
     text-transform: uppercase;
@@ -52,7 +57,6 @@ const group = Array.from({ length: 3 }, () => items).flat();
   }
 
   .home-marquee--light {
-    --marquee-height: 1.5rem;
     background: var(--color-white);
     color: var(--color-black);
     border-block: 1px solid #b9b5c0;
@@ -80,8 +84,8 @@ const group = Array.from({ length: 3 }, () => items).flat();
 
   .home-marquee__item::after {
     content: "";
-    width: 4px;
-    height: 4px;
+    width: 3px;
+    height: 3px;
     margin-inline: 2.25rem;
     background: currentColor;
   }
