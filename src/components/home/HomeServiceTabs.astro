@@ -1038,6 +1038,9 @@ const GROUPS = [[REAL_COPY]];
     // pendant que les largeurs changent (même durée et même courbe que la transition CSS). ----
     const open = (clicked: HTMLElement) => {
       const index = clicked.dataset.index;
+      // Ouvert au clavier : le bouton de l'onglet devient invisible, le focus doit passer au
+      // lien du panneau tout de suite, sinon il retombe sur la page (lecteur d'écran perdu).
+      const fromKeyboard = isReal(clicked) && clicked.contains(document.activeElement);
       stop();
       const startOffset = scroller.scrollLeft - centerLeft(clicked);
       tabs.forEach((tab) => {
@@ -1046,6 +1049,17 @@ const GROUPS = [[REAL_COPY]];
         const toggle = tab.querySelector<HTMLElement>("[data-svc-tab-toggle]");
         if (toggle?.hasAttribute("aria-expanded")) toggle.setAttribute("aria-expanded", String(isOpen));
       });
+      // Focus sur le lien du panneau dès qu'il est focalisable (tout de suite en général ; une ou
+      // deux images plus tard quand les animations sont réduites, le style n'étant pas encore à jour).
+      if (fromKeyboard) {
+        const link = clicked.querySelector<HTMLElement>(".svc-tab__link");
+        let tries = 0;
+        const focusLink = () => {
+          link?.focus({ preventScroll: true });
+          if (link && document.activeElement !== link && ++tries < 10) requestAnimationFrame(focusLink);
+        };
+        focusLink();
+      }
       if (reduceMotion.matches) {
         scroller.scrollLeft = centerLeft(clicked);
         recenter();
@@ -1060,10 +1074,6 @@ const GROUPS = [[REAL_COPY]];
         else {
           frame = 0;
           recenter();
-          // Focus sur le lien du panneau ouvert (clavier), sans faire défiler.
-          if (isReal(clicked) && clicked.contains(document.activeElement)) {
-            clicked.querySelector<HTMLElement>(".svc-tab__link")?.focus({ preventScroll: true });
-          }
         }
       };
       frame = requestAnimationFrame(step);
