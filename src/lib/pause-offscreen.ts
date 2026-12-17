@@ -67,6 +67,10 @@ export function scanLoopingAnimations(): void {
     if (!effect || effect.getTiming().iterations !== Infinity) continue;
     let target = effect.target as Element | null;
     if (!target) continue;
+    // Blocs déjà suivis par pauseOffscreen() (boîte réelle) : pas d'observation de l'élément
+    // lui-même. Un élément de taille nulle ou coupé par un parent (anneau des étoiles de L'agence,
+    // centré sous le hero) passerait pour hors écran alors que ce qu'il anime est visible.
+    if (target.closest("[data-pause-offscreen]")) continue;
     target = target.closest("svg") ?? target;
     if (autoObserved.has(target)) continue;
     autoObserved.add(target);

@@ -51,7 +51,7 @@ const diagramPaths = diagramGaps.map(({ media, gap }) => {
 
 <!-- 1. Hero : la phrase-manifeste sous le haut du globe. -->
 <section class="ab-hero" data-header-theme="light">
-  <div class="ab-hero__sky" aria-hidden="true">
+  <div class="ab-hero__sky" aria-hidden="true" data-pause-offscreen>
     <!-- Même globe 3D que le hero de l’accueil, qui tourne ici de droite à gauche, et des
          astérisques (SVG du portfolio) en orbite autour de lui. -->
     <GlobeSpin class="ab-globe ab-hero__globe" axis="vertical" />
@@ -224,8 +224,10 @@ const diagramPaths = diagramGaps.map(({ media, gap }) => {
     color: var(--color-lines);
   }
 
-  /* Étoiles : point d'origine au centre du globe ; elles tournent autour de lui (position
-     calculée en JS) et n'apparaissent que sur l'arc visible au-dessus du dôme. */
+  /* Étoiles : point d'origine au centre du globe ; elles tournent autour de lui (animation CSS)
+     et n'apparaissent que sur l'arc visible au-dessus du dôme. La mise en pause hors écran se fait
+     sur le ciel du hero (data-pause-offscreen), pas sur cet anneau de taille nulle, centré sous le
+     hero : observé seul, il passait pour hors écran et les étoiles ne tournaient plus. */
   .ab-orbit {
     position: absolute;
     top: calc(var(--apex) + var(--drop) + var(--globe) / 2);
