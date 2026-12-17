@@ -726,7 +726,8 @@ const ticks = Array.from({ length: 22 });
     font-size: 1.0625rem;
     line-height: 1.3;
     letter-spacing: 0;
-    color: var(--cc-mute);
+    /* Un cran plus clair que --cc-mute : contraste 4,7:1 sur le fond noir (texte lisible). */
+    color: #7d7f84;
   }
 
   .cc__aside {

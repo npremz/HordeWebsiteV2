@@ -40,6 +40,25 @@ const legalLinks = [...(footer.legalLinks ?? [])].sort(
 const contactHref = `/${lang}/contact/`;
 const copyright = copy.footer.copyright.replace(/,\s*$/, "");
 const description = copy.footer.description.replace(/\.\s*$/, "");
+// « Agence web à Bruxelles. » / « Des expériences web pensées pour l’humain » : deux lignes en
+// desktop ; en mobile, la seconde phrase est coupée en deux moitiés équilibrées (trois lignes).
+const [taglineFirst, ...taglineRest] = description.split(/(?<=\.)\s+/);
+const taglineSecond = taglineRest.join(" ");
+const taglineHalves = (() => {
+	const words = taglineSecond.split(" ");
+	let best: [string, string] = [taglineSecond, ""];
+	let bestLength = Infinity;
+	for (let cut = 1; cut < words.length; cut++) {
+		const left = words.slice(0, cut).join(" ");
+		const right = words.slice(cut).join(" ");
+		const longest = Math.max(left.length, right.length);
+		if (longest < bestLength) {
+			bestLength = longest;
+			best = [left, right];
+		}
+	}
+	return best;
+})();
 ---
 
 <footer
@@ -131,7 +150,15 @@ const description = copy.footer.description.replace(/\.\s*$/, "");
 		</a>
 		<p class="site-footer__copyright">
 			<span class="site-footer__muted">{copyright}</span>
-			<span>{description}</span>
+			<span class="site-footer__tagline">
+				<span class="site-footer__tagline-line">{taglineFirst}</span>
+				{taglineSecond && (
+					<span class="site-footer__tagline-line">
+						<span class="site-footer__tagline-half">{taglineHalves[0]}</span>
+						{taglineHalves[1] && <span class="site-footer__tagline-half">{taglineHalves[1]}</span>}
+					</span>
+				)}
+			</span>
 		</p>
 	</div>
 </footer>
@@ -314,7 +341,9 @@ const description = copy.footer.description.replace(/\.\s*$/, "");
 
 	.site-footer__col ul {
 		display: grid;
-		gap: 0.1rem;
+		/* Liens à 24 px d'axe en axe au moins (cibles tactiles, accessibilité) : interligne 1,35 em
+		   + l'écart qui manque (≈ 4 px en mobile au lieu de 1,6 px, ≈ 2,6 px en desktop). */
+		gap: max(0.1rem, calc(24.25px - 1.35em));
 		margin-top: 1.4rem;
 		font-size: 0.9375rem;
 		line-height: 1.35;
@@ -324,7 +353,17 @@ const description = copy.footer.description.replace(/\.\s*$/, "");
 		text-align: right;
 	}
 
+	/* Contraste suffisant (4,5:1 au moins) : 0,65 sur le fond lilas, 0,6 sur le blanc ; sur le
+	   noir, 0,5 suffisait déjà (inchangé). */
 	.site-footer__muted {
+		opacity: 0.65;
+	}
+
+	.site-footer--white .site-footer__muted {
+		opacity: 0.6;
+	}
+
+	.site-footer--dark .site-footer__muted {
 		opacity: 0.5;
 	}
 
@@ -562,6 +601,8 @@ const description = copy.footer.description.replace(/\.\s*$/, "");
 	.site-footer__legal {
 		display: grid;
 		justify-items: center;
+		/* Liens à 24 px d'axe en axe au moins (cibles tactiles) : interligne 1,6 em + l'écart. */
+		row-gap: max(0px, calc(24.25px - 1.6em));
 	}
 
 	.site-footer__mark {
@@ -587,9 +628,17 @@ const description = copy.footer.description.replace(/\.\s*$/, "");
 		justify-items: center;
 	}
 
-	/* « Création de site web / rapide et performant » sur deux lignes, comme la maquette. */
-	.site-footer__copyright > span:last-child {
-		max-width: 23ch;
+	/* « Agence web à Bruxelles. / Des expériences web pensées pour l’humain » : une phrase par
+	   ligne en desktop ; en mobile, la seconde sur deux lignes (voir plus bas). */
+	.site-footer__tagline-line {
+		display: block;
+		white-space: nowrap;
+	}
+
+	@media (max-width: 1023px) {
+		.site-footer__tagline-half {
+			display: block;
+		}
 	}
 
 	/* Mobile et tablette : liens légaux à gauche, « ©2026 Horde Agence… » à droite, logo centré
