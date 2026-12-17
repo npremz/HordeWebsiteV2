@@ -574,7 +574,7 @@ svg polygon {
 .inline-link {
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.28em;
+  text-underline-offset: 0.12em;
   /* Trait discret (30 % de la couleur du texte) qui se fonce au survol. */
   text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
   transition: text-decoration-color 0.3s;
