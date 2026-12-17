@@ -22,8 +22,9 @@ import { linkify } from "../../lib/inline-links";
 
 <HomeMarquee items={copy.marquee2027} variant="dark" reverse />
 <section id="us" class="ha" data-header-theme="dark">
-  <!-- Même filigrane que « Nos Projets » (lettre par lettre, plein largeur), collé à l'écran tant que la section est visible. -->
-  <GhostText text={text.ghost} split sticky />
+  <!-- Même filigrane que « Nos Projets » et la page L'agence : lettre par lettre, plein largeur, chaque
+       lettre à sa vitesse pendant tout le passage de la section (plus de mot collé à l'écran). -->
+  <GhostText text={text.ghost} split />
 
   <!-- Sphère noire flat, logo enroulé, qui tourne sur elle-même (remplace la tête 3D). -->
   <LogoSphere class="ha__head" />
