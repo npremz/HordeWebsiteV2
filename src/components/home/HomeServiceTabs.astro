@@ -415,6 +415,13 @@ const GROUPS = [[REAL_COPY]];
     animation-play-state: paused;
   }
 
+  /* Rangée glissée au doigt ou lancée (élan) : les boucles de la carte ouverte (ondes, anneau)
+     attendent la fin du mouvement. Safari redessine et remet en page tout le SVG à chaque image de
+     ces boucles ; ajouté au déplacement de la rangée à chaque image, le glissement saccadait. */
+  .svc-tabs.is-sliding .svc-tab__art :global(*) {
+    animation-play-state: paused;
+  }
+
   /* Onglet ouvert : la même icône en grand (en noir), cercle au centre. */
   .svc-tab__art {
     --art-k: 0.62px;
@@ -949,7 +956,19 @@ const GROUPS = [[REAL_COPY]];
     if (!firstReal || !firstCopy2) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const period = () => firstCopy2.offsetLeft - firstReal.offsetLeft;
+    // Largeur d'une copie et début de la vraie liste, gardées en mémoire tant qu'aucun onglet ne
+    // change de taille : le recentrage, appelé à chaque image d'un glissement, ne force plus une
+    // remise en page pour les relire.
+    let geometry: { width: number; origin: number } | null = null;
+    const readGeometry = () =>
+      (geometry ??= { width: firstCopy2.offsetLeft - firstReal.offsetLeft, origin: firstReal.offsetLeft });
+    const geometryWatch = new ResizeObserver(() => {
+      geometry = null;
+    });
+    tabs.filter((tab) => isReal(tab) || tab === firstCopy2).forEach((tab) => geometryWatch.observe(tab));
+    geometryWatch.observe(scroller);
+    if (firstReal.parentElement) geometryWatch.observe(firstReal.parentElement);
+    const period = () => readGeometry().width;
     // Position de défilement qui centre un onglet.
     const centerLeft = (tab: HTMLElement) => tab.offsetLeft + tab.offsetWidth / 2 - scroller.clientWidth / 2;
 
@@ -958,8 +977,7 @@ const GROUPS = [[REAL_COPY]];
     // jamais le bout, elle est infinie. Renvoie le décalage appliqué, pour que l'animation en
     // cours décale ses repères d'autant.
     const recenter = () => {
-      const width = period();
-      const origin = firstReal.offsetLeft;
+      const { width, origin } = readGeometry();
       const left = scroller.scrollLeft;
       let shift = 0;
       if (left < origin - width / 2) shift = width;
@@ -1037,7 +1055,7 @@ const GROUPS = [[REAL_COPY]];
     const stop = () => {
       cancelAnimationFrame(frame);
       frame = 0;
-      if (!dragging) root.classList.remove("is-dragging");
+      if (!dragging) root.classList.remove("is-dragging", "is-sliding");
     };
     const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const easeOut = (t: number) => 1 - Math.pow(1 - t, 4);
@@ -1169,7 +1187,10 @@ const GROUPS = [[REAL_COPY]];
         scroller.scrollLeft = from + distance * easeOut(t);
         from += recenter();
         if (t < 1) frame = requestAnimationFrame(step);
-        else frame = 0;
+        else {
+          frame = 0;
+          root.classList.remove("is-sliding");
+        }
       };
       frame = requestAnimationFrame(step);
     };
@@ -1199,6 +1220,7 @@ const GROUPS = [[REAL_COPY]];
         if (Math.abs(dx) < 5) return;
         dragging = true;
         root.classList.add("is-dragging");
+        if (pointerIsTouch) root.classList.add("is-sliding");
         scroller.setPointerCapture(event.pointerId);
       }
       const now = performance.now();
@@ -1226,6 +1248,7 @@ const GROUPS = [[REAL_COPY]];
       if (reduceMotion.matches) {
         scroller.scrollLeft = target;
         recenter();
+        root.classList.remove("is-sliding");
         return;
       }
       glideTo(target);
