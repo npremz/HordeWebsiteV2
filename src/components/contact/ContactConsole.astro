@@ -86,7 +86,15 @@ const ticks = Array.from({ length: 22 });
 
       <div class="cc__stage">
         <div class="cc__main">
-          <div class="cc__chips" data-cc-chips role="group" aria-label={copy.prompt.choose}></div>
+          <div class="cc__chips" data-cc-chips role="group" aria-label={copy.prompt.choose}>
+            <!-- Place réservée : les mêmes boutons que la première étape, invisibles, pour que la
+                 page ait sa hauteur finale avant le script (qui les remplace par les vrais, avec
+                 leur apparition). Sans eux, tout le bas de page sautait au démarrage. -->
+            {[copy.intents.project, copy.intents.team, copy.intents.culture, copy.intents.word].map((label) => (
+              <span class="cc__chip cc__chip--ssr" aria-hidden="true">{label}</span>
+            ))}
+            <span class="cc__chip cc__chip--ssr" aria-hidden="true">{copy.intents.write}{email}<svg viewBox="0 0 16 16" aria-hidden="true"></svg></span>
+          </div>
           <!-- Tablette et desktop : aux étapes de saisie, le champ vient ici, sous la question. -->
           <div class="cc__slot cc__slot--top" data-cc-slot-top></div>
           <div class="cc__recap" data-cc-recap></div>
@@ -402,6 +410,12 @@ const ticks = Array.from({ length: 22 });
     display: none;
   }
 
+  /* Place réservée avant le script (voir le balisage) : invisible, sans animation. */
+  .cc__chip--ssr {
+    visibility: hidden;
+    animation: none;
+  }
+
   .cc__chip {
     display: inline-flex;
     align-items: center;
@@ -590,6 +604,12 @@ const ticks = Array.from({ length: 22 });
   @media (min-width: 640px) {
     .cc__free {
       display: block;
+    }
+
+    /* Tablette et desktop : le champ de l'étape vit sous la question (le script l'y déplace). Avant
+       le script, il est encore en bas : masqué, pour que la page ait déjà sa mise en page finale. */
+    .cc__slot--bottom > .cc__prompt {
+      display: none;
     }
 
     /* Le champ du haut n'apparaît qu'aux étapes de saisie. */
@@ -1598,11 +1618,20 @@ const ticks = Array.from({ length: 22 });
      * Arthur « parle » : machine à écrire calée sur le temps écoulé, avec un temps de réaction
      * au départ, une pause après chaque phrase et une plus courte après les virgules.
      */
+    // Ligne dont la hauteur est retenue pendant la toute première frappe (voir plus bas, au
+    // démarrage) ; rendue à sa hauteur naturelle dès que cette frappe est finie ou interrompue.
+    let heldLine: HTMLElement | null = null;
+    const releaseLine = () => {
+      heldLine?.style.removeProperty("min-height");
+      heldLine = null;
+    };
     const type = (target: HTMLElement, text: string, delay = REPLY_DELAY_MS) => {
       window.cancelAnimationFrame(typingFrame);
       silence();
+      if (heldLine && target.parentElement !== heldLine) releaseLine();
       if (reducedMotion) {
         target.textContent = text;
+        releaseLine();
         return;
       }
       // Instant d'apparition de chaque lettre.
@@ -1627,6 +1656,7 @@ const ticks = Array.from({ length: 22 });
         target.textContent = text.slice(0, count);
         if (count >= text.length) {
           silence();
+          releaseLine();
           return;
         }
         if (elapsed >= delay) {
@@ -1690,7 +1720,8 @@ const ticks = Array.from({ length: 22 });
         const write = chip(`${copy.intents.write}${config.email}`, intents.length, {
           "data-copy-text": config.email,
           "data-copied-label": copy.actions.copied,
-          "aria-label": `${copy.actions.copyEmail} ${config.email}`,
+          // Nom accessible = texte visible, puis l'action (le texte visible doit y figurer).
+          "aria-label": `${copy.intents.write}${config.email} (${copy.actions.copyEmail})`,
         });
         write.insertAdjacentHTML("beforeend", COPY_ICON);
         chipsEl.append(write);
@@ -2289,6 +2320,11 @@ const ticks = Array.from({ length: 22 });
       { signal },
     );
 
+    // Première question : sa ligne garde la hauteur du texte rendu par le serveur pendant qu'Arthur
+    // la retape (sinon tout le bas de page remonte puis redescend au chargement).
+    const questionLine = questionEl.parentElement as HTMLElement;
+    questionLine.style.minHeight = `${questionLine.getBoundingClientRect().height}px`;
+    heldLine = questionLine;
     render({ focus: true, delay: FIRST_DELAY_MS });
 
     void whenArthurReady(document.getElementById("contact-arthur"))

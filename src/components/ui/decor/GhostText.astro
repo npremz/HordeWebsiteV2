@@ -48,6 +48,12 @@ const SPEEDS = [0.14, 0.26, 0.18, 0.3, 0.12, 0.24, 0.2, 0.28, 0.16, 0.22, 0.19];
     pointer-events: none;
   }
 
+  /* Invisible jusqu'à ce que le script ait ajusté sa taille : il apparaît directement à la bonne
+     taille au lieu de sauter de la taille CSS à la taille ajustée (décalage de mise en page). */
+  .ghost-text:not([data-fitted]) {
+    visibility: hidden;
+  }
+
   .ghost-text {
     position: relative;
     top: 0.25rem;
@@ -111,6 +117,9 @@ const SPEEDS = [0.14, 0.26, 0.18, 0.3, 0.12, 0.24, 0.2, 0.28, 0.16, 0.22, 0.19];
 </style>
 
 <script>
+  // Affiché une fois les polices chargées (la taille ajustée dépend de la police).
+  let fontsReady = !document.fonts;
+
   // Taille : le mot couvre toute la largeur du bloc, quel qu'il soit (FR/EN…).
   function fitGhosts() {
     let reference = "";
@@ -125,6 +134,7 @@ const SPEEDS = [0.14, 0.26, 0.18, 0.3, 0.12, 0.24, 0.2, 0.28, 0.16, 0.22, 0.19];
         const size = parseFloat(getComputedStyle(ghost).fontSize);
         const width = ghost.getBoundingClientRect().width;
         if (width > 0) ghost.style.fontSize = `${(size * section.clientWidth) / width}px`;
+        if (fontsReady) ghost.dataset.fitted = "";
         reference ||= ghost.style.fontSize;
       });
     // Puis ceux qui reprennent cette taille (sans référence sur la page : taille CSS par défaut).
@@ -132,6 +142,7 @@ const SPEEDS = [0.14, 0.26, 0.18, 0.3, 0.12, 0.24, 0.2, 0.28, 0.16, 0.22, 0.19];
       .filter((ghost) => ghost.dataset.ghostMatch !== undefined)
       .forEach((ghost) => {
         ghost.style.fontSize = reference;
+        if (fontsReady) ghost.dataset.fitted = "";
       });
   }
 
@@ -178,7 +189,10 @@ const SPEEDS = [0.14, 0.26, 0.18, 0.3, 0.12, 0.24, 0.2, 0.28, 0.16, 0.22, 0.19];
     scheduleParallax();
   };
   refresh();
-  document.fonts?.ready.then(refresh);
+  document.fonts?.ready.then(() => {
+    fontsReady = true;
+    refresh();
+  });
   window.addEventListener("scroll", scheduleParallax, { passive: true });
   window.addEventListener("resize", refresh);
   document.addEventListener("astro:page-load", refresh);

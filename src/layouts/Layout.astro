@@ -86,6 +86,8 @@ const initialHeaderTheme = headerVariant ?? pageHeaderTheme;
   <head>
     <!-- Preload critical fonts for faster LCP -->
     <link rel="preload" href={fontBody} as="font" type="font/woff2" crossorigin />
+    <!-- Préchargements propres à la page (image principale…). -->
+    <slot name="head" />
 
     <SEO
       lang={lang}
@@ -264,14 +266,37 @@ const initialHeaderTheme = headerVariant ?? pageHeaderTheme;
 </script>
 
 <script>
+  // Décors en boucle hors de l'écran : en pause (src/lib/pause-offscreen.ts).
+  import { initPauseOffscreen } from '../lib/pause-offscreen';
+  initPauseOffscreen();
+  document.addEventListener('astro:after-swap', initPauseOffscreen);
+</script>
+
+<script>
   // Lenis désactivé sur mobile pour alléger le chargement
   const isMobile = window.matchMedia('(max-width: 768px)').matches;
   let lenisLoaded = false;
+
+  // Accélération matérielle disponible ? (failIfMajorPerformanceCaveat : pas de contexte si le
+  // rendu serait logiciel — pas de carte graphique, pilote bloqué).
+  function hasHardwareRendering() {
+    try {
+      const gl = document.createElement('canvas').getContext('webgl', { failIfMajorPerformanceCaveat: true });
+      gl?.getExtension('WEBGL_lose_context')?.loseContext();
+      return !!gl;
+    } catch {
+      return true;
+    }
+  }
 
   async function initLenis() {
     // Ne pas charger Lenis sur mobile
     if (isMobile || lenisLoaded) return;
     lenisLoaded = true;
+    // Sans carte graphique : défilement natif. Lenis fait défiler la page en JS à chaque image,
+    // au rythme du thread principal ; sur un appareil qui peine déjà, le défilement natif (géré
+    // hors du thread principal) reste fluide. Avec carte graphique, rien ne change.
+    if (!hasHardwareRendering()) return;
 
     const { default: Lenis } = await import('lenis');
 

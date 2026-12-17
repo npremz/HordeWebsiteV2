@@ -200,12 +200,22 @@ import GhostText from "../decor/GhostText.astro";
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const videos = document.querySelectorAll<HTMLVideoElement>("video[data-pf-video]");
     if (!videos.length || reduce || !("IntersectionObserver" in window)) return;
+    // La vidéo (≈ 1 Mo) ne se télécharge qu'une fois la page chargée : elle ne passe pas devant
+    // les polices et l'image de premier écran ; le poster est affiché d'ici là.
+    const loaded = document.readyState === "complete" ? Promise.resolve() : new Promise((resolve) => window.addEventListener("load", resolve, { once: true }));
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           const video = entry.target as HTMLVideoElement;
-          if (entry.isIntersecting) video.play().catch(() => {});
-          else video.pause();
+          if (entry.isIntersecting) {
+            video.dataset.pfWanted = "true";
+            void loaded.then(() => {
+              if (video.dataset.pfWanted === "true") video.play().catch(() => {});
+            });
+          } else {
+            video.dataset.pfWanted = "false";
+            video.pause();
+          }
         });
       },
       { rootMargin: "200px 0px" },

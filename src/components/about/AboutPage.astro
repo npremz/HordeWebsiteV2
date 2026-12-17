@@ -234,6 +234,31 @@ const diagramPaths = diagramGaps.map(({ media, gap }) => {
     height: 0;
   }
 
+  /* Rotation des étoiles autour du globe : l'anneau entier tourne (un tour en 90 s, sens inverse
+     des aiguilles), chaque étoile tourne d'autant dans l'autre sens pour rester droite. Animations
+     CSS jouées par le compositeur : plus de placement en JS à chaque image (24 étoiles). */
+  @media (prefers-reduced-motion: no-preference) {
+    .ab-orbit.is-spinning {
+      animation: ab-orbit-spin 90s linear infinite;
+    }
+
+    .ab-orbit.is-spinning .ab-orbit__star {
+      animation: ab-orbit-upright 90s linear infinite;
+    }
+  }
+
+  @keyframes ab-orbit-spin {
+    to {
+      rotate: -360deg;
+    }
+  }
+
+  @keyframes ab-orbit-upright {
+    to {
+      rotate: 360deg;
+    }
+  }
+
   .ab-orbit__star {
     position: absolute;
     top: 0;
@@ -801,36 +826,25 @@ const diagramPaths = diagramGaps.map(({ media, gap }) => {
     orbit.dataset.ready = "true";
     const stars = [...orbit.querySelectorAll<SVGElement>(".ab-orbit__star")];
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const period = 90000; // un tour en 90 s
     const gap = parseFloat(getComputedStyle(document.documentElement).fontSize) * 2.2;
 
-    const place = (time: number) => {
+    // Position de départ de chaque étoile (propriété « translate », appliquée après la rotation
+    // propre de l'étoile) ; la rotation dans le temps est une animation CSS (.ab-orbit.is-spinning).
+    const place = () => {
       // Anneau épais du globe : rayon 733 / 1472 de la largeur du canvas.
       const radius = (globe.offsetWidth * 733) / 1472 + gap;
       stars.forEach((star, index) => {
-        const angle = Math.PI / 2 + (time / period) * Math.PI * 2 + (index * Math.PI * 2) / stars.length;
+        const angle = Math.PI / 2 + (index * Math.PI * 2) / stars.length;
         const x = Math.cos(angle) * radius;
         const y = -Math.sin(angle) * radius;
-        star.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+        star.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
       });
     };
 
-    place(0);
+    place();
+    new ResizeObserver(place).observe(globe);
     if (reduce) return;
-    let frame = 0;
-    let start = 0;
-    const tick = (now: number) => {
-      start ||= now;
-      place(now - start);
-      frame = requestAnimationFrame(tick);
-    };
-    new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && !frame) frame = requestAnimationFrame(tick);
-      else if (!entry.isIntersecting && frame) {
-        cancelAnimationFrame(frame);
-        frame = 0;
-      }
-    }).observe(orbit.parentElement!);
+    orbit.classList.add("is-spinning");
   }
 
   initOrbit();

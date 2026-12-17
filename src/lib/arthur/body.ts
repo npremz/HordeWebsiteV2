@@ -124,12 +124,29 @@ export interface BodyPose {
   lift: number;
 }
 
+/** Taille d'affichage du robot : px CSS et densité de pixels de l'écran. */
+export interface BodySize {
+  width: number;
+  height: number;
+  dpr: number;
+}
+
+/**
+ * Où dessiner : dans un conteneur de la page (thread principal, le canvas y est ajouté et sa
+ * taille lue dessus), ou dans un canvas transféré à un worker (./body.worker), avec sa taille.
+ */
+export type BodyHost = { container: HTMLElement } | ({ canvas: OffscreenCanvas } & BodySize);
+
 export interface Body {
-  readonly canvas: HTMLCanvasElement;
+  readonly canvas: HTMLCanvasElement | OffscreenCanvas;
+  /** Rendu WebGL logiciel (pas de carte graphique : SwiftShader, llvmpipe…). */
+  readonly software: boolean;
   apply(pose: BodyPose): void;
   faceChanged(): void;
-  render(): void;
-  resize(): void;
+  /** Dessine si quelque chose a changé ; renvoie true si une image a été rendue. */
+  render(): boolean;
+  /** Relit la taille (thread principal) ou prend celle donnée (worker). */
+  resize(size?: BodySize): void;
   dispose(): void;
 }
 
@@ -167,14 +184,33 @@ function createGlassStudio(): Scene {
   return studio;
 }
 
-export async function createBody(container: HTMLElement, faceCanvas: HTMLCanvasElement): Promise<Body> {
-  const renderer = new WebGLRenderer({ antialias: false, alpha: true });
+export async function createBody(host: BodyHost, faceCanvas: HTMLCanvasElement | OffscreenCanvas): Promise<Body> {
+  const container = 'container' in host ? host.container : null;
+  let hostSize: BodySize | null = 'canvas' in host ? { width: host.width, height: host.height, dpr: host.dpr } : null;
+  const renderer = new WebGLRenderer({ antialias: false, alpha: true, ...('canvas' in host ? { canvas: host.canvas } : {}) });
   renderer.outputColorSpace = SRGBColorSpace;
   // Neutre (Khronos PBR) : restitue la couleur du modèle sans la délaver.
   renderer.toneMapping = NeutralToneMapping;
   renderer.toneMappingExposure = EXPOSURE;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = VSMShadowMap;
+  // Les ombres ne dépendent que de la pose (pas du visage, qui change le plus souvent) : la carte
+  // d'ombre n'est recalculée que si Arthur a bougé (voir render). Sans ça, elle était recalculée
+  // (avec son flou) à chaque passe de rendu, soit deux fois par image (scène + occlusion).
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
+
+  // Rendu logiciel : chaque image est relue par le navigateur sur le thread principal (plusieurs
+  // ms bloquées par image) ; Arthur espace alors ses images (voir Arthur.adaptCadence).
+  let software = false;
+  try {
+    const gl = renderer.getContext();
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    const name = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+    software = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+  } catch {
+    // Pas d'information : on garde la cadence normale.
+  }
 
   const scene = new Scene();
   const pmrem = new PMREMGenerator(renderer);
@@ -393,9 +429,11 @@ export async function createBody(container: HTMLElement, faceCanvas: HTMLCanvasE
     source.add(screen);
   }
 
-  const canvas = renderer.domElement;
-  canvas.setAttribute('aria-hidden', 'true');
-  container.appendChild(canvas);
+  const canvas = renderer.domElement as HTMLCanvasElement | OffscreenCanvas;
+  if (container) {
+    (canvas as HTMLCanvasElement).setAttribute('aria-hidden', 'true');
+    container.appendChild(canvas as HTMLCanvasElement);
+  }
 
   // --- Occlusion ambiante : assombrit les creux (sous la casquette, jointures, cou) ---
   const composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 }));
@@ -413,11 +451,16 @@ export async function createBody(container: HTMLElement, faceCanvas: HTMLCanvasE
   const pose: BodyPose = { yaw: 0, pitch: 0, roll: 0, lift: 0 };
   const drawn: BodyPose = { yaw: 0, pitch: 0, roll: 0, lift: 0 };
 
-  const resize = () => {
-    const width = Math.max(container.clientWidth, 1);
-    const height = Math.max(container.clientHeight, 1);
+  const resize = (size?: BodySize) => {
+    if (size) hostSize = size;
+    const width = Math.max(container ? container.clientWidth : (hostSize?.width ?? 1), 1);
+    const height = Math.max(container ? container.clientHeight : (hostSize?.height ?? 1), 1);
+    const dpr = container ? window.devicePixelRatio || 1 : (hostSize?.dpr ?? 1);
     const ratio = Math.min(
-      (window.devicePixelRatio || 1) * SUPERSAMPLE,
+      // Rendu logiciel sur le thread principal : pas de suréchantillonnage (4 fois moins de pixels
+      // à calculer sur le processeur, la page reste fluide). Dans un worker, la page n'attend pas
+      // le rendu : pleine qualité.
+      dpr * (software && container ? 1 : SUPERSAMPLE),
       MAX_PIXEL_RATIO,
       Math.sqrt(MAX_RENDER_PIXELS / (width * height)),
     );
@@ -435,11 +478,13 @@ export async function createBody(container: HTMLElement, faceCanvas: HTMLCanvasE
   // Contexte perdu puis restauré (onglet en veille, pilote) : il faut redessiner.
   const onRestored = () => {
     dirty = true;
+    renderer.shadowMap.needsUpdate = true;
   };
   canvas.addEventListener('webglcontextrestored', onRestored);
 
   return {
     canvas,
+    software,
     apply(next) {
       pose.yaw = next.yaw;
       pose.pitch = next.pitch;
@@ -451,15 +496,17 @@ export async function createBody(container: HTMLElement, faceCanvas: HTMLCanvasE
       dirty = true;
     },
     render() {
+      const turn = Math.max(
+        Math.abs(pose.yaw - drawn.yaw),
+        Math.abs(pose.pitch - drawn.pitch),
+        Math.abs(pose.roll - drawn.roll),
+      );
       if (!dirty) {
-        const turn = Math.max(
-          Math.abs(pose.yaw - drawn.yaw),
-          Math.abs(pose.pitch - drawn.pitch),
-          Math.abs(pose.roll - drawn.roll),
-        );
         const moved = (turn * HEAD_RADIUS + Math.abs(pose.lift - drawn.lift)) * pixelsPerUnit;
-        if (moved < REDRAW_THRESHOLD_PX) return;
+        if (moved < REDRAW_THRESHOLD_PX) return false;
       }
+      // Pose changée : ombres à recalculer (une seule fois, à la première passe de l'image).
+      if (turn > 0 || pose.lift !== drawn.lift) renderer.shadowMap.needsUpdate = true;
       dirty = false;
       drawn.yaw = pose.yaw;
       drawn.pitch = pose.pitch;
@@ -470,11 +517,12 @@ export async function createBody(container: HTMLElement, faceCanvas: HTMLCanvasE
       rig.rotation.z = pose.roll * 0.12;
       rig.position.y = pose.lift;
       composer.render();
+      return true;
     },
     resize,
     dispose() {
       canvas.removeEventListener('webglcontextrestored', onRestored);
-      canvas.remove();
+      if (container) (canvas as HTMLCanvasElement).remove();
       scene.traverse((object) => {
         const mesh = object as Mesh;
         if (!mesh.isMesh) return;

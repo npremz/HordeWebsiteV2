@@ -4,7 +4,7 @@
    fabrique pas de faux gras) ; Light (300 et moins) seulement pour les grands textes fantômes. */
 @font-face {
   font-family: 'PP Neue Montreal';
-  src: url('../assets/fonts/PPNeueMontreal-Light.woff') format('woff');
+  src: url('../assets/fonts/PPNeueMontreal-Light.woff2') format('woff2');
   font-weight: 100 300;
   font-style: normal;
   font-display: swap;
@@ -38,7 +38,7 @@
 
 @font-face {
   font-family: 'PP Fraktion Mono';
-  src: url('../assets/fonts/PPFraktionMono-Bold.woff') format('woff');
+  src: url('../assets/fonts/PPFraktionMono-Bold.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -596,4 +596,10 @@ svg polygon {
   :is(h1, h2, h3, h4, h5, h6, .sp-price__intro) .inline-link:hover {
     text-decoration-line: none;
   }
+}
+
+/* Animations en boucle hors de l'écran : en pause, image courante gardée (src/lib/pause-offscreen.ts). */
+[data-offscreen],
+[data-offscreen] * {
+  animation-play-state: paused !important;
 }

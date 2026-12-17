@@ -363,6 +363,8 @@ const firstNeed = text.needs[0].id;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let centerFrame = 0;
     const markGroup = (group: string[]) => {
+      // Rangée démarrée (copies de la boucle insérées) avant de marquer les onglets.
+      tabs?.dispatchEvent(new CustomEvent("svc:init"));
       const items = [...(tabs?.querySelectorAll<HTMLElement>(".svc-tab") ?? [])];
       items.forEach((tab) => tab.classList.remove("is-need", "is-need-first", "is-need-last"));
       const edges: [HTMLElement, HTMLElement][] = [];

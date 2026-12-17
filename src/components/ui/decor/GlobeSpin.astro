@@ -37,33 +37,77 @@ const { class: className, highlights = true, fill, axis = "horizontal" } = Astro
     display: block;
     aspect-ratio: 1;
   }
+
+  /* Canvas de dessin (créé par le script) : seulement la partie du globe visible dans son
+     conteneur (le hero le coupe), posé exactement dessus. */
+  :global(.globe-spin__view) {
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+  }
 </style>
 
 <script>
-  const TILT = (20 * Math.PI) / 180; // inclinaison vers l'observateur
-  const SPEED = 0.12; // radians par seconde (un tour ≈ 52 s)
-  const MERIDIANS = 6; // grands cercles passant par les pôles
-  const PARALLELS = [-60, -30, 0, 30, 60]; // latitudes, en degrés
-  const STEPS = 96;
-  // Surlignements en couleurs : celles des services du site (vert MVP, bleu refonte, rouge landing,
-  // rose événementiel, orange e-commerce, jaune optimisation, violet audit), une par méridien.
-  // Versions plus soutenues que celles des cartes, pour bien ressortir sur le fond lilas.
-  const HIGHLIGHT_COLORS = ["#0E9F3A", "#1F5BFF", "#EE1F1F", "#E2207F", "#F06A00", "#B38F00", "#6F2CFF"];
-  const HIGHLIGHT_LEN = 0.25; // longueur, en radians de latitude
-  const HIGHLIGHT_SPEED = 0.176; // parcours pôle à pôle par seconde (≈ 5,7 s), avec easeInOut
-  // easeInOutCubic : départ et arrivée en douceur, accélération au milieu.
-  const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  import { drawGlobe, type GlobeParams } from "../../../lib/globe-draw";
 
-  function initGlobeSpin(canvas: HTMLCanvasElement) {
-    if (canvas.dataset.ready) return;
-    canvas.dataset.ready = "true";
+  const SPEED = 0.12; // radians par seconde (un tour ≈ 52 s)
+
+  // Premier ancêtre qui coupe ce qui dépasse (le hero) : seule cette partie du globe est visible.
+  const clipAncestor = (el: HTMLElement) => {
+    for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (style.overflowX !== "visible" || style.overflowY !== "visible") return node;
+    }
+    return null;
+  };
+
+  // Animation dessinée dans un worker (OffscreenCanvas 2D) : Chrome 69+, Firefox 105+, Safari 16.4+.
+  const canDrawInWorker = () => {
+    try {
+      return (
+        typeof Worker !== "undefined" &&
+        typeof OffscreenCanvas !== "undefined" &&
+        "transferControlToOffscreen" in HTMLCanvasElement.prototype &&
+        !!new OffscreenCanvas(1, 1).getContext("2d")
+      );
+    } catch {
+      return false;
+    }
+  };
+
+  function initGlobeSpin(placeholder: HTMLCanvasElement) {
+    if (placeholder.dataset.ready) return;
+    placeholder.dataset.ready = "true";
+    // Le canvas du composant garde sa place et sa taille dans la page (classes, position) mais
+    // n'est plus dessiné : un second canvas, de la taille de la seule partie visible du globe (le
+    // hero en coupe la moitié ou plus), est posé exactement dessus et reçoit le dessin. Même image,
+    // 2 à 9 fois moins de pixels à peindre et à composer à chaque image (sans carte graphique,
+    // c'était l'essentiel du travail de la page au repos).
+    placeholder.width = 1;
+    placeholder.height = 1;
+    let canvas = document.createElement("canvas");
+    canvas.className = "globe-spin__view";
+    canvas.setAttribute("aria-hidden", "true");
+    placeholder.after(canvas);
+    const clip = clipAncestor(placeholder);
     const context = canvas.getContext("2d");
     if (!context) return;
     const ctx: CanvasRenderingContext2D = context;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const vertical = placeholder.dataset.axis === "vertical";
+    const params: GlobeParams = {
+      full: 1,
+      offsetX: 0,
+      offsetY: 0,
+      width: 0,
+      height: 0,
+      dpr: 1,
+      color: "#9f98a6",
+      fillColor: "",
+      highlights: placeholder.dataset.highlights !== "false",
+      vertical,
+    };
     let size = 0;
-    let dpr = 1;
-    let color = "#9f98a6";
     let angle = 0;
     let clock = 0;
     let last = 0;
@@ -76,150 +120,169 @@ const { class: className, highlights = true, fill, axis = "horizontal" } = Astro
     let velocity = SPEED;
     let lastScroll = window.scrollY;
 
-    const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      size = canvas.getBoundingClientRect().width;
-      canvas.width = Math.round(size * dpr);
-      canvas.height = Math.round(size * dpr);
-      color = getComputedStyle(canvas).color || color;
-      draw();
-    };
-
-    // Point de la sphère (rayon 1) → écran. La sphère tourne autour de l'axe horizontal : la face
-    // avant monte (de bas en haut). TILT décale la position de départ des pôles.
-    // Axe vertical : la sphère tourne sur elle-même (face avant vers la gauche), vue de face :
-    // pôles en haut et en bas, équateur à l'horizontale.
-    const vertical = canvas.dataset.axis === "vertical";
-    const project = (lat: number, lon: number) => {
-      if (vertical) {
-        return {
-          x: Math.cos(lat) * Math.cos(lon + angle),
-          y: Math.sin(lat),
-          z: Math.cos(lat) * Math.sin(lon + angle),
-        };
-      }
-      const x0 = Math.cos(lat) * Math.cos(lon);
-      const y0 = Math.sin(lat);
-      const z0 = Math.cos(lat) * Math.sin(lon);
-      const a = TILT + angle;
-      const y = y0 * Math.cos(a) + z0 * Math.sin(a);
-      const z = -y0 * Math.sin(a) + z0 * Math.cos(a);
-      return { x: x0, y, z };
-    };
-
-    // Trace la partie visible (face avant) d'une courbe de la sphère.
-    const curve = (points: { x: number; y: number; z: number }[], cx: number, cy: number, r: number) => {
-      // Globe opaque : seule la face avant est tracée (la face arrière est cachée).
-      for (const front of [true]) {
-        ctx.globalAlpha = 1;
-        ctx.beginPath();
-        let drawing = false;
-        for (const p of points) {
-          if (p.z >= 0 === front) {
-            const sx = cx + p.x * r;
-            const sy = cy - p.y * r;
-            if (drawing) ctx.lineTo(sx, sy);
-            else ctx.moveTo(sx, sy);
-            drawing = true;
-          } else drawing = false;
-        }
-        ctx.stroke();
-      }
+    // ---- Dessin : dans la page (première image), puis dans le worker une fois l'animation lancée ----
+    let worker: Worker | null = null;
+    let workerReady = false; // le worker a dessiné sa première image
+    let swapped = false; // son canvas a remplacé celui de la page
+    let pending = 0; // messages envoyés au worker, pas encore dessinés
+    const sendToWorker = (message: object, transfer: Transferable[] = []) => {
+      if (!worker) return;
+      pending++;
+      worker.postMessage(message, transfer);
     };
 
     function draw() {
       if (!size) return;
-      const w = canvas.width;
-      const cx = w / 2;
-      const cy = w / 2;
-      // Proportions du SVG d'origine (1472 de large) : sphère r 718, anneau épais r 733.
-      const r = (w * 718) / 1472;
-      ctx.clearRect(0, 0, w, w);
-      // Remplissage optionnel (sphère opaque).
-      const fillColor = canvas.style.getPropertyValue("--globe-fill") ? getComputedStyle(canvas).getPropertyValue("--globe-fill").trim() : "";
-      if (fillColor) {
-        ctx.fillStyle = fillColor;
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.strokeStyle = color;
-      ctx.lineWidth = dpr;
-      ctx.globalAlpha = 1;
-
-      // Contour fixe : trait fin + anneau épais.
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.lineWidth = (w * 6) / 1472;
-      ctx.beginPath();
-      ctx.arc(cx, cy, (w * 733) / 1472, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.lineWidth = dpr;
-
-      // Méridiens.
-      for (let m = 0; m < MERIDIANS; m++) {
-        const lon = (m * Math.PI) / MERIDIANS;
-        const pts = [];
-        for (let i = 0; i <= STEPS * 2; i++) {
-          const lat = -Math.PI / 2 + (i / (STEPS * 2)) * Math.PI * 2;
-          // Grand cercle complet : on fait le tour par l'autre face (lon + π).
-          pts.push(lat <= Math.PI / 2 ? project(lat, lon) : project(Math.PI - lat, lon + Math.PI));
-        }
-        curve(pts, cx, cy, r);
-      }
-
-      // Parallèles.
-      for (const deg of PARALLELS) {
-        const lat = (deg * Math.PI) / 180;
-        const pts = [];
-        for (let i = 0; i <= STEPS; i++) pts.push(project(lat, (i / STEPS) * Math.PI * 2));
-        curve(pts, cx, cy, r);
-      }
-
-      if (canvas.dataset.highlights === "false") return;
-      // Surlignements : un trait plus foncé glisse le long de chaque demi-méridien, d'un pôle à
-      // l'autre (du haut vers le bas), avec des extrémités qui s'estompent. Face avant seulement.
-      const halves = MERIDIANS * 2;
-      ctx.lineWidth = 1.6 * dpr;
-      ctx.lineCap = "round";
-      for (let k = 0; k < halves; k++) {
-        const lon = (k * Math.PI) / MERIDIANS;
-        ctx.strokeStyle = HIGHLIGHT_COLORS[k % HIGHLIGHT_COLORS.length];
-        const t = easeInOut((clock * HIGHLIGHT_SPEED + k * 0.37) % 1);
-        const head = Math.PI / 2 + HIGHLIGHT_LEN - t * (Math.PI + 2 * HIGHLIGHT_LEN);
-        const parts = 8;
-        for (let j = 0; j < parts; j++) {
-          const a0 = head - (j / parts) * HIGHLIGHT_LEN;
-          const a1 = head - ((j + 1) / parts) * HIGHLIGHT_LEN;
-          if (a0 > Math.PI / 2 && a1 > Math.PI / 2) continue;
-          if (a0 < -Math.PI / 2 && a1 < -Math.PI / 2) continue;
-          const p0 = project(Math.max(-Math.PI / 2, Math.min(Math.PI / 2, a0)), lon);
-          const p1 = project(Math.max(-Math.PI / 2, Math.min(Math.PI / 2, a1)), lon);
-          if (p0.z < 0 || p1.z < 0) continue;
-          // Plus opaque à la tête, transparent à la queue.
-          ctx.globalAlpha = 1 - j / parts;
-          ctx.beginPath();
-          ctx.moveTo(cx + p0.x * r, cy - p0.y * r);
-          ctx.lineTo(cx + p1.x * r, cy - p1.y * r);
-          ctx.stroke();
-        }
-      }
-      ctx.globalAlpha = 1;
-      ctx.lineCap = "butt";
-      ctx.strokeStyle = color;
+      // Contre-pression : une seule image en cours dans le worker ; sinon celle-ci est sautée
+      // (la suivante partira avec l'angle à jour : la vitesse ne change pas, seule la cadence).
+      if (workerReady && pending === 0) sendToWorker({ type: "frame", angle, clock });
+      // Jusqu'à la bascule, la page continue de dessiner le canvas affiché.
+      if (!swapped) drawGlobe(ctx, params, angle, clock);
     }
+
+    // Bascule vers le worker : un second canvas, transféré, est posé exactement sur le premier ;
+    // dès que le worker y a dessiné sa première image, il remplace celui de la page.
+    const startWorker = () => {
+      if (worker || reduce || !canDrawInWorker()) return;
+      let view: HTMLCanvasElement;
+      let offscreen: OffscreenCanvas;
+      try {
+        view = document.createElement("canvas");
+        view.className = "globe-spin__view";
+        view.setAttribute("aria-hidden", "true");
+        view.style.cssText = canvas.style.cssText;
+        view.style.visibility = "hidden";
+        canvas.after(view);
+        offscreen = view.transferControlToOffscreen();
+        worker = new Worker(new URL("../../../lib/globe.worker.ts", import.meta.url), { type: "module" });
+      } catch {
+        worker = null;
+        return;
+      }
+      const next = view;
+      worker.onmessage = () => {
+        pending = Math.max(0, pending - 1);
+        if (workerReady) return;
+        workerReady = true;
+        start();
+        // Deux images d'attente : l'image du worker est à l'écran avant de retirer l'ancienne
+        // (la page dessine les deux d'ici là).
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            if (!worker) return;
+            swapped = true;
+            next.style.visibility = "";
+            visibility.unobserve(canvas);
+            canvas.remove();
+            canvas = next;
+            visibility.observe(canvas);
+          }),
+        );
+      };
+      const abandon = () => {
+        // Worker en échec (ou muet) avant la bascule : on reste sur le dessin dans la page.
+        if (swapped || !worker) return;
+        worker.terminate();
+        worker = null;
+        workerReady = false;
+        next.remove();
+        start();
+      };
+      worker.onerror = abandon;
+      window.setTimeout(() => {
+        if (!workerReady) abandon();
+      }, 4000);
+      sendToWorker({ type: "init", canvas: offscreen, params: { ...params }, angle, clock }, [offscreen]);
+    };
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const box = placeholder.getBoundingClientRect();
+      size = box.width;
+      // Partie visible : le globe coupé par son conteneur (ou entier sans conteneur qui coupe).
+      let left = box.left;
+      let top = box.top;
+      let right = box.right;
+      let bottom = box.bottom;
+      if (clip) {
+        const c = clip.getBoundingClientRect();
+        left = Math.max(left, c.left);
+        top = Math.max(top, c.top);
+        right = Math.min(right, c.right);
+        bottom = Math.min(bottom, c.bottom);
+      }
+      // Même grille de pixels que l'ancien canvas plein (côté arrondi au pixel, étiré sur la boîte) :
+      // on n'en garde que les colonnes et lignes visibles, l'image est la même au pixel près.
+      const full = Math.max(1, Math.round(size * dpr));
+      const scale = size / full; // px CSS par pixel du canvas
+      const x0 = Math.max(0, Math.floor((left - box.left) / scale));
+      const y0 = Math.max(0, Math.floor((top - box.top) / scale));
+      const x1 = Math.min(full, Math.ceil((right - box.left) / scale));
+      const y1 = Math.min(full, Math.ceil((bottom - box.top) / scale));
+      // Position dans le bloc conteneur du canvas (son parent positionné).
+      const parent = (placeholder.offsetParent as HTMLElement | null) ?? document.body;
+      const p = parent.getBoundingClientRect();
+      const style = getComputedStyle(placeholder);
+      params.full = full;
+      params.dpr = dpr;
+      params.offsetX = x0;
+      params.offsetY = y0;
+      params.width = Math.max(0, x1 - x0);
+      params.height = Math.max(0, y1 - y0);
+      params.color = style.color || params.color;
+      params.fillColor = placeholder.style.getPropertyValue("--globe-fill") ? style.getPropertyValue("--globe-fill").trim() : "";
+      const views = [canvas, ...(canvas.nextElementSibling?.classList.contains("globe-spin__view") ? [canvas.nextElementSibling as HTMLCanvasElement] : [])];
+      for (const view of views) {
+        view.style.left = `${box.left + x0 * scale - p.left - parent.clientLeft}px`;
+        view.style.top = `${box.top + y0 * scale - p.top - parent.clientTop}px`;
+        view.style.width = `${params.width * scale}px`;
+        view.style.height = `${params.height * scale}px`;
+      }
+      if (worker) {
+        // Le worker redimensionne son canvas et redessine.
+        sendToWorker({ type: "params", params: { ...params } });
+        if (swapped) return;
+      }
+      canvas.width = params.width;
+      canvas.height = params.height;
+      drawGlobe(ctx, params, angle, clock);
+    };
+
+    // Cadence adaptative (dessin dans la page seulement : avec le worker, la contre-pression s'en
+    // charge) : on mesure les 45 premières images à chaque démarrage. Si l'appareil n'arrive pas à
+    // suivre (images espacées de plus de ~22 ms en moyenne), on ne redessine qu'une image sur deux
+    // (sur trois au-delà de ~40 ms) ; le mouvement garde sa vitesse, seule la cadence baisse.
+    let skip = 1;
+    let skipped = 0;
+    let measured = 0;
+    let measureTotal = 0;
+    const paint = () => {
+      if (workerReady) {
+        draw();
+        return;
+      }
+      skipped = (skipped + 1) % skip;
+      if (skipped === 0) draw();
+    };
 
     const tick = (now: number) => {
       frame = 0;
       if (!visible) return;
       const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
+      if (last && measured < 45) {
+        measureTotal += now - last;
+        measured++;
+        if (measured === 45) {
+          const average = measureTotal / 45;
+          skip = average > 40 ? 3 : average > 22 ? 2 : 1;
+        }
+      }
       last = now;
       // L'élan du défilement retombe vite ; la vitesse réelle rejoint la cible en douceur
       // (pas d'à-coup quand le sens change).
       if (dragId !== null) {
         // Pendant le glisser, c'est la souris qui fait tourner le globe.
-        draw();
+        paint();
         frame = requestAnimationFrame(tick);
         return;
       }
@@ -228,20 +291,40 @@ const { class: className, highlights = true, fill, axis = "horizontal" } = Astro
       velocity += (target - velocity) * (1 - Math.exp(-dt * 5));
       angle += dt * velocity;
       clock += dt;
-      draw();
+      paint();
       frame = requestAnimationFrame(tick);
     };
 
+    // Avec le worker : la rotation démarre dès qu'il a dessiné sa première image (le thread
+    // principal ne dessine plus rien). Sans worker : une fois la page chargée et le navigateur au
+    // repos, pour ne pas ralentir le chargement par un dessin à chaque image. Dans les deux cas,
+    // la première image est dessinée tout de suite (globe visible dès l'affichage).
+    let booted = false;
+    const boot = () => {
+      const go = () => {
+        booted = true;
+        start();
+      };
+      if (typeof requestIdleCallback === "function") requestIdleCallback(go, { timeout: 1500 });
+      else setTimeout(go, 200);
+    };
+    if (document.readyState === "complete") boot();
+    else window.addEventListener("load", boot, { once: true });
+
     const start = () => {
       if (reduce || frame || !visible) return;
+      if (worker ? !workerReady : !booted) return;
       last = 0;
+      skip = 1;
+      measured = 0;
+      measureTotal = 0;
       frame = requestAnimationFrame(tick);
     };
 
     // ---- Glisser à la souris (haut / bas) : fait tourner le globe, avec de l'élan au lâcher ----
     // Le canvas est derrière le contenu : on écoute le hero entier, en ignorant les textes et
     // les liens (on peut toujours sélectionner le texte et cliquer).
-    const area = canvas.parentElement;
+    const area = placeholder.parentElement;
     let dragId: number | null = null;
     let dragY = 0;
     let dragX = 0;
@@ -266,7 +349,7 @@ const { class: className, highlights = true, fill, axis = "horizontal" } = Astro
         const now = performance.now();
         const dy = event.clientY - dragY;
         const dx = event.clientX - dragX;
-        const radius = canvas.getBoundingClientRect().width / 2 || 1;
+        const radius = placeholder.getBoundingClientRect().width / 2 || 1;
         // Glisser vers le haut = la face avant monte (même sens que la rotation de base) ;
         // axe vertical : glisser vers la gauche = la face avant part à gauche.
         const step = vertical ? -dx / radius : -dy / radius;
@@ -306,12 +389,18 @@ const { class: className, highlights = true, fill, axis = "horizontal" } = Astro
       { passive: true },
     );
 
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+    const visibility = new IntersectionObserver((entries) => {
+      visible = entries[entries.length - 1].isIntersecting;
       if (visible) start();
-    }).observe(canvas);
-    new ResizeObserver(resize).observe(canvas);
+    });
+    visibility.observe(canvas);
+    const sizes = new ResizeObserver(resize);
+    sizes.observe(placeholder);
+    if (clip) sizes.observe(clip);
     resize();
+    // Le worker démarre tout de suite (petit fichier, chargé en parallèle) : il prend la main dès
+    // sa première image.
+    startWorker();
   }
 
   const initAll = () => document.querySelectorAll<HTMLCanvasElement>("[data-globe-spin]").forEach(initGlobeSpin);

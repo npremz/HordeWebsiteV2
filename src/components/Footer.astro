@@ -456,9 +456,11 @@ const description = copy.footer.description.replace(/\.\s*$/, "");
 	}
 
 	/* Lettre de la bulle d'Arthur (créée par le script) : fondu court et léger flou qui se dissipe. */
+	/* Remplissage « backwards » : invisible pendant son délai, puis, l'animation finie, la lettre
+	   reste dans son style normal (opaque, nette) au lieu de garder une animation de flou active,
+	   qui faisait de chaque lettre une couche composée à part (≈ 60 couches en permanence). */
 	.site-footer__arthur-typed :global(.site-footer__arthur-char) {
-		opacity: 0;
-		animation: site-footer-arthur-char 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+		animation: site-footer-arthur-char 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 	}
 
 	@keyframes site-footer-arthur-char {

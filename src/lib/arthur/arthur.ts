@@ -15,6 +15,7 @@ import {
 } from './expressions';
 import { FaceRenderer, type FaceOptions } from './face';
 import type { Body } from './body';
+import { canDrawFaceInWorker, canRenderInWorker, createRemoteBody, type RemoteBody } from './remote-body';
 
 export interface ArthurOptions {
   /** La tête et les yeux suivent le curseur. Défaut : true. */
@@ -103,9 +104,26 @@ const GESTURES: Record<GestureName, { duration: number; apply(p: number, out: Ge
 
 export class Arthur {
   readonly container: HTMLElement;
-  readonly face: FaceRenderer;
   /** Résolue quand le robot est affiché (3D ou repli 2D). */
   readonly ready: Promise<void>;
+
+  /**
+   * Visage dessiné sur le thread principal (rendu 3D local ou repli 2D). Créé à la demande : avec
+   * le rendu dans un worker, c'est le worker qui a le sien, celui-ci n'existe jamais.
+   */
+  private faceImpl: FaceRenderer | null = null;
+  private faceOptions: FaceOptions | undefined;
+  private autoBlink = true;
+  private get face(): FaceRenderer {
+    if (!this.faceImpl) {
+      this.faceImpl = new FaceRenderer(this.faceOptions);
+      this.faceImpl.autoBlink = this.autoBlink;
+    }
+    return this.faceImpl;
+  }
+  /** Rendu : en chargement, dans un worker, sur le thread principal, ou visage 2D de repli. */
+  private mode: 'loading' | 'remote' | 'local' | 'fallback' = 'loading';
+  private remote: RemoteBody | null = null;
 
   private followPointer: boolean;
   private idleSleepMs: number;
@@ -132,6 +150,11 @@ export class Arthur {
   private raf = 0;
   private last = 0;
   private minFrameMs = 0;
+  /** Plafond choisi par l'option maxFps (0 = aucun). */
+  private optionFrameMs = 0;
+  /** Coût moyen d'un rendu 3D (ms), mesuré pour adapter la cadence. */
+  private renderCost = 0;
+  private renderSamples = 0;
   private scrollPausedUntil = 0;
   private lookRect: DOMRect | null = null;
   private lookRectAt = 0;
@@ -147,13 +170,14 @@ export class Arthur {
     this.followPointer = options.followPointer ?? true;
     this.idleSleepMs = options.idleSleepMs ?? 0;
     this.minFrameMs = options.maxFps ? 1000 / options.maxFps : 0;
+    this.optionFrameMs = this.minFrameMs;
     if (options.pauseOnScroll) {
       this.listen(window, 'scroll', () => {
         this.scrollPausedUntil = performance.now() + 200;
       });
     }
     this.reducedMotion = options.reducedMotion ?? window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.face = new FaceRenderer(options.face);
+    this.faceOptions = options.face;
 
     this.listen(window, 'pointermove', (event) => {
       const e = event as PointerEvent;
@@ -193,7 +217,10 @@ export class Arthur {
       this.schedule();
     });
     observer.observe(container);
-    const resizer = new ResizeObserver(() => this.body?.resize());
+    const resizer = new ResizeObserver(() => {
+      this.body?.resize();
+      this.remote?.resize();
+    });
     resizer.observe(container);
     this.cleanup.push(() => observer.disconnect(), () => resizer.disconnect());
 
@@ -270,7 +297,9 @@ export class Arthur {
   }
 
   setAutoBlink(enabled: boolean): void {
-    this.face.autoBlink = enabled;
+    this.autoBlink = enabled;
+    if (this.faceImpl) this.faceImpl.autoBlink = enabled;
+    this.remote?.setAutoBlink(enabled);
   }
 
   setReducedMotion(enabled: boolean): void {
@@ -295,26 +324,77 @@ export class Arthur {
     this.listeners.clear();
     this.body?.dispose();
     this.body = null;
-    this.face.canvas.remove();
+    this.remote?.dispose();
+    this.remote = null;
+    this.faceImpl?.canvas.remove();
   }
 
   /* ---------- Interne ---------- */
 
   private async loadBody(): Promise<void> {
     let webgl = false;
+    // Rendu dans un worker (OffscreenCanvas) : même image, mais le thread principal reste libre,
+    // même sans carte graphique. Sinon, rendu sur le thread principal comme avant.
+    if (canRenderInWorker()) {
+      try {
+        const remote = await createRemoteBody(this.container, this.faceOptions, this.shown);
+        if (this.destroyed) {
+          remote.dispose();
+          return;
+        }
+        this.remote = remote;
+        this.mode = 'remote';
+        // Expression et clignement à jour (ils ont pu changer pendant le chargement).
+        remote.setExpression(this.shown, true);
+        if (!this.autoBlink) remote.setAutoBlink(false);
+        // Rendu logiciel : 30 images/s au plus, pour ménager le processeur.
+        if (remote.software) this.minFrameMs = Math.max(this.optionFrameMs, 33.3);
+        this.container.dataset.arthurState = 'ready';
+        this.emit({ type: 'ready', webgl: true });
+        return;
+      } catch {
+        if (this.destroyed) return;
+        // Worker indisponible : on passe au rendu sur le thread principal.
+      }
+    }
     try {
+      // Navigateur sans WebGL 2 (désactivé, navigateur intégré, pas de pilote) : repli direct sur
+      // le visage 2D, sans télécharger three.js ni laisser three.js écrire une erreur en console.
+      if (!hasWebGL2()) throw new Error('WebGL 2 indisponible');
       const { createBody } = await import('./body');
-      const body = await createBody(this.container, this.face.canvas);
+      const body = await createBody({ container: this.container }, this.face.canvas);
       if (this.destroyed) {
         body.dispose();
         return;
       }
       this.body = body;
+      this.mode = 'local';
       this.face.setExpression(this.shown, true);
       webgl = true;
     } catch (error) {
       if (this.destroyed) return;
       console.warn('[arthur] rendu 3D indisponible, repli sur le visage 2D.', error);
+      // Visage 2D dessiné dans un worker si possible (même image, page libre), sinon ici.
+      if (canDrawFaceInWorker()) {
+        try {
+          const remote = await createRemoteBody(this.container, this.faceOptions, this.shown, '2d');
+          if (this.destroyed) {
+            remote.dispose();
+            return;
+          }
+          this.remote = remote;
+          this.mode = 'remote';
+          remote.setExpression(this.shown, true);
+          if (!this.autoBlink) remote.setAutoBlink(false);
+          this.container.dataset.arthurState = 'fallback';
+          this.emit({ type: 'ready', webgl: false });
+          return;
+        } catch {
+          if (this.destroyed) return;
+        }
+      }
+      this.mode = 'fallback';
+      this.face.setExpression(this.shown, true);
       this.face.canvas.setAttribute('aria-hidden', 'true');
       this.container.appendChild(this.face.canvas);
     }
@@ -343,7 +423,9 @@ export class Arthur {
     const name = this.asleep ? 'sleepy' : (this.override?.name ?? this.mood);
     if (name === this.shown) return;
     this.shown = name;
-    this.face.setExpression(name);
+    // En chargement : rien à dessiner, l'expression est appliquée à l'arrivée du rendu.
+    if (this.mode === 'remote') this.remote?.setExpression(name);
+    else if (this.mode !== 'loading') this.face.setExpression(name);
     this.emit({ type: 'expression', name });
   }
 
@@ -396,7 +478,6 @@ export class Arthur {
     const attention = bodyHint?.attention ?? 1;
     nx *= attention;
     ny *= attention;
-    this.face.setLook(nx, ny);
 
     const amount = this.reducedMotion ? 0.3 : 1;
     const targetYaw = nx * 0.44 * amount + (bodyHint?.yaw ?? 0) * amount;
@@ -425,13 +506,41 @@ export class Arthur {
     }
     this.gestures = this.gestures.filter((g) => g.t < 1);
 
+    if (this.mode === 'remote') {
+      this.remote?.frame(dt, pose, nx, ny);
+      return;
+    }
+    if (this.mode === 'loading') return;
+    this.face.setLook(nx, ny);
     const faceChanged = this.face.update(dt);
     if (this.body) {
       if (faceChanged) this.body.faceChanged();
       this.body.apply(pose);
-      this.body.render();
+      const before = performance.now();
+      const rendered = this.body.render();
+      if (rendered) this.adaptCadence(performance.now() - before);
     }
   };
+
+  /**
+   * Cadence adaptative : sans carte graphique (rendu WebGL logiciel), une image 3D peut coûter
+   * plusieurs dizaines de ms et figer toute la page (défilement, saisie). On mesure le coût moyen
+   * des rendus et on espace les images en conséquence (30 puis 20 images/s) ; chaque image reste
+   * identique, seule la cadence baisse. Sur une machine avec carte graphique, rien ne change.
+   */
+  private adaptCadence(cost: number): void {
+    this.renderSamples++;
+    this.renderCost += (cost - this.renderCost) * (this.renderSamples < 10 ? 0.3 : 0.08);
+    // Rendu logiciel : la relecture de chaque image par le navigateur n'apparaît pas dans le coût
+    // mesuré ici (elle a lieu à l'affichage), d'où une cadence fixée d'emblée à 30 images/s.
+    const software = this.body?.software ? 33.3 : 0;
+    if (this.renderSamples < 5) {
+      this.minFrameMs = Math.max(this.optionFrameMs, software);
+      return;
+    }
+    const auto = this.renderCost > 24 ? 50 : this.renderCost > 10 ? 33.3 : 0;
+    this.minFrameMs = Math.max(this.optionFrameMs, auto, software);
+  }
 
   private resolveLook(): { x: number; y: number } | null {
     const target = this.lookTarget;
@@ -447,6 +556,16 @@ export class Arthur {
       return target;
     }
     return this.followPointer ? this.pointer : null;
+  }
+}
+
+function hasWebGL2(): boolean {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    return !!gl;
+  } catch {
+    return false;
   }
 }
 

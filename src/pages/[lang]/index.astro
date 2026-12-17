@@ -38,6 +38,9 @@ const copy = getHomeCopy(lang);
   headerVariant="light"
   bare
 >
+  <!-- Mobile et tablette : l'image de la vidéo du portfolio est le plus grand élément du premier
+       écran (LCP) ; elle est demandée en priorité, avant les polices secondaires. -->
+  <link slot="head" rel="preload" as="image" href="/videos/projects/cafe-loma/loma-landing.webp" fetchpriority="high" media="(max-width: 1023px)" />
   <script is:inline>document.documentElement.classList.add("home-js");</script>
   <div class="home-page relative">
     <HomeHero2027 lang={lang} />

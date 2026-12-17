@@ -323,6 +323,7 @@ const sectionTitle = 'font-mono text-xs uppercase tracking-widest text-lines';
   import { whenArthurReady } from '../../../lib/arthur/mount';
   import { bindArthurToForm } from '../../../lib/arthur/bind-form';
   import { FaceRenderer } from '../../../lib/arthur/face';
+  import { drawThumbnailsInWorker } from '../../../lib/arthur/remote-body';
   import {
     EXPRESSIONS,
     REACTIONS,
@@ -350,10 +351,20 @@ const sectionTitle = 'font-mono text-xs uppercase tracking-widest text-lines';
       unbindForm?.();
     };
 
-    lab.querySelectorAll<HTMLButtonElement>('[data-lab-face]').forEach((button) => {
-      const canvas = button.querySelector('canvas');
-      if (canvas) FaceRenderer.thumbnail(button.dataset.labFace as ExpressionName, canvas);
-    });
+    // Vignettes : dessinées dans un worker (la page n'en porte pas le coût) ; sinon une par une,
+    // chacune dans sa propre tâche (toutes d'un coup, c'était une longue tâche au chargement).
+    const thumbnails = [...lab.querySelectorAll<HTMLButtonElement>('[data-lab-face]')]
+      .map((button) => ({ name: button.dataset.labFace as ExpressionName, canvas: button.querySelector('canvas') }))
+      .filter((item): item is { name: ExpressionName; canvas: HTMLCanvasElement } => !!item.canvas && !item.canvas.dataset.drawn);
+    thumbnails.forEach((item) => (item.canvas.dataset.drawn = ''));
+    if (!drawThumbnailsInWorker(thumbnails)) {
+      void (async () => {
+        for (const item of thumbnails) {
+          FaceRenderer.thumbnail(item.name, item.canvas);
+          await new Promise((resolve) => setTimeout(resolve, 0));
+        }
+      })();
+    }
 
     const log = lab.querySelector<HTMLElement>('[data-lab-log]');
     const note = (code: string) => {
