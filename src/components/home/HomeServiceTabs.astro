@@ -106,16 +106,19 @@ const cards = copy.cards.map((card) => {
     number: getServiceNumber(card.slug),
   };
 }).sort((a, b) => a.number.localeCompare(b.number)); // Dans l’ordre des numéros : (01) à (07).
-const copies = [0, 1, 2];
+// Cinq copies de la liste (la vraie au milieu) : assez de marge pour qu'un glisser ou un lancer au
+// doigt n'atteigne jamais le bout avant que la boucle ne recentre.
+const copies = [0, 1, 2, 3, 4];
+const REAL_COPY = 2;
 ---
 
 <section class="svc-tabs" aria-labelledby={heading ? `${idPrefix}-tabs-title` : undefined} aria-label={heading ? undefined : copy.title} data-svc-tabs>
   {heading && <h2 id={`${idPrefix}-tabs-title`} class="sr-only">{copy.title}</h2>}
   <p class="sr-only">{copy.hint}</p>
-  <div class="svc-tabs__scroller" data-svc-tabs-scroller data-lenis-prevent-horizontal>
+  <div class="svc-tabs__scroller" data-svc-tabs-scroller data-real-copy={REAL_COPY} data-lenis-prevent-horizontal>
     <ul class="svc-tabs__track">
       {copies.map((copyIndex) => {
-        const real = copyIndex === 1;
+        const real = copyIndex === REAL_COPY;
         // Les copies de la boucle ne répètent pas les titres h3.
         const Title = real && titles ? "h3" : "p";
         return cards.map((card, index) => {
@@ -238,8 +241,7 @@ const copies = [0, 1, 2];
   }
 
   /* Sans JS : seulement la vraie liste. */
-  .svc-tabs:not(.is-looping) .svc-tab[data-copy="0"],
-  .svc-tabs:not(.is-looping) .svc-tab[data-copy="2"] {
+  .svc-tabs:not(.is-looping) .svc-tab:not([data-copy="2"]) {
     display: none;
   }
 
@@ -879,8 +881,11 @@ const copies = [0, 1, 2];
     root.dataset.tabsReady = "";
 
     const tabs = [...scroller.querySelectorAll<HTMLElement>(".svc-tab")];
-    const firstReal = tabs.find((tab) => tab.dataset.copy === "1");
-    const firstCopy2 = tabs.find((tab) => tab.dataset.copy === "2");
+    const REAL = scroller.dataset.realCopy ?? "2";
+    const NEXT = String(Number(REAL) + 1);
+    const isReal = (tab: HTMLElement) => tab.dataset.copy === REAL;
+    const firstReal = tabs.find(isReal);
+    const firstCopy2 = tabs.find((tab) => tab.dataset.copy === NEXT);
     if (!firstReal || !firstCopy2) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -888,13 +893,19 @@ const copies = [0, 1, 2];
     // Position de défilement qui centre un onglet.
     const centerLeft = (tab: HTMLElement) => tab.offsetLeft + tab.offsetWidth / 2 - scroller.clientWidth / 2;
 
-    // Reste dans la copie du milieu : un saut d'une copie entière ne se voit pas.
+    // Reste dans la copie du milieu : un saut d'une copie entière ne se voit pas. Appelé à chaque
+    // image des animations (glisser, élan, dérive), pas seulement à la fin : la rangée ne touche
+    // jamais le bout, elle est infinie. Renvoie le décalage appliqué, pour que l'animation en
+    // cours décale ses repères d'autant.
     const recenter = () => {
       const width = period();
       const origin = firstReal.offsetLeft;
       const left = scroller.scrollLeft;
-      if (left < origin - width / 2) scroller.scrollLeft = left + width;
-      else if (left > origin + width / 2) scroller.scrollLeft = left - width;
+      let shift = 0;
+      if (left < origin - width / 2) shift = width;
+      else if (left > origin + width / 2) shift = -width;
+      if (shift) scroller.scrollLeft = left + shift;
+      return shift;
     };
 
     // Petites icônes : elles tournent avec le défilement de la page (un tour pour ~6 000 px),
@@ -919,7 +930,7 @@ const copies = [0, 1, 2];
 
     root.classList.add("is-looping");
     // Au départ (tout fermé) : la copie du milieu, centrée.
-    const lastReal = tabs.filter((tab) => tab.dataset.copy === "1").at(-1) ?? firstReal;
+    const lastReal = tabs.filter(isReal).at(-1) ?? firstReal;
     scroller.scrollLeft = (firstReal.offsetLeft + lastReal.offsetLeft + lastReal.offsetWidth - scroller.clientWidth) / 2;
 
     // ---- Animations ----
@@ -962,7 +973,7 @@ const copies = [0, 1, 2];
           frame = 0;
           recenter();
           // Focus sur le lien du panneau ouvert (clavier), sans faire défiler.
-          if (clicked.dataset.copy === "1" && clicked.contains(document.activeElement)) {
+          if (isReal(clicked) && clicked.contains(document.activeElement)) {
             clicked.querySelector<HTMLElement>(".svc-tab__link")?.focus({ preventScroll: true });
           }
         }
@@ -1011,7 +1022,7 @@ const copies = [0, 1, 2];
     // section, avec le slug du service.
     root.addEventListener("svc:open", (event) => {
       const slug = (event as CustomEvent<{ slug: string }>).detail?.slug;
-      const tab = tabs.find((item) => item.dataset.copy === "1" && item.dataset.slug === slug);
+      const tab = tabs.find((item) => isReal(item) && item.dataset.slug === slug);
       if (tab && !tab.classList.contains("is-open")) open(tab);
     });
 
@@ -1043,24 +1054,24 @@ const copies = [0, 1, 2];
         return;
       }
       scroller.scrollLeft += delta * (reduceMotion.matches ? 1 : SMOOTHING);
+      const shift = recenter();
+      dragTarget += shift;
+      startLeft += shift;
       frame = requestAnimationFrame(follow);
     };
 
     // Élan : glisse jusqu'à la position projetée et ralentit en douceur.
     const glideTo = (target: number) => {
-      const from = scroller.scrollLeft;
+      let from = scroller.scrollLeft;
       const distance = target - from;
       const duration = Math.min(1100, Math.max(450, Math.abs(distance) * 1.4));
       const startTime = performance.now();
       const step = (now: number) => {
         const t = Math.min(1, (now - startTime) / duration);
         scroller.scrollLeft = from + distance * easeOut(t);
+        from += recenter();
         if (t < 1) frame = requestAnimationFrame(step);
-        else {
-          frame = 0;
-          root.classList.remove("is-dragging");
-          recenter();
-        }
+        else frame = 0;
       };
       frame = requestAnimationFrame(step);
     };
@@ -1105,15 +1116,26 @@ const copies = [0, 1, 2];
       blockClickUntil = performance.now() + 80;
       cancelAnimationFrame(frame);
       frame = 0;
+      // Les onglets redeviennent cliquables et survolables dès le lâcher, pendant l'élan :
+      // pas besoin d'un clic pour « sortir » du glisser.
+      root.classList.remove("is-dragging");
       const target = dragTarget - velocity * 320;
       if (reduceMotion.matches) {
         scroller.scrollLeft = target;
-        root.classList.remove("is-dragging");
         recenter();
         return;
       }
       glideTo(target);
     };
+
+    // Molette ou trackpad pendant l'élan : on rend la main tout de suite.
+    scroller.addEventListener(
+      "wheel",
+      () => {
+        if (frame && pointerId === null) stop();
+      },
+      { passive: true },
+    );
 
     scroller.addEventListener("pointerup", release);
     scroller.addEventListener("pointercancel", release);
@@ -1155,6 +1177,7 @@ const copies = [0, 1, 2];
       const step = drift * 0.2;
       drift -= step;
       scroller.scrollLeft += step;
+      recenter();
       if (Math.abs(drift) > 0.3) driftFrame = requestAnimationFrame(applyDrift);
       else {
         drift = 0;
@@ -1180,7 +1203,7 @@ const copies = [0, 1, 2];
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(() => {
         if (frame) return;
-        const current = tabs.find((tab) => tab.dataset.copy === "1" && tab.classList.contains("is-open"));
+        const current = tabs.find((tab) => isReal(tab) && tab.classList.contains("is-open"));
         if (current) scroller.scrollLeft = centerLeft(current);
       }, 150);
     }).observe(scroller);

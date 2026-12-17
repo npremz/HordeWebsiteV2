@@ -357,7 +357,7 @@ const firstNeed = text.needs[0].id;
     if (!root || root.dataset.ready) return;
     root.dataset.ready = "true";
     const tabs = root.querySelector<HTMLElement>("[data-svc-tabs]");
-    // Services de la situation choisie : un écart les sépare des autres onglets (dans les trois
+    // Services de la situation choisie : un écart les sépare des autres onglets (dans toutes les
     // copies de la boucle, pour qu'elles gardent la même largeur).
     const scroller = tabs?.querySelector<HTMLElement>("[data-svc-tabs-scroller]");
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -366,7 +366,8 @@ const firstNeed = text.needs[0].id;
       const items = [...(tabs?.querySelectorAll<HTMLElement>(".svc-tab") ?? [])];
       items.forEach((tab) => tab.classList.remove("is-need", "is-need-first", "is-need-last"));
       const edges: [HTMLElement, HTMLElement][] = [];
-      for (const copy of ["0", "1", "2"]) {
+      const copies = [...new Set(items.map((tab) => tab.dataset.copy ?? ""))];
+      for (const copy of copies) {
         const inGroup = items.filter((tab) => tab.dataset.copy === copy && group.includes(tab.dataset.slug ?? ""));
         inGroup.forEach((tab) => tab.classList.add("is-need"));
         inGroup[0]?.classList.add("is-need-first");
