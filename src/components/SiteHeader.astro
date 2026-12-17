@@ -363,6 +363,9 @@ const languages = [
     position: fixed;
     inset: 1.75rem 5px 0.75rem;
     z-index: 1;
+    /* Espace du bas réservé aux barres du navigateur (Safari iOS, navigateurs intégrés) quand
+       elles flottent sur la page ; 0 ailleurs. */
+    --menu-bars: 0px;
     overflow-y: auto;
     overscroll-behavior: contain;
     border-radius: 10px;
@@ -379,6 +382,18 @@ const languages = [
   }
 
   /* Arrondi de 40 px au départ qui se resserre à 10 px en s'ouvrant (et inversement). */
+  /* Navigateurs mobiles à barres flottantes (Safari iOS 26, navigateurs intégrés) : un élément
+     fixe s'arrête au-dessus de la barre du bas, et la page restait visible dessous. La carte
+     descend jusqu'en bas de l'écran (grande hauteur d'écran, lvh), sous la barre ; son contenu
+     garde la place de la barre en marge basse, pour rester lisible et cliquable. */
+  @supports (height: 100lvh) {
+    .home-header__panel {
+      bottom: auto;
+      height: calc(100lvh - 1.75rem - 0.75rem);
+      --menu-bars: max(0px, 100lvh - 100dvh);
+    }
+  }
+
   @keyframes home-menu-in {
     from {
       clip-path: inset(50% 50% round 40px);
@@ -413,7 +428,7 @@ const languages = [
     display: flex;
     flex-direction: column;
     min-height: 100%;
-    padding: 1.4rem 1.25rem 1.4rem 1.2rem;
+    padding: 1.4rem 1.25rem calc(1.4rem + var(--menu-bars) + env(safe-area-inset-bottom, 0px)) 1.2rem;
   }
 
   /* Ouverture : chaque lien monte et apparaît à son tour (--i = son rang), après le début de
@@ -517,10 +532,14 @@ const languages = [
     }
   }
 
+  /* Cadran posé en fond, aligné sur le bas de la ligne « Services » (même place qu'avant) : il ne
+     prend plus de hauteur, la partie services remonte d'autant sur les petits écrans. */
   .home-menu__dial {
+    position: absolute;
+    right: 0;
+    bottom: 1rem;
     width: 7.25rem;
-    flex: none;
-    margin-bottom: -0.4rem;
+    pointer-events: none;
   }
 
   .home-menu__dial :global(.home-menu__dial-svg) {
@@ -549,7 +568,8 @@ const languages = [
     justify-content: space-between;
     gap: 1rem;
     margin-top: auto;
-    padding-top: 2.5rem;
+    /* Écart minimal (petits écrans) ; sur les grands, la marge auto pousse ce bloc en bas. */
+    padding-top: 1.5rem;
     font-size: 0.8125rem;
     line-height: 1.3;
   }
