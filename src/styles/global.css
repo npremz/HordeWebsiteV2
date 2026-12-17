@@ -583,3 +583,15 @@ svg polygon {
     opacity: 0.7;
   }
 }
+
+/* Dans un titre ou un texte de taille titre (intro prix en 32 px) : le lien reste pour Google mais
+   ne se voit pas (ni soulignement ni survol). */
+:is(h1, h2, h3, h4, h5, h6, .sp-price__intro) .inline-link {
+  text-decoration-line: none;
+}
+
+@media (hover: hover) {
+  :is(h1, h2, h3, h4, h5, h6, .sp-price__intro) .inline-link:hover {
+    opacity: 1;
+  }
+}

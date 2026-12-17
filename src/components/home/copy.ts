@@ -34,7 +34,7 @@ const fr = {
   },
   hero2027: {
     brand: 'Horde Agence',
-    text: 'est une agence web bruxelloise qui conçoit des sites web pensés pour l’humain (IA friendly) et qui transforment vos visiteurs en clients. [Audit offert](/fr/services/audit-ux-ui-bruxelles/), [refonte](/fr/services/refonte-site-web-bruxelles/) ou création from scratch : on livre des sites légers, bien référencés et pensés pour durer.',
+    text: 'est une agence web bruxelloise qui conçoit des sites web pensés pour l’humain (IA friendly) et qui transforment vos visiteurs en clients. Audit offert, refonte ou création from scratch : on livre des sites légers, bien référencés et pensés pour durer.',
     cta: 'Toc-toc, commencer un nouveau projet ?',
     start: 'Commencer',
     scroll: 'Voir la suite',
@@ -195,7 +195,7 @@ const en: HomeCopy = {
   },
   hero2027: {
     brand: 'Horde Agence',
-    text: 'is a Brussels web agency designing websites built for humans (AI friendly) that turn your visitors into customers. [Free audit](/en/services/ux-ui-audit-brussels/), [redesign](/en/services/website-redesign-brussels/) or built from scratch: we ship light, well-ranked websites made to last.',
+    text: 'is a Brussels web agency designing websites built for humans (AI friendly) that turn your visitors into customers. Free audit, redesign or built from scratch: we ship light, well-ranked websites made to last.',
     cta: 'Knock knock, starting a new project?',
     start: 'Start',
     scroll: 'Scroll down',
