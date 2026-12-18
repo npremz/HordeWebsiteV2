@@ -1,5 +1,5 @@
 /**
- * Horloge « MAR_15:44:22_17° » : jour, heure et température actuelle à Bruxelles (open-meteo).
+ * Horloge « MAR_15:44:22_17° » : jour, heure et température actuelle à Bruxelles (open-meteo, relayé par /api/weather/).
  * Remplit tous les blocs `[data-home-clock]` de la page (hero de la home, carte BXL de la page
  * « L’agence ») :
  * - `data-days` : JSON des 7 jours abrégés, dimanche en premier ;
@@ -41,7 +41,7 @@ async function fetchWeather() {
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 5000);
     const response = await fetch(
-      "https://api.open-meteo.com/v1/forecast?latitude=50.8503&longitude=4.3517&current_weather=true",
+      "/api/weather/",
       { signal: controller.signal },
     );
     window.clearTimeout(timeout);
