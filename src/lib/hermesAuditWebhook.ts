@@ -48,7 +48,13 @@ export async function notifyHermesAuditRequest(
   const secret = (config.secret || '').trim();
   const trigger = auditTrigger(data);
 
-  if (!url || !secret || !trigger) {
+  if (!trigger) {
+    return 'skipped';
+  }
+  if (!url || !secret) {
+    console.warn(
+      `Hermes audit webhook skipped: HERMES_AUDIT_WEBHOOK_URL ${url ? 'set' : 'MISSING'}, HERMES_AUDIT_WEBHOOK_SECRET ${secret ? 'set' : 'MISSING'}`,
+    );
     return 'skipped';
   }
 
@@ -86,9 +92,10 @@ export async function notifyHermesAuditRequest(
     });
 
     if (!response.ok) {
-      console.error(`Hermes audit webhook: HTTP ${response.status}`);
+      console.error(`Hermes audit webhook: HTTP ${response.status} from ${new URL(url).host}`);
       return 'failed';
     }
+    console.info(`Hermes audit webhook: sent (HTTP ${response.status})`);
     return 'sent';
   } catch (err) {
     console.error('Hermes audit webhook error:', err instanceof Error ? err.message : err);
