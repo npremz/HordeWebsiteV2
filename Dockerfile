@@ -17,10 +17,11 @@ WORKDIR /app
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/node_modules ./node_modules
 COPY package*.json ./
+COPY server.mjs ./
 
 ENV HOST=0.0.0.0
 ENV PORT=4328
 
 EXPOSE ${PORT}
 
-CMD ["node", "dist/server/entry.mjs"]
+CMD ["node", "server.mjs"]
