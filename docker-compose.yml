@@ -17,3 +17,5 @@ services:
       - RESEND_API_KEY=${RESEND_API_KEY}
       - CONTACT_EMAIL_FROM=${CONTACT_EMAIL_FROM:-Horde Website <noreply@hordeagence.com>}
       - CONTACT_EMAIL_TO=${CONTACT_EMAIL_TO:-hello@hordeagence.com}
+      - HERMES_AUDIT_WEBHOOK_URL=${HERMES_AUDIT_WEBHOOK_URL:-}
+      - HERMES_AUDIT_WEBHOOK_SECRET=${HERMES_AUDIT_WEBHOOK_SECRET:-}
