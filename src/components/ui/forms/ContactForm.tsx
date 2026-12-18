@@ -323,7 +323,7 @@ export default function ContactForm({
             name="objectif"
             rows={1}
             maxLength={MAX_LENGTHS.objectif}
-            className={`form-control py-5 form-input-py w-full text-2xl sm:text-[2rem] bg-transparent focus:outline-none focus-visible:outline-none transition-colors resize-none overflow-hidden ${errors.objectif ? 'placeholder:text-err' : ''}`}
+            className={`form-control py-5 form-input-py w-full text-2xl sm:text-[2rem] bg-transparent focus:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current transition-colors resize-none overflow-hidden ${errors.objectif ? 'placeholder:text-err' : ''}`}
             placeholder={t.objectifPlaceholder}
             value={formData.objectif}
             onInput={handleObjectifInput}
@@ -358,7 +358,7 @@ export default function ContactForm({
             id="nom"
             name="nom"
             maxLength={MAX_LENGTHS.nom}
-            className={`form-control py-5 form-input-py w-full text-2xl sm:text-[2rem] bg-transparent focus:outline-none focus-visible:outline-none transition-colors ${errors.nom ? 'placeholder:text-err' : ''}`}
+            className={`form-control py-5 form-input-py w-full text-2xl sm:text-[2rem] bg-transparent focus:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current transition-colors ${errors.nom ? 'placeholder:text-err' : ''}`}
             placeholder={t.namePlaceholder}
             value={formData.nom}
             onChange={handleNameChange}
@@ -393,7 +393,7 @@ export default function ContactForm({
             id="email"
             name="email"
             maxLength={MAX_LENGTHS.email}
-            className={`form-control py-5 form-input-py w-full text-2xl sm:text-[2rem] bg-transparent focus:outline-none focus-visible:outline-none transition-colors ${errors.email ? 'placeholder:text-err' : ''}`}
+            className={`form-control py-5 form-input-py w-full text-2xl sm:text-[2rem] bg-transparent focus:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current transition-colors ${errors.email ? 'placeholder:text-err' : ''}`}
             placeholder="@"
             value={formData.email}
             onChange={handleEmailChange}
@@ -416,7 +416,7 @@ export default function ContactForm({
           id="societe"
           name="societe"
           maxLength={MAX_LENGTHS.societe}
-          className="form-control py-5 form-input-py flex-1 text-2xl sm:text-[2rem] bg-transparent focus:outline-none focus-visible:outline-none transition-colors"
+          className="form-control py-5 form-input-py flex-1 text-2xl sm:text-[2rem] bg-transparent focus:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current transition-colors"
           placeholder={t.companyPlaceholder}
           value={formData.societe}
           onChange={handleCompanyChange}

@@ -339,7 +339,8 @@ const ticks = Array.from({ length: 22 });
   .cc__prev {
     display: none;
     margin-bottom: 0.9rem;
-    color: var(--cc-mute);
+    /* Comme .cc__label : contraste 4,7:1 sur le fond noir (--cc-mute n'atteint que 3,7:1). */
+    color: #7d7f84;
   }
 
   .cc__question {
