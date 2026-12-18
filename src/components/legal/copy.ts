@@ -1,7 +1,6 @@
 /**
  * Pages légales (mentions légales, confidentialité, cookies) en FR et EN : textes, faits
  * (`facts` : libellé / valeur) et listes. Les coordonnées viennent de business-info.ts.
- * `[à confirmer]` marque un fait que Horde doit encore fournir : ne pas publier tant qu'il en reste.
  */
 import type { Locale } from '../../i18n';
 import { BUSINESS } from '../../lib/business-info';
@@ -46,7 +45,6 @@ export interface LegalCopy {
   pages: Record<LegalPageKey, LegalPageCopy>;
 }
 
-const PENDING = '[à confirmer]';
 const { email, telephone, telephoneHref, address } = BUSINESS;
 const mail = `<a href="mailto:${email}">${email}</a>`;
 const phone = `<a href="${telephoneHref}">${telephone}</a>`;
@@ -190,10 +188,9 @@ const fr: LegalCopy = {
           id: 'durees',
           title: 'Durées de conservation',
           facts: [
-            { label: 'Demandes sans suite', value: PENDING },
+            { label: 'Demandes sans suite', value: '3 ans après notre dernier échange, puis supprimées.' },
             { label: 'Clients', value: 'Le temps de la collaboration, puis la durée imposée par nos obligations comptables et légales.' },
             { label: 'Statistiques', value: 'Globales et anonymes, sans limite de durée.' },
-            { label: 'Journaux techniques', value: PENDING },
           ],
         },
         {
@@ -204,7 +201,7 @@ const fr: LegalCopy = {
             { label: 'Hébergement', value: `${hostinger.name} (Chypre, UE)` },
             { label: 'Diffusion et sécurité', value: 'Cloudflare, Inc. (États-Unis)' },
             { label: 'Envoi des emails du formulaire', value: 'Resend, Plus Five Five, Inc. (États-Unis)' },
-            { label: 'Outils d’IA internes', value: PENDING },
+            { label: 'Préparation des audits (IA)', value: 'Anthropic, PBC (États-Unis), modèle Claude. Il nous aide à résumer votre demande et à préparer l’audit ; un membre de l’équipe valide chaque étape.' },
           ],
           after: [
             'Pour réserver un appel, vous passez par Calendly, sur son site et selon sa politique de confidentialité.',
@@ -214,7 +211,7 @@ const fr: LegalCopy = {
           id: 'transferts',
           title: 'Transferts hors de l’Union européenne',
           paragraphs: [
-            'Cloudflare et Resend sont établis aux États-Unis. Ces transferts sont encadrés par le Data Privacy Framework UE–États-Unis (Cloudflare) et par les clauses contractuelles types de la Commission européenne (Resend).',
+            'Cloudflare, Resend et Anthropic sont établis aux États-Unis. Ces transferts sont encadrés par le Data Privacy Framework UE–États-Unis (Cloudflare) et par les clauses contractuelles types de la Commission européenne (Resend, Anthropic).',
           ],
         },
         {
@@ -413,10 +410,9 @@ const en: LegalCopy = {
           id: 'durees',
           title: 'Retention periods',
           facts: [
-            { label: 'Requests with no follow-up', value: PENDING },
+            { label: 'Requests with no follow-up', value: '3 years after our last exchange, then deleted.' },
             { label: 'Clients', value: 'For the duration of the collaboration, then as long as our accounting and legal obligations require.' },
             { label: 'Statistics', value: 'Aggregate and anonymous, kept without time limit.' },
-            { label: 'Technical logs', value: PENDING },
           ],
         },
         {
@@ -427,7 +423,7 @@ const en: LegalCopy = {
             { label: 'Hosting', value: `${hostinger.name} (Cyprus, EU)` },
             { label: 'Delivery and security', value: 'Cloudflare, Inc. (United States)' },
             { label: 'Sending form emails', value: 'Resend, Plus Five Five, Inc. (United States)' },
-            { label: 'Internal AI tools', value: PENDING },
+            { label: 'Audit preparation (AI)', value: 'Anthropic, PBC (United States), Claude model. It helps us summarise your request and prepare the audit; a team member approves every step.' },
           ],
           after: ['If you book a call, booking goes through Calendly, on its own site and under its own privacy policy.'],
         },
@@ -435,7 +431,7 @@ const en: LegalCopy = {
           id: 'transferts',
           title: 'Transfers outside the European Union',
           paragraphs: [
-            'Cloudflare and Resend are based in the United States. These transfers rely on the EU–US Data Privacy Framework (Cloudflare) and on the European Commission’s standard contractual clauses (Resend).',
+            'Cloudflare, Resend and Anthropic are based in the United States. These transfers rely on the EU–US Data Privacy Framework (Cloudflare) and on the European Commission’s standard contractual clauses (Resend, Anthropic).',
           ],
         },
         {

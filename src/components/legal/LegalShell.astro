@@ -30,11 +30,16 @@ const content = getLegalCopy(lang).pages[page];
 </Layout>
 
 <style>
-  /* Mêmes marges que le footer de la home, de la page contact et de « L’agence ». */
+  /* Mêmes marges que le footer de la home, de la page contact et de « L’agence », sur le même
+     fond blanc que le texte des pages légales. */
   .legal-page__footer {
     padding-inline: 1rem;
-    background: var(--color-bg);
+    background: var(--color-button-white);
     overflow-x: clip;
+  }
+
+  .legal-page__footer :global(.site-footer) {
+    --footer-bg: var(--color-button-white);
   }
 
   @media (min-width: 640px) {
