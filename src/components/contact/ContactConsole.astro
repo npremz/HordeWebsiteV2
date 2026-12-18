@@ -1384,7 +1384,7 @@ const config = {
     const modeOf = (step: StepId) => (isTextStep(step) ? "type" : step === "besoin" || step === "intent" || step === "special" ? "choose" : "review");
 
     /** Temps de lecture de la présentation d'Arthur (encore nette) avant sa deuxième phrase. */
-    const INTRO_READ_MS = 2000;
+    const INTRO_READ_MS = 1650; // + INTRO_PAUSE_MS = 2 s entre la présentation et la question
     /** Puis petit temps de réaction une fois la présentation remontée, floutée. */
     const INTRO_PAUSE_MS = 350;
     let introTimer = 0;
@@ -1527,6 +1527,8 @@ const config = {
       }
       // Nouvelle société : Arthur est impressionné avant d'enchaîner.
       if (step === "societe" && value !== before) return advance({ lead: copy.leads.company });
+      // Message du projet reçu : Arthur s'enthousiasme avant de demander l'email.
+      if (step === "objectif" && nextOpenStep() === "email") return advance({ lead: copy.leads.email });
       advance();
     };
 
@@ -1563,7 +1565,8 @@ const config = {
 
       if (ok) {
         state.status = "done";
-        goTo("done", { focus: false });
+        // « Envoyé avec succès », puis le mot de la fin d'Arthur.
+        goTo("done", { focus: false, lead: copy.leads.sent });
         submitButton.focus({ preventScroll: true });
         return;
       }
@@ -1669,10 +1672,17 @@ const config = {
           if (on) setAside("");
         } else if (ccNeed) {
           const wasSpecial = state.besoin === "autre";
+          const changed = state.besoin !== ccNeed;
           state.besoin = ccNeed;
           chipsEl.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === target)));
           // Besoins spéciaux : Arthur s'enthousiasme, puis propose de tout cocher.
           if (ccNeed === "autre" && !wasSpecial) return goTo("special", { lead: copy.leads.special });
+          // Service choisi : Arthur le salue (« Une landing page ? T’as de la chance… ») avant de
+          // demander le message.
+          const serviceName = copy.serviceNames[ccNeed as keyof ContactCopy["serviceNames"]];
+          if (changed && serviceName && nextOpenStep() === "objectif") {
+            return advance({ lead: copy.leads.service.replace("{service}", serviceName) });
+          }
           // Le message dépend du besoin : la question change, la réponse déjà tapée reste.
           advance();
         } else if (ccEdit) {
