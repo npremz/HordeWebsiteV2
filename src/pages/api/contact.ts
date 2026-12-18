@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { z } from 'astro/zod';
 import { Resend } from 'resend';
+import { notifyHermesAuditRequest } from '../../lib/hermesAuditWebhook';
 
 export const prerender = false;
 
@@ -149,6 +150,13 @@ export const POST: APIRoute = async ({ request }) => {
         { status: 500, headers: { 'Content-Type': 'application/json' } }
       );
     }
+
+    // Demande d'audit (formulaire audit ou mention « audit ») → Hermes. Inerte sans les deux variables,
+    // n'échoue jamais : le visiteur reçoit sa confirmation quoi qu'il arrive.
+    await notifyHermesAuditRequest(
+      { besoin, besoinLabel, nom, email, societe, siteUrl, objectif, format, formatLabel, source },
+      { url: getEnv('HERMES_AUDIT_WEBHOOK_URL'), secret: getEnv('HERMES_AUDIT_WEBHOOK_SECRET') },
+    );
 
     return new Response(
       JSON.stringify({ success: true }),
