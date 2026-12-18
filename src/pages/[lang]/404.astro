@@ -1,8 +1,6 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import Footer from '../../components/Footer.astro';
-import { SUPPORTED_LOCALES, type Locale, useTranslations } from '../../i18n';
-import { formatHeadingHtml } from '../../utils/heading-html';
+import NotFoundPage from '../../components/not-found/NotFoundPage.astro';
+import { SUPPORTED_LOCALES, type Locale } from '../../i18n';
 
 export const prerender = true;
 
@@ -13,28 +11,6 @@ export function getStaticPaths() {
 }
 
 const { lang } = Astro.params as { lang: Locale };
-const t = useTranslations(lang);
 ---
 
-<Layout
-  lang={lang}
-  title={t.notFound.title}
-  description={t.notFound.description}
-  robots="noindex, nofollow"
->
-  <section class="mt-32 min-h-[70vh] flex flex-col justify-center items-center text-center">
-    <span class="section-label mb-4">{t.notFound.error}</span>
-    <h1 class="font-display uppercase text-2xl sm:text-8xl lg:text-9xl leading-none mb-8" set:html={formatHeadingHtml(t.notFound.heading)} />
-    <p class="text-xl sm:text-2xl max-w-md mb-10">
-      {t.notFound.description}
-    </p>
-    <a
-      href={`/${lang}/`}
-      class="font-mono uppercase text-sm border border-black px-6 py-4 hover:bg-black hover:text-button-white! transition-colors duration-300"
-      title={t.notFound.backHome}
-    >
-      {t.notFound.backHome}
-    </a>
-  </section>
-  <Footer slot="footer" lang={lang} hideOverflow={false} />
-</Layout>
+<NotFoundPage lang={lang} />
