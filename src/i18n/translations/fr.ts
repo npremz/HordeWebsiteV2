@@ -331,7 +331,7 @@ export const fr = {
     maxLengthPrefix: 'Max',
     maxLengthSuffix: 'caractères',
     options: {
-      auditOffert: 'Audit (offert)',
+      auditOffert: 'Audit (Gratuit)',
       creationEcommerce: 'E-Commerce',
       creationLandingPage: 'Landing Page',
       creationMvpSaas: 'MVP SaaS',

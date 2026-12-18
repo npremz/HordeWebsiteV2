@@ -73,7 +73,7 @@ const fr: ServicePageCopy = {
     steps: [
       {
         when: '01',
-        title: 'Audit offert',
+        title: 'Audit (Gratuit)',
         text: 'On regarde votre site et on relève ce qui coince, sous 24 h. On vous l’explique en appel ou en vidéo.',
       },
       {
@@ -137,14 +137,14 @@ const fr: ServicePageCopy = {
     ],
   },
   cta: {
-    label: 'Audit offert',
+    label: 'Audit (Gratuit)',
     titleLines: ['Votre site coince ?', 'Commençons par l’audit.'],
     text: 'Envoyez-nous l’adresse de votre site et ce qui ne va pas. On vous répond sous 24 h avec ce qui coince et le nombre de jours pour le corriger.',
     primary: 'Demander l’audit offert',
     primaryHref: '/fr/services/audit-ux-ui-bruxelles/',
     booking: 'Réserver un appel de 30 min',
     newTab: '(nouvel onglet)',
-    reassurance: 'Audit offert · Réponse sous 24 h',
+    reassurance: 'Audit (Gratuit) · Réponse sous 24 h',
   },
 };
 
@@ -212,7 +212,7 @@ const en: ServicePageCopy = {
     steps: [
       {
         when: '01',
-        title: 'Free audit',
+        title: 'Audit (Free)',
         text: 'We look at your site and list what is off, within 24 hours. We explain it on a call or by video.',
       },
       {
@@ -276,14 +276,14 @@ const en: ServicePageCopy = {
     ],
   },
   cta: {
-    label: 'Free audit',
+    label: 'Audit (Free)',
     titleLines: ['Site not working?', 'Let’s start with the audit.'],
     text: 'Send us your site’s address and what is wrong. We reply within 24 hours with what is off and how many days it takes to fix.',
     primary: 'Request the free audit',
     primaryHref: '/en/services/ux-ui-audit-brussels/',
     booking: 'Book a 30-minute call',
     newTab: '(opens in a new tab)',
-    reassurance: 'Free audit · Reply within 24 hours',
+    reassurance: 'Audit (Free) · Reply within 24 hours',
   },
 };
 

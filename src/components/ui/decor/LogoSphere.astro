@@ -5,12 +5,15 @@
  * méridiens, deux cercles inclinés autour de l'axe horizontal) tournent en 3D de haut en bas dans un canvas,
  * blanc à 20 %, parcourus de néons colorés comme le globe de la landing. Au repos (et en mouvements réduits) le dessin est celui de la maquette.
  * Animation coupée hors écran.
+ * `logo={false}` : sphère seule, sans logo ni © (page contact, autour d'Arthur). La couleur des
+ * traits suit --logo-sphere-line (blanc à 20 % par défaut).
  */
 interface Props {
   class?: string;
+  logo?: boolean;
 }
 
-const { class: className } = Astro.props;
+const { class: className, logo = true } = Astro.props;
 // Logo (viewBox 149 × 45), fixe, à 68 % du diamètre de la sphère, centré.
 const LOGO_PATH =
   "M108.347 12.6201C112.098 16.4058 118.184 16.4058 121.935 12.6201L134.438 0.000976562L137.017 2.60254L119.545 20.2354H149V23.9238H119.713L137.184 41.5576L134.606 44.1582L122.102 31.5371C118.351 27.7515 112.266 27.7517 108.515 31.5371L96.0088 44.1592L93.4307 41.5576L110.902 23.9238H36.7773L54.2471 41.5576L51.6699 44.1582L39.165 31.5371C35.414 27.7514 29.3281 27.7514 25.5771 31.5371L13.0723 44.1592L10.4941 41.5576L27.9648 23.9238H0V20.2354H27.9678L10.4951 2.60254L13.0732 0.000976562L25.5781 12.6211C29.3291 16.4067 35.4151 16.4067 39.166 12.6211L51.6699 0.000976562L54.248 2.60254L36.7773 20.2354H110.735L93.2637 2.60156L95.8418 0L108.347 12.6201Z";
@@ -22,17 +25,26 @@ const LOGO_Y = 110.5 - (45 * LOGO_SCALE) / 2;
 <div class:list={["logo-sphere", className]} aria-hidden="true" data-logo-sphere>
   <canvas></canvas>
   <svg viewBox="0 0 221 221" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="110.5" cy="110.5" r="110" stroke="white" stroke-opacity="0.2" />
+    <circle class="logo-sphere__outline" cx="110.5" cy="110.5" r="110" />
 
-    <!-- Logo blanc à plat, fixe, sans bordure. -->
-    <path d={LOGO_PATH} fill="white" transform={`translate(${LOGO_X} ${LOGO_Y}) scale(${LOGO_SCALE})`} />
-    <text x="183" y="92.5" fill="white" font-size="8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">©</text>
+    {logo && (
+      <>
+        <!-- Logo blanc à plat, fixe, sans bordure. -->
+        <path d={LOGO_PATH} fill="white" transform={`translate(${LOGO_X} ${LOGO_Y}) scale(${LOGO_SCALE})`} />
+        <text x="183" y="92.5" fill="white" font-size="8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">©</text>
+      </>
+    )}
   </svg>
 </div>
 
 <style>
   .logo-sphere {
+    --logo-sphere-line: rgb(255 255 255 / 0.2);
     position: relative;
+  }
+
+  .logo-sphere__outline {
+    stroke: var(--logo-sphere-line);
   }
 
   .logo-sphere canvas,
@@ -75,6 +87,7 @@ const LOGO_Y = 110.5 - (45 * LOGO_SCALE) / 2;
     if (!canvas || !ctx) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let size = 0;
+    let line = "rgb(255 255 255 / 0.2)";
     let angle = 0;
     let clock = 0;
 
@@ -97,7 +110,7 @@ const LOGO_Y = 110.5 - (45 * LOGO_SCALE) / 2;
         const z = Math.cos(t) * u[2] + Math.sin(t) * v[2];
         return { x: c + r * x, y: c - r * (y * cos - z * sin), z: y * sin + z * cos };
       };
-      ctx.strokeStyle = "rgb(255 255 255 / 0.2)";
+      ctx.strokeStyle = line;
       ctx.lineWidth = unit;
       ctx.globalAlpha = 1;
       for (const circle of CIRCLES) {
@@ -141,6 +154,7 @@ const LOGO_Y = 110.5 - (45 * LOGO_SCALE) / 2;
 
     const resize = () => {
       size = root.getBoundingClientRect().width;
+      line = getComputedStyle(root).getPropertyValue("--logo-sphere-line").trim() || line;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(size * dpr);
       canvas.height = Math.round(size * dpr);

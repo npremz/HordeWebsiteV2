@@ -118,7 +118,7 @@ const fr: ServicePageCopy = {
     steps: [
       {
         when: '01',
-        title: 'Audit offert',
+        title: 'Audit (Gratuit)',
         text: 'On regarde votre site avec les yeux de vos visiteurs et on vous dit ce qui coince, sous 24 h.',
       },
       {
@@ -193,7 +193,7 @@ const fr: ServicePageCopy = {
     primary: 'Parlez-nous de votre site',
     booking: 'Réserver un appel de 30 min',
     newTab: '(nouvel onglet)',
-    reassurance: 'Audit offert · Réponse sous 24 h',
+    reassurance: 'Audit (Gratuit) · Réponse sous 24 h',
   },
 };
 
@@ -304,7 +304,7 @@ const en: ServicePageCopy = {
     steps: [
       {
         when: '01',
-        title: 'Free audit',
+        title: 'Audit (Free)',
         text: 'We look at your site through your visitors’ eyes and tell you what is wrong, within 24 hours.',
       },
       {
@@ -379,7 +379,7 @@ const en: ServicePageCopy = {
     primary: 'Tell us about your site',
     booking: 'Book a 30-minute call',
     newTab: '(opens in a new tab)',
-    reassurance: 'Free audit · Reply within 24 hours',
+    reassurance: 'Audit (Free) · Reply within 24 hours',
   },
 };
 

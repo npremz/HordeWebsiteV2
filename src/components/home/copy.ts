@@ -39,10 +39,10 @@ const fr = {
     start: 'Commencer',
     scroll: 'Voir la suite',
   },
-  marquee2027: ['Refonte', 'Audit (offert)', 'MVP SaaS', 'Landing page', 'E-commerce', 'Optimisation'],
+  marquee2027: ['Refonte', 'Audit (Gratuit)', 'MVP SaaS', 'Landing page', 'E-commerce', 'Optimisation'],
   works2027: {
     ghost: 'Nos Projets',
-    marquee: ['Refonte', 'Audit (offert)', 'MVP SaaS', 'Landing page', 'E-commerce', 'Optimisation'],
+    marquee: ['Refonte', 'Audit (Gratuit)', 'MVP SaaS', 'Landing page', 'E-commerce', 'Optimisation'],
   },
   services2027: {
     title: 'Services',
@@ -65,7 +65,7 @@ const fr = {
     text: 'On est une agence de petite taille qui met en avant le côté humain, on prend le temps avec vous de trouver les solutions qui vous conviennent et on vous aide à ce que votre présence numérique soit à la hauteur de vos projets.',
     link: 'Notre agence',
   },
-  marquee: ['Refonte', 'Audit (offert)', 'MVP SaaS', 'Landing page', 'E-commerce', 'Optimisation'],
+  marquee: ['Refonte', 'Audit (Gratuit)', 'MVP SaaS', 'Landing page', 'E-commerce', 'Optimisation'],
   intro: {
     cta: 'Toc-toc, lancez votre nouveau projet !',
     ctaShort: 'Lancez votre nouveau projet !',
@@ -200,10 +200,10 @@ const en: HomeCopy = {
     start: 'Start',
     scroll: 'Scroll down',
   },
-  marquee2027: ['Redesign', 'Audit (free)', 'SaaS MVP', 'Landing page', 'E-commerce', 'Optimisation'],
+  marquee2027: ['Redesign', 'Audit (Free)', 'SaaS MVP', 'Landing page', 'E-commerce', 'Optimisation'],
   works2027: {
     ghost: 'Our Projects',
-    marquee: ['Redesign', 'Audit (free)', 'SaaS MVP', 'Landing page', 'E-commerce', 'Optimisation'],
+    marquee: ['Redesign', 'Audit (Free)', 'SaaS MVP', 'Landing page', 'E-commerce', 'Optimisation'],
   },
   services2027: {
     title: 'Services',
@@ -226,7 +226,7 @@ const en: HomeCopy = {
     text: 'We are a small agency that puts people first: we take the time to find the solutions that suit you and help make your online presence live up to your projects.',
     link: 'Our agency',
   },
-  marquee: ['Redesign', 'Audit (free)', 'SaaS MVP', 'Landing page', 'E-commerce', 'Optimisation'],
+  marquee: ['Redesign', 'Audit (Free)', 'SaaS MVP', 'Landing page', 'E-commerce', 'Optimisation'],
   intro: {
     cta: 'Knock knock, start your new project!',
     ctaShort: 'Start your new project!',

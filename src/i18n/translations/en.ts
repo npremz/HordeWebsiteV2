@@ -332,7 +332,7 @@ export const en: Translations = {
     maxLengthPrefix: 'Max',
     maxLengthSuffix: 'characters',
     options: {
-      auditOffert: 'Audit (free)',
+      auditOffert: 'Audit (Free)',
       creationEcommerce: 'E-Commerce',
       creationLandingPage: 'Landing Page',
       creationMvpSaas: 'SaaS MVP',

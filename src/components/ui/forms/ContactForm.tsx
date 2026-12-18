@@ -68,6 +68,22 @@ interface ContactFormProps {
   submitVariant?: 'cta' | 'home';
   source?: FormSource;
   submitClassName?: string;
+  /**
+   * "contact" : formulaire Plan B de la page contact. Ordre besoin, nom, email, société, message ;
+   * libellés plus larges, mention entre parenthèses d'une option en couleur, bouton pilule blanc.
+   */
+  layout?: 'default' | 'contact';
+}
+
+/** « Audit (Gratuit) » → « Audit » + « (Gratuit) » en couleur (layout contact). */
+function NeedLabel({ label, accent, dark }: { label: string; accent: boolean; dark: boolean }) {
+  const match = accent ? label.match(/^(.*?)\s*(\(.+\))$/) : null;
+  if (!match) return <>{label}</>;
+  return (
+    <>
+      {match[1]} <span className={dark ? 'text-[#7d70ff]' : 'text-[#4e3fd8]'}>{match[2]}</span>
+    </>
+  );
 }
 
 export default function ContactForm({
@@ -78,7 +94,12 @@ export default function ContactForm({
   submitVariant = 'cta',
   source,
   submitClassName,
+  layout = 'default',
 }: ContactFormProps) {
+  const contactLayout = layout === 'contact';
+  // Colonne des libellés : plus large dans le Plan B (calée sur la maquette).
+  const labelWidth = contactLayout ? 'md:w-36 lg:w-[19rem]' : 'md:w-36';
+  const rowGap = contactLayout ? 'md:gap-16 lg:gap-0' : 'md:gap-16 lg:gap-32';
   const defaultBesoin = hideNeedField ? '' : 'audit-offert';
 
   const [formData, setFormData] = useState<FormData>({
@@ -260,15 +281,53 @@ export default function ContactForm({
     ].filter(Boolean).join(' '),
   );
 
+  const objectifField = (
+        <div className={`flex flex-col md:flex-row md:items-center ${rowGap} sm:gap-5 border-b transition-colors ${errors.objectif
+          ? 'border-err'
+          : variant === 'dark' ? 'border-[#A29FA9] focus-within:border-lines' : 'border-lines focus-within:border-black'
+          }`}>
+          <label htmlFor="objectif" className={`text-[16px] block ${labelWidth} md:shrink-0 relative`}>
+            {t.objectifLabel}{objectifRequired && <span aria-hidden="true">*</span>}
+            {errors.objectif && (
+              <span aria-hidden="true" className="md:hidden text-err absolute right-0 top-0">{errors.objectif}</span>
+            )}
+          </label>
+          <div className="relative flex-1">
+            {errors.objectif && (
+              <span id="objectif-error" role="alert" className="sr-only">{errors.objectif}</span>
+            )}
+            <textarea
+              ref={textareaRef}
+              id="objectif"
+              name="objectif"
+              rows={1}
+              maxLength={MAX_LENGTHS.objectif}
+              className={`form-control py-5 form-input-py w-full text-2xl sm:text-[2rem] bg-transparent focus:outline-none focus-visible:outline-none transition-colors resize-none overflow-hidden ${errors.objectif ? 'placeholder:text-err' : ''}`}
+              placeholder={t.objectifPlaceholder}
+              value={formData.objectif}
+              onInput={handleObjectifInput}
+              aria-required={objectifRequired}
+              aria-invalid={!!errors.objectif}
+              aria-describedby={errors.objectif ? 'objectif-error' : undefined}
+            />
+            {errors.objectif && (
+              <span aria-hidden="true" className="section-label text-err block mt-1 absolute right-[30px] top-6 lg:top-8 xl:top-12 hidden md:block">
+                {errors.objectif}
+              </span>
+            )}
+          </div>
+        </div>
+  );
+
   return (
     <form ref={formRef} className="flex flex-col gap-10 form-gap" onSubmit={(e) => void handleSubmit(e)} noValidate>
       {!hideNeedField && (
         <fieldset className='flex flex-col gap-5 '>
-          <div className={`relative flex flex-col md:flex-row md:gap-16 lg:gap-32 md:items-center w-full border-b transition-colors ${errors.besoin
+          <div className={`relative flex flex-col md:flex-row ${rowGap} md:items-center w-full border-b transition-colors ${errors.besoin
             ? 'border-err'
             : variant === 'dark' ? 'border-[#A29FA9]' : 'border-lines'
             }`}>
-            <legend className='text-[16px] block md:w-36 md:pb-4 md:shrink-0 relative'>
+            <legend className={`text-[16px] block ${labelWidth} md:pb-4 md:shrink-0 relative`}>
               {t.needLabel}<span aria-hidden="true">*</span>
             </legend>
             {errors.besoin && (
@@ -295,7 +354,7 @@ export default function ContactForm({
                     aria-invalid={!!errors.besoin}
                     aria-describedby={errors.besoin ? 'besoin-error' : undefined}
                   />
-                  {option.label}
+                  <NeedLabel label={option.label} accent={contactLayout} dark={variant === 'dark'} />
                 </label>
               ))}
             </div>
@@ -303,47 +362,13 @@ export default function ContactForm({
         </fieldset>
       )}
 
-      <div className={`flex flex-col md:flex-row md:items-center md:gap-16 lg:gap-32 sm:gap-5 border-b transition-colors ${errors.objectif
-        ? 'border-err'
-        : variant === 'dark' ? 'border-[#A29FA9] focus-within:border-lines' : 'border-lines focus-within:border-black'
-        }`}>
-        <label htmlFor="objectif" className='text-[16px] block md:w-36 md:shrink-0 relative'>
-          {t.objectifLabel}{objectifRequired && <span aria-hidden="true">*</span>}
-          {errors.objectif && (
-            <span aria-hidden="true" className="md:hidden text-err absolute right-0 top-0">{errors.objectif}</span>
-          )}
-        </label>
-        <div className="relative flex-1">
-          {errors.objectif && (
-            <span id="objectif-error" role="alert" className="sr-only">{errors.objectif}</span>
-          )}
-          <textarea
-            ref={textareaRef}
-            id="objectif"
-            name="objectif"
-            rows={1}
-            maxLength={MAX_LENGTHS.objectif}
-            className={`form-control py-5 form-input-py w-full text-2xl sm:text-[2rem] bg-transparent focus:outline-none focus-visible:outline-none transition-colors resize-none overflow-hidden ${errors.objectif ? 'placeholder:text-err' : ''}`}
-            placeholder={t.objectifPlaceholder}
-            value={formData.objectif}
-            onInput={handleObjectifInput}
-            aria-required={objectifRequired}
-            aria-invalid={!!errors.objectif}
-            aria-describedby={errors.objectif ? 'objectif-error' : undefined}
-          />
-          {errors.objectif && (
-            <span aria-hidden="true" className="section-label text-err block mt-1 absolute right-[30px] top-6 lg:top-8 xl:top-12 hidden md:block">
-              {errors.objectif}
-            </span>
-          )}
-        </div>
-      </div>
+      {!contactLayout && objectifField}
 
-      <div className={`flex flex-col md:flex-row md:items-center md:gap-16 lg:gap-32 sm:gap-5 border-b transition-colors ${errors.nom
+      <div className={`flex flex-col md:flex-row md:items-center ${rowGap} sm:gap-5 border-b transition-colors ${errors.nom
         ? 'border-err'
         : variant === 'dark' ? 'border-[#A29FA9] focus-within:border-lines' : 'border-lines focus-within:border-black'
         }`}>
-        <label htmlFor="nom" className='text-[16px] block md:w-36 md:shrink-0 relative'>
+        <label htmlFor="nom" className={`text-[16px] block ${labelWidth} md:shrink-0 relative`}>
           {t.nameLabel}<span aria-hidden="true">*</span>
           {errors.nom && (
             <span aria-hidden="true" className="md:hidden text-err absolute right-0 top-0">{errors.nom}</span>
@@ -374,11 +399,11 @@ export default function ContactForm({
         </div>
       </div>
 
-      <div className={`flex flex-col md:flex-row md:items-center md:gap-16 lg:gap-32 sm:gap-5 border-b transition-colors ${errors.email
+      <div className={`flex flex-col md:flex-row md:items-center ${rowGap} sm:gap-5 border-b transition-colors ${errors.email
         ? 'border-err'
         : variant === 'dark' ? 'border-[#A29FA9] focus-within:border-lines' : 'border-lines focus-within:border-black'
         }`}>
-        <label htmlFor="email" className='text-[16px] block md:w-36 md:shrink-0 relative'>
+        <label htmlFor="email" className={`text-[16px] block ${labelWidth} md:shrink-0 relative`}>
           {t.emailLabel}<span aria-hidden="true">*</span>
           {errors.email && (
             <span aria-hidden="true" className="md:hidden text-err absolute right-0 top-0">{errors.email}</span>
@@ -409,8 +434,8 @@ export default function ContactForm({
         </div>
       </div>
 
-      <div className={`flex flex-col md:flex-row md:items-center md:gap-16 lg:gap-32 sm:gap-5 border-b transition-colors ${variant === 'dark' ? 'border-[#A29FA9] focus-within:border-lines' : 'border-lines focus-within:border-black'}`}>
-        <label htmlFor="societe" className='text-[16px] block md:w-36 md:shrink-0'>{t.companyLabel}</label>
+      <div className={`flex flex-col md:flex-row md:items-center ${rowGap} sm:gap-5 border-b transition-colors ${variant === 'dark' ? 'border-[#A29FA9] focus-within:border-lines' : 'border-lines focus-within:border-black'}`}>
+        <label htmlFor="societe" className={`text-[16px] block ${labelWidth} md:shrink-0`}>{t.companyLabel}</label>
         <input
           type="text"
           id="societe"
@@ -423,8 +448,22 @@ export default function ContactForm({
         />
       </div>
 
+      {contactLayout && objectifField}
+
       <div className='mt-5 sm:mt-10 xl:mt-16 flex flex-col md:flex-row md:gap-16 lg:gap-32 md:justify-end'>
-        {submitVariant === 'home' ? (
+        {contactLayout ? (
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="slide-button slide-button--on-dark self-end cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {/* Même bouton blanc que le reste du site (SlideButton.astro) : fond noir qui monte au survol. */}
+            <span className="slide-button__label">
+              <span className="slide-button__text">{isSubmitting ? t.submitting : t.submit}</span>
+              <span className="slide-button__text slide-button__text--hover" aria-hidden="true">{isSubmitting ? t.submitting : t.submit}</span>
+            </span>
+          </button>
+        ) : submitVariant === 'home' ? (
           <button
             type="submit"
             disabled={isSubmitting}

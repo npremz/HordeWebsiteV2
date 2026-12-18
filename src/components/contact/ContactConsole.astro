@@ -1,15 +1,20 @@
 ---
 /**
- * Page contact : formulaire conversationnel animé par Arthur.
- * Arthur pose les questions une à une ; on répond avec les puces ou dans le prompt.
- * Les champs et la validation reprennent ceux de ContactForm (POST /api/contact).
+ * Page contact : conversation avec Arthur sous un globe lilas (refonte 2027).
+ * Arthur se présente, puis propose des pistes (boutons blancs : projet, rejoindre la Horde,
+ * découvrir l'agence, petit mot, copier l'e-mail). Il pose ensuite les questions une à une ; on
+ * répond avec les puces (besoin) puis dans un champ souligné (message, nom, société, e-mail),
+ * avant un récapitulatif à confirmer.
+ * Envoi : POST /api/contact (mêmes champs que ContactForm).
+ * Le grand globe est fixe, vu de face.
  */
 import { type Locale, useTranslations } from "../../i18n";
-import ArthurBubble from "../arthur/ArthurBubble.astro";
 import { getContactCopy } from "./copy";
 import { BUSINESS } from "../../lib/business-info";
-import compass from "../../assets/svg/contact/compass.svg?raw";
-import crosshair from "../../assets/svg/contact/crosshair.svg?raw";
+import GlobeSpin from "../ui/decor/GlobeSpin.astro";
+import PageCrumbs from "../ui/navigation/PageCrumbs.astro";
+import ArthurIcon from "./ArthurIcon.astro";
+import LogoSphere from "../ui/decor/LogoSphere.astro";
 
 interface Props {
   lang: Locale;
@@ -19,1373 +24,973 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 const copy = getContactCopy(lang);
 const email = BUSINESS.email;
-const bookCallHref = BUSINESS.bookingUrl;
+
+const needs = Object.entries(copy.needs).map(([value, label]) => ({ value, label }));
+const intents = [copy.intents.project, copy.intents.team, copy.intents.culture, copy.intents.word];
 
 const config = {
   copy,
   email,
-  cultureHref: `/${lang}/about/`,
   pagePath: `/${lang}/contact/`,
-  needs: [
-    { value: "audit-offert", label: t.form.options.auditOffert },
-    { value: "creation-ecommerce", label: t.form.options.creationEcommerce },
-    { value: "creation-landing-page", label: t.form.options.creationLandingPage },
-    { value: "creation-mvp-saas", label: t.form.options.creationMvpSaas },
-    { value: "applications-evenementielles", label: t.form.options.applicationsEvenementielles },
-    { value: "optimisation-site-web", label: t.form.options.optimisationSiteWeb },
-    { value: "refonte-site-web", label: t.form.options.refonteSiteWeb },
-    { value: "autre", label: t.form.options.autre },
-  ],
+  cultureHref: `/${lang}/about/`,
+  needs,
   errors: {
     required: t.form.requiredField,
     invalidEmail: t.form.invalidEmail,
     maxLength: `${t.form.maxLengthPrefix} {max} ${t.form.maxLengthSuffix}`,
   },
 };
-
-// Graduations décoratives : longueur de chaque trait, en %.
-// Égaliseur de la voix d'Arthur : nombre de barres.
-const ticks = Array.from({ length: 22 });
 ---
 
-<section class="cc" data-contact-console data-config={JSON.stringify(config)}>
-  <div class="cc__band" aria-hidden="true" data-header-theme="dark"></div>
+<section class="ct" data-contact-console data-config={JSON.stringify(config)} data-step="intent">
   <h1 class="sr-only">{copy.srTitle}</h1>
 
-  <div class="cc__grid">
-    <aside class="cc__side">
-      <div class="cc__arthur">
-        <div class="cc__bubble">
-          <ArthurBubble id="contact-arthur" label={copy.arthurLabel} />
-        </div>
-        <p class="cc__name" aria-hidden="true">{copy.arthurName}</p>
-      </div>
-      <div class="cc__rail" aria-hidden="true">
-        <span class="cc__rail-tick"></span>
-        <p>{copy.sideTagline.map((line) => <span class="block">{line}</span>)}</p>
-        <span class="cc__rail-tick"></span>
-        <p>{copy.sideSince}</p>
-        <span class="cc__rail-tick"></span>
-        <span class="cc__compass"><Fragment set:html={compass} /></span>
-      </div>
-    </aside>
+  <div class="ct__hero" data-header-theme="light">
+    <GlobeSpin class="ct__globe" axis="vertical" still highlights={false} />
+    <PageCrumbs items={[{ label: copy.crumb.home, href: `/${lang}/` }, { label: copy.crumb.current }]} label={lang === "fr" ? "Fil d’Ariane" : "Breadcrumb"} />
 
-    <form class="cc__panel" data-cc-form novalidate>
-      <div class="cc__head">
-        <div class="cc__dialog">
-          <p class="cc__prev" data-cc-prev>{copy.greeting}</p>
-          <p class="cc__question">
-            <span data-cc-question aria-hidden="true">{copy.questions.intent}</span><span class="cc__caret" aria-hidden="true"></span>
-          </p>
-          <p class="sr-only" aria-live="polite" data-cc-live></p>
-        </div>
-        <button type="button" class="cc__back-round" data-cc-back aria-label={copy.actions.back} title={copy.actions.back} disabled>
-          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 10.5h7a3 3 0 0 0 0-6H5.5" stroke="currentColor" stroke-width="1.2" /><path d="M5.5 8 3 10.5 5.5 13" stroke="currentColor" stroke-width="1.2" /></svg>
-        </button>
-      </div>
+    <div class="ct__arthur" role="img" aria-label={copy.arthurLabel}>
+      <p class="ct__name" aria-hidden="true">{copy.arthurName}</p>
+      <span class="ct__icon-wrap">
+        <!-- Sphère filaire de « L'agence », sans le logo, centrée sur le viseur d'Arthur. -->
+        <LogoSphere class="ct__sphere" logo={false} />
+        <ArthurIcon class="ct__icon" />
+      </span>
+    </div>
 
-      <div class="cc__stage">
-        <div class="cc__main">
-          <div class="cc__chips" data-cc-chips role="group" aria-label={copy.prompt.choose}>
-            <!-- Place réservée : les mêmes boutons que la première étape, invisibles, pour que la
-                 page ait sa hauteur finale avant le script (qui les remplace par les vrais, avec
-                 leur apparition). Sans eux, tout le bas de page sautait au démarrage. -->
-            {[copy.intents.project, copy.intents.team, copy.intents.culture, copy.intents.word].map((label) => (
-              <span class="cc__chip cc__chip--ssr" aria-hidden="true">{label}</span>
-            ))}
-            <span class="cc__chip cc__chip--ssr" aria-hidden="true">{copy.intents.write}{email}<svg viewBox="0 0 16 16" aria-hidden="true"></svg></span>
-          </div>
-          <!-- Tablette et desktop : aux étapes de saisie, le champ vient ici, sous la question. -->
-          <div class="cc__slot cc__slot--top" data-cc-slot-top></div>
-          <div class="cc__recap" data-cc-recap></div>
-          <noscript>
-            <p class="cc__noscript">{copy.noscript} <a href={`mailto:${email}`}>{email}</a>.</p>
-          </noscript>
-        </div>
-        <div class="cc__ruler" data-cc-ruler aria-hidden="true">
-          {ticks.map(() => <i></i>)}
-          <b></b>
-        </div>
-      </div>
+    <div class="ct__dialog">
+      <p class="ct__prev" data-cc-prev aria-hidden="true">{copy.greeting}</p>
+      <p class="ct__question">
+        <span aria-hidden="true"><span data-cc-question>{copy.questions.intent}</span><span class="ct__caret"></span><span class="ct__rest" data-cc-rest></span></span>
+      </p>
+      <p class="sr-only" aria-live="polite" data-cc-live></p>
+    </div>
 
-      <div class="cc__composer">
-        <div class="cc__meter">
-          <p class="cc__agent">
-            <span>{copy.agent}</span>
-            <span class="cc__agent-mode" data-cc-mode></span>
-          </p>
-          <div class="cc__dial" role="img" data-cc-dial aria-label={`${copy.prompt.stepLabel} 1`}>
-            <svg viewBox="0 0 186 186" fill="none" aria-hidden="true">
-              <path d="M0 93h186M93 0v186" stroke="#3f4245" />
-              <circle cx="93" cy="93" r="80" stroke="#3f4245" />
-              <circle cx="93" cy="93" r="73" stroke="#5c5e5f" stroke-width="4" />
-              <circle class="cc__dial-progress" cx="93" cy="93" r="73" stroke="currentColor" stroke-width="4" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 93 93)" data-cc-dial-progress />
-              <circle cx="93" cy="93" r="34" fill="#111212" stroke="#3f4245" />
-            </svg>
-            <span data-cc-dial-text>(1/7)</span>
-          </div>
-        </div>
-
-        <div class="cc__slot cc__slot--bottom" data-cc-slot-bottom>
-          <div class="cc__prompt" data-cc-prompt>
-            <p class="cc__label" data-cc-label>{copy.prompt.choose}</p>
-            <p class="cc__aside" data-cc-aside role="status"></p>
-
-            <label class="sr-only" for="cc-input" data-cc-input-label>{copy.prompt.label}</label>
-            <textarea
-              id="cc-input"
-              class="cc__input"
-              rows="1"
-              placeholder={copy.prompt.placeholders.idle}
-              autocomplete="off"
-              autocapitalize="sentences"
-              spellcheck="false"
-              data-cc-input
-              data-arthur-focus="none"></textarea>
-          </div>
-          <!-- Tablette et desktop : champ libre, toujours visible ; son contenu part avec le message. -->
-          <div class="cc__free">
-            <p class="cc__label" data-cc-free-label>{copy.prompt.freeChoose}</p>
-            <p class="cc__aside" data-cc-free-aside role="status"></p>
-            <label class="sr-only" for="cc-free">{copy.prompt.freeLabel}</label>
-            <textarea
-              id="cc-free"
-              class="cc__input"
-              rows="1"
-              name="extra"
-              placeholder={copy.prompt.placeholders.idle}
-              autocomplete="off"
-              autocapitalize="sentences"
-              spellcheck="false"
-              data-cc-free
-              data-arthur-focus="none"></textarea>
-          </div>
-        </div>
-
-        <div class="cc__dock">
-          <div class="cc__card">
-            <a href={bookCallHref} class="cc__pill" target="_blank" rel="noopener noreferrer">
-              {copy.actions.bookCall}
-              <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" stroke="currentColor" stroke-width="1.1" /></svg>
-            </a>
-          </div>
-          <div class="cc__sight" aria-hidden="true"><Fragment set:html={crosshair} /></div>
-          <button type="button" class="cc__tile cc__tile--back" data-cc-back disabled>
-            <span class="cc__tile-dot"></span>
-            {copy.actions.back}
-          </button>
-          <button type="submit" class="cc__tile cc__tile--submit" data-cc-submit>
-            <span class="cc__tile-top">
-              <span data-cc-submit-hint>{copy.prompt.enter}</span>
-              <svg viewBox="0 0 10 6" fill="none"><path d="m1 1 4 4 4-4" stroke="currentColor" stroke-width="1.1" /></svg>
-            </span>
-            <span data-cc-submit-label>{copy.actions.next}</span>
-          </button>
-        </div>
-      </div>
-      <p class="cc__note">{copy.replyNote}</p>
-    </form>
+    <div class="ct__tab" aria-hidden="true">
+      <span>{copy.tab.left}</span>
+      <span class="ct__tab-center">
+        {copy.tab.center}
+        <svg class="ct__knob" viewBox="0 0 26 26" fill="none">
+          <circle cx="13" cy="13" r="12" stroke="currentColor" stroke-width="1.2" />
+          <g class="ct__knob-dot"><circle cx="13" cy="20" r="2.2" stroke="currentColor" stroke-width="1.2" /></g>
+        </svg>
+      </span>
+      <span>{copy.tab.right}</span>
+    </div>
   </div>
+
+  <form class="ct__panel" data-header-theme="dark" data-cc-form novalidate>
+    <div class="ct__stage">
+      <button type="button" class="ct__nav ct__nav--back" data-cc-back disabled>
+        <svg viewBox="0 0 12 9" fill="none" aria-hidden="true"><path d="M7.056 8.64L6.192 7.856L8.992 4.88H0V3.76H8.992L6.192 0.784L7.056 0L11.056 4.32L7.056 8.64Z" fill="currentColor" transform="matrix(-1 0 0 1 12 0)" /></svg>
+        <span>{copy.actions.back}</span>
+      </button>
+
+      <div class="ct__main">
+        <div class="ct__chips" data-cc-chips role="group" aria-label={copy.prompt.choose}>
+          {intents.map((label) => (
+            <span class="ct__chip ct__chip--ssr" aria-hidden="true">{label}</span>
+          ))}
+          <span class="ct__chip ct__chip--ssr" aria-hidden="true">
+            {copy.intents.write}{email}
+            <svg class="ct__chip-icon" viewBox="0 0 14 14" fill="none"><rect x="4.5" y="4.5" width="8" height="8" rx="2" stroke="currentColor" /><path d="M9.5 2.5a1 1 0 0 0-1-1h-5a2 2 0 0 0-2 2v5a1 1 0 0 0 1 1" stroke="currentColor" stroke-linecap="round" /></svg>
+          </span>
+        </div>
+
+        <div class="ct__field" data-cc-field hidden>
+          <label class="ct__label sr-only" for="cc-input" data-cc-label></label>
+          <textarea
+            id="cc-input"
+            class="ct__input"
+            data-cc-input
+            rows="1"
+            spellcheck="false"></textarea>
+        </div>
+
+        <div class="ct__recap" data-cc-recap></div>
+        <p class="ct__aside" data-cc-aside role="status"></p>
+
+        <noscript>
+          <p class="ct__noscript">{copy.noscript} <a href={`mailto:${email}`}>{email}</a>.</p>
+        </noscript>
+      </div>
+
+      <button type="submit" class="ct__nav ct__nav--next" data-cc-submit>
+        <span data-cc-submit-label>{copy.actions.next}</span>
+        <svg viewBox="0 0 12 9" fill="none" aria-hidden="true"><path d="M7.056 8.64L6.192 7.856L8.992 4.88H0V3.76H8.992L6.192 0.784L7.056 0L11.056 4.32L7.056 8.64Z" fill="currentColor" /></svg>
+      </button>
+    </div>
+  </form>
 </section>
 
 <style is:global>
-  .cc {
-    --cc-band: 15.25rem;
-    --cc-top: 3.75rem;
-    --cc-line: #3a3c40;
-    --cc-mute: #6c6e73;
-    --cc-orange: #ec5f3a;
+  .ct {
+    --ct-dark: #111212;
     position: relative;
-    padding: var(--cc-top) 0.75rem 3rem;
-    background: var(--color-bg);
-    color: var(--color-white);
+    color: var(--color-black);
   }
 
-  /* Bande sombre du haut, avec ses filets verticaux. */
-  .cc__band {
-    position: absolute;
-    inset: 0 0 auto;
-    height: var(--cc-band);
-    background-color: var(--color-black);
-    background-image:
-      repeating-linear-gradient(to right, transparent 0 calc(100% / 8 - 1px), #2a2c2f calc(100% / 8 - 1px) calc(100% / 8)),
-      repeating-linear-gradient(to right, transparent 0 calc(100% / 8 + 0.8rem), #232528 calc(100% / 8 + 0.8rem) calc(100% / 8 + 0.8rem + 3px), transparent calc(100% / 8 + 0.8rem + 3px) 200%);
-    background-position: -1.5rem 0;
-  }
+  /* ---------- Globe lilas ---------- */
 
-  .cc__grid {
+  .ct__hero {
     position: relative;
-    display: grid;
-    gap: 0;
-    max-width: 82.5rem;
-    margin-inline: auto;
-  }
-
-  /* ---------- Colonne Arthur ---------- */
-
-  .cc__side {
     display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-
-  .cc__arthur {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.7rem;
-    padding: 1rem 0.25rem 1.25rem;
-  }
-
-  .cc__bubble {
-    position: relative;
-  }
-
-  .cc__bubble .arthur-bubble {
-    --arthur-size: 5rem;
-    box-shadow: none;
-  }
-
-  .cc__bubble::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 999px;
-    background: #3ee06b;
-    box-shadow: 0 0 0 2px var(--color-black);
-  }
-
-  .cc__name,
-  .cc__rail {
-    font-family: var(--font-mono);
-    -webkit-text-stroke: 0.2px currentColor;
-    font-size: 0.75rem;
-    line-height: 1.35;
-    letter-spacing: 0.06em;
-  }
-
-  .cc__name {
-    letter-spacing: 0.22em;
-  }
-
-  .cc__rail {
-    display: none;
-    flex: 1;
     flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
-    margin-top: 1.1rem;
+    min-height: 29.5rem;
+    /* En bas : onglet noir (40 px) + 25 px entre le texte d'Arthur et l'onglet. */
+    padding: 10.5rem 1rem calc(40px + 25px);
     overflow: hidden;
-    border-radius: 8px;
-    background: var(--color-black);
+    background: var(--color-bg);
     text-align: center;
   }
 
-  .cc__rail-tick {
-    width: 1px;
-    height: 2.4rem;
-    background: var(--color-white);
-  }
-
-  .cc__compass {
-    display: block;
-    width: 100%;
-    color: var(--color-white);
-  }
-
-  .cc__compass svg {
-    display: block;
-    width: 100%;
+  /* Globe centré sur Arthur, plus large que l'écran en mobile. */
+  /* Même placement que le globe du hero de l'accueil (.hh__globe) : centré dans le hero,
+     600 px de large en mobile. */
+  .ct__hero .ct__globe {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 37.5rem;
+    max-width: none;
     height: auto;
-    margin-bottom: -1px;
-  }
-
-  .cc__compass svg [fill="white"] {
-    fill: none;
-  }
-
-  /* ---------- Panneau principal ---------- */
-
-  .cc__panel {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    padding: 0 0.75rem 0.75rem;
-    border-radius: 0 0 10px 10px;
-    background: var(--color-black);
-  }
-
-  .cc__head {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-bottom: 1rem;
-  }
-
-  .cc__dialog {
-    min-width: 0;
-    max-width: 29rem;
-    font-size: 1.125rem;
-    line-height: 1.3;
-    letter-spacing: 0;
-  }
-
-  .cc__prev {
-    display: none;
-    margin-bottom: 0.9rem;
-    color: var(--cc-mute);
-  }
-
-  .cc__question {
-    min-height: 2.6em;
-  }
-
-  .cc__caret {
-    display: inline-block;
-    width: 0.5em;
-    height: 0.95em;
-    margin-left: 0.4em;
-    background: currentColor;
-    vertical-align: -0.12em;
-    animation: cc-caret 1.1s steps(2, start) infinite;
-  }
-
-  @keyframes cc-caret {
-    to {
-      visibility: hidden;
-    }
-  }
-
-  .cc__back-round {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 3rem;
-    height: 3rem;
-    flex: none;
-    border-radius: 999px;
-    background: var(--color-button-white);
-    color: var(--color-black);
-    cursor: pointer;
-    transition:
-      opacity 0.25s ease,
-      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .cc__back-round svg {
-    width: 1.1rem;
-    height: 1.1rem;
-  }
-
-  .cc__back-round:disabled {
-    opacity: 0;
+    color: var(--color-lines);
+    transform: translate(-50%, -50%);
     pointer-events: none;
   }
 
-  .cc__stage {
+  .ct__arthur,
+  .ct__dialog,
+  .ct__tab {
+    position: relative;
+    z-index: 1;
+  }
+
+  .ct__arthur {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
-    padding-bottom: 1.25rem;
+    align-items: center;
+    gap: 1.1rem;
+    margin-bottom: 3.6rem; /* écart minimal avec le texte */
   }
 
-  .cc__main {
-    flex: 1;
+  .ct__name {
+    font-family: var(--font-mono);
+    -webkit-text-stroke: 0.25px currentColor;
+    font-size: 0.6875rem;
+    line-height: 1;
+    letter-spacing: 0.06em;
+  }
+
+  .ct__icon-wrap {
+    position: relative;
+    display: block;
+  }
+
+  .ct__icon {
+    position: relative;
+    display: block;
+    width: 2.5rem; /* 40 px : taille réelle de l'icône, point vert de 5 px */
+    height: auto;
+  }
+
+  /* Centre du viseur : (20 ; 16) dans le viewBox 40 × 32 de l'icône. */
+  .ct .ct__sphere {
+    --logo-sphere-line: var(--color-lines);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 295px;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .ct__dialog {
+    width: 100%;
+    max-width: 21rem;
+    /* Texte calé en bas du hero, à 25 px de l'onglet noir, quelle que soit sa longueur. */
+    margin-top: auto;
+  }
+
+  /* Réplique précédente : floutée, comme un souvenir. */
+  /* Même taille que la question : la phrase garde sa taille en remontant. */
+  .ct__prev {
+    font-size: 1.25rem;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    opacity: 0.55;
+    filter: blur(2px);
+    user-select: none;
+    transition: opacity 0.4s ease;
+  }
+
+  /* Accueil : la présentation d'Arthur est d'abord tapée à la place de la question,
+     puis remonte ici, floutée, quand il enchaîne. */
+  .ct__prev[data-hidden] {
+    opacity: 0;
+  }
+
+  /* 25 px entre la réplique floutée et la question. */
+  .ct__question {
+    margin-top: 25px;
+    font-size: 1.25rem;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  /* Fin de phrase pas encore tapée : invisible mais présente (la mise en page ne bouge pas). */
+  .ct__rest {
+    visibility: hidden;
+  }
+
+  /* Curseur d'Arthur quand il parle : rectangle plein (comme le texte de Loma). */
+  .ct__caret {
+    display: inline-block;
+    width: calc(0.5em - 2px);
+    height: 0.95em;
+    margin-left: 0.15em;
+    margin-right: calc(-0.65em + 2px); /* ne pousse pas le texte : la phrase garde sa mise en page */
+    background: currentColor;
+    vertical-align: -0.12em;
+    opacity: 0;
+  }
+
+  .ct[data-speaking] .ct__caret {
+    opacity: 1;
+  }
+
+  /* Onglet noir posé sur le bord bas du globe, avec ses coins rentrants. */
+  .ct__tab {
+    position: absolute;
+    bottom: 0;
+    left: 0.75rem;
+    right: 0.75rem;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: start;
+    height: 3.15rem;
+    padding: 0.6rem 1rem 0;
+    border-radius: 0.75rem 0.75rem 0 0;
+    background: var(--ct-dark);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .ct__tab::before,
+  .ct__tab::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+  .ct__tab::before {
+    right: 100%;
+    background: radial-gradient(circle at 0 0, transparent 0.75rem, var(--ct-dark) calc(0.75rem + 0.5px));
+  }
+
+  .ct__tab::after {
+    left: 100%;
+    background: radial-gradient(circle at 100% 0, transparent 0.75rem, var(--ct-dark) calc(0.75rem + 0.5px));
+  }
+
+  .ct__tab > span:first-child {
+    text-align: left;
+  }
+
+  .ct__tab > span:last-child {
+    text-align: right;
+  }
+
+  .ct__tab-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .ct__knob {
+    width: 1.45rem;
+    height: 1.45rem;
+  }
+
+  .ct__knob-dot {
+    transform-origin: 13px 13px;
+    animation: ct-knob 3.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+
+  @keyframes ct-knob {
+    0%,
+    15% {
+      transform: rotate(0deg);
+    }
+    45%,
+    60% {
+      transform: rotate(70deg);
+    }
+    90%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+
+  /* ---------- Panneau sombre : réponses ---------- */
+
+  .ct__panel {
+    position: relative;
+    padding: 1.9rem 0.75rem 100px; /* 100 px entre Retour / Next et le filet « Plan B » */
+    background: var(--ct-dark);
+    color: #fff;
+  }
+
+  .ct__stage {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      "main main main"
+      "back . next";
+    /* Mobile : 25 px entre les puces et le libellé de Retour / Next (1rem de padding au-dessus). */
+    row-gap: calc(25px - 1rem);
+    max-width: 60rem;
+    margin-inline: auto;
+  }
+
+  .ct__main {
+    grid-area: main;
+    width: 100%;
+    max-width: 30rem;
     min-width: 0;
+    margin-inline: auto;
   }
 
-  .cc__chips {
+  .ct__chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    justify-content: center;
+    gap: 5px;
   }
 
-  .cc__chips:empty {
+  .ct__chips:empty {
     display: none;
   }
 
-  /* Place réservée avant le script (voir le balisage) : invisible, sans animation. */
-  .cc__chip--ssr {
+  .ct__chip {
+    display: inline-flex;
+    align-items: center;
+    height: 35px;
+    padding: 0 0.7rem;
+    border: 1px solid #fff;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--color-black);
+    font-size: 0.875rem;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    animation: ct-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--i, 0) * 45ms);
+  }
+
+  /* Quand Arthur enchaîne deux phrases, la réponse (boutons, champ) attend qu'il ait fini
+     de parler (place gardée), puis apparaît. */
+  .ct__main[data-waiting] > *,
+  .ct__main[data-waiting] .ct__chip {
     visibility: hidden;
     animation: none;
   }
 
-  .cc__chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    min-height: 2.75rem;
-    padding: 0.5rem 0.85rem;
-    border-radius: 8px;
-    background: var(--color-button-white);
-    color: var(--color-black);
-    font-family: var(--font-mono);
-    -webkit-text-stroke: 0.2px currentColor;
-    font-size: 0.875rem;
-    line-height: 1.1;
-    letter-spacing: 0.02em;
-    text-align: left;
-    cursor: pointer;
-    transition:
-      background-color 0.2s ease,
-      color 0.2s ease,
-      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-    animation: cc-pop 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-    animation-delay: calc(var(--i, 0) * 45ms);
-  }
-
-  .cc__chip svg {
-    width: 0.9rem;
-    height: 0.9rem;
+  /* Cases à cocher (besoins spéciaux) : même rond que « J'ai besoin » de la page services. */
+  .ct__check {
+    position: relative;
     flex: none;
+    width: 1rem;
+    height: 1rem;
+    margin-left: 0.55rem;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    transition: color 0.22s cubic-bezier(0.77, 0, 0.18, 1);
   }
 
-  .cc__chip[aria-pressed="true"] {
-    background: var(--cc-orange);
+  .ct__check::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 0.45rem;
+    height: 0.45rem;
+    margin: auto;
+    border-radius: 999px;
+    background: currentColor;
+    transform: scale(0);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .cc__chip[data-copied]::after {
+  /* Les boutons à cocher restent dans l'état « survol » (fond noir, texte et rond blancs) ;
+     seul le point du rond change quand on coche. */
+  .ct__chip.ct__chip--check::before {
+    transform: translateY(0);
+  }
+
+  .ct__chip.ct__chip--check .ct__chip-text {
+    transform: translateY(-110%);
+  }
+
+  .ct__chip.ct__chip--check .ct__chip-text--hover {
+    transform: translateY(0);
+  }
+
+  .ct__chip--check .ct__check {
+    color: #fff;
+  }
+
+  .ct__chip[aria-pressed="true"] .ct__check::after {
+    transform: scale(1);
+  }
+
+  /* Picto « copier » de l'e-mail, puis « Copié » après le clic. */
+  .ct__chip-icon {
+    flex: none;
+    width: 0.85rem;
+    height: 0.85rem;
+    margin-left: 0.45rem;
+    transition: color 0.22s cubic-bezier(0.77, 0, 0.18, 1);
+  }
+
+  .ct__chip:not(.ct__chip--ssr):hover .ct__chip-icon {
+    color: #fff;
+  }
+
+  /* « Copié » en overlay sur tout le bouton : sa taille ne change pas. */
+  .ct__chip[data-copy-text]::after {
     content: attr(data-copied-label);
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    background: var(--color-black);
+    color: #fff;
+    font-family: var(--font-mono);
     font-size: 0.6875rem;
-    opacity: 0.6;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
   }
 
-  @media (hover: hover) {
-    .cc__chip:hover {
-      transform: translateY(-2px);
-    }
+  .ct__chip[data-copied]::after {
+    opacity: 1;
   }
 
-  @keyframes cc-pop {
+  .ct__chip--ssr {
+    cursor: default;
+    animation: none;
+  }
+
+  /* Survol (et puce choisie) : comme SlideButton onDark. Le fond noir monte du bas, le texte
+     part vers le haut, sa copie blanche arrive par le bas ; la bordure blanche garde la forme. */
+  .ct__chip::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-black);
+    transform: translateY(101%);
+    transition: transform 0.22s cubic-bezier(0.77, 0, 0.18, 1);
+  }
+
+  .ct__chip-label {
+    position: relative;
+    display: block;
+    overflow: hidden;
+  }
+
+  .ct__chip-text {
+    display: block;
+    transition: transform 0.22s cubic-bezier(0.77, 0, 0.18, 1);
+  }
+
+  .ct__chip-text--hover {
+    position: absolute;
+    inset: 0;
+    color: #fff;
+    transform: translateY(110%);
+  }
+
+  .ct__chip:not(.ct__chip--ssr):hover::before,
+  .ct__chip[aria-pressed="true"]::before {
+    transform: translateY(0);
+  }
+
+  .ct__chip:not(.ct__chip--ssr):hover .ct__chip-text,
+  .ct__chip[aria-pressed="true"] .ct__chip-text {
+    transform: translateY(-110%);
+  }
+
+  .ct__chip:not(.ct__chip--ssr):hover .ct__chip-text--hover,
+  .ct__chip[aria-pressed="true"] .ct__chip-text--hover {
+    transform: translateY(0);
+  }
+
+  .ct__chip:focus-visible,
+  .ct__nav:focus-visible,
+  .ct__row:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+
+  .ct__free {
+    color: #4e3fd8;
+    white-space: pre;
+  }
+
+  .ct__chip-text--hover .ct__free {
+    color: #a59cff;
+  }
+
+  @keyframes ct-in {
     from {
       opacity: 0;
-      transform: translateY(0.6rem);
+      transform: translateY(0.5rem);
     }
   }
 
-  .cc__recap {
+  /* Champ souligné : même style que le formulaire Plan B. */
+  .ct__field {
     display: grid;
-    margin-top: 1.25rem;
+    gap: 0.6rem;
+    text-align: left;
+    animation: ct-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
-  .cc__recap:empty {
+  .ct__field[hidden] {
     display: none;
   }
 
-  .cc__row {
+  .ct__label {
+    font-size: 0.875rem;
+    line-height: 1.2;
+    color: #fff;
+  }
+
+  /* Champ : mêmes taille et espacements que le formulaire Plan B (15 px en mobile, 32 px dès
+     640 px) ; pas de libellé visible, la question d'Arthur et le texte du champ suffisent. */
+  .ct__input {
+    width: 100%;
+    padding: 15px 0;
+    border: 0;
+    border-bottom: 1px solid rgb(244 241 248 / 0.25);
+    border-radius: 0;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    font-size: 15px;
+    line-height: 1.1;
+    resize: none;
+    overflow: hidden;
+    transition: border-color 0.2s ease;
+  }
+
+  .ct__input::placeholder {
+    color: #8d8a93;
+  }
+
+  .ct__input:focus {
+    outline: none;
+  }
+
+  /* Même ligne que le formulaire Plan B : grise, puis une ligne blanche se dessine de gauche à
+     droite quand le champ est actif ou survolé (le rouge d'erreur reste). */
+  .ct__field {
+    position: relative;
+  }
+
+  .ct__field::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: #fff;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+
+  .ct__field:focus-within:not(:has([aria-invalid="true"]))::after {
+    transform: scaleX(1);
+  }
+
+  @media (hover: hover) {
+    .ct__field:hover:not(:has([aria-invalid="true"]))::after {
+      transform: scaleX(1);
+    }
+  }
+
+  .ct__input[aria-invalid="true"] {
+    border-bottom-color: var(--color-err);
+  }
+
+  .ct__recap {
+    display: grid;
+  }
+
+  .ct__recap:empty {
+    display: none;
+  }
+
+  .ct__row {
     display: grid;
     grid-template-columns: 5.5rem minmax(0, 1fr) auto;
     align-items: baseline;
     gap: 0.75rem;
-    width: 100%;
-    max-width: 44rem;
-    padding: 0.6rem 0;
-    border-top: 1px solid var(--cc-line);
+    padding: 0.8rem 0;
+    border-bottom: 1px solid #4c4b4b;
+    color: #fff;
     text-align: left;
     cursor: pointer;
-    animation: cc-pop 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-    animation-delay: calc(120ms + var(--i, 0) * 60ms);
+    animation: ct-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--i, 0) * 45ms);
   }
 
-  .cc__row:last-child {
-    border-bottom: 1px solid var(--cc-line);
+  .ct__row-key {
+    font-size: 0.8125rem;
+    color: #a29fa9;
   }
 
-  .cc__row-key {
+  .ct__row-value {
+    overflow: hidden;
+    font-size: 1.0625rem;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ct__row-edit {
     font-family: var(--font-mono);
-    -webkit-text-stroke: 0.2px currentColor;
-    font-size: 0.6875rem;
+    font-size: 0.625rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--cc-mute);
-  }
-
-  .cc__row-value {
-    display: -webkit-box;
-    overflow: hidden;
-    font-size: 1rem;
-    line-height: 1.3;
-    overflow-wrap: anywhere;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
-
-  .cc__row-edit {
-    font-family: var(--font-mono);
-    -webkit-text-stroke: 0.2px currentColor;
-    font-size: 0.6875rem;
-    letter-spacing: 0.04em;
-    color: var(--cc-mute);
+    color: #a29fa9;
     transition: color 0.2s ease;
   }
 
-  .cc__row:hover .cc__row-edit,
-  .cc__row:focus-visible .cc__row-edit {
-    color: var(--color-white);
+  .ct__row:hover .ct__row-edit {
+    color: #fff;
   }
 
-  /* Sous le panneau, calé à droite sur le bouton « Suivant ». */
-  .cc__note {
-    position: absolute;
-    top: calc(100% + 0.9rem);
-    right: var(--cc-note-right, 0.75rem);
-    font-family: var(--font-mono);
-    -webkit-text-stroke: 0.2px currentColor;
-    font-size: 0.75rem;
-    line-height: 1.35;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-black);
+  .ct__aside {
+    min-height: 1.2em;
+    margin-top: 0.9rem;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    color: #a29fa9;
+    text-align: center;
   }
 
-  .cc__noscript {
-    margin-top: 1rem;
-    color: var(--color-white);
+  /* Vide (le cas courant), la ligne d'aide ne prend pas de place : Retour / Next restent à 25 px des puces. */
+  .ct__aside:empty {
+    min-height: 0;
+    margin-top: 0;
   }
 
-  .cc__noscript a {
+  .ct[data-mode="type"] .ct__aside {
+    text-align: left;
+  }
+
+  .ct__aside[data-tone="error"] {
+    color: var(--color-err);
+  }
+
+  .ct__aside a {
+    color: #fff;
     text-decoration: underline;
   }
 
-  /* Égaliseur : barres au repos réduites au minimum, animées quand Arthur parle. */
-  .cc__ruler {
-    order: 9;
-    display: flex;
-    flex-direction: row-reverse;
-    align-items: flex-end;
-    justify-content: space-between;
-    height: 1.5rem;
+  .ct__noscript {
+    color: #fff;
+    text-align: center;
   }
 
-  .cc__ruler i {
-    --v: 0.14;
-    width: 1px;
-    height: 100%;
-    background: #4a4c50;
-    transform: scaleY(var(--v));
-    transform-origin: bottom;
-    transition:
-      transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-      background-color 0.4s ease;
+  .ct__noscript a {
+    text-decoration: underline;
   }
 
-  .cc[data-speaking] .cc__ruler i {
-    background: var(--color-white);
-    transition: background-color 0.2s ease;
+  /* Retour / Next : libellé mono et grosse barre blanche dessous. */
+  .ct__nav {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 1.6rem;
+    /* Barre de 1 px, à 10 px sous le libellé ; le haut garde une zone de clic confortable. */
+    padding: 1rem 0 11px;
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
   }
 
-  .cc__ruler b {
-    width: 3px;
-    height: 100%;
-    background: #5c5e5f;
-  }
-
-  /* Champ de réponse sous la question (tablette et desktop), au même endroit que les puces. */
-  /* Contient les marges de ses enfants : sa hauteur mesurée est la vraie place occupée. */
-  .cc__prompt {
-    display: flow-root;
-  }
-
-  .cc__slot--top:empty {
-    display: none;
-  }
-
-  /* Champ libre : réservé à la tablette et au desktop (en mobile, le prompt unique joue ce rôle). */
-  .cc__free {
-    display: none;
-  }
-
-  @media (min-width: 640px) {
-    .cc__free {
-      display: block;
-    }
-
-    /* Tablette et desktop : le champ de l'étape vit sous la question (le script l'y déplace). Avant
-       le script, il est encore en bas : masqué, pour que la page ait déjà sa mise en page finale. */
-    .cc__slot--bottom > .cc__prompt {
-      display: none;
-    }
-
-    /* Le champ du haut n'apparaît qu'aux étapes de saisie. */
-    .cc:not([data-mode="type"]) .cc__slot--top {
-      display: none;
-    }
-  }
-
-  .cc__slot--top {
-    max-width: 44rem;
-  }
-
-  .cc__slot--top .cc__prompt {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .cc__slot--top .cc__label {
-    margin-bottom: 0.7rem;
-  }
-
-  .cc__slot--top .cc__aside {
-    order: 2;
-    min-height: 0;
-    margin: 0.6rem 0 0;
-  }
-
-  .cc__slot--top .cc__aside:empty {
-    display: none;
-  }
-
-  /* Puces qui s'effacent pendant le passage à la saisie (copie posée par-dessus). */
-  .cc__ghost {
+  /* Barre de 1 px comme sous les champs : grise, puis une barre blanche se dessine au survol
+     (de gauche à droite pour Next, de droite à gauche pour Retour). */
+  .ct__nav::before,
+  .ct__nav::after {
+    content: "";
     position: absolute;
-    z-index: 2;
-    margin: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
     pointer-events: none;
   }
 
-  .cc__ghost .cc__chip {
-    animation: none;
+  .ct__nav::before {
+    background: rgb(244 241 248 / 0.25);
   }
 
-  /* ---------- Prompt ---------- */
-
-  .cc__composer {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    padding-top: 1rem;
-    border-top: 1px solid var(--cc-line);
-  }
-
-  /* Sur mobile, agent et compteur cèdent la place : question et réponse restent visibles ensemble. */
-  .cc__meter {
-    display: none;
-  }
-
-  .cc__agent {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.2rem 0.75rem;
-    padding-top: 0.2rem;
-    font-family: var(--font-mono);
-    -webkit-text-stroke: 0.2px currentColor;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-  }
-
-  .cc__agent-mode {
-    color: var(--cc-mute);
-    font-weight: 400;
-  }
-
-  .cc__agent-mode:empty {
-    display: none;
-  }
-
-  .cc__dial {
-    position: relative;
-    width: 4.75rem;
-    aspect-ratio: 1;
-    flex: none;
-    color: var(--color-white);
-  }
-
-  .cc__dial svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-  }
-
-  .cc__dial-progress {
-    transition: stroke-dasharray 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .cc__dial span {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-mono);
-    -webkit-text-stroke: 0.2px currentColor;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-  }
-
-  .cc__label {
-    font-size: 1.0625rem;
-    line-height: 1.3;
-    letter-spacing: 0;
-    /* Un cran plus clair que --cc-mute : contraste 4,7:1 sur le fond noir (texte lisible). */
-    color: #7d7f84;
-  }
-
-  .cc__aside {
-    min-height: 1.4em;
-    margin: 0.35rem 0 0.7rem;
-    font-size: 1.0625rem;
-    line-height: 1.3;
-    letter-spacing: 0;
-  }
-
-  .cc__aside[data-tone="error"] {
-    color: var(--color-err);
-  }
-
-  .cc__aside a {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
-  .cc__input {
-    display: block;
-    width: 100%;
-    max-height: 11rem;
-    padding: 0.7rem 0.85rem;
-    border: 1px solid #5c5e5f;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--color-white);
-    font-family: var(--font-mono);
-    -webkit-text-stroke: 0.2px currentColor;
-    font-size: 1rem;
-    line-height: 1.4;
-    letter-spacing: 0;
-    resize: none;
-    transition:
-      border-color 0.2s ease,
-      box-shadow 0.2s ease;
-  }
-
-  .cc__input::placeholder {
-    color: var(--cc-mute);
-    opacity: 1;
-  }
-
-  .cc__input:focus,
-  .cc__input:focus-visible {
-    outline: none;
-    border-color: var(--color-white);
-    box-shadow: 0 0 0 3px rgb(244 241 248 / 0.12);
-  }
-
-  .cc__input[aria-invalid="true"] {
-    border-color: var(--color-err);
-  }
-
-  .cc__input[aria-invalid="true"]::placeholder {
-    color: var(--color-err);
-  }
-
-  .cc__input:disabled {
-    border-style: dashed;
-    cursor: not-allowed;
-  }
-
-  .cc__dock {
-    position: relative;
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.4rem;
-    margin-top: 0.6rem;
-  }
-
-  .cc__card {
-    order: 3;
-    grid-column: 1 / -1;
-    display: flex;
-    border-radius: 8px;
-    background: var(--color-button-white);
-    color: var(--color-black);
-  }
-
-  .cc__pill {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    min-height: 2.6rem;
-    margin: 0.35rem;
-    padding: 0.4rem 1.1rem;
-    border-radius: 999px;
+  .ct__nav::after {
     background: #fff;
-    box-shadow:
-      inset 0 2px 5px rgb(17 18 18 / 0.16),
-      inset 0 -1px 0 rgb(17 18 18 / 0.04);
-    font-family: var(--font-mono);
-    -webkit-text-stroke: 0.2px currentColor;
-    font-size: 0.875rem;
-    letter-spacing: 0.02em;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: box-shadow 0.25s ease;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .cc__pill svg {
-    width: 0.7rem;
-    height: 0.7rem;
-    flex: none;
+  .ct__nav--back::after {
+    transform-origin: right;
   }
 
-  .cc__pill:hover {
-    box-shadow:
-      inset 0 3px 9px rgb(17 18 18 / 0.3),
-      inset 0 -1px 0 rgb(17 18 18 / 0.04);
-  }
-
-  .cc__sight {
-    display: none;
-  }
-
-  /* Viseur : au survol du bouton d'envoi, le bras gauche se rétracte et le droit s'allonge d'autant (voir ≥ 1024px). */
-  .cc__sight-arm {
-    transform-box: fill-box;
-    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .cc__sight-arm--left {
-    transform-origin: right center;
-  }
-
-  .cc__sight-arm--right {
-    transform-origin: left center;
-  }
-
-  /* Cache le trait de fond entre les deux bras : il ne traverse pas le centre du viseur. */
-  .cc__sight-mask {
-    fill: var(--color-black);
-  }
-
-  .cc__tile {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 3.5rem;
-    padding: 0.5rem 1.25rem;
-    border-radius: 8px;
-    background: var(--color-button-white);
-    color: var(--color-black);
-    font-family: var(--font-mono);
-    -webkit-text-stroke: 0.2px currentColor;
-    font-size: 0.9375rem;
-    letter-spacing: 0.02em;
-    cursor: pointer;
-    transition:
-      opacity 0.25s ease,
-      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-      background-color 0.2s ease;
-  }
-
-  .cc__tile:disabled {
-    cursor: not-allowed;
-  }
-
-  .cc__tile--back:disabled {
-    opacity: 0.35;
-  }
-
-  .cc__tile-dot {
-    position: absolute;
-    top: 0.5rem;
-    right: 0.5rem;
-    width: 0.4rem;
-    height: 0.4rem;
-    border-radius: 999px;
-    background: #3ee06b;
-  }
-
-  .cc[data-status="sending"] .cc__tile-dot {
-    background: var(--cc-orange);
-    animation: cc-caret 0.6s steps(2, start) infinite;
-  }
-
-  .cc[data-status="error"] .cc__tile-dot {
-    background: var(--color-err);
-  }
-
-  .cc__tile--submit {
-    background: var(--cc-orange);
-  }
-
-  .cc__tile--submit:disabled {
-    opacity: 0.6;
-  }
-
-  .cc__tile-top {
-    position: absolute;
-    inset: 0.4rem 0.55rem auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 0.6875rem;
-    opacity: 0.75;
-  }
-
-  .cc__tile-top svg {
-    width: 0.6rem;
-  }
-
-  @media (max-width: 639px) {
-    .cc__tile-top {
-      display: none;
-    }
-
-    .cc__input::placeholder {
-      font-size: 0.8125rem;
-    }
+  .ct__nav:not(:disabled):focus-visible::after {
+    transform: scaleX(1);
   }
 
   @media (hover: hover) {
-    .cc__tile:not(:disabled):hover,
-    .cc__back-round:hover {
-      transform: translateY(-2px);
+    .ct__nav:not(:disabled):hover::after {
+      transform: scaleX(1);
     }
   }
 
-  .cc__chip:focus-visible,
-  .cc__tile:focus-visible,
-  .cc__pill:focus-visible,
-  .cc__row:focus-visible,
-  .cc__back-round:focus-visible {
-    outline: 2px solid var(--color-white);
-    outline-offset: 2px;
+  /* Flèches de la maquette : 12 × 9 px. */
+  .ct__nav svg {
+    width: 12px;
+    height: auto;
+    transition: transform 0.25s ease;
   }
 
-  /* ---------- Mobile : en-tête sur la bande, Arthur à gauche de la question ---------- */
-
-  @media (max-width: 639px) {
-    .cc {
-      /* La bande se lit comme une grille de 3 colonnes ; Arthur occupe la première. */
-      --cc-gutter: 0.65rem;
-      --cc-col: calc((100cqw - 1.5rem - 2 * var(--cc-gutter)) / 3);
-      /* Question : 2 lignes grises en haut, jusqu'à 3 lignes blanches en bas. */
-      --cc-q-line: 1.275rem;
-      --cc-q-gap: 0.6rem;
-      --cc-dialog-h: calc(5 * var(--cc-q-line) + var(--cc-q-gap));
-      --cc-head-top: 1.1rem;
-      --cc-band: calc(var(--cc-top) + var(--cc-head-top) + var(--cc-dialog-h) + 0.6rem);
-      container-type: inline-size;
-    }
-
-    /* Filets aux bords des colonnes ; liseré en pied de bande seulement hors du panneau (le texte d'Arthur reste sur fond noir). */
-    .cc__band {
-      --cc-rule: linear-gradient(#26282b, #26282b);
-      --cc-foot: linear-gradient(#2b2c2e, #2b2c2e);
-      background-image:
-        var(--cc-rule), var(--cc-rule), var(--cc-rule), var(--cc-rule), var(--cc-rule), var(--cc-rule),
-        var(--cc-foot), var(--cc-foot);
-      background-repeat: no-repeat;
-      background-size:
-        1px 100%, 1px 100%, 1px 100%, 1px 100%, 1px 100%, 1px 100%,
-        0.75rem 0.55rem, 0.75rem 0.55rem;
-      background-position:
-        0.75rem 0,
-        calc(0.75rem + var(--cc-col) - 1px) 0,
-        calc(0.75rem + var(--cc-col) + var(--cc-gutter)) 0,
-        calc(0.75rem + 2 * var(--cc-col) + var(--cc-gutter) - 1px) 0,
-        calc(0.75rem + 2 * var(--cc-col) + 2 * var(--cc-gutter)) 0,
-        calc(100% - 0.75rem - 1px) 0,
-        0 100%,
-        100% 100%;
-    }
-
-    /* Arthur et le panneau partagent la première ligne de la grille. */
-    .cc__grid {
-      grid-template-columns: var(--cc-col) minmax(0, 1fr);
-    }
-
-    .cc__side {
-      grid-area: 1 / 1;
-      align-self: start;
-      z-index: 1;
-    }
-
-    /* Le panneau laisse voir la bande (et ses filets) derrière l'en-tête. */
-    .cc__panel {
-      grid-area: 1 / 1 / 2 / 3;
-      background: linear-gradient(transparent calc(var(--cc-band) - var(--cc-top)), var(--color-black) 0);
-    }
-
-    .cc__arthur {
-      box-sizing: content-box;
-      height: var(--cc-dialog-h);
-      justify-content: flex-end;
-      align-items: center;
-      gap: 0.85rem;
-      padding: var(--cc-head-top) 0 0;
-    }
-
-    .cc__bubble .arthur-bubble {
-      --arthur-size: 3.9rem;
-    }
-
-    .cc__name {
-      letter-spacing: 0.16em;
-      white-space: nowrap;
-      line-height: 1;
-    }
-
-    .cc__head {
-      align-items: flex-start;
-      gap: 0.5rem;
-      padding: var(--cc-head-top) 0 1.35rem calc(var(--cc-col) + var(--cc-gutter) - 0.75rem + 1px);
-    }
-
-    /* Hauteur fixe : la question blanche est ancrée en bas et s'agrandit vers le haut en s'écrivant. */
-    .cc__dialog {
-      display: flex;
-      flex: 1;
-      flex-direction: column;
-      height: var(--cc-dialog-h);
-      font-size: 1.0625rem;
-      line-height: var(--cc-q-line);
-    }
-
-    .cc__prev {
-      display: -webkit-box;
-      flex: 0 1 auto;
-      min-height: 0;
-      margin: 0;
-      overflow: hidden;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-    }
-
-    .cc__question {
-      flex: none;
-      min-height: 0;
-      margin-top: auto;
-      padding-top: var(--cc-q-gap);
-    }
-
-    .cc__back-round {
-      width: 2.5rem;
-      height: 2.5rem;
-      margin-right: -0.75rem;
-    }
+  .ct__nav--back:hover svg {
+    transform: translateX(-0.2rem);
   }
 
-  /* Petits téléphones : le nom tient dans la colonne d'Arthur. */
-  @media (max-width: 359px) {
-    .cc__name {
-      font-size: 0.6875rem;
-      letter-spacing: 0.1em;
-    }
+  .ct__nav--next:hover svg {
+    transform: translateX(0.2rem);
   }
 
-  /* ---------- Tablette ---------- */
+  .ct__nav:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
 
-  @media (min-width: 640px) {
-    .cc {
-      --cc-band: 17rem;
-      padding-inline: 1rem;
-      padding-bottom: 4.5rem;
+
+  .ct__nav--back {
+    grid-area: back;
+    justify-self: start;
+  }
+
+  .ct__nav--next {
+    grid-area: next;
+    justify-self: end;
+  }
+
+  .ct[data-status="sending"] .ct__nav--next {
+    opacity: 0.5;
+  }
+
+  /* Pas de bouton retour à la première étape ni après l'envoi. */
+  .ct[data-step="done"] .ct__nav--back {
+    visibility: hidden;
+  }
+
+  /* Mobile et tablette : onglet de 40 px, pas de « Drag it », Fraktion Mono à 10 px. */
+  @media (max-width: 1023px) {
+    .ct__tab {
+      height: 40px;
+      padding-top: calc(0.6rem - 5px);
     }
 
-    .cc__grid {
-      grid-template-columns: 9rem minmax(0, 1fr);
-      gap: 0 1.2rem;
-    }
-
-    .cc__arthur {
-      align-items: center;
-      gap: 1.3rem;
-      min-height: calc(var(--cc-band) - var(--cc-top) + 2.25rem);
-      padding: 1.5rem 0.5rem 1.4rem;
-      justify-content: flex-end;
-      border-radius: 0 0 8px 8px;
-      background: var(--color-black);
-    }
-
-    .cc__bubble .arthur-bubble {
-      --arthur-size: 6rem;
-    }
-
-    .cc__rail {
-      display: flex;
-    }
-
-    .cc__name::after {
-      content: ":";
-    }
-
-    .cc__panel {
-      --cc-note-right: 0.6rem;
-      padding: 0 0.6rem 0.6rem;
-    }
-
-    .cc__head {
-      min-height: calc(var(--cc-band) - var(--cc-top));
-      padding-bottom: 1.1rem;
-    }
-
-    .cc__prev {
-      display: block;
-    }
-
-    .cc__back-round {
+    /* Pas de coins rentrants à gauche et à droite de l'onglet. */
+    .ct__tab::before,
+    .ct__tab::after {
       display: none;
     }
 
-    .cc__stage {
-      flex-direction: row;
-      min-height: 15rem;
+    .ct__tab-center {
+      visibility: hidden;
     }
 
-    .cc__chip {
-      min-height: 3rem;
-      padding-inline: 1.1rem;
-      font-size: 0.9375rem;
-    }
-
-    .cc__ruler {
-      order: 0;
-      flex-direction: column;
-      align-items: flex-end;
-      width: 2.6rem;
-      height: auto;
-      min-height: 12rem;
-      flex: none;
-    }
-
-    .cc__ruler i {
-      width: 100%;
-      height: 1px;
-      transform: scaleX(var(--v));
-      transform-origin: right;
-    }
-
-    .cc__ruler b {
-      width: 220%;
-      height: 3px;
-    }
-
-    .cc__meter {
-      display: flex;
-      flex-direction: row-reverse;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 1rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .cc__dial {
-      width: 6.5rem;
-    }
-
-    .cc__dial span {
-      font-size: 0.8125rem;
-    }
-
-    .cc__dock {
-      grid-template-columns: auto 1fr auto auto;
-      align-items: stretch;
-    }
-
-    .cc__card {
-      order: 0;
-      grid-column: auto;
-    }
-
-    .cc__tile {
-      min-height: 4.5rem;
-      min-width: 6rem;
-    }
-
-    .cc__tile--submit {
-      align-items: flex-end;
-      padding-bottom: 1.15rem;
-    }
-
-    .cc__tile--back {
-      grid-column: 3;
+    .ct__name,
+    .ct__tab,
+    .ct__row-edit,
+    .ct__nav {
+      font-size: 0.625rem;
     }
   }
 
-  /* ---------- Desktop ---------- */
-
-  @media (min-width: 1024px) {
-    .cc {
-      --cc-top: 5.6rem;
-      --cc-band: 15.25rem;
-      padding-inline: 2rem;
-      padding-bottom: 6rem;
+  @media (min-width: 640px) {
+    .ct__hero {
+      min-height: 34rem;
+      padding-top: 12rem;
     }
 
-    .cc__grid {
-      grid-template-columns: 8.8rem minmax(0, 1fr);
+    .ct__dialog {
+      max-width: 30rem;
     }
 
-    .cc__arthur {
-      gap: 1.25rem;
+    .ct__prev,
+    .ct__question {
+      font-size: 1.6rem;
     }
 
-    .cc__bubble .arthur-bubble {
-      --arthur-size: 6.1rem;
+    .ct__tab {
+      left: 50%;
+      right: auto;
+      width: 35.75rem;
+      max-width: calc(100% - 2rem);
+      transform: translateX(-50%);
     }
 
-    .cc__stage {
-      min-height: 15.5rem;
+    .ct__panel {
+      padding: 2.4rem 1rem 100px;
     }
 
-    .cc__chip {
-      min-height: 3.4rem;
-      padding-inline: 1.9rem;
-    }
-
-    .cc__meter {
-      position: absolute;
-      top: 1.1rem;
-      right: 0.6rem;
-      flex-direction: row;
-      align-items: center;
-      gap: 1.75rem;
-      margin: 0;
-    }
-
-    .cc__agent {
-      padding: 0;
-    }
-
-    .cc__dial {
-      width: 11rem;
-      margin-right: -0.6rem;
-    }
-
-    .cc__dial span {
+    .ct__chip {
       font-size: 0.9375rem;
     }
 
-    .cc__slot--bottom .cc__label {
-      margin-top: 7.4rem;
-      max-width: calc(100% - 26rem);
+    .ct__input {
+      padding: 20px 0;
+      font-size: 32px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .ct__hero {
+      min-height: 41.7rem;
+      padding: 16.6rem 2rem calc(3.75rem + 25px);
     }
 
-    .cc__slot--bottom .cc__aside {
-      margin: 0.9rem 0 1.1rem;
-      max-width: calc(100% - 13rem);
+    /* Comme l'accueil : un peu sous le milieu, largeur du hero moins 1,6rem de chaque côté, + 2 %. */
+    .ct__hero .ct__globe {
+      top: 52%;
+      width: calc((100% - 3.2rem) * 1.02);
     }
 
-    .cc__slot--bottom .cc__input {
-      position: relative;
-      background: var(--color-black);
+    .ct__arthur {
+      margin-bottom: 4.4rem;
     }
 
-    .cc__dock {
-      gap: 0.6rem;
-      margin-top: 0.85rem;
+    .ct__dialog {
+      max-width: 34rem;
     }
 
-    .cc__pill {
-      min-height: 4.6rem;
-      min-width: 12rem;
-      margin: 1.2rem;
-      padding-inline: 1.9rem;
-      justify-content: center;
+    .ct__prev,
+    .ct__question {
+      font-size: 2rem;
     }
 
-    .cc__sight {
-      position: relative;
-      display: flex;
+    .ct__tab {
+      height: 3.75rem;
+      padding-top: 0.8rem;
+    }
+
+    .ct__knob {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+
+    /* Retour et Next encadrent les réponses, à mi-hauteur. */
+    .ct__stage {
+      grid-template-areas: "back main next";
       align-items: center;
-      justify-content: flex-end;
-      min-width: 9rem;
-      padding-right: 1.25rem;
-      color: var(--color-white);
+      column-gap: 2rem;
     }
 
-    .cc__sight::before {
-      content: "";
-      position: absolute;
-      inset: 50% 0 auto;
-      height: 1px;
-      background: var(--cc-line);
+    .ct__main {
+      max-width: 28.5rem;
     }
 
-    .cc__sight svg {
-      position: relative;
-      width: 6.8rem;
-      height: auto;
-      /* Le bras droit allongé dépasse du SVG, dans la marge avant les boutons. */
-      overflow: visible;
+    .ct[data-mode="type"] .ct__main,
+    .ct[data-mode="review"] .ct__main {
+      max-width: 34rem;
     }
 
-    .cc__dock:has(.cc__tile--submit:hover) .cc__sight-arm--left,
-    .cc__dock:has(.cc__tile--submit:focus-visible) .cc__sight-arm--left {
-      transform: scaleX(0.5);
-    }
-
-    .cc__dock:has(.cc__tile--submit:hover) .cc__sight-arm--right,
-    .cc__dock:has(.cc__tile--submit:focus-visible) .cc__sight-arm--right {
-      transform: scaleX(1.5);
-    }
-
-    .cc__tile {
-      min-width: 6.25rem;
-      min-height: 7rem;
+    .ct__chip {
+      padding: 0 0.9rem;
       font-size: 1rem;
     }
 
-    .cc__tile--submit {
-      align-items: center;
-      padding-bottom: 0.5rem;
-    }
-  }
 
-  @media (min-width: 1512px) {
-    .cc {
-      padding-inline: 6rem;
+    .ct__panel {
+      padding: 2.5rem 2rem 10rem;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .cc__chip,
-    .cc__row,
-    .cc__caret {
+    .ct__field::after,
+    .ct__nav::after {
+      transition: none;
+    }
+
+    .ct__knob-dot,
+    .ct__chip,
+    .ct__field,
+    .ct__row {
       animation: none;
     }
   }
 </style>
 
 <script>
-  import { whenArthurReady } from "../../lib/arthur/mount";
-  import type { Arthur } from "../../lib/arthur/arthur";
   import type { ContactCopy } from "./copy";
 
   type Intent = "project" | "team" | "word";
-  type StepId = "intent" | "besoin" | "objectif" | "nom" | "societe" | "email" | "confirm" | "done";
+  type StepId = "intent" | "besoin" | "special" | "objectif" | "nom" | "societe" | "email" | "confirm" | "done";
   type TextStep = "objectif" | "nom" | "societe" | "email";
 
   interface Config {
     copy: ContactCopy;
     email: string;
-    cultureHref: string;
     pagePath: string;
+    cultureHref: string;
     needs: { value: string; label: string }[];
     errors: { required: string; invalidEmail: string; maxLength: string };
   }
 
   const FLOWS: Record<Intent, StepId[]> = {
-    project: ["intent", "besoin", "objectif", "nom", "societe", "email", "confirm"],
+    // « special » : seulement après « J'ai des besoins spéciaux… » (cases à cocher).
+    project: ["intent", "nom", "societe", "besoin", "special", "objectif", "email", "confirm"],
     team: ["intent", "objectif", "nom", "email", "confirm"],
     word: ["intent", "objectif", "nom", "societe", "email", "confirm"],
   };
   const MAX_LENGTHS: Record<TextStep, number> = { objectif: 2000, nom: 100, societe: 200, email: 254 };
   const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const COPY_ICON =
-    '<svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="4.5" y="4.5" width="8" height="8" rx="2" stroke="currentColor"/><path d="M9.5 2.5a1 1 0 0 0-1-1h-5a2 2 0 0 0-2 2v5a1 1 0 0 0 1 1" stroke="currentColor" stroke-linecap="round"/></svg>';
+    '<svg class="ct__chip-icon" viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="4.5" y="4.5" width="8" height="8" rx="2" stroke="currentColor"/><path d="M9.5 2.5a1 1 0 0 0-1-1h-5a2 2 0 0 0-2 2v5a1 1 0 0 0 1 1" stroke="currentColor" stroke-linecap="round"/></svg>';
 
   let teardown: (() => void) | null = null;
 
@@ -1402,33 +1007,22 @@ const ticks = Array.from({ length: 22 });
     const form = $<HTMLFormElement>("[data-cc-form]");
     const prevEl = $("[data-cc-prev]");
     const questionEl = $("[data-cc-question]");
+    const restEl = $("[data-cc-rest]");
     const liveEl = $("[data-cc-live]");
     const chipsEl = $("[data-cc-chips]");
-    const recapEl = $("[data-cc-recap]");
+    const fieldEl = $("[data-cc-field]");
     const labelEl = $("[data-cc-label]");
-    const asideEl = $("[data-cc-aside]");
-    const freeInput = $<HTMLTextAreaElement>("[data-cc-free]");
-    const freeLabel = $("[data-cc-free-label]");
-    const freeAside = $("[data-cc-free-aside]");
-    const modeEl = $("[data-cc-mode]");
     const input = $<HTMLTextAreaElement>("[data-cc-input]");
-    const inputLabel = $("[data-cc-input-label]");
+    const recapEl = $("[data-cc-recap]");
+    const asideEl = $("[data-cc-aside]");
+    const backButton = $<HTMLButtonElement>("[data-cc-back]");
     const submitButton = $<HTMLButtonElement>("[data-cc-submit]");
     const submitLabel = $("[data-cc-submit-label]");
-    const submitHint = $("[data-cc-submit-hint]");
-    const dial = $("[data-cc-dial]");
-    const dialText = $("[data-cc-dial-text]");
-    const dialProgress = root.querySelector<SVGCircleElement>("[data-cc-dial-progress]")!;
-    const backButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-cc-back]"));
-    const ticks = Array.from(root.querySelectorAll<HTMLElement>("[data-cc-ruler] i"));
-    const IDLE_LEVEL = 0.14;
-    const levels = ticks.map(() => IDLE_LEVEL);
 
     const controller = new AbortController();
     const { signal } = controller;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    let arthur: Arthur | null = null;
     let typingFrame = 0;
 
     type ServiceContextKey = keyof ContactCopy["contexts"]["services"];
@@ -1459,7 +1053,7 @@ const ticks = Array.from({ length: 22 });
         const stored = sessionStorage.getItem("horde:prevPath");
         if (stored && stored !== window.location.pathname) return stored;
       } catch {
-        // Ignore si sessionStorage est bloqué.
+        // sessionStorage bloqué.
       }
       if (document.referrer) {
         try {
@@ -1468,7 +1062,7 @@ const ticks = Array.from({ length: 22 });
             return ref.pathname;
           }
         } catch {
-          // Ignore URL invalide.
+          // URL invalide.
         }
       }
       return "";
@@ -1476,13 +1070,10 @@ const ticks = Array.from({ length: 22 });
 
     const resolveArrival = (): { service?: ServiceContextKey; page?: PageContextKey } => {
       const besoinParam = new URLSearchParams(window.location.search).get("besoin");
-      if (besoinParam && besoinParam in SERVICE_URL_MAP) {
-        return { service: SERVICE_URL_MAP[besoinParam] };
-      }
+      if (besoinParam && besoinParam in SERVICE_URL_MAP) return { service: SERVICE_URL_MAP[besoinParam] };
 
       const prevPath = getPreviousPath().replace(/\/+$/, "");
       if (!prevPath) return {};
-
       const serviceMatch = prevPath.match(/^\/(?:fr|en)\/services\/([^/]+)$/);
       if (serviceMatch) {
         const mapped = SERVICE_URL_MAP[serviceMatch[1]];
@@ -1493,61 +1084,63 @@ const ticks = Array.from({ length: 22 });
       if (/^\/(?:fr|en)\/projets(?:\/|$)/.test(prevPath)) return { page: "projects" };
       if (/^\/(?:fr|en)\/blog(?:\/|$)/.test(prevPath)) return { page: "blog" };
       if (/^\/(?:fr|en)\/about$/.test(prevPath)) return { page: "about" };
-
       return {};
     };
 
     const arrival = resolveArrival();
     const serviceArrival = arrival.service ? copy.contexts.services[arrival.service] : null;
     const pageArrival = arrival.page ? copy.contexts.pages[arrival.page] : null;
-    let intentQuestion = pageArrival?.question ?? copy.questions.intent;
+    const besoinQuestion = pageArrival?.question ?? copy.questions.besoin;
+    // L'accueil commence toujours par la présentation d'Arthur ; la page d'origine n'adapte que
+    // la question du besoin (arrivée d'une page service : on saute directement au message).
+    const firstGreeting = serviceArrival?.greeting ?? copy.greeting;
 
     const state = {
+      // Arrivée depuis une page service : projet et besoin déjà connus, Arthur passe au message.
       intent: (arrival.service ? "project" : null) as Intent | null,
       step: (arrival.service ? "objectif" : "intent") as StepId,
-      besoin: arrival.service ?? "",
+      besoin: (arrival.service ?? "") as string,
+      special: [] as string[],
       answers: { objectif: "", nom: "", societe: "", email: "" } as Record<TextStep, string>,
       societeSeen: false,
-      /** Message additionnel, facultatif, saisi à la confirmation. */
-      extra: "",
       status: "idle" as "idle" | "sending" | "error" | "done",
-      lastQuestion: serviceArrival?.greeting ?? pageArrival?.greeting ?? copy.greeting,
+      lastQuestion: firstGreeting,
     };
 
     teardown = () => {
       controller.abort();
+      window.clearTimeout(introTimer);
       window.cancelAnimationFrame(typingFrame);
     };
 
     /* ---------- Helpers ---------- */
 
-    const flow = () => FLOWS[state.intent ?? "project"];
+    const flow = () => FLOWS[state.intent ?? "project"].filter((step) => step !== "special" || state.besoin === "autre");
+    /** Services proposés à cocher (tous, sauf « besoins spéciaux »). */
+    const services = () => config.needs.filter((need) => need.value !== "autre");
     const isTextStep = (step: StepId): step is TextStep => step in MAX_LENGTHS;
     const firstName = () => state.answers.nom.trim().split(/\s+/)[0] ?? "";
-    const fill = (text: string) =>
-      text
-        .replace("{name}", firstName())
-        .replace(/\s+,/g, ",")
-        .replace(/,\s*\./g, ".");
+    const fill = (text: string) => text.replace("{name}", firstName()).replace(/\s+,/g, ",").replace(/,\s*\./g, ".");
+    const needLabel = (value: string) => config.needs.find((need) => need.value === value)?.label ?? "";
 
     const questionFor = (step: StepId): string => {
       const q = copy.questions;
       switch (step) {
         case "intent":
-          return intentQuestion;
+          return q.intent;
         case "besoin":
-          return q.besoin;
-        case "objectif": {
+          return besoinQuestion;
+        case "special":
+          return q.special;
+        case "objectif":
           if (state.intent === "team") return q.objectifTeam;
           if (state.intent === "word") return q.objectifWord;
-          const serviceCtx =
-            state.besoin in copy.contexts.services
-              ? copy.contexts.services[state.besoin as ServiceContextKey]
-              : null;
-          return serviceCtx?.question ?? q.objectifProject;
-        }
+          if (state.besoin === "autre") return q.objectifOther;
+          // Question sur mesure seulement quand on arrive d'une page service ; après une puce, la phrase de la maquette.
+          if (arrival.service && state.besoin === arrival.service) return copy.contexts.services[arrival.service].question;
+          return q.objectif;
         case "nom":
-          return q.nom;
+          return state.intent === "project" && !arrival.service ? q.nomProject : q.nom;
         case "societe":
           return fill(q.societe);
         case "email":
@@ -1559,83 +1152,45 @@ const ticks = Array.from({ length: 22 });
       }
     };
 
-    const fieldLabel = (step: StepId): string => {
-      if (step === "objectif") return state.intent === "project" ? copy.fields.objectif : copy.fields.message;
-      return copy.fields[step as keyof typeof copy.fields] ?? "";
-    };
-
     const isAnswered = (step: StepId): boolean => {
-      switch (step) {
-        case "intent":
-          return state.intent !== null;
-        case "besoin":
-          return state.besoin !== "";
-        case "societe":
-          return state.societeSeen;
-        case "objectif":
-        case "nom":
-        case "email":
-          return state.answers[step].trim() !== "";
-        default:
-          return false;
-      }
+      if (step === "intent") return state.intent !== null;
+      if (step === "besoin") return state.besoin !== "";
+      if (step === "special") return state.special.length > 0;
+      if (step === "societe") return state.societeSeen;
+      if (isTextStep(step)) return state.answers[step].trim() !== "";
+      return false;
     };
 
-    /** Première question encore sans réponse, sinon la confirmation. */
     const nextOpenStep = (): StepId => flow().find((step) => step !== "confirm" && !isAnswered(step)) ?? "confirm";
 
-    const react = (name: Parameters<Arthur["react"]>[0]) => arthur?.react(name);
+    /* ---------- Arthur parle (machine à écrire) ---------- */
 
-    /** Rythme de la parole d'Arthur (ms). */
-    const CHAR_MS = 28;
-    const SENTENCE_PAUSE_MS = 450;
-    const COMMA_PAUSE_MS = 160;
-    /** Temps de réaction avant chaque nouvelle phrase d'Arthur. */
-    const REPLY_DELAY_MS = 320;
-    /** Au chargement : le temps de parcourir la page avant la première question. */
-    const FIRST_DELAY_MS = 1500;
+    const CHAR_MS = 26;
+    const SENTENCE_PAUSE_MS = 380;
+    const COMMA_PAUSE_MS = 140;
+    const REPLY_DELAY_MS = 280;
+    const FIRST_DELAY_MS = 900;
 
-    /** Égaliseur : les barres s'agitent au rythme des lettres ; energy 0 = retour au repos (pause). */
-    const speak = (now: number, char: string, energy: number) => {
-      const code = char.charCodeAt(0) || 0;
-      ticks.forEach((tick, index) => {
-        const wave = 0.5 + 0.5 * Math.sin(now * 0.017 + index * 1.7);
-        const wobble = 0.55 + 0.45 * Math.sin(now * 0.029 + index * 0.83 + code);
-        const target = IDLE_LEVEL + (1 - IDLE_LEVEL) * energy * Math.pow(wave, 0.6) * (0.4 + 0.6 * wobble);
-        levels[index] += (target - levels[index]) * 0.45;
-        tick.style.setProperty("--v", levels[index].toFixed(3));
-      });
+    // Cercle intérieur d'Arthur : grossit sur les lettres, revient au repos sur les espaces et la
+    // ponctuation, comme l'onde d'un message vocal.
+    const voiceEl = root.querySelector<SVGElement>(".ct__icon");
+    const voice = (char = "") => {
+      if (!voiceEl) return;
+      const scale = /[\p{L}\p{N}]/u.test(char) ? (/[aeiouyàâéèêëîïôûù]/i.test(char) ? 1.3 : 1.08) + Math.random() * 0.22 : 1;
+      voiceEl.style.setProperty("--arthur-voice", scale.toFixed(2));
     };
 
-    const silence = () => {
-      delete root.dataset.speaking;
-      ticks.forEach((tick, index) => {
-        levels[index] = IDLE_LEVEL;
-        tick.style.removeProperty("--v");
-      });
-    };
-
-    /**
-     * Arthur « parle » : machine à écrire calée sur le temps écoulé, avec un temps de réaction
-     * au départ, une pause après chaque phrase et une plus courte après les virgules.
-     */
-    // Ligne dont la hauteur est retenue pendant la toute première frappe (voir plus bas, au
-    // démarrage) ; rendue à sa hauteur naturelle dès que cette frappe est finie ou interrompue.
-    let heldLine: HTMLElement | null = null;
-    const releaseLine = () => {
-      heldLine?.style.removeProperty("min-height");
-      heldLine = null;
-    };
-    const type = (target: HTMLElement, text: string, delay = REPLY_DELAY_MS) => {
+    /** Machine à écrire : le texte entier est posé d'emblée, la partie pas encore tapée reste invisible. */
+    const type = (text: string, delay = REPLY_DELAY_MS, onDone?: () => void) => {
       window.cancelAnimationFrame(typingFrame);
-      silence();
-      if (heldLine && target.parentElement !== heldLine) releaseLine();
+      delete root.dataset.speaking;
+      voice();
       if (reducedMotion) {
-        target.textContent = text;
-        releaseLine();
+        questionEl.textContent = text;
+        restEl.textContent = "";
+        onDone?.();
         return;
       }
-      // Instant d'apparition de chaque lettre.
       const times: number[] = [];
       let clock = delay;
       for (let i = 0; i < text.length; i++) {
@@ -1647,60 +1202,62 @@ const ticks = Array.from({ length: 22 });
           else if (/[,;:]/.test(text.charAt(i))) clock += COMMA_PAUSE_MS;
         }
       }
-
       const start = performance.now();
-      let count = 0;
-      target.textContent = "";
+      let count = -1;
       const tick = (now: number) => {
         const elapsed = now - start;
-        while (count < text.length && times[count] <= elapsed) count++;
-        target.textContent = text.slice(0, count);
+        let next = Math.max(count, 0);
+        while (next < text.length && times[next] <= elapsed) next++;
+        if (next !== count) {
+          count = next;
+          questionEl.textContent = text.slice(0, count);
+          restEl.textContent = text.slice(count);
+          if (count > 0) voice(text.charAt(count - 1));
+        }
         if (count >= text.length) {
-          silence();
-          releaseLine();
+          delete root.dataset.speaking;
+          voice();
+          onDone?.();
           return;
         }
-        if (elapsed >= delay) {
-          root.dataset.speaking = "";
-          const char = text.charAt(Math.max(count - 1, 0));
-          const pausing = count > 0 && elapsed - times[count - 1] > CHAR_MS * 2;
-          speak(now, char, pausing ? 0 : /[\s.,;:!?…’'-]/.test(char) ? 0.3 : 1);
-        }
+        if (elapsed >= delay) root.dataset.speaking = "";
         typingFrame = window.requestAnimationFrame(tick);
       };
-      typingFrame = window.requestAnimationFrame(tick);
+      tick(start);
     };
 
-    /** Tablette et desktop : deux champs. Le message s'affiche près de celui qui est concerné. */
-    const isWide = () => window.matchMedia("(min-width: 640px)").matches;
     const setAside = (text: string, tone: "info" | "error" = "info", html = false) => {
-      asideEl.textContent = "";
-      freeAside.textContent = "";
-      const target = isWide() && !isTextStep(state.step) ? freeAside : asideEl;
-      target.dataset.tone = tone;
-      if (html) target.innerHTML = text;
-      else target.textContent = text;
-    };
-
-    const resizeField = (field: HTMLTextAreaElement) => {
-      field.style.height = "auto";
-      field.style.height = `${field.scrollHeight + 2}px`;
+      asideEl.dataset.tone = tone;
+      if (html) asideEl.innerHTML = text;
+      else asideEl.textContent = text;
     };
 
     const resizeInput = () => {
       input.style.height = "auto";
-      input.style.height = `${input.scrollHeight + 2}px`;
+      input.style.height = `${input.scrollHeight + 1}px`;
     };
 
     /* ---------- Rendu ---------- */
 
-    const chip = (label: string, index: number, attrs: Record<string, string> = {}) => {
+    /** Bouton blanc : même survol que SlideButton onDark (le texte part vers le haut, sa copie
+     *  blanche arrive par le bas, sur le fond noir qui monte). */
+    const makeChip = (index: number, fillText: (span: HTMLElement) => void, attrs: Record<string, string> = {}) => {
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "cc__chip";
+      button.className = "ct__chip";
       button.style.setProperty("--i", String(index));
-      button.textContent = label;
       Object.entries(attrs).forEach(([key, value]) => button.setAttribute(key, value));
+      const text = (hover: boolean) => {
+        const span = document.createElement("span");
+        span.className = hover ? "ct__chip-text ct__chip-text--hover" : "ct__chip-text";
+        if (hover) span.setAttribute("aria-hidden", "true");
+        fillText(span);
+        return span;
+      };
+      const label = document.createElement("span");
+      label.className = "ct__chip-label";
+      label.append(text(false), text(true));
+      button.append(label);
       return button;
     };
 
@@ -1714,357 +1271,276 @@ const ticks = Array.from({ length: 22 });
           ["word", copy.intents.word],
         ];
         intents.forEach(([value, label], index) => {
-          const button = chip(label, index, { "data-cc-intent": value });
-          if (state.intent === value) button.setAttribute("aria-pressed", "true");
+          const button = makeChip(index, (span) => (span.textContent = label), { "data-cc-intent": value });
+          button.setAttribute("aria-pressed", String(state.intent === value));
           chipsEl.append(button);
         });
-        const write = chip(`${copy.intents.write}${config.email}`, intents.length, {
+        const writeLabel = `${copy.intents.write}${config.email}`;
+        const write = makeChip(intents.length, (span) => (span.textContent = writeLabel), {
           "data-copy-text": config.email,
           "data-copied-label": copy.actions.copied,
-          // Nom accessible = texte visible, puis l'action (le texte visible doit y figurer).
-          "aria-label": `${copy.intents.write}${config.email} (${copy.actions.copyEmail})`,
+          // Nom accessible = texte visible, puis l'action.
+          "aria-label": `${writeLabel} (${copy.actions.copyEmail})`,
         });
         write.insertAdjacentHTML("beforeend", COPY_ICON);
         chipsEl.append(write);
-      } else if (state.step === "besoin") {
-        config.needs.forEach((need, index) => {
-          const button = chip(need.label, index, { "data-cc-need": need.value });
-          if (state.besoin === need.value) button.setAttribute("aria-pressed", "true");
-          chipsEl.append(button);
-        });
+        return;
       }
+      if (state.step !== "besoin" && state.step !== "special") return;
+      const special = state.step === "special";
+      (special ? services() : config.needs).forEach((need, index) => {
+        const button = makeChip(
+          index,
+          (span) => {
+            span.textContent = need.label;
+            if (need.value === "audit-offert") {
+              const free = document.createElement("span");
+              free.className = "ct__free";
+              free.textContent = ` ${copy.free}`;
+              span.append(free);
+            }
+          },
+          { "data-cc-need": need.value },
+        );
+        button.setAttribute("aria-pressed", String(special ? state.special.includes(need.value) : state.besoin === need.value));
+        if (special) {
+          // Même rond que « J'ai besoin » de la page services : un point apparaît quand c'est coché.
+          button.classList.add("ct__chip--check");
+          button.insertAdjacentHTML("beforeend", '<span class="ct__check" aria-hidden="true"></span>');
+        }
+        chipsEl.append(button);
+      });
     };
 
     const renderRecap = () => {
       recapEl.replaceChildren();
-      // Récapitulatif modifiable seulement à la confirmation : avant, le bouton Retour suffit.
       if (state.step !== "confirm") return;
       const rows: [StepId, string, string][] = [];
       flow().forEach((step) => {
-        if (step === state.step || step === "confirm" || !isAnswered(step)) return;
+        if (step === "confirm" || !isAnswered(step)) return;
         let value = "";
-        if (step === "intent") value = state.intent ? copy.intentLabels[state.intent] : "";
-        else if (step === "besoin") value = config.needs.find((need) => need.value === state.besoin)?.label ?? "";
+        // Projet : la ligne « Besoin » suffit ; sinon on rappelle la demande.
+        if (step === "intent") value = state.intent && state.intent !== "project" ? copy.intentLabels[state.intent] : "";
+        else if (step === "besoin") value = needLabel(state.besoin);
+        else if (step === "special") value = state.special.map(needLabel).join(", ");
         else if (isTextStep(step)) value = state.answers[step].trim();
-        if (!value) return;
-        rows.push([step, fieldLabel(step), value]);
+        if (value) rows.push([step, copy.fields[step as keyof typeof copy.fields], value]);
       });
       rows.forEach(([step, label, value], index) => {
         const row = document.createElement("button");
         row.type = "button";
-        row.className = "cc__row";
+        row.className = "ct__row";
         row.style.setProperty("--i", String(index));
         row.dataset.ccEdit = step;
         row.setAttribute("aria-label", `${copy.actions.edit} — ${label} : ${value}`);
-        const dt = document.createElement("span");
-        dt.className = "cc__row-key";
-        dt.textContent = label;
-        const dd = document.createElement("span");
-        dd.className = "cc__row-value";
-        dd.textContent = value;
+        const key = document.createElement("span");
+        key.className = "ct__row-key";
+        key.textContent = label;
+        const val = document.createElement("span");
+        val.className = "ct__row-value";
+        val.textContent = value;
         const edit = document.createElement("span");
-        edit.className = "cc__row-edit";
+        edit.className = "ct__row-edit";
         edit.textContent = copy.actions.edit;
-        row.append(dt, dd, edit);
+        row.append(key, val, edit);
         recapEl.append(row);
       });
     };
 
-    const renderProgress = () => {
-      const steps = flow();
-      const total = steps.length;
-      const index = state.step === "done" ? total : Math.max(steps.indexOf(state.step), 0);
-      const ratio = state.step === "done" ? 1 : index / (total - 1);
-      const current = Math.min(index + 1, total);
-      dialText.textContent = `(${current}/${total})`;
-      dial.setAttribute("aria-label", `${copy.prompt.stepLabel} ${current} / ${total}`);
-      dialProgress.setAttribute("stroke-dasharray", `${ratio * 100} 100`);
-    };
-
-    /** Le message additionnel est joint à l'objectif : il partage sa limite de longueur. */
-    const objectifBody = () => {
-      const tag = state.intent && state.intent !== "project" ? `${copy.intentTags[state.intent]} ` : "";
-      return `${tag}${state.answers.objectif}`;
-    };
-    const extraBlock = (extra: string) => (extra ? `\n\n${copy.extraHeading}\n${extra}` : "");
-    const extraMax = () => Math.max(MAX_LENGTHS.objectif - objectifBody().length - extraBlock(" ").length + 1, 0);
-
-    const renderPrompt = (focus: boolean) => {
+    const renderField = (focus: boolean) => {
       const { step } = state;
       const text = isTextStep(step);
-      const sending = state.status === "sending";
-      const placeholders = copy.prompt.placeholders;
-
+      fieldEl.hidden = !text;
       input.removeAttribute("aria-invalid");
-      const confirming = step === "confirm";
-      input.disabled = sending || step === "done";
-      input.name = text ? step : confirming ? "extra" : "message";
-      input.value = text ? state.answers[step] : confirming ? state.extra : "";
-      input.maxLength = text ? MAX_LENGTHS[step] : confirming ? extraMax() : MAX_LENGTHS.objectif;
-      input.placeholder = text ? placeholders[step] : placeholders.idle;
+      if (!text) return;
+      const required = step !== "societe";
+      input.name = step;
+      input.value = state.answers[step];
+      input.maxLength = MAX_LENGTHS[step];
+      input.placeholder = copy.prompt.placeholders[step];
       input.setAttribute("inputmode", step === "email" ? "email" : "text");
       input.setAttribute("autocomplete", step === "email" ? "email" : step === "nom" ? "name" : step === "societe" ? "organization" : "off");
       input.setAttribute("autocapitalize", step === "email" ? "none" : "sentences");
-      input.setAttribute("aria-required", String(text && step !== "societe"));
-      resizeInput();
-
-      let label = copy.prompt.choose;
-      if (text) {
-        const required = step !== "societe";
-        label = `${fieldLabel(step)}${required ? "*" : ` — ${copy.prompt.optional.toLowerCase()}`}`;
-        if (step === "objectif" && finePointer) label += ` · ${copy.prompt.hintMultiline}`;
-      } else if (step === "confirm") label = copy.prompt.review;
-      else if (step === "done") label = copy.prompt.done;
+      input.setAttribute("aria-required", String(required));
+      let label = `${copy.fields[step]}${required ? "*" : ` (${copy.prompt.optional})`}`;
+      if (step === "objectif" && finePointer) label += ` · ${copy.prompt.hintMultiline}`;
       labelEl.textContent = label;
-      inputLabel.textContent = text ? fieldLabel(step) : copy.prompt.label;
+      resizeInput();
+      if (focus) input.focus({ preventScroll: true });
+    };
 
-      // Champ libre (tablette et desktop) : toujours là, son contenu part avec le message.
-      freeInput.disabled = sending || step === "done";
-      freeInput.value = state.extra;
-      freeInput.maxLength = text || confirming ? extraMax() : MAX_LENGTHS.objectif;
-      freeLabel.textContent =
-        step === "done"
-          ? copy.prompt.done
-          : confirming
-            ? copy.prompt.review
-            : text
-              ? copy.prompt.freeExtra
-              : copy.prompt.freeChoose;
-      resizeField(freeInput);
-
-      modeEl.textContent = state.intent ? `/ ${copy.intentLabels[state.intent]}` : "";
-
+    const renderNav = () => {
+      const { step } = state;
+      const sending = state.status === "sending";
       let action = copy.actions.next;
       if (step === "societe" && !input.value.trim()) action = copy.actions.skip;
       if (step === "confirm") action = sending ? copy.actions.sending : copy.actions.send;
       if (step === "done") action = copy.actions.again;
       submitLabel.textContent = action;
-      submitHint.textContent = step === "done" ? "" : copy.prompt.enter;
       submitButton.disabled = sending;
-
-      const canGoBack = !sending && step !== "done" && flow().indexOf(step) > 0;
-      backButtons.forEach((button) => (button.disabled = !canGoBack));
-
-      if (focus && text && !input.disabled) input.focus({ preventScroll: true });
+      backButton.disabled = sending || step === "done" || flow().indexOf(step) <= 0;
     };
 
-    const render = (options: { focus?: boolean; keepAside?: boolean; delay?: number } = {}) => {
+    const modeOf = (step: StepId) => (isTextStep(step) ? "type" : step === "besoin" || step === "intent" || step === "special" ? "choose" : "review");
+
+    /** Temps de lecture de la présentation d'Arthur (encore nette) avant sa deuxième phrase. */
+    const INTRO_READ_MS = 2000;
+    /** Puis petit temps de réaction une fois la présentation remontée, floutée. */
+    const INTRO_PAUSE_MS = 350;
+    let introTimer = 0;
+
+    /** La phrase d'Arthur remonte en réplique précédente : elle glisse vers le haut depuis la place
+     *  de la question en se floutant, sans changer de taille. */
+    const LIFT_MS = 1000;
+    const liftToPrev = (text: string, from: DOMRect) => {
+      prevEl.textContent = text;
+      if (reducedMotion || !text || from.height === 0) return;
+      const to = prevEl.getBoundingClientRect();
+      if (to.height === 0) return;
+      const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+      prevEl.animate(
+        [
+          { transform: `translateY(${dy.toFixed(1)}px)`, filter: "blur(0px)", opacity: 1 },
+          { transform: "none", filter: "blur(2px)", opacity: 0.55 },
+        ],
+        { duration: LIFT_MS, easing: "cubic-bezier(0.45, 0, 0.2, 1)" },
+      );
+    };
+    const questionBox = questionEl.parentElement!;
+
+    const mainEl = $(".ct__main");
+
+    type RenderOptions = { focus?: boolean; keepAside?: boolean; delay?: number; intro?: boolean; lead?: string };
+
+    /**
+     * `lead` : Arthur dit d'abord cette phrase, la laisse lire, la fait remonter (floutée) puis pose
+     * la question ; la réponse n'apparaît qu'ensuite. `intro` : pas de réplique précédente avant.
+     */
+    const render = (options: RenderOptions = {}) => {
       const question = questionFor(state.step);
+      const { lead } = options;
       root.dataset.step = state.step;
       root.dataset.mode = modeOf(state.step);
       root.dataset.status = state.status;
-      prevEl.textContent = state.lastQuestion;
-      type(questionEl, question, options.delay);
-      liveEl.textContent = question;
-      if (!options.keepAside) setAside("");
+      window.clearTimeout(introTimer);
+      delete mainEl.dataset.waiting;
+      // La question affichée remonte seulement si elle devient la réplique précédente.
+      const lifting =
+        !options.intro &&
+        !prevEl.hasAttribute("data-hidden") &&
+        prevEl.textContent !== state.lastQuestion &&
+        questionEl.textContent + restEl.textContent === state.lastQuestion;
+      const from = questionBox.getBoundingClientRect();
+      delete prevEl.dataset.hidden;
+
+      const focusAnswer = () => {
+        if (options.focus ?? true) {
+          if (isTextStep(state.step)) input.focus({ preventScroll: true });
+        }
+      };
+
+      if (lead) {
+        mainEl.dataset.waiting = "";
+        type(lead, options.delay, () => {
+          introTimer = window.setTimeout(
+            () => {
+              const leadBox = questionBox.getBoundingClientRect();
+              delete prevEl.dataset.hidden;
+              type(question, INTRO_PAUSE_MS, () => {
+                delete mainEl.dataset.waiting;
+                focusAnswer();
+              });
+              liftToPrev(lead, leadBox);
+            },
+            reducedMotion ? 0 : INTRO_READ_MS,
+          );
+        });
+        liveEl.textContent = `${lead} ${question}`;
+      } else {
+        type(question, options.delay);
+        liveEl.textContent = question;
+      }
+
+      if (options.intro) {
+        // Rien avant la présentation : la ligne floutée garde sa place, invisible.
+        prevEl.textContent = lead ?? state.lastQuestion;
+        prevEl.dataset.hidden = "";
+      } else if (lifting) {
+        liftToPrev(state.lastQuestion, from);
+      } else {
+        prevEl.textContent = state.lastQuestion;
+      }
+
+      if (!options.keepAside) setAside(state.step === "confirm" ? copy.prompt.review : "");
       renderChips();
       renderRecap();
-      renderProgress();
-      placePrompt();
-      renderPrompt(options.focus ?? true);
+      renderField(lead ? false : (options.focus ?? true));
+      renderNav();
     };
 
-    /* ---------- Transitions et cadrage ---------- */
-
-    type Mode = "choose" | "type" | "review";
-    const modeOf = (step: StepId): Mode =>
-      isTextStep(step) ? "type" : step === "intent" || step === "besoin" ? "choose" : "review";
-    const composer = $(".cc__composer");
-    const promptEl = $("[data-cc-prompt]");
-    const slotTop = $("[data-cc-slot-top]");
-    const slotBottom = $("[data-cc-slot-bottom]");
-    const wide = window.matchMedia("(min-width: 640px)");
-    /**
-     * Tablette et desktop : le champ de l'étape vit sous la question (visible aux étapes de saisie),
-     * le champ libre reste en bas. Mobile : un seul prompt, en bas.
-     */
-    const placePrompt = () => {
-      if (wide.matches) {
-        if (promptEl.parentElement !== slotTop) slotTop.append(promptEl);
-      } else if (promptEl.parentElement !== slotBottom) {
-        slotBottom.prepend(promptEl);
-      }
-    };
-    const arthurEl = $(".cc__arthur");
-    const dialogEl = $(".cc__dialog");
-    const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
-    const MARGIN = 12;
-    let revealUntil = 0;
-
-    /**
-     * Cadre la question et la zone utile dans la partie visible de l'écran (clavier compris,
-     * via visualViewport). Arthur est gardé au-dessus de la question quand la place le permet.
-     */
-    const reveal = (smooth = true) => {
-      const mode = modeOf(state.step);
-      const bottomEl =
-        mode === "type" ? input : mode === "review" ? submitButton : (chipsEl.lastElementChild as HTMLElement | null) ?? input;
+    /** Garde la question et la zone de réponse à l'écran (clavier mobile compris). */
+    const reveal = () => {
       const viewport = window.visualViewport;
       const viewTop = viewport?.offsetTop ?? 0;
       const viewHeight = viewport?.height ?? window.innerHeight;
-      const bottom = bottomEl.getBoundingClientRect().bottom - viewTop;
-      const fits = (el: Element) => bottom - (el.getBoundingClientRect().top - viewTop) + 2 * MARGIN <= viewHeight;
-      const topEl = [arthurEl, dialogEl].find(fits) ?? dialogEl;
-      const top = topEl.getBoundingClientRect().top - viewTop;
-
+      const top = questionEl.getBoundingClientRect().top - viewTop - 16;
+      const bottom = submitButton.getBoundingClientRect().bottom - viewTop + 16;
       let delta = 0;
-      if (top < MARGIN) delta = top - MARGIN;
-      else if (bottom > viewHeight - MARGIN) delta = Math.min(bottom - (viewHeight - MARGIN), top - MARGIN);
-      if (!fits(topEl) && mode === "type") delta = bottom - (viewHeight - MARGIN);
+      if (bottom > viewHeight) delta = Math.min(bottom - viewHeight, Math.max(top, 0));
+      else if (top < 0) delta = top;
       if (Math.abs(delta) < 4) return;
-
-      const behavior: ScrollBehavior = smooth && !reducedMotion ? "smooth" : "auto";
+      const behavior: ScrollBehavior = reducedMotion ? "auto" : "smooth";
       const lenis = (window as unknown as { lenis?: { scrollTo(target: number, options?: object): void } }).lenis;
       if (lenis) lenis.scrollTo(window.scrollY + delta, { immediate: behavior === "auto" });
       else window.scrollBy({ top: delta, behavior });
     };
 
-    /**
-     * Applique un changement d'étape avec transition : les puces s'effacent, le prompt glisse
-     * à sa nouvelle place (FLIP), le champ s'allume quand on passe à la saisie.
-     */
-    /** Copie figée d'un bloc qui disparaît, posée par-dessus le panneau le temps de s'effacer. */
-    const capture = (el: HTMLElement, panelRect: DOMRect) =>
-      !reducedMotion && el.childElementCount
-        ? { el, clone: el.cloneNode(true) as HTMLElement, rect: el.getBoundingClientRect(), panelRect }
-        : null;
-
-    const fadeOut = (ghost: NonNullable<ReturnType<typeof capture>>) => {
-      const { clone, rect, panelRect } = ghost;
-      clone.className = `${clone.className} cc__ghost`;
-      clone.removeAttribute("data-cc-chips");
-      clone.removeAttribute("data-cc-recap");
-      clone.setAttribute("aria-hidden", "true");
-      clone.inert = true;
-      Object.assign(clone.style, {
-        left: `${rect.left - panelRect.left}px`,
-        top: `${rect.top - panelRect.top}px`,
-        width: `${rect.width}px`,
-      });
-      form.append(clone);
-      clone
-        .animate(
-          [
-            { opacity: 1, transform: "none", filter: "blur(0)" },
-            { opacity: 0, transform: "translateY(-0.9rem) scale(0.98)", filter: "blur(3px)" },
-          ],
-          { duration: 340, easing: EASE, fill: "forwards" },
-        )
-        .finished.then(() => clone.remove(), () => clone.remove());
-    };
-
-    const transition = (update: () => void) => {
-      const fromMode = modeOf(state.step);
-      const fromTop = composer.getBoundingClientRect().top;
-      const panelRect = form.getBoundingClientRect();
-      const ghosts = [capture(chipsEl, panelRect), capture(recapEl, panelRect)];
-
-      update();
-
-      const toMode = modeOf(state.step);
-      const showTop = wide.matches && toMode === "type" && fromMode !== "type";
-      const delta = fromTop - composer.getBoundingClientRect().top;
-      revealUntil = performance.now() + 2500;
+    const goTo = (step: StepId, options: RenderOptions = {}) => {
+      if (step !== state.step) state.lastQuestion = questionFor(state.step);
+      state.step = step;
+      if (step === "societe") state.societeSeen = true;
+      render(options);
       reveal();
-      if (reducedMotion) return;
-
-      // Un bloc qui se vide s'efface en douceur ; un bloc remplacé (puces → autres puces) apparaît simplement.
-      ghosts.forEach((ghost) => {
-        if (ghost && ghost.el.childElementCount === 0) fadeOut(ghost);
-      });
-
-      if (showTop) {
-        promptEl.animate(
-          [
-            { opacity: 0, transform: "translateY(0.6rem)" },
-            { opacity: 1, transform: "none" },
-          ],
-          { duration: 460, delay: 120, easing: EASE, fill: "backwards" },
-        );
-      }
-
-      if (Math.abs(delta) > 2) {
-        composer.animate([{ transform: `translateY(${delta}px)` }, { transform: "none" }], {
-          duration: 560,
-          easing: EASE,
-        });
-      }
-
-      if (toMode === "type") {
-        const arriving = fromMode !== "type";
-        labelEl.animate(
-          [
-            { opacity: 0, transform: "translateY(0.4rem)" },
-            { opacity: 1, transform: "none" },
-          ],
-          { duration: 420, delay: arriving ? 160 : 0, easing: EASE, fill: "backwards" },
-        );
-        if (arriving) {
-          input.animate(
-            [
-              { boxShadow: "0 0 0 0 rgb(236 95 58 / 0.55)", borderColor: "#ec5f3a" },
-              { boxShadow: "0 0 0 0.6rem rgb(236 95 58 / 0)", borderColor: "#f4f1f8" },
-            ],
-            { duration: 750, delay: 220, easing: "ease-out" },
-          );
-        }
-      }
     };
 
-    const goTo = (step: StepId, options: { focus?: boolean; keepAside?: boolean } = {}) => {
-      transition(() => {
-        if (step !== state.step) state.lastQuestion = questionFor(state.step);
-        state.step = step;
-        if (step === "societe") state.societeSeen = true;
-        render(options);
-      });
-    };
-
-    const advance = (options: { keepAside?: boolean } = {}) => goTo(nextOpenStep(), options);
+    const advance = (options: RenderOptions = {}) => goTo(nextOpenStep(), options);
 
     /* ---------- Actions ---------- */
 
-    const chooseIntent = (intent: Intent) => {
-      state.intent = intent;
-      if (intent !== "project") state.besoin = "";
-      react("like");
-      advance();
-    };
-
-    const fail = (message: string, reaction: "oops" | "no") => {
+    const fail = (message: string) => {
       input.setAttribute("aria-invalid", "true");
       setAside(message, "error");
-      react(reaction);
       input.focus({ preventScroll: true });
     };
 
     const submitText = (step: TextStep) => {
       const value = input.value.trim();
       const max = MAX_LENGTHS[step];
-      if (!value && step !== "societe") return fail(config.errors.required, "oops");
-      if (value.length > max) return fail(config.errors.maxLength.replace("{max}", String(max)), "no");
-      if (step === "email" && !EMAIL_PATTERN.test(value)) return fail(config.errors.invalidEmail, "no");
-
+      if (!value && step !== "societe") return fail(config.errors.required);
+      if (value.length > max) return fail(config.errors.maxLength.replace("{max}", String(max)));
+      if (step === "email" && !EMAIL_PATTERN.test(value)) return fail(config.errors.invalidEmail);
+      const before = state.answers[step];
       state.answers[step] = value;
       if (step === "societe" && !value) {
-        react("wink");
         setAside(copy.asides.skipped);
         return advance({ keepAside: true });
       }
-      react(step === "email" ? "yes" : step === "nom" ? "hello" : "like");
+      // Nouvelle société : Arthur est impressionné avant d'enchaîner.
+      if (step === "societe" && value !== before) return advance({ lead: copy.leads.company });
       advance();
     };
 
     const send = async () => {
-      if (state.status === "sending" || !state.intent) return;
+      if (state.status === "sending") return;
       state.status = "sending";
-      arthur?.releaseLook();
-      react("thinking");
       render({ focus: false });
 
+      const specialBlock = () =>
+        state.besoin === "autre" && state.special.length ? `\n\n${copy.fields.special} : ${state.special.map(needLabel).join(", ")}` : "";
+      const tag = state.intent && state.intent !== "project" ? `${copy.intentTags[state.intent]} ` : "";
       const payload = {
-        besoin: state.intent === "project" ? state.besoin : "autre",
-        objectif: `${objectifBody()}${extraBlock(state.extra.trim())}`.slice(0, MAX_LENGTHS.objectif),
+        besoin: state.intent === "project" ? state.besoin || "autre" : "autre",
+        objectif: `${tag}${state.answers.objectif}${specialBlock()}`.slice(0, MAX_LENGTHS.objectif),
         nom: state.answers.nom,
         email: state.answers.email,
         societe: state.answers.societe,
@@ -2085,38 +1561,28 @@ const ticks = Array.from({ length: 22 });
       }
       if (signal.aborted) return;
 
-      react("calm");
       if (ok) {
         state.status = "done";
-        react("success");
         goTo("done", { focus: false });
         submitButton.focus({ preventScroll: true });
         return;
       }
       state.status = "error";
-      react("error");
       render({ focus: false });
-      setAside(
-        `${copy.questions.failed} <a href="mailto:${config.email}">${config.email}</a>`,
-        "error",
-        true,
-      );
+      setAside(`${copy.questions.failed} <a href="mailto:${config.email}">${config.email}</a>`, "error", true);
     };
 
     const restart = () => {
-      react("hello");
-      transition(() => {
-        intentQuestion = copy.questions.intent;
-        state.intent = null;
-        state.besoin = "";
-        state.answers = { objectif: "", nom: "", societe: "", email: "" };
-        state.extra = "";
-        state.societeSeen = false;
-        state.status = "idle";
-        state.lastQuestion = copy.greeting;
-        state.step = "intent";
-        render({ focus: false });
-      });
+      state.intent = null;
+      state.besoin = "";
+      state.special = [];
+      state.answers = { objectif: "", nom: "", societe: "", email: "" };
+      state.societeSeen = false;
+      state.status = "idle";
+      state.lastQuestion = copy.greeting;
+      state.step = "intent";
+      render({ focus: false });
+      chipsEl.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
     };
 
     const submit = () => {
@@ -2125,22 +1591,25 @@ const ticks = Array.from({ length: 22 });
       if (step === "done") return restart();
       if (step === "confirm") return void send();
       if (isTextStep(step)) return submitText(step);
+      // Étape à puces : il faut choisir (une puce déjà choisie compte).
+      const chosen = step === "intent" ? state.intent : step === "special" ? state.special.length : state.besoin;
+      if (chosen) return advance();
+      setAside(copy.prompt.choose, "error");
+      chipsEl.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
+    };
 
-      // Étapes à puces : un texte libre (champ libre en desktop, prompt en mobile) vaut réponse.
-      const fromFree = isWide();
-      const value = (fromFree ? freeInput : input).value.trim();
-      if (!value) {
-        setAside(copy.prompt.choose, "error");
-        react("oops");
-        chipsEl.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
-        return;
+    const back = () => {
+      const steps = flow();
+      const index = steps.indexOf(state.step);
+      if (state.status === "error") state.status = "idle";
+      // Sauvegarde ce qui est tapé avant de revenir en arrière.
+      if (isTextStep(state.step)) state.answers[state.step] = input.value.trim();
+      if (index <= 0) return;
+      goTo(steps[index - 1]);
+      // Retour aux puces : le focus passe à la puce choisie.
+      if (steps[index - 1] === "besoin" || steps[index - 1] === "intent" || steps[index - 1] === "special") {
+        (chipsEl.querySelector<HTMLElement>('[aria-pressed="true"]') ?? chipsEl.querySelector<HTMLElement>("button"))?.focus({ preventScroll: true });
       }
-      if (step === "intent") state.intent = "word";
-      else state.besoin = "autre";
-      state.answers.objectif = value.slice(0, MAX_LENGTHS.objectif);
-      if (fromFree) state.extra = "";
-      react("like");
-      advance();
     };
 
     /* ---------- Événements ---------- */
@@ -2158,8 +1627,7 @@ const ticks = Array.from({ length: 22 });
       "keydown",
       (event) => {
         if (event.key !== "Enter" || event.isComposing) return;
-        const multiline = ["objectif", "intent", "besoin", "confirm"].includes(state.step);
-        if (event.shiftKey && multiline) return;
+        if (event.shiftKey && state.step === "objectif") return;
         event.preventDefault();
         submit();
       },
@@ -2170,37 +1638,11 @@ const ticks = Array.from({ length: 22 });
       "input",
       () => {
         resizeInput();
-        if (state.step === "confirm") state.extra = input.value;
         if (input.getAttribute("aria-invalid")) {
           input.removeAttribute("aria-invalid");
           setAside("");
         }
-        if (state.step === "societe") {
-          submitLabel.textContent = input.value.trim() ? copy.actions.next : copy.actions.skip;
-        }
-        // Les yeux d'Arthur suivent la saisie.
-        const charWidth = parseFloat(getComputedStyle(input).fontSize) * 0.62;
-        const lastLine = input.value.split("\n").pop() ?? "";
-        const progress = Math.min((lastLine.length * charWidth) / (input.clientWidth || 1), 1);
-        arthur?.lookAtElement(input, 0.05 + progress * 0.9);
-      },
-      { signal },
-    );
-
-    input.addEventListener(
-      "focus",
-      () => {
-        arthur?.lookAtElement(input, 0.1);
-        react("focus");
-      },
-      { signal },
-    );
-
-    input.addEventListener(
-      "blur",
-      () => {
-        arthur?.releaseLook();
-        if (state.status !== "sending") react("calm");
+        if (state.step === "societe") renderNav();
       },
       { signal },
     );
@@ -2208,135 +1650,83 @@ const ticks = Array.from({ length: 22 });
     root.addEventListener(
       "click",
       (event) => {
-        const target = (event.target as Element).closest<HTMLElement>(
-          "[data-cc-intent],[data-cc-need],[data-cc-edit],[data-cc-back]",
-        );
+        const target = (event.target as Element).closest<HTMLElement>("[data-cc-intent],[data-cc-need],[data-cc-edit],[data-cc-back]");
         if (!target || state.status === "sending") return;
         const { ccIntent, ccNeed, ccEdit } = target.dataset;
-
         if (ccIntent === "culture") {
-          react("wink");
           window.location.assign(config.cultureHref);
         } else if (ccIntent) {
-          target.setAttribute("aria-pressed", "true");
-          chooseIntent(ccIntent as Intent);
+          state.intent = ccIntent as Intent;
+          chipsEl.querySelectorAll("button[data-cc-intent]").forEach((b) => b.setAttribute("aria-pressed", String(b === target)));
+          const next = nextOpenStep();
+          // Nouveau projet : Arthur fait d'abord son numéro, puis demande le nom.
+          goTo(next, { lead: state.intent === "project" && next === "nom" ? copy.leads.project : undefined });
+        } else if (ccNeed && state.step === "special") {
+          // Cases à cocher : on coche / décoche, Next pour continuer.
+          const on = !state.special.includes(ccNeed);
+          state.special = on ? [...state.special, ccNeed] : state.special.filter((v) => v !== ccNeed);
+          target.setAttribute("aria-pressed", String(on));
+          if (on) setAside("");
         } else if (ccNeed) {
-          target.setAttribute("aria-pressed", "true");
+          const wasSpecial = state.besoin === "autre";
           state.besoin = ccNeed;
-          react("like");
+          chipsEl.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === target)));
+          // Besoins spéciaux : Arthur s'enthousiasme, puis propose de tout cocher.
+          if (ccNeed === "autre" && !wasSpecial) return goTo("special", { lead: copy.leads.special });
+          // Le message dépend du besoin : la question change, la réponse déjà tapée reste.
           advance();
         } else if (ccEdit) {
           if (state.status === "error") state.status = "idle";
           goTo(ccEdit as StepId);
         } else if (target.hasAttribute("data-cc-back")) {
-          const steps = flow();
-          const index = steps.indexOf(state.step);
-          if (state.status === "error") state.status = "idle";
-          if (index > 0) goTo(steps[index - 1]);
+          back();
         }
       },
       { signal },
     );
 
-    root.addEventListener(
-      "horde:copied",
-      () => {
-        setAside(copy.asides.copied);
-        react("yes");
-      },
-      { signal },
-    );
+    // E-mail copié (gestionnaire global [data-copy-text] du footer) : Arthur le confirme.
+    root.addEventListener("horde:copied", () => setAside(copy.asides.copied), { signal });
 
     // Le clavier mobile s'ouvre après le focus : on recadre quand la zone visible rétrécit.
+    let revealUntil = 0;
     let reframe = 0;
+    input.addEventListener("focus", () => (revealUntil = performance.now() + 2500), { signal });
     window.visualViewport?.addEventListener(
       "resize",
       () => {
         if (performance.now() > revealUntil) return;
         window.cancelAnimationFrame(reframe);
-        reframe = window.requestAnimationFrame(() => reveal());
-      },
-      { signal },
-    );
-    input.addEventListener("focus", () => (revealUntil = performance.now() + 2500), { signal });
-
-    freeInput.addEventListener(
-      "keydown",
-      (event) => {
-        if (event.key !== "Enter" || event.isComposing || event.shiftKey) return;
-        event.preventDefault();
-        if (isTextStep(state.step)) {
-          // En pleine saisie d'une étape : la note est gardée, on revient au champ de l'étape.
-          if (freeInput.value.trim()) {
-            freeAside.dataset.tone = "info";
-            freeAside.textContent = copy.asides.extraKept;
-            react("yes");
-          }
-          input.focus({ preventScroll: true });
-          return;
-        }
-        submit();
+        reframe = window.requestAnimationFrame(reveal);
       },
       { signal },
     );
 
-    freeInput.addEventListener(
-      "input",
-      () => {
-        resizeField(freeInput);
-        state.extra = freeInput.value;
-        if (freeAside.dataset.tone === "error") freeAside.textContent = "";
-        const charWidth = parseFloat(getComputedStyle(freeInput).fontSize) * 0.62;
-        const lastLine = freeInput.value.split("\n").pop() ?? "";
-        const progress = Math.min((lastLine.length * charWidth) / (freeInput.clientWidth || 1), 1);
-        arthur?.lookAtElement(freeInput, 0.05 + progress * 0.9);
-      },
-      { signal },
-    );
+    // Arthur (et sa sphère) descend sur la ligne horizontale du grand globe : décalage mesuré,
+    // car le centre du globe dépend de la hauteur du hero (et donc du texte).
+    const heroEl = $(".ct__hero");
+    const arthurEl = $(".ct__arthur");
+    const iconEl = root.querySelector<SVGElement>(".ct__icon");
+    let shift = 0;
+    const alignArthur = () => {
+      const globe = heroEl.querySelector<HTMLElement>(".ct__globe");
+      if (!globe || !iconEl) return;
+      const g = globe.getBoundingClientRect();
+      const i = iconEl.getBoundingClientRect();
+      // Centre du viseur : (20 ; 16) dans le viewBox 40 × 32, soit le milieu de l'icône.
+      const iconCenter = i.top + i.height / 2 - shift;
+      shift = g.top + g.height / 2 - iconCenter;
+      arthurEl.style.transform = `translateY(${shift.toFixed(2)}px)`;
+    };
+    const arthurObserver = new ResizeObserver(alignArthur);
+    arthurObserver.observe(heroEl);
+    signal.addEventListener("abort", () => arthurObserver.disconnect());
+    alignArthur();
 
-    freeInput.addEventListener(
-      "focus",
-      () => {
-        arthur?.lookAtElement(freeInput, 0.1);
-        react("focus");
-      },
-      { signal },
-    );
-
-    freeInput.addEventListener(
-      "blur",
-      () => {
-        arthur?.releaseLook();
-        if (state.status !== "sending") react("calm");
-      },
-      { signal },
-    );
-
-    wide.addEventListener(
-      "change",
-      () => {
-        placePrompt();
-        renderPrompt(false);
-      },
-      { signal },
-    );
-
-    // Première question : sa ligne garde la hauteur du texte rendu par le serveur pendant qu'Arthur
-    // la retape (sinon tout le bas de page remonte puis redescend au chargement).
-    const questionLine = questionEl.parentElement as HTMLElement;
-    questionLine.style.minHeight = `${questionLine.getBoundingClientRect().height}px`;
-    heldLine = questionLine;
-    render({ focus: true, delay: FIRST_DELAY_MS });
-
-    void whenArthurReady(document.getElementById("contact-arthur"))
-      .then((instance) => {
-        if (signal.aborted) return;
-        arthur = instance;
-        arthur.react("hello");
-      })
-      .catch(() => {
-        // Sans Arthur, le formulaire fonctionne quand même.
-      });
+    // Accueil : Arthur se présente puis propose les pistes (arrivée d'une page service : il
+    // reprend directement au message).
+    const intro = state.step === "intent";
+    render({ focus: false, delay: FIRST_DELAY_MS, intro, lead: intro ? copy.greeting : undefined });
   }
 
   document.addEventListener("astro:page-load", initContactConsole);

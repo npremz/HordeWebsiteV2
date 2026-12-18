@@ -15,6 +15,7 @@ import { getPricingHref } from "./pricing/copy";
 import { BUSINESS } from "../lib/business-info";
 import HordeLogo from "./ui/decor/HordeLogo.astro";
 import ServicesDial from "./ui/decor/ServicesDial.astro";
+import ArthurIcon from "./contact/ArthurIcon.astro";
 
 export type HeaderTheme = "dark" | "light";
 
@@ -165,6 +166,7 @@ const languages = [
             <a href={item.href} class="home-menu__link" aria-current={item.current ? "page" : undefined}>
               {item.label}
               {item.count && <span class="home-menu__count">{item.count}</span>}
+              {item.href === `/${lang}/contact/` && <ArthurIcon class="home-menu__arthur" />}
             </a>
           </li>
         ))}
@@ -468,6 +470,24 @@ const languages = [
     font-size: 1.75rem;
     line-height: 1.2;
     letter-spacing: -0.03em;
+  }
+
+  /* Arthur à côté de « Contact » : même taille que dans le Plan B de la page contact (1,9rem),
+     traits affinés à 2 px et point vert de 5 px. */
+  .home-menu__link :global(.home-menu__arthur) {
+    width: 1.9rem; /* aligné sur la ligne de base de « Contact » (alignement baseline du lien) */
+    height: auto;
+    margin-left: 0.4rem;
+    scale: 0.7;
+    transform-origin: left bottom;
+  }
+
+  .home-menu__link :global(.home-menu__arthur rect) {
+    stroke-width: 2;
+  }
+
+  .home-menu__link :global(.home-menu__arthur .arthur-icon__dot) {
+    r: calc(2.5px * 40 / 30.4);
   }
 
   .home-menu__count {

@@ -53,7 +53,7 @@ const fr = {
       { slug: 'applications-evenementielles', name: 'Événementiel interactif' },
       { slug: 'creation-ecommerce', name: 'Site e-commerce' },
       { slug: 'optimisation-site-web', name: 'Optimisation de site web' },
-      { slug: 'audit-offert', name: 'Audit offert' },
+      { slug: 'audit-offert', name: 'Audit (Gratuit)' },
     ] as { slug: AboutServiceSlug; name: string }[],
   },
   work: {
@@ -114,7 +114,7 @@ const en: typeof fr = {
       { slug: 'applications-evenementielles', name: 'Interactive events' },
       { slug: 'creation-ecommerce', name: 'E-commerce website' },
       { slug: 'optimisation-site-web', name: 'Website optimization' },
-      { slug: 'audit-offert', name: 'Free audit' },
+      { slug: 'audit-offert', name: 'Audit (Free)' },
     ],
   },
   work: {
