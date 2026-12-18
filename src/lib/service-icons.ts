@@ -6,8 +6,19 @@
  * Taille du fichier et centre du grand cercle (r ≈ 98) : pour que tous les cercles tombent au
  * même endroit, à la même taille, quel que soit le nombre de barres.
  */
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+// Sources embarquées au build : le container de prod ne contient que `dist/` (pas `public/`),
+// une lecture disque au rendu faisait planter toutes les pages rendues à la volée (404).
+const ICON_SOURCES = import.meta.glob<string>('../../public/images/services/icons/bars-*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+function readIconSource(file: string): string {
+  const source = ICON_SOURCES[`../../public/images/services/icons/${file}.svg`];
+  if (!source) throw new Error(`Icône de service introuvable : ${file}.svg`);
+  return source;
+}
 
 export interface ServiceIcon {
   file: string;
@@ -55,7 +66,7 @@ const COLOR_BARS = /#(EAE890|B8806F|BFA4EA|E07E5D|92B8EB|639E82)/i;
  */
 export function getServiceIconMarkup(slug: string, idSuffix: string, thin = false): string {
   const icon = getServiceIcon(slug);
-  const source = readFileSync(join(process.cwd(), 'public/images/services/icons', `${icon.file}.svg`), 'utf8');
+  const source = readIconSource(icon.file);
   const hairline = 'style="vector-effect: non-scaling-stroke"';
   let index = 0;
   let svg = source
@@ -136,7 +147,7 @@ export const SERVICE_COLORS: Record<string, string> = {
 export function getServiceIconColorMarkup(slug: string): string {
   const color = SERVICE_COLORS[slug];
   const icon = getServiceIcon(slug);
-  const source = readFileSync(join(process.cwd(), 'public/images/services/icons', `${icon.file}.svg`), 'utf8');
+  const source = readIconSource(icon.file);
   return source
     .replace(/<svg[^>]*>/, (tag) => tag.replace(/ width="[^"]*"| height="[^"]*"/g, '').replace('<svg', '<svg aria-hidden="true"'))
     .replace(/<(path|rect)\b([^>]*?)\/>/g, (element, tag, attrs) =>
