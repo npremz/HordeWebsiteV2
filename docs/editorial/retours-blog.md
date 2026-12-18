@@ -197,3 +197,4 @@ Journal des retours de Nicolas sur les propositions et les articles. À relire a
 ## 2026-12-18 — Mise à jour K vibe-coding (« vibe coder »)
 - Validée par Nicolas sur le cron du 18/12. Nouveau rôle : un relecteur Mistral (mistral-5-flash) a le dernier mot sur le texte FR ; l'agent fait recherche, angle, faits et brouillon. Script : skill site-blog-pipeline, scripts/mistral_fr_editor.py ; briefs dans docs/editorial/2026-12/relecture-mistral/.
 - Passe 2 limitée à deux contraintes SEO (H2 et titre « c'est quoi »).
+- Comparatif HTML des changements Mistral envoyé ; Nicolas : « c'est pas mal du tout », puis « l'article est good tu peux push ». Le relecteur devient le profil Hermes `redacteur` (SOUL.md = source unique).
