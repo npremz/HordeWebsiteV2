@@ -1,0 +1,437 @@
+---
+/**
+ * Page légale (mentions légales, confidentialité, cookies) dans la DA de la refonte 2027 :
+ * hero clair sous un globe filaire coupé, onglets entre les trois pages, bandeau, puis une
+ * colonne de sections numérotées « (01) » avec un sommaire collant à gauche (desktop).
+ */
+import type { Locale } from "../../i18n";
+import HomeMarquee from "../home/ui/HomeMarquee.astro";
+import GlobeSpin from "../ui/decor/GlobeSpin.astro";
+import { getLegalCopy, type LegalPageKey } from "./copy";
+
+interface Props {
+  lang: Locale;
+  page: LegalPageKey;
+}
+
+const { lang, page } = Astro.props;
+const copy = getLegalCopy(lang);
+const content = copy.pages[page];
+const keys = Object.keys(copy.tabs) as LegalPageKey[];
+const index = keys.indexOf(page) + 1;
+const num = (n: number) => `(${String(n).padStart(2, "0")})`;
+const marquee = keys.map((key) => copy.tabs[key]);
+---
+
+<section class="lg-hero" data-header-theme="light">
+  <div class="lg-hero__sky" aria-hidden="true" data-pause-offscreen>
+    <GlobeSpin class="lg-hero__globe" highlights={false} />
+  </div>
+
+  <div class="lg-hero__content">
+    <p class="lg-eyebrow">({copy.eyebrow}) <span class="lg-eyebrow__count">{String(index).padStart(2, "0")}/{String(keys.length).padStart(2, "0")}</span></p>
+    <h1 class="lg-hero__title">{content.title}</h1>
+
+    <div class="lg-hero__meta">
+      <nav class="lg-tabs" aria-label={copy.tabsLabel}>
+        {keys.map((key) => (
+          <a
+            href={copy.paths[key]}
+            class:list={["lg-tab", { "is-current": key === page }]}
+            aria-current={key === page ? "page" : undefined}
+          >
+            {copy.tabs[key]}
+          </a>
+        ))}
+      </nav>
+      <p class="lg-updated">
+        <span class="lg-updated__label">{copy.updatedLabel}</span>
+        <time datetime={copy.updatedIso}>{copy.updatedAt}</time>
+      </p>
+    </div>
+  </div>
+</section>
+
+<HomeMarquee items={marquee} variant="dark" followScroll class="lg-marquee" />
+
+<section class="lg-body" data-header-theme="light">
+  <div class="lg-body__grid">
+    <aside class="lg-toc">
+      <nav aria-labelledby="lg-toc-label">
+        <p class="lg-toc__label" id="lg-toc-label">{copy.tocLabel}</p>
+        <ol class="lg-toc__list">
+          {content.sections.map((section, i) => (
+            <li>
+              <a href={`#${section.id}`} class="lg-toc__link">
+                <span class="lg-toc__num">{num(i + 1)}</span>
+                <span>{section.title}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </aside>
+
+    <div class="lg-content">
+      <p class="lg-summary" data-home-reveal>
+        <span class="lg-summary__label">{copy.summaryLabel}</span>
+        {content.summary}
+      </p>
+
+      {content.sections.map((section, i) => (
+        <section class="lg-section" id={section.id} aria-labelledby={`${section.id}-title`} data-home-reveal>
+          <p class="lg-section__num" aria-hidden="true">{num(i + 1)}</p>
+          <div class="lg-section__body">
+            <h2 class="lg-section__title" id={`${section.id}-title`}>{section.title}</h2>
+            {section.paragraphs?.map((p) => <p class="lg-text" set:html={p} />)}
+            {section.facts && (
+              <dl class="lg-facts">
+                {section.facts.map((fact) => (
+                  <div class="lg-facts__row">
+                    <dt>{fact.label}</dt>
+                    <dd set:html={fact.value} />
+                  </div>
+                ))}
+              </dl>
+            )}
+            {section.items && (
+              <ul class="lg-list">
+                {section.items.map((item) => <li set:html={item} />)}
+              </ul>
+            )}
+            {section.after?.map((p) => <p class="lg-text" set:html={p} />)}
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ---------- Hero ---------- */
+
+  .lg-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 9.5rem 1rem 2rem;
+    background: var(--color-bg);
+    color: var(--color-black);
+  }
+
+  .lg-hero__sky {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Globe plus large que l'écran, posé à droite : seul son bord gauche traverse le hero. */
+  .lg-hero :global(.lg-hero__globe) {
+    position: absolute;
+    top: 2.5rem;
+    right: -70vw;
+    width: max(130vw, 60rem);
+    max-width: none;
+    height: auto;
+    color: #908f98;
+    pointer-events: none;
+  }
+
+  .lg-hero__content {
+    position: relative;
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .lg-eyebrow,
+  .lg-updated,
+  .lg-toc__label,
+  .lg-toc__num,
+  .lg-section__num,
+  .lg-summary__label,
+  .lg-facts dt {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .lg-eyebrow__count {
+    margin-left: 0.5rem;
+    color: var(--color-lines-dark);
+  }
+
+  .lg-hero__title {
+    max-width: 12ch;
+    font-size: clamp(3rem, 2rem + 6vw, 8.5rem);
+    font-weight: 300;
+    line-height: 0.92;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+  }
+
+  .lg-hero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+    margin-top: 1rem;
+  }
+
+  .lg-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .lg-tab {
+    padding: 0.7rem 1.1rem;
+    border: 1px solid var(--color-black);
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    line-height: 1;
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease;
+  }
+
+  .lg-tab.is-current {
+    background: var(--color-black);
+    color: var(--color-white);
+  }
+
+  @media (hover: hover) {
+    .lg-tab:not(.is-current):hover {
+      background: var(--color-black);
+      color: var(--color-white);
+    }
+  }
+
+  .lg-updated {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .lg-updated__label {
+    color: var(--color-lines-dark);
+  }
+
+  /* ---------- Corps ---------- */
+
+  .lg-body {
+    padding: 3.5rem 1rem 5rem;
+    background: var(--color-button-white);
+    color: var(--color-black);
+  }
+
+  .lg-body__grid {
+    max-width: 82.5rem;
+    margin-inline: auto;
+  }
+
+  .lg-toc {
+    display: none;
+  }
+
+  .lg-summary {
+    max-width: 46rem;
+    margin-bottom: 3rem;
+    font-size: clamp(1.375rem, 1.1rem + 1vw, 2rem);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+
+  .lg-summary__label {
+    display: block;
+    margin-bottom: 0.9rem;
+    letter-spacing: 0.02em;
+  }
+
+  .lg-section {
+    display: grid;
+    gap: 0.75rem;
+    padding-block: 2.25rem;
+    border-top: 1px solid var(--color-lines);
+    scroll-margin-top: 6rem;
+  }
+
+  .lg-section__num {
+    color: var(--color-lines-dark);
+  }
+
+  .lg-section__body {
+    max-width: 46rem;
+  }
+
+  .lg-section__title {
+    margin-bottom: 1.25rem;
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2.25rem);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+  }
+
+  .lg-text,
+  .lg-facts dd,
+  .lg-list li {
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+
+  .lg-text + .lg-text,
+  .lg-facts + .lg-text,
+  .lg-list + .lg-text,
+  .lg-text + .lg-facts,
+  .lg-text + .lg-list {
+    margin-top: 1rem;
+  }
+
+  .lg-facts {
+    border-top: 1px solid var(--color-lines);
+  }
+
+  .lg-facts__row {
+    display: grid;
+    gap: 0.3rem;
+    padding-block: 0.85rem;
+    border-bottom: 1px solid var(--color-lines);
+  }
+
+  .lg-facts dt {
+    color: var(--color-lines-dark);
+    text-transform: none;
+    overflow-wrap: anywhere;
+  }
+
+  .lg-list {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .lg-list li {
+    position: relative;
+    padding-left: 1.6rem;
+  }
+
+  .lg-list li::before {
+    content: "";
+    position: absolute;
+    top: 0.68em;
+    left: 0;
+    width: 0.75rem;
+    height: 1px;
+    background: currentColor;
+  }
+
+  .lg-body :global(a:not(.lg-toc__link)) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  .lg-body :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+
+  .lg-body :global(strong) {
+    font-weight: 500;
+  }
+
+  /* ---------- ≥ 640 px ---------- */
+
+  @media (min-width: 640px) {
+    .lg-hero {
+      padding: 12rem 2rem 2.5rem;
+    }
+
+    .lg-body {
+      padding: 5rem 2rem 7rem;
+    }
+
+    .lg-updated {
+      text-align: right;
+    }
+
+    .lg-facts__row {
+      grid-template-columns: minmax(10rem, 15rem) 1fr;
+      gap: 1.5rem;
+    }
+
+    .lg-facts dt {
+      padding-top: 0.2rem;
+    }
+  }
+
+  /* ---------- ≥ 1024 px : sommaire collant ---------- */
+
+  @media (min-width: 1024px) {
+    .lg-hero {
+      padding: 14rem 3.6rem 3rem;
+    }
+
+    .lg-hero :global(.lg-hero__globe) {
+      right: -38vw;
+      width: 82vw;
+      top: -4rem;
+    }
+
+    .lg-body {
+      padding: 6.5rem 3.6rem 8rem;
+    }
+
+    .lg-body__grid {
+      display: grid;
+      grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr);
+      gap: 4rem;
+    }
+
+    .lg-toc {
+      display: block;
+    }
+
+    .lg-toc nav {
+      position: sticky;
+      top: 7rem;
+    }
+
+    .lg-toc__label {
+      margin-bottom: 1.25rem;
+    }
+
+    .lg-toc__list {
+      display: grid;
+      gap: 0.15rem;
+    }
+
+    .lg-toc__link {
+      display: grid;
+      grid-template-columns: 2.75rem 1fr;
+      gap: 0.5rem;
+      padding-block: 0.4rem;
+      font-size: 0.9375rem;
+      line-height: 1.25;
+      transition: opacity 0.2s ease;
+    }
+
+    .lg-toc__num {
+      padding-top: 0.12rem;
+      color: var(--color-lines-dark);
+    }
+
+    @media (hover: hover) {
+      .lg-toc__list:hover .lg-toc__link:not(:hover) {
+        opacity: 0.45;
+      }
+    }
+
+    .lg-section {
+      grid-template-columns: 5rem minmax(0, 1fr);
+      gap: 1.5rem;
+      padding-block: 3rem;
+    }
+
+    .lg-section__num {
+      padding-top: 0.6rem;
+    }
+  }
+</style>

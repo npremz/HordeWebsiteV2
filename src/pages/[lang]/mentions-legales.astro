@@ -1,6 +1,6 @@
 ---
-import LegalLayout from '../../layouts/LegalLayout.astro';
-import { SUPPORTED_LOCALES, type Locale, useTranslations } from '../../i18n';
+import LegalShell from '../../components/legal/LegalShell.astro';
+import { SUPPORTED_LOCALES, type Locale } from '../../i18n';
 
 export const prerender = true;
 
@@ -11,20 +11,6 @@ export function getStaticPaths() {
 }
 
 const { lang } = Astro.params as { lang: Locale };
-const t = useTranslations(lang);
-const page = t.legalPages.legalNotices;
 ---
 
-<LegalLayout
-  lang={lang}
-  title={page.title}
-  description={page.description}
-  updatedAt={page.updatedAt}
->
-  {page.sections.map((section) => (
-    <section>
-      <h2>{section.heading}</h2>
-      <Fragment set:html={section.html} />
-    </section>
-  ))}
-</LegalLayout>
+<LegalShell lang={lang} page="legalNotices" />

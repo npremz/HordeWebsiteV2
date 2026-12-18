@@ -1,0 +1,63 @@
+---
+/**
+ * Coquille commune des pages légales : même gabarit que la page « L’agence » (Layout nu, header
+ * clair, footer de la home), noindex mais suivi des liens.
+ */
+import Layout from "../../layouts/Layout.astro";
+import Footer from "../Footer.astro";
+import LegalPage from "./LegalPage.astro";
+import "../home/home.css";
+import type { Locale } from "../../i18n";
+import { getLegalCopy, type LegalPageKey } from "./copy";
+
+interface Props {
+  lang: Locale;
+  page: LegalPageKey;
+}
+
+const { lang, page } = Astro.props;
+const content = getLegalCopy(lang).pages[page];
+---
+
+<Layout lang={lang} title={content.title} description={content.description} robots="noindex, follow" headerVariant="light" bare>
+  <script is:inline>document.documentElement.classList.add("home-js");</script>
+  <article id="page-content" class="home-page legal-page relative">
+    <LegalPage lang={lang} page={page} />
+  </article>
+  <div slot="footer" class="legal-page__footer">
+    <Footer lang={lang} />
+  </div>
+</Layout>
+
+<style>
+  /* Mêmes marges que le footer de la home, de la page contact et de « L’agence ». */
+  .legal-page__footer {
+    padding-inline: 1rem;
+    background: var(--color-bg);
+    overflow-x: clip;
+  }
+
+  @media (min-width: 640px) {
+    .legal-page__footer {
+      padding-inline: 2rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .legal-page__footer {
+      padding-inline: 3.6rem;
+    }
+  }
+</style>
+
+<script>
+  import { initHomeReveal } from "../../lib/home-reveal";
+  import { pauseOffscreen } from "../../lib/pause-offscreen";
+
+  initHomeReveal();
+  pauseOffscreen();
+  document.addEventListener("astro:page-load", () => {
+    initHomeReveal();
+    pauseOffscreen();
+  });
+</script>
