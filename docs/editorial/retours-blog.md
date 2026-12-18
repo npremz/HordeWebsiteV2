@@ -193,3 +193,7 @@ Journal des retours de Nicolas sur les propositions et les articles. À relire a
 - Nuance EAA : la réservation sans paiement est exclue par le SPF Économie (lignes directrices du 07/10/2026), donc Loma n'est pas visé. Micro-entreprises : 28/06/2030. EN 301 549 v4.1.1 pas encore citée au JO à la date d'écriture (dates annoncées glissantes) : non datée dans l'article.
 - Constats sur hordeagence.com (refonte), signalés à Nicolas, hors article : sur l'accueil, Entrée/Espace sur un onglet services renvoie le focus sur body (le Tab suivant reprend dans le panneau) ; axe label-content-name-mismatch sur le lien logo (aria-label « Horde Agence — Accueil ») ; bouton de fermeture du menu mobile nommé « Close » en FR.
 - Validé le 17 décembre 2026 (« ouais, push l'article avec »), après le push des correctifs a11y de l'accueil et de l'orbite de L'agence (6058fc1). Les défauts du site signalés dans cette entrée sont corrigés, sauf le lien logo (voulu).
+
+## 2026-12-18 — Mise à jour K vibe-coding (« vibe coder »)
+- Validée par Nicolas sur le cron du 18/12. Nouveau rôle : un relecteur Mistral (mistral-5-flash) a le dernier mot sur le texte FR ; l'agent fait recherche, angle, faits et brouillon. Script : skill site-blog-pipeline, scripts/mistral_fr_editor.py ; briefs dans docs/editorial/2026-12/relecture-mistral/.
+- Passe 2 limitée à deux contraintes SEO (H2 et titre « c'est quoi »).

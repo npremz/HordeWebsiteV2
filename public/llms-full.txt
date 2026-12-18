@@ -433,8 +433,8 @@ Projet d'application web en cours de realisation. Le projet est liste dans le po
 ### En 2027, l'IA code assez bien pour aller en production. L'UX, elle, se regle avec les utilisateurs.
 
 - URL: https://hordeagence.com/fr/blog/vibe-coding/
-- Publication: 2026-11-25 | Categorie: strategie | 10 min
-- Resume: le vibe coding explique a partir d'un projet mis en production (Rocket Mission pour 42 Belgium) : specs, tests automatises et test utilisateur.
+- Publication: 2026-11-25 | Modification: 2026-12-18 | Categorie: strategie | 11 min
+- Resume: le vibe coding et le vibe coder expliques a partir d'un projet mis en production (Rocket Mission pour 42 Belgium) : specs, tests automatises et test utilisateur ; ce qu'un vibe coder doit savoir faire (decrire, verifier sans lire le code, observer de vrais utilisateurs).
 
 ### En 2027, le bon generateur d'app depend de ce que vous devrez garder.
 
