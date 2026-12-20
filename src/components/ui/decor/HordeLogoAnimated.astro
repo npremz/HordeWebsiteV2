@@ -1,0 +1,79 @@
+---
+/**
+ * Logo « X—X » animable (src/lib/logo-build.ts) : barre et branches en rectangles, chacune avec
+ * sa traînée au dégradé de marque, arrondis des croisements, © en option. Sans script, c'est le
+ * logo posé. Rempli en currentColor. Utilisé par l'intro de la landing et le logo du hero (mobile).
+ */
+interface Props {
+  class?: string;
+  /** Préfixe des id de dégradés (unique par instance dans la page). */
+  prefix: string;
+  /** © à droite du logo, aligné sur son haut. */
+  copyright?: boolean;
+}
+
+const { class: className, prefix, copyright = false } = Astro.props;
+---
+
+<svg class={className} viewBox="0 0 149 46" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" data-logo-animated>
+  <defs>
+    <!-- dégradé de marque (.brand-flow), de la queue (transparente) vers la tête -->
+    <linearGradient id={`${prefix}-g-down`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6f2cff" stop-opacity="0" />
+      <stop offset=".15" stop-color="#6f2cff" />
+      <stop offset=".32" stop-color="#1f5bff" />
+      <stop offset=".5" stop-color="#0e9f3a" />
+      <stop offset=".66" stop-color="#b38f00" />
+      <stop offset=".83" stop-color="#f06a00" />
+      <stop offset="1" stop-color="#e2207f" />
+    </linearGradient>
+    <linearGradient id={`${prefix}-g-up`} href={`#${prefix}-g-down`} x1="0" y1="1" x2="0" y2="0" />
+    <linearGradient id={`${prefix}-g-right`} href={`#${prefix}-g-down`} x1="0" y1="0" x2="1" y2="0" />
+    <!-- croix de droite : couleurs dans l'ordre inverse -->
+    <linearGradient id={`${prefix}-r-down`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e2207f" stop-opacity="0" />
+      <stop offset=".15" stop-color="#e2207f" />
+      <stop offset=".32" stop-color="#f06a00" />
+      <stop offset=".5" stop-color="#b38f00" />
+      <stop offset=".66" stop-color="#0e9f3a" />
+      <stop offset=".83" stop-color="#1f5bff" />
+      <stop offset="1" stop-color="#6f2cff" />
+    </linearGradient>
+    <linearGradient id={`${prefix}-r-up`} href={`#${prefix}-r-down`} x1="0" y1="1" x2="0" y2="0" />
+  </defs>
+
+  <!-- chaque ligne : traînée colorée (.trail) sous la ligne blanche (.solid), dans son repère local -->
+  <g data-line="bar">
+    <rect class="trail" x="0" y="20.25" width="0" height="3.5" fill={`url(#${prefix}-g-right)`} />
+    <rect class="solid" x="0" y="20" width="149" height="4.00001" fill="currentColor" />
+  </g>
+  <g transform="rotate(45 56.2539 0)" data-line="d1">
+    <rect class="trail" x="56.5039" width="3.5" height="0" fill={`url(#${prefix}-g-down)`} />
+    <rect class="solid" x="56.2539" width="4" height="60.2854" fill="currentColor" />
+  </g>
+  <g transform="rotate(135 60.6172 42.6289)" data-line="d2">
+    <rect class="trail" x="60.8672" width="3.5" height="0" fill={`url(#${prefix}-g-up)`} />
+    <rect class="solid" x="60.6172" y="42.6289" width="4" height="60.2854" fill="currentColor" />
+  </g>
+  <g transform="rotate(45 131.676 0)" data-line="d3">
+    <rect class="trail" x="131.926" width="3.5" height="0" fill={`url(#${prefix}-r-up)`} />
+    <rect class="solid" x="131.676" width="4" height="60.2854" fill="currentColor" />
+  </g>
+  <g transform="rotate(135 135.664 42.6328)" data-line="d4">
+    <rect class="trail" x="135.914" width="3.5" height="0" fill={`url(#${prefix}-r-down)`} />
+    <rect class="solid" x="135.664" y="42.6328" width="4" height="60.2854" fill="currentColor" />
+  </g>
+
+  <!-- arrondis au-dessus et en dessous des croisements (rayon 9,6, comme le logo du site) ;
+       ils débordent un peu sous les branches pour éviter un liseré à la jonction -->
+  <path class="fillet" d="M29.484 13.194L30.333 12.345A9.6 9.6 0 0 0 43.909 12.345L44.758 13.194L37.121 21.053Z" fill="currentColor" data-o="37.121 19.133" />
+  <path class="fillet" d="M29.484 30.729L30.333 31.578A9.6 9.6 0 0 1 43.909 31.578L44.758 30.729L37.121 22.870Z" fill="currentColor" data-o="37.121 24.79" />
+  <path class="fillet" d="M104.716 13.383L105.565 12.534A9.6 9.6 0 0 0 119.142 12.534L119.991 13.383L112.354 21.242Z" fill="currentColor" data-o="112.354 19.322" />
+  <path class="fillet" d="M104.716 30.918L105.565 31.767A9.6 9.6 0 0 1 119.142 31.767L119.991 30.918L112.354 23.059Z" fill="currentColor" data-o="112.354 24.979" />
+  {/* © à droite du logo, aligné sur son haut, 7 px de large (logo à 100 px) : pousse depuis son centre en même temps que les arrondis, et rentre avec eux à la sortie */}
+  {copyright && (
+    <g class="fillet" data-o="157.215 5.187">
+      <path transform="translate(152 0) scale(1.6543)" d="M3.16505 6.27087C1.25248 6.27087 0 5.03531 0 3.13967C0 1.23556 1.25248 0 3.16505 0C5.0607 0 6.30472 1.23556 6.30472 3.13967C6.30472 5.03531 5.0607 6.27087 3.16505 6.27087ZM3.16505 5.82234C4.73912 5.82234 5.78849 4.76451 5.78849 3.13967C5.78849 1.50636 4.73912 0.448524 3.16505 0.448524C1.5656 0.448524 0.516225 1.50636 0.516225 3.13967C0.516225 4.76451 1.5656 5.82234 3.16505 5.82234ZM3.22429 5.05224C2.10721 5.05224 1.44712 4.26521 1.44712 3.13967C1.44712 2.02259 2.09029 1.21863 3.17352 1.21863C4.10441 1.21863 4.67142 1.80256 4.76451 2.52189H4.27367C4.22289 2.22569 3.95209 1.701 3.19044 1.701C2.30186 1.701 1.97181 2.36956 1.97181 3.13967C1.97181 3.90977 2.30186 4.56986 3.19044 4.56986C3.97747 4.56986 4.23982 4.04518 4.29059 3.68974H4.78143C4.72219 4.46831 4.14673 5.05224 3.22429 5.05224Z" fill="currentColor" />
+    </g>
+  )}
+</svg>
