@@ -1,13 +1,12 @@
 ---
 /**
- * Hero de la home (maquette 2027) : fond lilas et globe en fil de fer, grand logo X—X
- * (desktop : il remplace la carte du header tant que le hero est visible), ligne d'infos
+ * Hero de la home (maquette 2027) : fond lilas et globe en fil de fer (le header normal, avec
+ * sa carte et son logo, est affiché par-dessus ; plus de grand logo X—X), ligne d'infos
  * (h1, horloge et météo de Bruxelles), texte d'intro et appel « Commencer ».
  */
 import type { Locale } from "../../i18n";
 import { getHomeCopy } from "./copy";
 import HomeIcon from "./svg/HomeIcon.astro";
-import HordeLogo from "../ui/decor/HordeLogo.astro";
 import GlobeSpin from "../ui/decor/GlobeSpin.astro";
 
 interface Props {
@@ -32,12 +31,8 @@ import SlideButton from "../ui/buttons/SlideButton.astro";
 import { linkify } from "../../lib/inline-links";
 ---
 
-<section id="hero" class="hh" data-header-theme="light" data-header-brand-hide>
-  <GlobeSpin class="hh__globe" />
-
-  <a href={`/${lang}/`} class="hh__logo" aria-label={copy.brand.name}>
-    <HordeLogo />
-  </a>
+<section id="hero" class="hh" data-header-theme="light">
+  <GlobeSpin class="hh__globe" introAngle={-110} />
 
   <div class="hh__row" data-home-clock data-days={JSON.stringify(fullDays)}>
     <h1 class="hh__tagline">{copy.hero.tagline}</h1>
@@ -95,10 +90,10 @@ import { linkify } from "../../lib/inline-links";
   .hh {
     position: relative;
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr;
     grid-template-areas:
-      "row logo"
-      "bottom bottom";
+      "row"
+      "bottom";
     align-content: start;
     gap: 0;
     /* Sous la barre du header (30 px en mobile). */
@@ -125,18 +120,6 @@ import { linkify } from "../../lib/inline-links";
   .hh > * {
     position: relative;
     z-index: 1;
-  }
-
-  .hh__logo {
-    grid-area: logo;
-    display: block;
-    width: 6.25rem;
-  }
-
-  .hh__logo :global(svg) {
-    display: block;
-    width: 100%;
-    height: auto;
   }
 
   /* Ligne d'infos. Mobile : tagline sur deux lignes à côté du logo, puis jour, heure, température
@@ -332,10 +315,6 @@ import { linkify } from "../../lib/inline-links";
       padding-inline: 1.5rem;
     }
 
-    .hh__logo {
-      width: 7rem;
-    }
-
     .hh__text {
       font-size: 1.5rem;
     }
@@ -345,15 +324,17 @@ import { linkify } from "../../lib/inline-links";
   @media (min-width: 1024px) {
     .hh {
       grid-template-columns: 1fr;
+      /* Plus de grand logo (le header normal est affiché) : sa place est gardée en haut pour que
+         la ligne d'infos reste alignée sur le globe. */
       grid-template-areas:
-        "logo"
+        "."
         "row"
         "bottom";
       min-height: 0;
       /* Fond noir remonté de 10 % : hauteur du hero × 0,9. */
       height: calc(0.9 * max(41rem, min(100svh - 1.25rem, 48rem)));
       padding: 2.25rem 1.6rem 2.6rem;
-      grid-template-rows: auto 1fr auto;
+      grid-template-rows: calc(20rem * 45 / 149) 1fr auto;
     }
 
     .hh :global(.hh__globe) {
@@ -361,11 +342,6 @@ import { linkify } from "../../lib/inline-links";
       top: 52%;
       /* Largeur du contenu du hero (1.6rem de marge de chaque côté), agrandie de 2 %. */
       width: calc((100% - 3.2rem) * 1.02);
-    }
-
-    /* Maquette : logo de 370 px de large. */
-    .hh__logo {
-      width: 20rem;
     }
 
     .hh__row {

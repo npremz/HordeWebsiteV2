@@ -22,9 +22,24 @@ interface Props {
   reverse?: boolean;
   /** Globe fixe, vu de face : ni rotation, ni défilement, ni glisser (page contact). Défaut : false. */
   still?: boolean;
+  /**
+   * Angle (degrés, autour de l'axe de rotation) pris par le globe quand l'intro du logo
+   * (SiteIntro) lance son fondu : le globe apparaît sous cet angle. Accueil : -110, soit -90° avec
+   * l'inclinaison de départ (TILT 20°, globe-draw.ts) : le pôle nord face à l'observateur
+   * (70 donnerait le pôle sud).
+   */
+  introAngle?: number;
 }
 
-const { class: className, highlights = true, fill, axis = "horizontal", reverse = false, still = false } = Astro.props;
+const {
+  class: className,
+  highlights = true,
+  fill,
+  axis = "horizontal",
+  reverse = false,
+  still = false,
+  introAngle,
+} = Astro.props;
 ---
 
 <canvas
@@ -35,6 +50,7 @@ const { class: className, highlights = true, fill, axis = "horizontal", reverse 
   data-axis={axis}
   data-reverse={reverse ? "true" : undefined}
   data-still={still ? "true" : undefined}
+  data-intro-angle={introAngle}
   style={fill ? `--globe-fill: ${fill}` : undefined}
 ></canvas>
 
@@ -117,6 +133,8 @@ const { class: className, highlights = true, fill, axis = "horizontal", reverse 
     };
     let size = 0;
     let angle = 0;
+    // Intro du logo : globe figé (rotation et traits colorés) du départ à la fin du fondu.
+    let introHold = false;
     let clock = 0;
     let last = 0;
     let visible = false;
@@ -298,8 +316,10 @@ const { class: className, highlights = true, fill, axis = "horizontal", reverse 
       boost *= Math.exp(-dt * 6);
       const target = SPEED * direction + boost;
       velocity += (target - velocity) * (1 - Math.exp(-dt * 5));
-      angle += dt * velocity;
-      clock += dt;
+      if (!introHold) {
+        angle += dt * velocity;
+        clock += dt;
+      }
       paint();
       frame = requestAnimationFrame(tick);
     };
@@ -385,13 +405,37 @@ const { class: className, highlights = true, fill, axis = "horizontal", reverse 
       area.addEventListener("pointercancel", release);
     }
 
+    // Intro du logo : au départ du fondu, le globe (encore caché sous le noir) prend l'angle voulu.
+    const introAngle = Number(placeholder.dataset.introAngle);
+    if (placeholder.dataset.introAngle && Number.isFinite(introAngle)) {
+      // Les lignes de l'intro (src/lib/intro-rays.ts) suivent la rotation du globe.
+      (window as Window & { __hordeGlobeAngle?: () => number }).__hordeGlobeAngle = () => angle;
+      document.addEventListener(
+        "horde:intro-done",
+        () => {
+          angle = (introAngle * Math.PI) / 180;
+          introHold = true;
+          velocity = SPEED * direction; // pas d'élan accumulé à la reprise
+          boost = 0;
+          paint();
+          // Reprise à la fin du fondu (filet : 3 s au plus).
+          const release = () => {
+            introHold = false;
+          };
+          document.addEventListener("horde:intro-end", release, { once: true });
+          window.setTimeout(release, 3000);
+        },
+        { once: true },
+      );
+    }
+
     window.addEventListener(
       "scroll",
       () => {
         const y = window.scrollY;
         const delta = y - lastScroll;
         lastScroll = y;
-        if (!delta || reduce) return;
+        if (!delta || reduce || introHold) return;
         direction = (delta > 0 ? 1 : -1) * sense;
         boost = Math.max(-1.2, Math.min(1.2, boost + delta * 0.003 * sense));
       },

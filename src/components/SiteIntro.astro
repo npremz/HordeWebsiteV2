@@ -1,0 +1,514 @@
+---
+/**
+ * Intro de la landing : écran noir (--color-black), le logo « X—X » se construit (barre, puis
+ * branches des deux croix qui glissent en s'allongeant, précédées d'une traînée au dégradé de
+ * marque, puis arrondis aux croisements), puis l'écran noir s'efface en fondu sur la page ;
+ * au départ du fondu, le globe du hero montre un pôle de face (GlobeSpin introAngle).
+ *
+ * Joué à chaque chargement complet (après une demi-seconde d'écran noir) de la landing seulement. Une navigation interne (ClientRouter)
+ * vers l'accueil ne la rejoue pas : Layout.astro retire l'overlay de la page entrante
+ * (astro:before-swap). Sans JS, en mouvements réduits ou si le script échoue, l'overlay disparaît
+ * de lui-même (voir le filet de sécurité CSS).
+ *
+ * Une fois posé, le logo se défait (animation à l'envers : les arrondis rentrent, puis les lignes
+ * repartent d'où elles sont venues) pendant que les 6 lignes de fond apparaissent ; puis le noir
+ * s'efface.
+ *
+ * En fond, 6 lignes plein écran se croisent au centre du globe 3D du hero, parcourues par le dégradé de marque qui
+ * défile ; elles poussent depuis le centre pendant que le logo se défait, se raccourcissent au bord du globe
+ * pendant le fondu puis deviennent ses méridiens et tournent avec lui (src/lib/intro-rays.ts).
+ *
+ * Mouvement : chaque ligne a 4 points (tête colorée, tête blanche, queue blanche, queue colorée)
+ * menés chacun par un ressort à amortissement critique, donc sans rebond.
+ */
+---
+
+<div class="site-intro" data-site-intro aria-hidden="true">
+  <!-- 6 lignes plein écran croisées au centre du globe 3D du hero, dessinées par
+       src/lib/intro-rays.ts : elles deviennent ensuite les méridiens du globe et tournent avec lui -->
+  <canvas class="site-intro__rays"></canvas>
+  <svg class="site-intro__logo" viewBox="0 0 149 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <!-- dégradé de marque (.brand-flow), de la queue (transparente) vers la tête -->
+      <linearGradient id="si-g-down" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#6f2cff" stop-opacity="0" />
+        <stop offset=".15" stop-color="#6f2cff" />
+        <stop offset=".32" stop-color="#1f5bff" />
+        <stop offset=".5" stop-color="#0e9f3a" />
+        <stop offset=".66" stop-color="#b38f00" />
+        <stop offset=".83" stop-color="#f06a00" />
+        <stop offset="1" stop-color="#e2207f" />
+      </linearGradient>
+      <linearGradient id="si-g-up" href="#si-g-down" x1="0" y1="1" x2="0" y2="0" />
+      <linearGradient id="si-g-right" href="#si-g-down" x1="0" y1="0" x2="1" y2="0" />
+      <!-- croix de droite : couleurs dans l'ordre inverse -->
+      <linearGradient id="si-r-down" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#e2207f" stop-opacity="0" />
+        <stop offset=".15" stop-color="#e2207f" />
+        <stop offset=".32" stop-color="#f06a00" />
+        <stop offset=".5" stop-color="#b38f00" />
+        <stop offset=".66" stop-color="#0e9f3a" />
+        <stop offset=".83" stop-color="#1f5bff" />
+        <stop offset="1" stop-color="#6f2cff" />
+      </linearGradient>
+      <linearGradient id="si-r-up" href="#si-r-down" x1="0" y1="1" x2="0" y2="0" />
+    </defs>
+
+    <!-- chaque ligne : traînée colorée (.trail) sous la ligne blanche (.solid), dans son repère local -->
+    <g data-line="bar">
+      <rect class="trail" x="0" y="20.25" width="0" height="3.5" fill="url(#si-g-right)" />
+      <rect class="solid" x="0" y="20" width="149" height="4.00001" fill="white" />
+    </g>
+    <g transform="rotate(45 56.2539 0)" data-line="d1">
+      <rect class="trail" x="56.5039" width="3.5" height="0" fill="url(#si-g-down)" />
+      <rect class="solid" x="56.2539" width="4" height="60.2854" fill="white" />
+    </g>
+    <g transform="rotate(135 60.6172 42.6289)" data-line="d2">
+      <rect class="trail" x="60.8672" width="3.5" height="0" fill="url(#si-g-up)" />
+      <rect class="solid" x="60.6172" y="42.6289" width="4" height="60.2854" fill="white" />
+    </g>
+    <g transform="rotate(45 131.676 0)" data-line="d3">
+      <rect class="trail" x="131.926" width="3.5" height="0" fill="url(#si-r-up)" />
+      <rect class="solid" x="131.676" width="4" height="60.2854" fill="white" />
+    </g>
+    <g transform="rotate(135 135.664 42.6328)" data-line="d4">
+      <rect class="trail" x="135.914" width="3.5" height="0" fill="url(#si-r-down)" />
+      <rect class="solid" x="135.664" y="42.6328" width="4" height="60.2854" fill="white" />
+    </g>
+
+    <!-- arrondis au-dessus et en dessous des croisements (rayon 9,6, comme le logo du site) ;
+         ils débordent un peu sous les branches pour éviter un liseré à la jonction -->
+    <path class="fillet" d="M29.484 13.194L30.333 12.345A9.6 9.6 0 0 0 43.909 12.345L44.758 13.194L37.121 21.053Z" fill="white" data-o="37.121 19.133" />
+    <path class="fillet" d="M29.484 30.729L30.333 31.578A9.6 9.6 0 0 1 43.909 31.578L44.758 30.729L37.121 22.870Z" fill="white" data-o="37.121 24.79" />
+    <path class="fillet" d="M104.716 13.383L105.565 12.534A9.6 9.6 0 0 0 119.142 12.534L119.991 13.383L112.354 21.242Z" fill="white" data-o="112.354 19.322" />
+    <path class="fillet" d="M104.716 30.918L105.565 31.767A9.6 9.6 0 0 1 119.142 31.767L119.991 30.918L112.354 23.059Z" fill="white" data-o="112.354 24.979" />
+    <!-- © à droite du logo, aligné sur son haut, 7 px de large (logo à 100 px) : pousse depuis son centre
+         en même temps que les arrondis, et rentre avec eux à la sortie -->
+    <g class="fillet" data-o="157.215 5.187">
+      <path transform="translate(152 0) scale(1.6543)" d="M3.16505 6.27087C1.25248 6.27087 0 5.03531 0 3.13967C0 1.23556 1.25248 0 3.16505 0C5.0607 0 6.30472 1.23556 6.30472 3.13967C6.30472 5.03531 5.0607 6.27087 3.16505 6.27087ZM3.16505 5.82234C4.73912 5.82234 5.78849 4.76451 5.78849 3.13967C5.78849 1.50636 4.73912 0.448524 3.16505 0.448524C1.5656 0.448524 0.516225 1.50636 0.516225 3.13967C0.516225 4.76451 1.5656 5.82234 3.16505 5.82234ZM3.22429 5.05224C2.10721 5.05224 1.44712 4.26521 1.44712 3.13967C1.44712 2.02259 2.09029 1.21863 3.17352 1.21863C4.10441 1.21863 4.67142 1.80256 4.76451 2.52189H4.27367C4.22289 2.22569 3.95209 1.701 3.19044 1.701C2.30186 1.701 1.97181 2.36956 1.97181 3.13967C1.97181 3.90977 2.30186 4.56986 3.19044 4.56986C3.97747 4.56986 4.23982 4.04518 4.29059 3.68974H4.78143C4.72219 4.46831 4.14673 5.05224 3.22429 5.05224Z" fill="white" />
+    </g>
+  </svg>
+</div>
+<noscript><style>.site-intro { display: none !important; }</style></noscript>
+
+<style>
+  .site-intro {
+    position: fixed;
+    inset: 0;
+    z-index: 100000; /* au-dessus du header et de tout le reste */
+    display: grid;
+    place-items: center;
+    background: var(--color-black);
+    /* Filet de sécurité : si le script ne prend pas la main, l'overlay s'efface seul. */
+    animation: site-intro-failsafe 0.6s ease 4s forwards;
+  }
+
+  .site-intro.is-playing {
+    animation: none;
+  }
+
+  /* Sortie : le fond noir s'efface pendant que le logo se défait (animation à l'envers). */
+  .site-intro.is-leaving {
+    animation: none;
+    background-color: transparent;
+    transition: background-color 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+  }
+
+  /* Logo masqué tant que le script n'a pas posé l'état de départ (lignes repliées). */
+  .site-intro:not(.is-playing) .site-intro__logo {
+    visibility: hidden;
+  }
+
+  .site-intro__rays {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .site-intro__logo {
+    position: relative;
+    width: 100px;
+    height: auto;
+    overflow: visible;
+  }
+
+  /* Grands écrans : logo de 150 px (le © suit, il fait partie du SVG). */
+  @media (min-width: 1517px) {
+    .site-intro__logo {
+      width: 150px;
+    }
+  }
+
+  @keyframes site-intro-failsafe {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-intro {
+      display: none;
+    }
+  }
+
+  /* ---- Page sous l'intro ----
+     Pendant l'intro (lignes et fondu compris), aucun élément de la page n'est visible : seuls le
+     fond du hero et le globe apparaissent sous le noir qui s'efface. À la fin de l'intro :
+     - le header, puis le bandeau et la section projets (fond noir + carrousel) se dévoilent de
+       haut en bas, comme un overflow: hidden qui s'ouvre ;
+     - les textes du hero apparaissent d'un coup, chacun à son tour. */
+  :global(html.is-intro-veiled .home-header),
+  :global(html.is-intro-veiled .pf-marquee),
+  :global(html.is-intro-veiled #projets) {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  :global(html.is-intro-veiled) :global(:is(.hh__logo, .hh__tagline, .hh__cell, .hh__drag, .hh__text, .hh__cta > *, .pf-marquee .home-marquee__track, #projets :is(.ghost-track, .pf__star, .pf__label, .pf__caption))) {
+    visibility: hidden;
+  }
+
+  :global(html.is-intro-revealing .home-header) {
+    animation: site-intro-wipe 0.5s cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+  :global(html.is-intro-revealing .pf-marquee) {
+    animation: site-intro-wipe 0.4s cubic-bezier(0.65, 0, 0.35, 1) 0.5s both; /* après le header */
+  }
+  :global(html.is-intro-revealing #projets) {
+    animation: site-intro-wipe 0.7s cubic-bezier(0.65, 0, 0.35, 1) 0.58s both; /* puis Nos projets + carrousel */
+  }
+
+  /* Textes : en même temps que les fonds (header, bandeau, section projets) se dévoilent, ils
+     apparaissent d'un coup, l'un après l'autre (ordre de lecture), ceux des sections noires compris. */
+  :global(html.is-intro-revealing) :global(:is(.hh__logo, .hh__tagline, .hh__cell, .hh__drag, .intro-line, .hh__cta > *, .pf-marquee .home-marquee__track, #projets :is(.ghost-track, .pf__star, .pf__label, .pf__caption))) {
+    animation: site-intro-pop 1ms step-end var(--intro-pop, 0s) both;
+  }
+  :global(html.is-intro-revealing .hh__logo) { --intro-pop: 0.1s; }
+  :global(html.is-intro-revealing .hh__tagline) { --intro-pop: 0.18s; }
+  :global(html.is-intro-revealing .hh__cell--day) { --intro-pop: 0.26s; }
+  :global(html.is-intro-revealing .hh__cell--time) { --intro-pop: 0.34s; }
+  :global(html.is-intro-revealing .hh__cell--temp) { --intro-pop: 0.42s; }
+  :global(html.is-intro-revealing .hh__cell--weather) { --intro-pop: 0.5s; }
+  :global(html.is-intro-revealing .hh__drag) { --intro-pop: 0.58s; }
+  /* Texte principal (« Horde Agence est une agence… ») : deux lignes à la fois, à partir de 0,66 s ;
+     le script découpe les lignes (.intro-line, --intro-pop chacune) et pose --intro-after, la
+     fin de la dernière ligne, pour la suite : « Toc-toc », le bouton, puis les sections noires. */
+  :global(html.is-intro-revealing .hh__cta > :first-child) { --intro-pop: var(--intro-after, 0.78s); }
+  :global(html.is-intro-revealing .hh__cta > :nth-child(2)) { --intro-pop: calc(var(--intro-after, 0.78s) + 0.08s); }
+  :global(html.is-intro-revealing .pf-marquee .home-marquee__track) { --intro-pop: calc(var(--intro-after, 0.78s) + 0.16s); }
+  :global(html.is-intro-revealing #projets .ghost-track) { --intro-pop: calc(var(--intro-after, 0.78s) + 0.24s); }
+  :global(html.is-intro-revealing #projets :is(.pf__star, .pf__label, .pf__caption)) { --intro-pop: calc(var(--intro-after, 0.78s) + 0.32s); }
+
+  @keyframes site-intro-wipe {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  @keyframes site-intro-pop {
+    from {
+      visibility: hidden;
+    }
+    to {
+      visibility: visible;
+    }
+  }
+</style>
+
+<script>
+  import { createIntroRays } from '../lib/intro-rays';
+
+  type Point = { x: number; v: number; target: number; k: number; c: number; lag: number };
+  type Line = {
+    axis: 'x' | 'y';
+    a: number;
+    L: number;
+    dir: 1 | -1;
+    D: number;
+    t0: number;
+    trail: SVGRectElement;
+    solid: SVGRectElement;
+  };
+
+  // Croix de gauche : branches du haut. Croix de droite : du bas, de plus loin, 0,15 s après,
+  // dans l'ordre inverse. a : début de la ligne sur son axe local ; L : longueur ;
+  // dir : sens d'avancée ; D : distance parcourue ; t0 : départ (s).
+  const LINES = {
+    bar: { axis: 'x', a: 0, L: 149, dir: 1, D: 170, t0: 0 },
+    d1: { axis: 'y', a: 0, L: 60.2854, dir: 1, D: 100, t0: 0.12 },
+    d2: { axis: 'y', a: 42.6289, L: 60.2854, dir: -1, D: 100, t0: 0.2 },
+    d3: { axis: 'y', a: 0, L: 60.2854, dir: -1, D: 125, t0: 0.37 },
+    d4: { axis: 'y', a: 42.6328, L: 60.2854, dir: 1, D: 125, t0: 0.29 },
+  } as const;
+
+  const SPRINGS = {
+    cHead: { k: 420, lag: 0 },
+    wHead: { k: 340, lag: 0.05 },
+    wTail: { k: 230, lag: 0.07 },
+    cTail: { k: 180, lag: 0.09 },
+  };
+  const FILLET_T0 = 0.7;
+  const FK = 320;
+  const START_DELAY = 500; // ms d'écran noir au chargement avant que le logo se construise
+  const HOLD = 250; // ms où le logo reste posé avant le fondu
+  const FADE = 700; // ms, comme la transition CSS de .is-leaving (puis l'overlay est retiré)
+  // À l'envers : les queues repartent d'abord, les têtes suivent (ordre inverse de l'arrivée).
+  const REVERSE_LAG: Record<string, number> = { cTail: 0, wTail: 0.02, wHead: 0.04, cHead: 0.06 };
+  const REVERSE_FILLETS = 0.1; // s : les arrondis rentrent avant que les lignes repartent
+
+  // Fin de l'intro (fondu terminé, overlay retiré) : le globe du hero peut se remettre à tourner.
+  let rays: ReturnType<typeof createIntroRays> | null = null;
+
+  // Pas de défilement sous l'écran noir. On bloque les gestes plutôt que de passer la page en
+  // overflow: hidden : la barre de défilement resterait cachée puis réapparaîtrait au fondu, ce
+  // qui décale toute la page (globe et lignes de l'intro compris) de sa largeur.
+  const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+  const blockScroll = (event: Event) => {
+    if (event instanceof KeyboardEvent && !SCROLL_KEYS.has(event.key)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  };
+  const SCROLL_EVENTS = ['wheel', 'touchmove', 'keydown'] as const;
+  function lockScroll() {
+    for (const type of SCROLL_EVENTS) window.addEventListener(type, blockScroll, { capture: true, passive: false });
+  }
+  function unlockScroll() {
+    for (const type of SCROLL_EVENTS) window.removeEventListener(type, blockScroll, { capture: true });
+  }
+
+  const html = document.documentElement;
+  const REVEAL_MS = 2600; // durée de la révélation de la page (voir les animations CSS)
+
+  // Page révélée : header et section projets de haut en bas, textes du hero un par un.
+  const TEXT_START = 0.66; // s : première ligne du texte principal
+  const TEXT_STEP = 0.16; // s entre deux paires de lignes
+
+  // Texte principal du hero découpé en lignes (telles qu'affichées), révélées deux par deux :
+  // chaque mot passe dans un <span class="intro-line">, avec le délai de sa paire de lignes. « Horde Agence » (.hh__brand, en
+  // dégradé) reste d'un bloc. Renvoie le nombre de paires.
+  function splitLines(text: HTMLElement): number {
+    const words: HTMLElement[] = [];
+    const walk = (node: Node) => {
+      for (const child of [...node.childNodes]) {
+        if (child.nodeType === Node.TEXT_NODE) {
+          const parts = (child.textContent ?? '').split(/(\s+)/);
+          const frag = document.createDocumentFragment();
+          for (const part of parts) {
+            if (!part) continue;
+            if (/^\s+$/.test(part)) frag.append(part);
+            else {
+              const span = document.createElement('span');
+              span.className = 'intro-line';
+              span.textContent = part;
+              frag.append(span);
+              words.push(span);
+            }
+          }
+          child.replaceWith(frag);
+        } else if (child instanceof HTMLElement) {
+          if (child.classList.contains('hh__brand')) {
+            child.classList.add('intro-line');
+            words.push(child);
+          } else walk(child);
+        }
+      }
+    };
+    walk(text);
+    let line = -1;
+    let top = -Infinity;
+    for (const word of words) {
+      const y = word.getBoundingClientRect().top;
+      if (y > top + 2) {
+        line++;
+        top = y;
+      }
+      // Deux lignes à la fois.
+      word.style.setProperty('--intro-pop', `${(TEXT_START + Math.floor(line / 2) * TEXT_STEP).toFixed(2)}s`);
+    }
+    return Math.ceil((line + 1) / 2); // nombre de paires de lignes
+  }
+
+  function revealPage() {
+    if (!html.classList.contains('is-intro-veiled')) return;
+    const text = document.querySelector<HTMLElement>('.hh__text');
+    const steps = text ? splitLines(text) : 0;
+    html.style.setProperty('--intro-after', `${(TEXT_START + steps * TEXT_STEP).toFixed(2)}s`);
+    html.classList.remove('is-intro-veiled');
+    html.classList.add('is-intro-revealing');
+    window.setTimeout(() => html.classList.remove('is-intro-revealing'), REVEAL_MS);
+  }
+
+  function endIntro(root: HTMLElement) {
+    revealPage();
+    if (!root.isConnected) return;
+    rays?.detach(); // les lignes restent dans la page et suivent le globe qui repart
+    root.remove();
+    document.dispatchEvent(new CustomEvent('horde:intro-end'));
+  }
+
+  function playIntro(root: HTMLElement) {
+    const raysCanvas = root.querySelector<HTMLCanvasElement>('.site-intro__rays');
+    rays = raysCanvas ? createIntroRays(raysCanvas) : null;
+    root.classList.add('is-playing');
+    document.documentElement.classList.add('is-site-intro-playing');
+    html.classList.add('is-intro-veiled'); // page cachée jusqu'à la fin de l'intro
+    window.setTimeout(revealPage, 10000); // filet : jamais de page cachée
+    lockScroll();
+
+    const lines: Line[] = [...root.querySelectorAll<SVGGElement>('[data-line]')].map((g) => ({
+      ...LINES[g.dataset.line as keyof typeof LINES],
+      trail: g.querySelector('.trail') as SVGRectElement,
+      solid: g.querySelector('.solid') as SVGRectElement,
+    }));
+    const fillets = [...root.querySelectorAll<SVGGraphicsElement>('.fillet')].map((el) => ({
+      el,
+      o: el.dataset.o!.split(' ').map(Number),
+      x: 0,
+      v: 0,
+      target: 1,
+    }));
+
+    const toAxis = (l: Line, q: number) => (l.dir > 0 ? l.a + q : l.a + l.L - q);
+    const place = (rect: SVGRectElement, l: Line, q1: number, q2: number) => {
+      const p1 = toAxis(l, q1);
+      const p2 = toAxis(l, q2);
+      rect.setAttribute(l.axis, String(Math.min(p1, p2)));
+      rect.setAttribute(l.axis === 'x' ? 'width' : 'height', String(Math.max(0, Math.abs(p2 - p1))));
+    };
+
+    const state = lines.map((l) => {
+      const pts: Record<string, Point> = {};
+      for (const [name, s] of Object.entries(SPRINGS)) {
+        pts[name] = { x: l.L - l.D, v: 0, target: name.endsWith('Head') ? l.L : 0, c: 2 * Math.sqrt(s.k), ...s };
+      }
+      return { l, pts, t: 0, delay: l.t0 };
+    });
+
+    const render = () => {
+      for (const { l, pts, t } of state) {
+        const vis = t >= l.t0 || reversing ? '' : 'hidden';
+        l.trail.style.visibility = vis;
+        l.solid.style.visibility = vis;
+        place(l.trail, l, pts.cTail.x, pts.cHead.x);
+        place(l.solid, l, pts.wTail.x, pts.wHead.x);
+      }
+      for (const f of fillets) {
+        const [x, y] = f.o;
+        const k = Math.max(0, f.x);
+        f.el.setAttribute('transform', `translate(${x} ${y}) scale(${k}) translate(${-x} ${-y})`);
+      }
+    };
+
+    let reversing = false;
+    let clock = 0;
+
+    // Sortie, en deux temps :
+    //  1. le logo se défait (même mouvement à l'envers) pendant que les 6 lignes poussent, sur le noir ;
+    //  2. une fois les lignes en place, le noir s'efface et elles rejoignent le globe.
+    let looping = false;
+    const unbuild = () => {
+      if (reversing) return;
+      reversing = true;
+      clock = 0;
+      const maxT0 = Math.max(...state.map((st) => st.l.t0));
+      for (const st of state) {
+        st.t = 0;
+        st.delay = REVERSE_FILLETS + (maxT0 - st.l.t0) * 0.4;
+        for (const [name, p] of Object.entries(st.pts)) {
+          p.target = st.l.L - st.l.D;
+          p.lag = REVERSE_LAG[name];
+          p.v = 0;
+        }
+      }
+      for (const f of fillets) f.target = 0;
+      last = performance.now();
+      if (!looping) {
+        looping = true;
+        requestAnimationFrame(step);
+      }
+      const raysMs = rays?.build() ?? 0; // les lignes apparaissent pendant que le logo disparaît
+      window.setTimeout(fade, raysMs + HOLD);
+    };
+
+    const fade = () => {
+      root.classList.add('is-leaving');
+      rays?.leave(); // les lignes se raccourcissent jusqu'au bord du globe
+      document.documentElement.classList.remove('is-site-intro-playing');
+      unlockScroll();
+      document.dispatchEvent(new CustomEvent('horde:intro-done'));
+      window.setTimeout(() => endIntro(root), FADE);
+    };
+
+    let last = performance.now();
+    const step = (now: number) => {
+      const dt = Math.min(0.032, (now - last) / 1000);
+      last = now;
+      clock += dt;
+      let moving = false;
+
+      for (const st of state) {
+        st.t += dt;
+        for (const p of Object.values(st.pts)) {
+          if (st.t < st.delay + p.lag) {
+            moving = true;
+            continue;
+          }
+          for (let i = 0; i < 4; i++) {
+            const h = dt / 4;
+            p.v += (-p.k * (p.x - p.target) - p.c * p.v) * h;
+            p.x += p.v * h;
+          }
+          if (Math.abs(p.x - p.target) > 0.02 || Math.abs(p.v) > 0.05) moving = true;
+        }
+      }
+      for (const f of fillets) {
+        if (!reversing && clock < FILLET_T0) {
+          moving = true;
+          continue;
+        }
+        for (let i = 0; i < 4; i++) {
+          const h = dt / 4;
+          f.v += (-FK * (f.x - f.target) - 2 * Math.sqrt(FK) * f.v) * h;
+          f.x += f.v * h;
+        }
+        if (Math.abs(f.x - f.target) > 0.002 || Math.abs(f.v) > 0.01) moving = true;
+      }
+
+      render();
+      if (moving) {
+        requestAnimationFrame(step);
+        return;
+      }
+      looping = false;
+      for (const st of state) for (const p of Object.values(st.pts)) p.x = p.target;
+      for (const f of fillets) f.x = f.target;
+      render();
+      // Logo posé : il se défait pendant que les lignes de fond apparaissent.
+      if (!reversing) window.setTimeout(unbuild, HOLD);
+    };
+
+    render();
+    window.setTimeout(() => {
+      last = performance.now();
+      looping = true;
+      requestAnimationFrame(step);
+    }, START_DELAY);
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-site-intro]');
+  if (root) {
+    // Script arrivé après le filet de sécurité CSS (4 s) : l'overlay s'est déjà effacé seul.
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || performance.now() > 3800) {
+      document.dispatchEvent(new CustomEvent('horde:intro-done'));
+      endIntro(root);
+    } else {
+      playIntro(root);
+    }
+  }
+</script>

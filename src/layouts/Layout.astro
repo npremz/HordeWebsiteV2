@@ -3,6 +3,7 @@ import { ClientRouter } from 'astro:transitions';
 import SEO from '../components/SEO.astro';
 import '../styles/global.css';
 import SiteHeader from '../components/SiteHeader.astro';
+import SiteIntro from '../components/SiteIntro.astro';
 import Container from '../components/ui/layout/Container.astro';
 import { DEFAULT_LOCALE, HTML_LOCALE_CODES, type Locale, useTranslations } from '../i18n';
 
@@ -132,8 +133,10 @@ const initialHeaderTheme = headerVariant ?? pageHeaderTheme;
     </script>
   </head>
   <body class:list={[bodyClasses, className, { 'is-homepage': isHomepage }]} data-header-theme={pageHeaderTheme}>
+    {/* Intro du logo sur fond noir : landing seulement, à chaque chargement complet. */}
+    {isHomepage && <SiteIntro />}
     <a href="#main-content" class="skip-link" title={t.a11y.skipToContent}>{t.a11y.skipToContent}</a>
-    <SiteHeader lang={lang} alternateUrl={alternateUrl} theme={initialHeaderTheme} brandHidden={isHomepage} />
+    <SiteHeader lang={lang} alternateUrl={alternateUrl} theme={initialHeaderTheme} />
 
     {bare ? (
       <>
@@ -260,8 +263,11 @@ const initialHeaderTheme = headerVariant ?? pageHeaderTheme;
     document.documentElement.classList.add(HERO_REVEAL_CLASS);
   });
 
-  document.addEventListener('astro:before-swap', () => {
+  document.addEventListener('astro:before-swap', (event) => {
     document.documentElement.classList.remove(HERO_REVEAL_CLASS);
+    // L'intro du logo (SiteIntro) ne se joue qu'au chargement complet de la landing :
+    // on la retire de la page entrante lors d'une navigation interne.
+    event.newDocument.querySelector('[data-site-intro]')?.remove();
   });
 </script>
 
