@@ -107,7 +107,7 @@ const defaultSiteSettings: SiteSettingsData = {
   siteUrl: "https://hordeagence.com",
   defaultDescription: "Description par défaut du site",
   locale: "fr_BE",
-  defaultOgImage: "/images/og/defaultOgImage.jpg",
+  defaultOgImage: "/images/og/og-horde-2026-12.jpg",
   defaultOgImageAlt: "Image par défaut du site",
   twitterSite: "",
 };
