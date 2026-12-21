@@ -199,7 +199,7 @@ Journal des retours de Nicolas sur les propositions et les articles. À relire a
 - Passe 2 limitée à deux contraintes SEO (H2 et titre « c'est quoi »).
 - Comparatif HTML des changements Mistral envoyé ; Nicolas : « c'est pas mal du tout », puis « l'article est good tu peux push ». Le relecteur devient le profil Hermes `redacteur` (SOUL.md = source unique).
 
-## 2026-12-21 — C3 Animation web (rédigé, en prévisualisation)
-- Cron du 21/12 accepté. Réponses de Nicolas : il teste le site sur un PC sans carte graphique (« ça va revenir à la mode »), le site était inutilisable sans CG avant les correctifs, il reste quelques ralentissements, « une marge qu'on accepte de céder » ; « oui c'est good » pour citer les chiffres. Citation signée Nicolas (partie technique), à confirmer.
+## 2026-12-21 — C3 Animation web (publié)
+- Cron du 21/12 accepté. Réponses de Nicolas : il teste le site sur un PC sans carte graphique (« ça va revenir à la mode »), le site était inutilisable sans CG avant les correctifs, il reste quelques ralentissements, « une marge qu'on accepte de céder » ; « oui c'est good » pour citer les chiffres. Citation signée Nicolas (partie technique), validée avec « go prod ».
 - Preuves : fps sans GPU et Lighthouse avant/après la passe perf (8c8f102 vs aa741f9), fondu au défilement des 4 apps Loma (seul Lovable cache du contenu), comptage des animations avec reduced-motion.
 - FR retravaillé par le relecteur Mistral (profil redacteur), une passe, aucune réversion.
