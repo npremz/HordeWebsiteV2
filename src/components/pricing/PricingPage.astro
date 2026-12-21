@@ -160,9 +160,11 @@ const faq = {
 <style>
   /* ---------- Hero ---------- */
 
+  /* Bandeau et carte noire à la même hauteur que sur « L'agence » (bandeau à 422 px en mobile,
+     481 px en tablette, 580 px en desktop). */
   .pr-hero {
     position: relative;
-    padding: 7.5rem 0.375rem 0;
+    padding: 8.875rem 0.375rem 0;
     background: var(--color-bg);
     color: var(--color-black);
   }
@@ -565,7 +567,7 @@ const faq = {
 
   @media (min-width: 640px) {
     .pr-hero {
-      padding: 9rem 0.75rem 0;
+      padding: 10.6875rem 0.75rem 0;
     }
 
     .pr-hero__head {
@@ -616,7 +618,12 @@ const faq = {
   @media (min-width: 1024px) {
     .pr-hero {
       --pr-inset: max(1.25rem, calc((100% - 92rem) / 2));
-      padding: 13rem var(--pr-inset) 0;
+      /* Même hauteur que le hero de « L'agence » : titre et carte calés en bas. */
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      height: 36.25rem;
+      padding: 0 var(--pr-inset);
     }
 
     .pr-hero__head {
