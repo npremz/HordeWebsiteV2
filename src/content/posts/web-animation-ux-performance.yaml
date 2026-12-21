@@ -1,0 +1,36 @@
+slug: web-animation-ux-performance
+slug_fr: animation-web-ux-performance
+title_fr: 'Le mouvement doit expliquer, pas décorer.'
+title_en: 'Motion should explain, not decorate.'
+seoTitle_fr: 'Animation de site web : bonnes pratiques UX et performance'
+seoTitle_en: 'Web animation: UX best practices and performance'
+excerpt_fr: 'Les sites générés par IA posent des fondus au défilement partout. Pour notre refonte, nous avons fait l’inverse : chaque animation de site web doit expliquer quelque chose, et nous avons mesuré son coût sur un PC sans carte graphique.'
+excerpt_en: >-
+  AI-generated sites put fade-ins on scroll everywhere. Our redesign did the
+  opposite: every animation has to explain something, and we measured what it
+  costs on a PC without a graphics card.
+seoDescription_fr: 'Animation de site web : nos règles UX, le fondu au défilement des sites générés par IA, prefers-reduced-motion et nos mesures chiffrées sans carte graphique.'
+seoDescription_en: >-
+  Web animation: our UX rules, the fade-on-scroll of AI-generated sites,
+  prefers-reduced-motion and our measurements without a graphics card.
+featuredImageAlt_fr: 'À gauche, une carte ivoire avec une courbe d’accélération cobalt jalonnée de points de plus en plus rapprochés ; à droite, un globe filaire entouré d’une orbite en pointillés et d’étoiles, sous une touche pause vert acide.'
+featuredImageAlt_en: >-
+  On the left, an ivory card with a cobalt easing curve marked by dots that get
+  closer together; on the right, a wireframe globe circled by a dotted orbit and
+  stars, below an acid-green pause key.
+featuredImage: /src/assets/images/blog/web-animation-ux-performance/featuredImage.png
+author: nicolas-premont
+category: performance-web
+publishedDate: 2026-12-21
+readingTime: 9
+keyTakeaways_fr:
+  - 'Une animation utile explique : retour d’action, continuité, attention ou identité ; le reste est de la décoration à justifier.'
+  - 'Sur quatre apps Loma générées par IA pour le même brief, Lovable cache 13 éléments derrière un fondu : ils restent invisibles sans défilement.'
+  - 'Sur un PC sans carte graphique, notre accueil est passé de 25 à 60 images par seconde au repos, avec le même visuel ; avec « réduire les animations », tout s’arrête et rien ne disparaît.'
+keyTakeaways_en:
+  - 'A useful animation explains: feedback, continuity, attention or identity; the rest is decoration that has to be justified.'
+  - 'Of four AI-generated apps from the same brief, one hides 13 elements behind a fade on scroll: invisible until you scroll.'
+  - 'On a PC without a graphics card, our home page went from 25 to 60 frames per second at rest, with the same visuals; with “reduce motion”, everything stops and nothing disappears.'
+featured: false
+draft: false
+seoRobots: index, follow

@@ -1,0 +1,121 @@
+AI site generators and templates all reach for the same effect: every block fades in as it enters the screen. On the app Lovable generated for our Loma brief, thirteen elements below the first screen are invisible on load. A full-page capture shows gaps where the archive photo and the founder’s note should be. That motion tells the visitor nothing: it decorates without explaining.
+
+For the redesign of hordeagence.com, we did the opposite: a 3D globe, orbiting stars and a talking mascot, but every animation had to explain something. We paid for it in performance where we had to. Here are our web animation rules, with the measurements and limits that shaped our choices.
+
+## In short
+
+* **An animation should explain:** show that an action worked, where an element came from, where to look. The rest is decoration, acceptable only if it costs almost nothing and stops when asked.
+* **What AI adds by default:** the fade on scroll. Of the four apps generated from the same brief, only one hides content on load, but it is the one that looks most polished.
+* **Measure the cost without a graphics card:** before our performance pass, our home page ran at 25 frames per second at rest and 19 while scrolling on a PC without a graphics card. After: 60 and 55, with the same visuals.
+* **Reduced motion should break nothing:** with the system setting on, all our loops stop and all the content stays visible.
+
+## What a web animation should do
+
+A useful animation answers a question the visitor is asking: did the button react, where did this panel come from, what changed? Motion links two states so the visitor does not have to search.
+
+We put every animation in one of four families:
+
+* **Feedback:** a button that presses in, a field that confirms, a card that opens from where you clicked.
+* **Continuity:** an element that moves instead of vanishing and reappearing elsewhere, so the eye can follow it.
+* **Attention:** one thing moves to show where to look. If everything moves, nothing guides.
+* **Identity:** motion that makes the brand recognisable. It is the only decorative family, and the hardest to justify.
+
+An animation that fits no family gets removed. That rule changed our redesign more than any other.
+
+## What AI adds by default: the fade on scroll
+
+We went back to the four apps generated from the same Brussels cocktail bar brief, published in [our comparison of AI app builders](/en/blog/ai-app-prototyping-tools/). For each one, we counted the content invisible on load below the first screen, then measured again after scrolling the whole page, with and without the “reduce motion” setting.
+
+| App (Loma brief) | Content hidden on load | Visible after scrolling | With “reduce motion” |
+|---|---|---|---|
+| Lovable | 13 elements (photo, caption, text) | Yes | Everything visible, nothing moves |
+| Bolt | No fade on scroll on the content | Not applicable | Animations stop |
+| v0 | None | Not applicable | Animations stop |
+| Figma Make | None | Not applicable | Animations stop |
+
+Lovable gives these blocks an opacity of 0 and a 28-pixel offset, then fades them in over one second as they enter the screen. The effect is neat and respects the accessibility setting, but it causes three problems.
+
+![Full-page capture of the Lovable app without scrolling: on the left, the founder’s note area shows only the heading and signature; on the right, the same area after scrolling shows the archive photo of the bar, its caption and two paragraphs.](/src/assets/images/blog/web-animation-ux-performance/defilement-en.png "The same area of the Lovable app, captured without scrolling and after scrolling. Captured on 21 December 2026. Click to enlarge.")
+
+First, that content stays invisible to anything that does not scroll the page: capture tools, previews, some crawlers. Second, it depends on the JavaScript that reveals it: if that script is slow on a cheap phone, the visitor sees empty blocks. Third, the fade tells the visitor nothing. It shows that the page is animated, not what matters on it.
+
+That is what we mean by decoration by default. AI is not wrong to animate; it just does not decide why. On all four apps, animations do switch off with the accessibility setting. Choosing what to animate, and at what cost, is still left to someone.
+
+## Our 2027 redesign: what we animate, and why
+
+The new hordeagence.com, live since 17 December 2026, is the most animated site we have built. Every movement had to pass the four-family test.
+
+* **The 3D globe on the home and About pages (identity).** It turns as you scroll and you can grab it with the mouse. It carries the idea of a Brussels agency that works everywhere. On the About page, stars orbit it while staying upright.
+* **Arthur, our 3D mascot (feedback).** His speech bubble used to type its sentence letter by letter in four seconds, at the same pace from start to finish. We brought it down to about two seconds, with pauses after punctuation and a slight hesitation at the start of words, so it reads like someone writing.
+* **The home page menu card (continuity).** It used to fold up as the page loaded, in front of the visitor. That movement explained nothing: it showed an in-between state. It now arrives already folded and only animates in response to scrolling.
+* **The services carousel (feedback).** The small loops of the open card pause while you swipe the row, to keep the gesture smooth.
+
+We removed more animations than we added. The ones left are heavy, and that is where performance comes in.
+
+## The cost: a PC without a graphics card
+
+Animation is paid for in computing time. On a recent computer with a good graphics card, the cost is invisible. On a PC without a dedicated graphics card, it shows immediately.
+
+> I always test the site on a PC without a graphics card, because that is going to come back, and in that context it matters to save as many resources as possible. Before the fixes, the site was unusable without a graphics card. Today there are still a few slowdowns now and then, but that is a margin we accept to give up.
+> — Nicolas Prémont, developer at Horde
+
+We measured the redesign just before our performance pass, then the live version, under the same conditions: Chromium without hardware acceleration, CPU slowed four times. The captures compared during the pass are pixel-identical, clocks aside.
+
+![Bar chart of frames per second without a graphics card on hordeagence.com: home at rest 25.4 before, 60.3 after; home while scrolling 18.7 then 54.5; About at rest 17.8 then 53.2; About while scrolling 12.9 then 49.2.](/src/assets/images/blog/web-animation-ux-performance/sans-gpu-en.png "Frames per second without a graphics card, before and after our performance pass of 17 December 2026. 60 = smooth. Click to enlarge.")
+
+On a phone-sized screen, under the same conditions, both pages now run at 60 frames per second at rest and 59 while scrolling, against 20 to 29 before.
+
+We also measured the Lighthouse mobile performance score on our local build, with the CPU slowed twelve times. On the home page it went from 50–52 to 88–90; on the About page, from 51–52 to 94–96. On load, the page stopped responding for about one second before the pass, and for less than 0.25 seconds after.
+
+What we changed, without touching the visuals:
+
+* **Drawing the globe and Arthur moved off the main thread,** into a [worker with OffscreenCanvas](https://developer.mozilla.org/en-US/docs/Web/API/OffscreenCanvas): the page stays responsive while the globe turns.
+* **The star orbit became a CSS animation.** It used to be computed in JavaScript on every frame.
+* **Loops stop off screen.** A star spinning where nobody can see it costs as much as a visible one.
+* **Smooth scrolling is switched off without hardware acceleration.** Without that software layer, the browser’s native scrolling is smoother.
+* **Fewer layers to composite.** The letters of Arthur’s bubble no longer hold their final state as an animation, which removes about sixty permanent layers. Carousel copies that are never visible without scrolling are skipped at render time with [content-visibility](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/content-visibility).
+
+Some slowdowns remain: while scrolling on desktop, the longest task still lasts 70 to 80 milliseconds, a few dropped frames. We chose to keep the globe rather than chase zero.
+
+The pass also had a side effect. The stars on the About page stopped spinning for a day: their container was 0 pixels wide, and the pause script always thought it was off screen. We fixed the script the next day. The pause mechanism needs testing just like the motion itself.
+
+## prefers-reduced-motion: switch off without breaking
+
+Some people get nausea or dizziness from motion on screen. They turn on “reduce motion” in their system, and the site reads it through the CSS media query [prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion). On our site, 54 files take it into account.
+
+With that setting on, we counted the running animations:
+
+* **Home:** five loops run on the first screen without the setting, none with it.
+* **About:** 27 animations run without the setting (the orbit and its 24 upright stars), none with it.
+* **The globe:** it stays still, and its worker does not even start.
+
+The content stays whole. That is the difference with a site that hides its blocks behind a fade: switching off motion must never switch off information.
+
+WCAG requires a way to [pause, stop or hide](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html) any content that moves on its own for more than five seconds, and recommends a way to [disable animations triggered by interaction](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html). We go into more detail in our article on [web accessibility](/en/blog/accessibility-in-web-design/).
+
+## Our motion rules
+
+These are the rules we now apply, on our own site and on our clients’. We put them in the [design system](/en/blog/design-system/), so AI and developers find them in the same place.
+
+1. **Every animation answers a question:** feedback, continuity, attention or identity. Otherwise, it goes.
+2. **Animate position and opacity.** They are the two properties the browser can animate without recalculating the page, as [the web.dev guide](https://web.dev/articles/animations-guide) explains.
+3. **Content never hides behind an animation.** It is visible by default, and motion is added on top.
+4. **Loops stop off screen and when the tab is in the background.**
+5. **Heavy drawing moves off the main thread:** 3D, canvas, globe.
+6. **“Reduce motion” gives a still, complete page.**
+7. **Test on a machine without a graphics card, with the CPU slowed down.** That is where the real costs show, and where many visitors are.
+
+## What AI does, and what is still to decide
+
+An app builder adds motion in seconds and can respect the reduced-motion setting. It does not know what that motion should explain, or what it costs on the visitor’s machine. Those two decisions belong to whoever designs the site.
+
+If your site struggles on an ordinary laptop or hides its content behind effects, our [website optimisation](/en/services/website-optimization-brussels/) service starts with these measurements. To see what “fast” means beyond the score, read [what makes a website really fast](/en/blog/what-is-a-really-fast-website/).
+
+## Sources
+
+* [W3C, Understanding Pause, Stop, Hide (WCAG 2.2, success criterion 2.2.2)](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html)
+* [W3C, Understanding Animation from Interactions (WCAG 2.2, success criterion 2.3.3)](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html)
+* [MDN, prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion)
+* [MDN, OffscreenCanvas](https://developer.mozilla.org/en-US/docs/Web/API/OffscreenCanvas) and [content-visibility](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/content-visibility)
+* [web.dev, How to create high-performance CSS animations](https://web.dev/articles/animations-guide)
+* Horde measurements: hordeagence.com, redesign before the performance pass (commit 8c8f102, 17 December 2026) and live version (commit aa741f9), served locally and measured on 21 December 2026 with Chromium 159 without hardware acceleration, CPU slowed ×4, 1,350 × 940 desktop and 412 × 823 phone screens. Lighthouse 13 in mobile mode, CPU slowed ×12, two runs per page. Loma apps (Lovable, Bolt, v0, Figma Make) checked on 21 December 2026 at 1,440 × 900, with and without “reduce motion”, non-GET requests blocked.

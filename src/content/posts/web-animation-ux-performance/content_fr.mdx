@@ -1,0 +1,123 @@
+Les générateurs de sites par IA et les templates posent le même effet partout : chaque bloc apparaît en fondu quand il entre à l’écran. Sur l’app que Lovable a générée pour notre brief Loma, treize éléments sous le premier écran sont invisibles au chargement. Une capture pleine page montre des trous à la place de la photo d’archive et du mot du fondateur. Ce mouvement ne dit rien au visiteur : il décore sans expliquer.
+
+Pour la refonte de hordeagence.com, nous avons fait l’inverse : un globe 3D, des étoiles en orbite et une mascotte qui parle, mais chaque animation devait expliquer quelque chose. Nous l’avons payée en performance quand il le fallait. Voici nos règles d’animation de site web, avec les mesures et les limites qui ont guidé nos choix.
+
+## En bref
+
+* **Une animation doit expliquer :** montrer qu’une action a marché, d’où vient un élément, où regarder. Le reste est de la décoration, acceptable seulement si elle ne coûte presque rien et s’arrête quand on le demande.
+* **Ce que l’IA ajoute par défaut :** le fondu au défilement. Sur les quatre apps générées pour le même brief, une seule cache du contenu au chargement, mais c’est celle qui a l’air la plus soignée.
+* **Le coût se mesure sans carte graphique :** avant notre passe de performance, l’accueil de notre site tournait à 25 images par seconde au repos et 19 en défilant sur un PC sans carte graphique. Après : 60 et 55, avec le même visuel.
+* **Réduire les animations ne doit rien casser :** avec le réglage système activé, toutes nos boucles s’arrêtent et tout le contenu reste visible.
+
+## Ce qu’une animation de site web doit faire
+
+Une animation utile répond à une question que le visiteur se pose : le bouton a-t-il réagi, d’où vient ce panneau, qu’est-ce qui a changé ? Le mouvement relie deux états et évite au visiteur de chercher.
+
+Nous classons chaque animation dans l’une de ces quatre familles :
+
+* **Le retour d’action :** un bouton qui s’enfonce, un champ qui confirme, une carte qui s’ouvre depuis l’endroit où l’on a cliqué.
+* **La continuité :** un élément qui se déplace au lieu de disparaître puis réapparaître ailleurs, pour que l’œil le suive.
+* **L’attention :** une seule chose bouge pour montrer où regarder. Si tout bouge, plus rien ne guide.
+* **L’identité :** le mouvement qui fait reconnaître la marque. C’est la seule famille décorative, et la plus chère à justifier.
+
+Une animation qui n’entre dans aucune famille est retirée. C’est la règle qui a le plus changé notre refonte.
+
+## Ce que l’IA ajoute par défaut : le fondu au défilement
+
+Nous avons repris les quatre apps générées pour le même brief de bar à cocktails bruxellois, publiées dans [notre comparatif des générateurs d’app](/fr/blog/outils-ia-prototyper-application/). Pour chacune, nous avons compté le contenu invisible au chargement sous le premier écran, puis refait la mesure après avoir parcouru toute la page, avec et sans le réglage « réduire les animations ».
+
+| App (brief Loma) | Contenu caché au chargement | Visible après défilement | Avec « réduire les animations » |
+|---|---|---|---|
+| Lovable | 13 éléments (photo, légende, textes) | Oui | Tout est visible, rien ne bouge |
+| Bolt | Aucun fondu au défilement sur le contenu | Sans objet | Les animations s’arrêtent |
+| v0 | Aucun | Sans objet | Les animations s’arrêtent |
+| Figma Make | Aucun | Sans objet | Les animations s’arrêtent |
+
+Lovable donne à ces blocs une opacité de 0 et un décalage de 28 pixels, puis les fait apparaître en une seconde quand ils entrent à l’écran. Le geste est soigné et respecte le réglage d’accessibilité, mais il pose trois problèmes.
+
+![Capture pleine page sans défilement de l’app Lovable : à gauche, la zone du mot du fondateur ne montre que le titre et la signature ; à droite, la même zone après défilement affiche la photo d’archive du comptoir, sa légende et deux paragraphes.](/src/assets/images/blog/web-animation-ux-performance/defilement-fr.png "La même zone de l’app Lovable, capturée sans défiler puis après avoir défilé. Relevé du 21 décembre 2026. Cliquez pour agrandir.")
+
+D’abord, ce contenu reste invisible pour tout ce qui ne fait pas défiler la page : outils de capture, aperçus et certains robots. Ensuite, il dépend du JavaScript qui le révèle : si ce script tarde sur un téléphone lent, le visiteur voit des blocs vides. Enfin, ce fondu ne dit rien au visiteur. Il montre que la page est animée, pas ce qui compte dans la page.
+
+C’est ce que nous entendons par décoration par défaut. L’IA n’a pas tort d’animer : elle ne décide pas pourquoi. Sur les quatre apps, les animations se coupent bien avec le réglage d’accessibilité. Le choix de ce qu’on anime, et à quel prix, reste à faire.
+
+## Notre refonte 2027 : ce que nous animons, et pourquoi
+
+La nouvelle version de hordeagence.com, en ligne depuis le 17 décembre 2026, est la plus animée que nous ayons jamais réalisée. Chaque mouvement a dû passer le test des quatre familles.
+
+* **Le globe 3D de l’accueil et de la page L’agence (identité).** Il tourne avec le défilement et se laisse attraper à la souris. Il porte l’idée d’une agence bruxelloise qui travaille partout. Sur la page L’agence, des étoiles tournent autour en restant droites.
+* **Arthur, notre mascotte en 3D (retour d’action).** Sa bulle tapait sa phrase lettre par lettre en quatre secondes, au même rythme du début à la fin. Nous avons ramené cette saisie à environ deux secondes, avec des pauses après la ponctuation et une hésitation en début de mot, pour qu’elle se lise comme quelqu’un qui écrit.
+* **La carte du menu de l’accueil (continuité).** Elle se repliait au chargement de la page, sous les yeux du visiteur. Ce mouvement n’expliquait rien : il montrait un état intermédiaire. Elle arrive maintenant déjà repliée et ne s’anime qu’en réponse au défilement.
+* **Le carrousel des services (retour d’action).** Les petites boucles de la carte ouverte se mettent en pause quand on fait glisser la rangée au doigt, afin de préserver la fluidité du geste.
+
+Nous avons retiré plus d’animations que nous n’en avons ajouté. Celles qui restent sont lourdes, et c’est là que la performance entre en jeu.
+
+## Le coût : un PC sans carte graphique
+
+Une animation se paie en temps de calcul. Sur un ordinateur récent avec une bonne carte graphique, le coût ne se voit pas. Sur un PC sans carte graphique dédiée, il se voit tout de suite.
+
+> Je teste toujours le site sur un PC sans carte graphique, parce que ça va revenir à la mode et qu’il faut économiser un maximum de ressources dans ce contexte. Avant les correctifs, le site était inutilisable sans carte graphique. Aujourd’hui, il reste quelques ralentissements par moment, mais c’est une marge qu’on accepte de céder.
+> — Nicolas Prémont, développeur chez Horde
+
+Nous avons mesuré la refonte juste avant notre passe de performance, puis la version en ligne, dans les mêmes conditions : Chromium sans accélération matérielle, processeur ralenti quatre fois. Les captures comparées pendant la passe sont identiques au pixel près, horloges mises à part.
+
+![Graphique en barres des images par seconde sans carte graphique sur hordeagence.com : accueil au repos 25,4 avant, 60,3 après ; accueil en défilant 18,7 puis 54,5 ; L’agence au repos 17,8 puis 53,2 ; L’agence en défilant 12,9 puis 49,2.](/src/assets/images/blog/web-animation-ux-performance/sans-gpu-fr.png "Images par seconde sans carte graphique, avant et après notre passe de performance du 17 décembre 2026. 60 = fluide. Cliquez pour agrandir.")
+
+Avec un écran de téléphone, dans les mêmes conditions, les deux pages tournent désormais à 60 images par seconde au repos et à 59 en défilant, contre 20 à 29 avant.
+
+Nous avons aussi mesuré le score de performance Lighthouse mobile sur notre version locale, avec un processeur ralenti douze fois. Sur l’accueil, il était de 50 à 52 avant et de 88 à 90 après. Sur la page L’agence, il était de 51 à 52 avant et de 94 à 96 après.
+
+Au chargement, la page ne répondait pas pendant environ une seconde avant notre passe, contre moins de 0,25 seconde après.
+
+Ce que nous avons changé, sans toucher au rendu :
+
+* **Le dessin du globe et d’Arthur sort du fil principal.** Il passe dans un [worker avec OffscreenCanvas](https://developer.mozilla.org/fr/docs/Web/API/OffscreenCanvas) : la page reste réactive pendant que le globe tourne.
+* **L’orbite des étoiles passe en animation CSS.** Elle était calculée en JavaScript à chaque image.
+* **Les boucles s’arrêtent hors écran.** Une étoile qui tourne quand personne ne la voit coûte autant qu’une étoile visible.
+* **Le défilement adouci est coupé sans accélération matérielle.** Sans cette couche logicielle, le défilement natif du navigateur est plus fluide.
+* **Moins de calques à composer.** Les lettres de la bulle d’Arthur ne gardent plus leur état final en animation, ce qui supprime une soixantaine de calques permanents. Les copies du carrousel jamais visibles sans défiler sont ignorées au rendu grâce à [content-visibility](https://developer.mozilla.org/fr/docs/Web/CSS/Reference/Properties/content-visibility).
+
+Il reste des ralentissements ponctuels : en défilant sur ordinateur, la tâche la plus longue dure encore 70 à 80 millisecondes, soit quelques images sautées. Nous avons choisi de garder le globe plutôt que de supprimer tout ralentissement.
+
+Cette passe a aussi eu un effet de bord. Les étoiles de L’agence ont cessé de tourner pendant une journée : leur conteneur faisait 0 pixel de côté, et le script de mise en pause le croyait toujours hors écran. Nous avons corrigé le script le lendemain. Le mécanisme de pause doit donc être testé comme le mouvement lui-même.
+
+## prefers-reduced-motion : couper sans casser
+
+Certaines personnes ont des nausées ou des vertiges face au mouvement à l’écran. Elles activent « réduire les animations » dans leur système, et le site le lit avec la requête CSS [prefers-reduced-motion](https://developer.mozilla.org/fr/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion). Sur notre site, 54 fichiers en tiennent compte.
+
+Avec ce réglage, nous avons compté les animations en cours :
+
+* **Accueil :** cinq boucles tournent au premier écran sans le réglage, aucune avec.
+* **L’agence :** 27 animations tournent sans le réglage (l’orbite et ses 24 étoiles qui restent droites), aucune avec.
+* **Le globe :** il reste immobile, et son worker ne démarre même pas.
+
+Le contenu, lui, reste entier. C’est la différence avec un site qui cache ses blocs derrière un fondu : couper le mouvement ne doit jamais couper l’information.
+
+Les règles WCAG demandent de pouvoir [mettre en pause, arrêter ou masquer](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html) tout contenu qui bouge seul plus de cinq secondes. Elles recommandent aussi de pouvoir [désactiver les animations déclenchées par les interactions](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html). Nous en parlons plus en détail dans notre article sur [l’accessibilité web](/fr/blog/accessibilite-design-web/).
+
+## Nos règles de mouvement
+
+Voici les règles que nous appliquons désormais, sur notre site comme sur ceux de nos clients. Nous les intégrons au [design system](/fr/blog/design-system/), afin que l’IA et les développeurs les retrouvent au même endroit.
+
+1. **Chaque animation répond à une question :** retour d’action, continuité, attention ou identité. Sinon, on la retire.
+2. **On anime la position et l’opacité.** Ce sont les deux propriétés que le navigateur sait animer sans recalculer la page, comme l’explique [le guide de web.dev](https://web.dev/articles/animations-guide).
+3. **Le contenu ne se cache jamais derrière une animation.** Il est visible par défaut, et le mouvement s’ajoute par-dessus.
+4. **Les boucles s’arrêtent hors écran et quand l’onglet est en arrière-plan.**
+5. **Le dessin lourd sort du fil principal :** 3D, canvas, globe.
+6. **« Réduire les animations » donne une page immobile et complète.**
+7. **On teste sur une machine sans carte graphique, processeur ralenti.** C’est là que se voient les vrais coûts, et c’est là que sont beaucoup de visiteurs.
+
+## Ce que l’IA fait, ce qui reste à décider
+
+Un générateur d’app ajoute du mouvement en quelques secondes et peut respecter le réglage de réduction des animations. Il ne sait pas ce que ce mouvement doit expliquer, ni ce qu’il coûte sur la machine du visiteur. Ces deux décisions reviennent à la personne qui conçoit le site.
+
+Si votre site rame sur un portable ordinaire ou cache son contenu derrière des effets, notre service d’[optimisation de site web](/fr/services/optimisation-site-web/) commence par ces mesures. Pour comprendre ce que « rapide » veut dire au-delà du score, lisez [ce qu’est un site vraiment rapide](/fr/blog/c-est-quoi-un-site-vraiment-rapide/).
+
+## Sources
+
+* [W3C, Understanding Pause, Stop, Hide (WCAG 2.2, critère 2.2.2)](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html)
+* [W3C, Understanding Animation from Interactions (WCAG 2.2, critère 2.3.3)](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html)
+* [MDN, prefers-reduced-motion](https://developer.mozilla.org/fr/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion)
+* [MDN, OffscreenCanvas](https://developer.mozilla.org/fr/docs/Web/API/OffscreenCanvas) et [content-visibility](https://developer.mozilla.org/fr/docs/Web/CSS/Reference/Properties/content-visibility)
+* [web.dev, How to create high-performance CSS animations](https://web.dev/articles/animations-guide)
+* Mesures Horde : hordeagence.com, refonte avant la passe de performance (commit 8c8f102, 17 décembre 2026) et version en ligne (commit aa741f9), servies en local et mesurées le 21 décembre 2026 avec Chromium 159 sans accélération matérielle, processeur ralenti ×4, écran de bureau 1 350 × 940 et de téléphone 412 × 823. Lighthouse 13 en mode mobile, processeur ralenti ×12, deux passages par page. Apps Loma (Lovable, Bolt, v0, Figma Make) relevées le 21 décembre 2026 à 1 440 × 900, avec et sans « réduire les animations », requêtes autres que GET bloquées.

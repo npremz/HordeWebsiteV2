@@ -24,7 +24,7 @@ thumbnailImage: >-
 author: nicolas-premont
 category: performance-web
 publishedDate: 2026-01-30
-modifiedDate: 2026-09-07
+modifiedDate: 2026-12-21
 readingTime: 7
 keyTakeaways_fr:
   - Un bon résultat Core Web Vitals signifie un LCP de 2,5 s ou moins, un INP de 200 ms ou moins et un CLS de 0,1 ou moins au 75e percentile.

@@ -472,6 +472,12 @@ Projet d'application web en cours de realisation. Le projet est liste dans le po
 - Publication: 2026-12-17 | Categorie: ux-design | 12 min
 - Resume: test de six sites generes par IA sur le meme brief Loma (axe-core : v0 1, Claude Code 4, Lovable 10, Figma Make 10, Antigravity 26, Bolt 60 erreurs) puis passage manuel le 17/12/2026 (clavier, focus, zoom 320 px, reduction des animations) : formulaires etiquetes et accordeons accessibles au clavier, mais focus invisible (Lovable) ou trop pale (corail 2,3:1 chez Bolt et Figma Make), carte v0 qui deborde au zoom, badges de plateforme dans le parcours. EAA en Belgique (loi du 5 novembre 2023, Code de droit economique) : commerce electronique et banque aux consommateurs depuis le 28/06/2025, micro-entreprises au 28/06/2030, reservation gratuite exclue selon le SPF Economie, sanctions jusqu'a 100 000 EUR ou 4 % (250 000 EUR ou 6 % en cas de mauvaise foi), EN 301 549 v4.1.1 (WCAG 2.2) publiee en septembre 2026. Checklist de corrections et test en 15 minutes.
 
+### Le mouvement doit expliquer, pas decorer.
+
+- URL: https://hordeagence.com/fr/blog/animation-web-ux-performance/
+- Publication: 2026-12-21 | Categorie: performance-web | 9 min
+- Resume: animation de site web, bonnes pratiques UX et performance. Quatre familles d'animation utiles (retour d'action, continuite, attention, identite). Fondu au defilement des apps generees par IA sur le brief Loma : Lovable cache 13 elements sous le premier ecran au chargement (opacite 0, decalage 28 px, 1 s), v0, Bolt et Figma Make non ; les quatre coupent leurs animations avec prefers-reduced-motion. Refonte 2027 de hordeagence.com mesuree sans carte graphique (Chromium sans acceleration, CPU x4) : accueil 25 -> 60 images/s au repos, 19 -> 55 en defilant ; L'agence 18 -> 53 et 13 -> 49 ; Lighthouse mobile (CPU x12) accueil 50-52 -> 88-90, L'agence 51-52 -> 94-96. Rendu en worker (OffscreenCanvas), orbite en CSS, boucles en pause hors ecran, content-visibility. Avec reduire les animations : 0 animation en cours, globe immobile. Sept regles de mouvement.
+
 ## Ressources techniques exposees
 
 - Sitemap XML: https://hordeagence.com/sitemap-index.xml

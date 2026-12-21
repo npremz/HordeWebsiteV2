@@ -1,0 +1,24 @@
+http://127.0.0.1:4351/fr/ cpu4 desktop no-gpu 
+   repos   {"fps":25.4,"p50":33.4,"p95":50.1,"max":50.1,"longest":54,"longTotal":54} 
+   défil.  {"fps":18.7,"p50":50,"p95":116.6,"max":166.6,"longest":154,"longTotal":1319}
+http://127.0.0.1:4351/fr/ cpu4 mobile no-gpu 
+   repos   {"fps":28.6,"p50":33.3,"p95":50,"max":50.1,"longest":53,"longTotal":53} 
+   défil.  {"fps":20.8,"p50":33.4,"p95":100,"max":150.1,"longest":141,"longTotal":1241}
+http://127.0.0.1:4352/fr/ cpu4 desktop no-gpu 
+   repos   {"fps":60.3,"p50":16.7,"p95":16.8,"max":16.8,"longest":0,"longTotal":0} 
+   défil.  {"fps":54.5,"p50":16.7,"p95":33.3,"max":66.8,"longest":69,"longTotal":244}
+http://127.0.0.1:4352/fr/ cpu4 mobile no-gpu 
+   repos   {"fps":60.3,"p50":16.7,"p95":16.7,"max":16.8,"longest":0,"longTotal":0} 
+   défil.  {"fps":59.5,"p50":16.7,"p95":16.8,"max":49.9,"longest":0,"longTotal":0}
+http://127.0.0.1:4351/fr/about/ cpu4 desktop no-gpu 
+   repos   {"fps":17.8,"p50":50.1,"p95":66.7,"max":66.7,"longest":61,"longTotal":2940} 
+   défil.  {"fps":12.9,"p50":66.7,"p95":149.9,"max":166.7,"longest":158,"longTotal":2736}
+http://127.0.0.1:4351/fr/about/ cpu4 mobile no-gpu 
+   repos   {"fps":22.5,"p50":50,"p95":50.1,"max":50.1,"longest":0,"longTotal":0} 
+   défil.  {"fps":17.8,"p50":33.4,"p95":100.1,"max":150,"longest":146,"longTotal":1789}
+http://127.0.0.1:4352/fr/about/ cpu4 desktop no-gpu 
+   repos   {"fps":53.2,"p50":16.7,"p95":33.4,"max":33.4,"longest":0,"longTotal":0} 
+   défil.  {"fps":49.2,"p50":16.7,"p95":33.4,"max":83.3,"longest":80,"longTotal":157}
+http://127.0.0.1:4352/fr/about/ cpu4 mobile no-gpu 
+   repos   {"fps":60.4,"p50":16.7,"p95":16.7,"max":16.8,"longest":0,"longTotal":0} 
+   défil.  {"fps":59.3,"p50":16.7,"p95":16.8,"max":49.9,"longest":0,"longTotal":0}

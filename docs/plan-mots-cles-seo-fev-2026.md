@@ -234,7 +234,7 @@ demande France du 7 novembre.
 | --- | --- | --- | --- | --- |
 | C1 | E | **→ D3 (7/12).** Design system pour un site web (ancien n° 5) — angle : le design system qui rend un code généré cohérent | design system 2 400 / 210 | Mini-système Horde. **Seul.** |
 | C2 | E | **Publié le 17/12 (slugs `accessibilite-design-web` / `accessibility-in-web-design`, H1 « L’accessibilité n’est pas une couche ajoutée avant la mise en ligne. », preuve : 4 apps Loma revérifiées au clavier/zoom le 17/12, figure avant/après, EAA belge via lignes directrices SPF Économie).** Accessibilité et design web (ancien n° 3) | wcag 1 900 / 590 · rgaa 8 100 (FR, page 1 = gouvernement et spécialistes certifiés) | Composants avant/après au clavier. **Seul.** |
-| C3 | T | Animation web : UX et performance (ancien n° 2, proposé le 16/11) | animation site web 1 600 / — · animation web 320 / 70 | Trois versions manipulables. **Seul.** |
+| C3 | T | Animation web : UX et performance (ancien n° 2, proposé le 16/11) — **Rédigé le 21/12 (slugs `animation-web-ux-performance` / `web-animation-ux-performance`)** | animation site web 1 600 / — · animation web 320 / 70 | Trois versions manipulables. **Seul.** |
 | C4 | M | Choisir un CMS pour rester autonome (ancien n° 8) | cms headless 880 / 170 | Scénarios d'édition. **Seul.** |
 | C5 | T | Mesurer l'UX en respectant la vie privée (ancien n° 6) | plausible analytics 480 / 110 | Notre Plausible. **Seul** (objectif Contact d'abord). |
 | C6 | E | UI et UX : quelle différence (ancien n° 7) | ui vs ux 390 / 70 | **Seul.** |

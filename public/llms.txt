@@ -175,6 +175,7 @@ Les equivalents anglais sont accessibles sous `/en/...`.
 - Un design system ne sert pas a faire joli. Il evite de tout redecider a chaque ecran. (2026-12-11, ux-design): https://hordeagence.com/fr/blog/design-system/
 - En 2027, Bolt va vite. Ce qu'il livre ne tient pas encore tout seul. (2026-12-15, strategie): https://hordeagence.com/fr/blog/bolt-avis/
 - L'accessibilite n'est pas une couche ajoutee avant la mise en ligne. (2026-12-17, ux-design): https://hordeagence.com/fr/blog/accessibilite-design-web/
+- Le mouvement doit expliquer, pas decorer. (2026-12-21, performance-web): https://hordeagence.com/fr/blog/animation-web-ux-performance/
 
 ## Stack technique du site
 
