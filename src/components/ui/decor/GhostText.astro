@@ -120,7 +120,15 @@ const SPEEDS = [0.14, 0.26, 0.18, 0.3, 0.12, 0.24, 0.2, 0.28, 0.16, 0.22, 0.19];
   // Affiché une fois les polices chargées (la taille ajustée dépend de la police).
   let fontsReady = !document.fonts;
 
-  // Taille : le mot couvre toute la largeur du bloc, quel qu'il soit (FR/EN…).
+  // Bas de l'encre, en em depuis le haut de la ligne : plus bas avec une lettre à jambage.
+  const inkRatio = (ghost: HTMLElement) => (/[gjpqyç,]/.test(ghost.textContent ?? "") ? 0.95 : 0.76);
+
+  // Mot calé en bas de sa section (page prix en mobile). Mesuré sur la position réelle : la valeur
+  // calculée de justify-content varie selon les navigateurs (« flex-end » ou « flow-end »).
+  const isAnchoredBottom = (ghost: HTMLElement, sectionHeight: number) => ghost.offsetTop > sectionHeight / 2;
+
+  // Taille : le mot couvre toute la largeur du bloc, quel qu'il soit (FR/EN…), sauf sur écran
+  // ultra-large où il serait plus haut que sa section : il s'arrête alors à 92 % de sa hauteur.
   function fitGhosts() {
     let reference = "";
     const ghosts = [...document.querySelectorAll<HTMLElement>("[data-ghost-text]")];
@@ -133,7 +141,10 @@ const SPEEDS = [0.14, 0.26, 0.18, 0.3, 0.12, 0.24, 0.2, 0.28, 0.16, 0.22, 0.19];
         ghost.style.fontSize = "";
         const size = parseFloat(getComputedStyle(ghost).fontSize);
         const width = ghost.getBoundingClientRect().width;
-        if (width > 0) ghost.style.fontSize = `${(size * section.clientWidth) / width}px`;
+        const tallest = isAnchoredBottom(ghost, section.offsetHeight)
+          ? Infinity
+          : (section.offsetHeight * 0.92 - ghost.offsetTop) / inkRatio(ghost);
+        if (width > 0) ghost.style.fontSize = `${Math.min((size * section.clientWidth) / width, tallest)}px`;
         if (fontsReady) ghost.dataset.fitted = "";
         reference ||= ghost.style.fontSize;
       });
@@ -149,7 +160,11 @@ const SPEEDS = [0.14, 0.26, 0.18, 0.3, 0.12, 0.24, 0.2, 0.28, 0.16, 0.22, 0.19];
   let fitFrame = 0;
   const scheduleFit = () => {
     cancelAnimationFrame(fitFrame);
-    fitFrame = requestAnimationFrame(fitGhosts);
+    fitFrame = requestAnimationFrame(() => {
+      fitGhosts();
+      // La course dépend de la taille du mot : recalculée une fois la taille ajustée.
+      updateParallax();
+    });
   };
 
   // Parallaxe : il bouge dès que le bloc entre à l'écran (au repos à ce moment-là), à 20 % de la
@@ -166,14 +181,25 @@ const SPEEDS = [0.14, 0.26, 0.18, 0.3, 0.12, 0.24, 0.2, 0.28, 0.16, 0.22, 0.19];
       if (rect.bottom < 0 || rect.top > window.innerHeight) return;
       // Filigrane calé en bas de sa section (piste en « flex-end ») : la parallaxe part du bas de la
       // section (au repos quand ce bas atteint le bas de l'écran), sinon du haut.
-      const anchoredBottom = getComputedStyle(ghost.parentElement!).justifyContent === "flex-end";
-      let travel = anchoredBottom ? window.innerHeight - rect.bottom : window.innerHeight - rect.top;
+      // Elle s'arrête à cette position de repos : plus bas, la section couperait le mot.
+      const anchoredBottom = isAnchoredBottom(ghost, rect.height);
+      let travel = anchoredBottom ? Math.min(0, window.innerHeight - rect.bottom) : window.innerHeight - rect.top;
       // Collé à l'écran : la parallaxe ne joue qu'à l'entrée de la section, puis le mot reste en place.
       if (ghost.dataset.ghostSticky !== undefined) travel = Math.min(Math.max(travel, 0), window.innerHeight * 0.5);
-      const letters = ghost.querySelectorAll<HTMLElement>("[data-ghost-letter]");
+      const letters = [...ghost.querySelectorAll<HTMLElement>("[data-ghost-letter]")];
+      const speeds = letters.length ? letters.map((letter) => Number(letter.dataset.ghostLetter)) : [PARALLAX];
+      // Grand écran : le mot grossit avec la largeur, pas la section, et la course grandit avec la
+      // hauteur de l'écran ; il sortait par le bas de la section, qui le coupait. L'amplitude est
+      // réduite pour que la lettre la plus rapide s'arrête au bord bas quand la section quitte
+      // l'écran (toutes les lettres gardent leur vitesse relative et bougent jusqu'au bout).
+      if (!anchoredBottom && ghost.dataset.ghostSticky === undefined) {
+        const inkBottom = ghost.offsetTop + parseFloat(getComputedStyle(ghost).fontSize) * inkRatio(ghost);
+        const room = Math.max(0, rect.height - inkBottom);
+        travel *= Math.min(1, room / (Math.max(...speeds) * (window.innerHeight + rect.height)));
+      }
       if (letters.length) {
-        letters.forEach((letter) => {
-          letter.style.transform = `translate3d(0, ${travel * Number(letter.dataset.ghostLetter)}px, 0)`;
+        letters.forEach((letter, index) => {
+          letter.style.transform = `translate3d(0, ${travel * speeds[index]}px, 0)`;
         });
       } else {
         ghost.style.transform = `translate3d(0, ${travel * PARALLAX}px, 0)`;
