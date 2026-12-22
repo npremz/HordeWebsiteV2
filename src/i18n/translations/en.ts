@@ -362,6 +362,6 @@ export const en: Translations = {
   // About Page
   aboutPage: {
     title: 'Meet Horde, a web agency in Brussels',
-    description: 'Horde is the will to see beautiful things on the web: two UI/UX design graduates working from Brussels and remotely.',
+    description: 'Horde is a web agency in Brussels: Nicolas Prémont, developer, and Alexandre Potakowski, UX designer, build websites and apps designed for people.',
   },
 };

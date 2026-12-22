@@ -361,7 +361,7 @@ export const fr = {
   // About Page
   aboutPage: {
     title: 'L’équipe derrière Horde, agence web à Bruxelles',
-    description: 'Horde, c’est la volonté de voir de belles choses sur le web : deux designers UI/UX diplômés, à Bruxelles et en remote.',
+    description: 'Horde, agence web à Bruxelles : Nicolas Prémont, développeur, et Alexandre Potakowski, designer UX, créent des sites et des applications pensés pour l’humain.',
   },
 };
 
