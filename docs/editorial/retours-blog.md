@@ -203,3 +203,11 @@ Journal des retours de Nicolas sur les propositions et les articles. À relire a
 - Cron du 21/12 accepté. Réponses de Nicolas : il teste le site sur un PC sans carte graphique (« ça va revenir à la mode »), le site était inutilisable sans CG avant les correctifs, il reste quelques ralentissements, « une marge qu'on accepte de céder » ; « oui c'est good » pour citer les chiffres. Citation signée Nicolas (partie technique), validée avec « go prod ».
 - Preuves : fps sans GPU et Lighthouse avant/après la passe perf (8c8f102 vs aa741f9), fondu au défilement des 4 apps Loma (seul Lovable cache du contenu), comptage des animations avec reduced-motion.
 - FR retravaillé par le relecteur Mistral (profil redacteur), une passe, aucune réversion.
+
+## 2026-12-22 — Mise à jour de `meilleure-ia-pour-coder` (Opus 5.6, Sonnet 5.6, Gemini Helium)
+
+- Demandée par Nicolas. Verdict : 5.6 pour le travail générique, Neon de plus en plus pour le technique et le sensible ; confiance en baisse après les derniers choix d'Anthropic sur les garde-fous (UX donc peu d'impact, mais codebases plus surveillées qu'avec 5.5) ; Helium très agréable et peu cher, mais toujours dans agy ; Astra 6.3 en fait à sa tête, difficile à croire en prod.
+- Vérifié : 5.6 sorti le 21/12, même prix ; garde-fous et limites d'entraînement (annonces Anthropic des 18 et 21/12) ; Opus 5.6 hors ZDR par défaut ; Helium sorti le 18/12, 1,50/7,50 $ ; pilote Ultra dans les harnais tiers jusqu'au 09/01/2027, Pro exclu.
+- « Sensible » écrit « code où une erreur coûte cher » : les conditions d'Antigravity déconseillent les informations confidentielles sur un compte personnel.
+- « Opus 5.5 le plus fiable et constant » retiré du texte et de la citation Astra. Citation signée sur 5.6 reconstruite : à valider.
+- Relecteur Mistral : une passe ; intertitre 5.6, phrase Astra et précision sur agy repris par l'agent.

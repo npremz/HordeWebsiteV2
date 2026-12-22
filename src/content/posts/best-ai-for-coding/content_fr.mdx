@@ -1,8 +1,8 @@
 Pour coder avec l’IA dans un cadre professionnel en 2027, notre choix est **Claude Code**. Ce n’est pas seulement une affaire de modèle. Ce qui fait la différence, c’est tout ce qu’il y a autour : l’outil qui lit le projet, lance les commandes, vérifie et corrige, et la vitesse à laquelle tout ça tourne.
 
-Nous avons testé Claude Code, Codex (OpenAI), Gemini (Google) et DeepSeek sur nos propres projets, jusqu’à GPT-6.3 Astra et Gemini 4 Neon. Deux constats en sortent. La vitesse compte bien plus que les classements ne le laissent croire. Et aucune de ces IA n’atteint encore le niveau d’un professionnel quand il s’agit d’expérience utilisateur.
+Nous avons testé Claude Code, Codex (OpenAI), Gemini (Google) et DeepSeek sur nos propres projets, jusqu’à Claude Opus 5.6, GPT-6.3 Astra et Gemini 4 Neon. Deux constats en sortent. La vitesse compte bien plus que les classements ne le laissent croire. Et aucune de ces IA n’atteint encore le niveau d’un professionnel quand il s’agit d’expérience utilisateur.
 
-*Comparatif préparé pour 2027, à jour au 15 décembre 2026 (GPT-6.3 Astra, DeepSeek V4.1 Flash). Nous le revoyons à chaque sortie majeure de ces outils, tout au long de l’année.*
+*Comparatif préparé pour 2027, à jour au 22 décembre 2026 (Claude Opus 5.6 et Sonnet 5.6, Gemini Helium). Nous le revoyons à chaque sortie majeure de ces outils, tout au long de l’année.*
 
 ## Le modèle n’est qu’une partie de l’outil
 
@@ -28,9 +28,9 @@ Il faut toutefois éviter une conclusion trop simple. Le modèle le plus rapide 
 
 | Outil | Ce que nous en retenons | Où nous l’utilisons |
 | --- | --- | --- |
-| Claude Code (Anthropic) | L’écosystème le plus complet pour un usage clé en main ; Opus 5.5 reste le modèle le plus fiable et le plus constant | Projets clients, travail en équipe |
-| Codex (OpenAI) | GPT-6.3 Astra impressionne sur un premier jet, mais respecte mal un projet existant | Essais ponctuels, pas en production |
-| Gemini (Google) | Gemini 4 Neon est excellent et inclus dans Google AI Pro, mais le harnais reste faible et l’abonnement ne sort pas des outils de Google | Neon, de plus en plus pour la réflexion et le brainstorming |
+| Claude Code (Anthropic) | L’écosystème le plus complet pour un usage clé en main ; Opus 5.6 et Sonnet 5.6 sont une grosse sortie, mais nous les surveillons plus que la 5.5 | L’essentiel du travail courant, en équipe et sur les projets clients |
+| Codex (OpenAI) | GPT-6.3 Astra impressionne sur un premier jet, mais respecte mal le code existant et modifie parfois les spécifications en cours de route | Essais ponctuels, pas en production |
+| Gemini (Google) | Gemini 4 Neon est excellent et Helium rapide et peu cher, mais le harnais reste faible et l’abonnement Pro ne fonctionne que dans les outils de Google | Neon, de plus en plus utilisé pour les parties techniques et le code où une erreur coûte cher |
 | DeepSeek | Un excellent rapport qualité/vitesse, avec une vraie question sur les données | Tests et itérations rapides, sur des données non sensibles |
 
 Ces constats viennent de notre usage quotidien en novembre et décembre 2026. Ce ne sont pas des mesures de laboratoire, et ils peuvent changer dès la prochaine version.
@@ -39,11 +39,22 @@ Ces constats viennent de notre usage quotidien en novembre et décembre 2026. Ce
 
 C’est l’outil que nous recommandons à une équipe qui veut s’y mettre sans assembler elle-même plusieurs briques. L’agent, ses outils, ses extensions et sa documentation forment un ensemble cohérent, et la vitesse suit.
 
-En entreprise, la question est surtout contractuelle. Anthropic indique ne pas entraîner ses modèles sur le code et les prompts envoyés à Claude Code sous conditions commerciales, c’est-à-dire avec les offres Team et Enterprise ou via l’API ([documentation Claude Code](https://code.claude.com/docs/en/data-usage)). Ce n’est pas automatique pour les comptes individuels Free, Pro et Max : l’entraînement y dépend d’un réglage. Pour du code client, passez par une offre commerciale et vérifiez ce réglage. Une option de [conservation zéro des données](https://code.claude.com/docs/en/zero-data-retention) existe aussi pour certaines organisations.
-
-Côté modèle, Claude Opus 5.5 reste à nos yeux le plus fiable et le plus constant : d’une demande à l’autre, il respecte le projet et ne réinvente pas ce qu’on ne lui a pas demandé. C’est ce qui compte le plus sur du code en production.
+En entreprise, la question est surtout contractuelle. Anthropic indique ne pas entraîner ses modèles sur le code et les prompts envoyés à Claude Code sous conditions commerciales, c’est-à-dire avec les offres Team et Enterprise ou via l’API ([documentation Claude Code](https://code.claude.com/docs/en/data-usage)). Ce n’est pas automatique pour les comptes individuels Free, Pro, Max et Ultra : l’entraînement y dépend d’un réglage. Pour du code client, passez par une offre commerciale et vérifiez ce réglage. Une option de [conservation zéro des données](https://code.claude.com/docs/en/zero-data-retention) existe aussi pour certaines organisations, mais Opus 5.6 en est exclu par défaut : il faut l’accord d’Anthropic.
 
 Raisonnablement sûr, donc, à condition de choisir le bon cadre. Ses prix en Belgique et notre usage au quotidien sont détaillés dans notre [avis sur Claude Code](/fr/blog/claude-code-avis/).
+
+### Opus 5.6 et Sonnet 5.6 : une grosse sortie, une confiance en baisse
+
+Anthropic a sorti Claude Opus 5.6 et Claude Sonnet 5.6 le 21 décembre 2026, au même prix que les versions 5.5 ([annonce d’Anthropic](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6)). Ils font déjà l’essentiel de notre travail courant.
+
+Ce qui nous gêne, ce sont les garde-fous. Certaines demandes en cybersécurité, en biologie ou en cryptographie sont renvoyées vers un modèle plus ancien. Il en va de même pour la recherche sur l’entraînement des grands modèles. Anthropic reconnaît que ces filtres sont stricts et peuvent bloquer du travail légitime.
+
+L’entreprise limite aussi, dès l’entraînement, ce que ses modèles savent de la recherche sur les grands modèles de langage. Elle admet enfin qu’en juin, un garde-fou affaiblissait des réponses sans prévenir l’utilisateur. Anthropic n’a rendu ce fonctionnement visible qu’ensuite ([explications d’Anthropic](https://www.anthropic.com/news/expanding-safeguards-ai-research)).
+
+Selon Anthropic, le code courant n’est pas visé. Comme nous faisons surtout de l’UX, l’effet direct sur nos projets reste faible. Nicolas a néanmoins vu sa confiance baisser au lendemain de la sortie. C’est son ressenti personnel, pas le constat d’un défaut mesuré.
+
+> « Opus et Sonnet 5.6, c’est une grosse sortie. Mais après les derniers choix sur les garde-fous, c’est très dur de leur faire confiance. On fait de l’UX, donc on n’est pas vraiment impactés. Ça a clairement fait baisser ma confiance : je surveille beaucoup plus mes codebases qu’avec la 5.5. »
+> — Nicolas Prémont, développeur chez Horde
 
 ### Codex : brillant en un coup, pas encore fiable au quotidien
 
@@ -51,8 +62,10 @@ OpenAI a sorti GPT-6.3 Astra le 11 décembre 2026, trois semaines après GPT-6.2
 
 À l’usage, la première partie se vérifie. Les démos sont impressionnantes, avec des visuels 3D presque déroutants pour une IA. La seconde, beaucoup moins. Dans un projet existant, Astra respecte mal le code en place, et il lui arrive de changer les spécifications en cours de route. OpenAI le reconnaît d’ailleurs à demi-mot : dans certaines évaluations, le modèle est « plus enclin à passer outre des avertissements ou à aller au-delà de ce que l’utilisateur avait demandé » (même annonce, section sécurité).
 
-> « GPT-6.3 Astra sort des résultats impressionnants, avec des visuels 3D presque choquants pour une IA. Mais en qualité de code, ce n’est pas fou : il a du mal à respecter une codebase existante et change les specs. C’est peut-être un bon modèle pour des one shots, pas pour un usage quotidien en production. Opus 5.5 reste le modèle le plus fiable et le plus constant aujourd’hui. »
+> « GPT-6.3 Astra sort des résultats impressionnants, avec des visuels 3D presque choquants pour une IA. Mais en qualité de code, ce n’est pas fou : il a du mal à respecter une codebase existante et change les specs. C’est peut-être un bon modèle pour des one shots, pas pour un usage quotidien en production. »
 > — Nicolas Prémont, développeur chez Horde
+
+Notre avis n’a pas changé depuis : Astra a tendance à n’en faire qu’à sa tête. Nous avons donc du mal à lui faire confiance en production.
 
 Le temps de réponse nous avait aussi tenus à l’écart de Codex avec les versions précédentes. OpenAI annonce 25 % de vitesse en plus dans l’API : nous le revérifierons, comme à chaque version.
 
@@ -62,7 +75,17 @@ Sur le papier, Google a tout : des modèles de pointe, une plateforme de dévelo
 
 Gemini 4 Neon est sorti le 18 novembre 2026 ([fiche du modèle](https://aistudio.google.com/docs/models/gemini-4-neon)) et il est inclus dans Google AI Pro, à 21,99 € par mois en Belgique. Le modèle le plus puissant, Gemini 4 Carbon, est lui aussi compris dans Pro, mais seulement dans Antigravity, l’outil de code de Google ([modèles par formule](https://antigravity.google/docs/models)). L’application Gemini et AI Studio le réservent à Google AI Ultra, à 99,99 € par mois, ou 219,99 € pour les limites les plus hautes ([tarifs Google AI en Belgique](https://gemini.google/be/subscriptions/?hl=fr), [plans dans AI Studio](https://aistudio.google.com/docs/google-ai-plans)). En face, Claude Code et Codex sont accessibles dès une vingtaine d’euros par mois, avec Claude Pro ou ChatGPT Plus.
 
-Neon change notre usage : nous l’utilisons activement depuis sa sortie, et de plus en plus pour la réflexion pure. Face à un problème complexe, il ne prend pas de raccourci et propose des pistes réellement intéressantes. C’est le modèle qui nous apporte le plus d’air frais en ce moment. Le harnais, lui, n’a pas changé. Antigravity, l’environnement d’agents de Google, reste le harnais le moins convaincant que nous ayons testé, et sa version en ligne de commande, agy, est limitée et pénible à utiliser. Or l’abonnement ne fonctionne que dans les outils de Google. Pour utiliser Neon dans un autre harnais, il faut une clé API facturée à l’usage, en plus de l’abonnement ([plans Google AI](https://aistudio.google.com/docs/google-ai-plans)).
+Neon change notre usage : nous l’utilisons activement depuis sa sortie, d’abord pour la réflexion, puis pour les parties les plus techniques d’un projet. Nous lui confions aussi le code délicat, celui où une erreur coûte cher. Face à un problème complexe, il ne prend pas de raccourci et propose des pistes réellement intéressantes. C’est le modèle qui nous apporte le plus d’idées neuves en ce moment.
+
+Le harnais, lui, n’a pas changé. Antigravity, l’environnement d’agents de Google, reste le moins convaincant que nous ayons testé. Sa version en ligne de commande, agy, est limitée et pénible à utiliser.
+
+Le problème vient aussi de l’abonnement Pro, qui ne fonctionne que dans les outils de Google. Pour utiliser Neon dans un autre harnais, il faut donc une clé API facturée à l’usage, en plus de l’abonnement ([plans Google AI](https://aistudio.google.com/docs/google-ai-plans)). Google teste une ouverture à quelques harnais tiers, mais seulement avec Ultra et jusqu’au 9 janvier 2027 ([conditions du test](https://aistudio.google.com/docs/google-ai-plan-in-other-apps)).
+
+Gemini Helium, sorti le 18 décembre 2026, est la bonne surprise du mois : il est rapide, agréable à utiliser et peu cher. Il coûte 1,50 dollar par million de tokens en entrée et 7,50 dollars en sortie dans l’API, la moitié du prix de Neon ([annonce de Google](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/)). Il est aussi disponible dans toutes les formules d’Antigravity, y compris la formule gratuite. Mais comme pour Neon, coder avec l’abonnement Pro oblige à rester dans Antigravity ou agy.
+
+Avant d’y mettre du code client, vérifiez le réglage des données. Avec un compte personnel, Google utilise par défaut vos échanges dans Antigravity pour améliorer ses produits et ses modèles. Google déconseille aussi d’y envoyer des informations confidentielles ([conditions d’Antigravity](https://antigravity.google/terms/)).
+
+Ce réglage peut être désactivé. Les offres Team ne sont pas concernées par défaut.
 
 > « Gemini 4 Neon, c’est vraiment fort. Mais le harnais est toujours mauvais : agy est limité et son UX est ratée. On attend avec impatience que Google permette d’utiliser ses modèles dans les harnais libres. »
 > — Nicolas Prémont, développeur chez Horde
@@ -83,8 +106,8 @@ DeepSeek a mis à jour son modèle rapide le 14 décembre 2026 : V4.1 Flash, ann
 
 C’est la question qu’on nous pose le plus depuis la sortie de Gemini 4. Notre réponse : les deux, mais pas pour la même chose.
 
-* **Claude Code** reste notre outil principal. Opus 5.5 est le plus constant sur un projet existant, le harnais est le plus abouti, et l’abonnement Pro tient une journée de travail.
-* **Gemini 4 Neon** est notre second regard : réflexion, brainstorming sur un problème difficile, optimisation poussée, nouvelles idées de design. Sur Google AI Pro, ses limites tombent après une à deux heures de travail, et le harnais de Google reste en retrait.
+* **Claude Code** reste notre outil principal, avec Opus 5.6 et Sonnet 5.6 pour le travail courant. Le harnais est le plus abouti, et l’abonnement Pro tient une journée de travail. Nous relisons davantage ce qu’il produit : c’est un choix de prudence, pas le constat d’un défaut mesuré.
+* **Gemini 4 Neon** prend les tâches plus techniques et plus délicates : problème difficile, optimisation poussée, code où une erreur coûte cher. Il sert aussi de second regard pour la réflexion et les idées de design. Sur Google AI Pro, on atteint les limites d’usage après une à deux heures de travail, et le harnais de Google reste en retrait.
 
 Si vous ne devez en prendre qu’un pour du code client, prenez Claude Code. Si vous en avez déjà un, ajouter Gemini pour 21,99 € par mois vaut le coup.
 
@@ -104,7 +127,8 @@ Pour un œil novice, la page a l’air terminée. Un expert UX regarde ce qu’e
 | Situation | Notre choix | Pourquoi |
 | --- | --- | --- |
 | Projet client, équipe, entreprise | Claude Code, sous offre commerciale | Écosystème complet et cadre contractuel sur les données |
-| Prototype jetable, itérations rapides, données fictives | DeepSeek ou un autre modèle rapide | Rapport qualité/vitesse |
+| Partie technique ou code où une erreur coûte cher | Gemini 4 Neon, après vérification du réglage sur les données | Il ne prend pas de raccourci face à un problème complexe |
+| Prototype jetable, itérations rapides, données fictives | Gemini Helium, DeepSeek ou un autre modèle rapide | Rapport qualité/vitesse |
 | Code confidentiel avec un modèle à poids ouverts | Modèle hébergé en Europe | Pas de transfert hors de l’Union européenne |
 | Interface destinée à de vrais utilisateurs | L’outil de votre choix, puis une revue UX humaine | L’IA produit le premier jet, pas l’expérience |
 
@@ -116,7 +140,8 @@ Les modèles progressent tous, et l’écart de qualité brute entre les meilleu
 
 * **La boucle d’itération.** Le temps entre une demande et un résultat vérifié deviendra le critère principal. Un outil lent perdra face à un outil un peu moins bon mais plus rapide, parce qu’on fait plus d’essais dans une journée.
 * **Le harnais plus que le modèle.** Gemini 4 Neon le montre déjà : un modèle de premier plan perd une partie de son intérêt si l’agent qui l’entoure est faible. Les outils qui gagneront sont ceux qui lisent un projet entier, lancent les tests et se corrigent seuls.
-* **L’ouverture des abonnements.** Pouvoir utiliser son abonnement dans le harnais de son choix, et pas seulement dans celui de l’éditeur du modèle, pèsera de plus en plus. C’est ce que nous attendons de Google en premier.
+* **L’ouverture des abonnements.** Pouvoir utiliser son abonnement dans le harnais de son choix, et pas seulement dans celui de l’éditeur du modèle, pèsera de plus en plus. Google le teste avec Ultra ; nous l’attendons pour Pro.
+* **La transparence des garde-fous.** Un éditeur peut limiter son modèle, à condition d’expliquer clairement ces limites et de prévenir au bon moment. Sinon, le temps passé à relire peut annuler le gain attendu.
 * **Le cadre des données.** Plus l’IA touche au code client, plus la question du contrat devient centrale : entraînement sur vos données ou non, lieu de stockage, conformité au RGPD. Un prix bas ne compense pas un risque juridique.
 * **L’expérience utilisateur.** Si tout le monde peut produire un prototype qui fonctionne, ce qui distinguera un produit sera sa clarté : moins de bruit, une action principale évidente, des parcours testés. C’est le travail que l’IA ne fait pas encore.
 
@@ -132,10 +157,15 @@ Vous avez un prototype construit avec l’IA qui fonctionne, mais qui ne convain
 
 * [Claude Code — Data usage](https://code.claude.com/docs/en/data-usage)
 * [Claude Code — Zero data retention](https://code.claude.com/docs/en/zero-data-retention)
+* [Anthropic — Claude Opus 5.6 et Claude Sonnet 5.6](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6)
+* [Anthropic — Expanding our safeguards on AI research](https://www.anthropic.com/news/expanding-safeguards-ai-research)
 * [DeepSeek — Privacy Policy](https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html)
 * [Google — Abonnements Google AI en Belgique](https://gemini.google/be/subscriptions/?hl=fr)
 * [Google AI Studio — Google AI plans](https://aistudio.google.com/docs/google-ai-plans)
 * [Google AI Studio — Gemini 4 Neon](https://aistudio.google.com/docs/models/gemini-4-neon)
+* [Google — Introducing Gemini Helium](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/)
+* [Google AI Studio — Google AI Ultra dans les agents de code tiers](https://aistudio.google.com/docs/google-ai-plan-in-other-apps)
+* [Google Antigravity — Terms of Service](https://antigravity.google/terms/)
 * [Google Antigravity — Models](https://antigravity.google/docs/models)
 * [OpenAI — Introducing GPT-6.3 Astra](https://openai.com/index/introducing-gpt-6-3-astra/)
 * [DeepSeek — V4.1 Flash 1214 (annonce)](https://api-docs.deepseek.com/news/news261214/)
