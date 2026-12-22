@@ -1501,12 +1501,6 @@ const config = {
       const from = questionBox.getBoundingClientRect();
       delete prevEl.dataset.hidden;
 
-      const focusAnswer = () => {
-        if (options.focus ?? true) {
-          if (isTextStep(state.step)) input.focus({ preventScroll: true });
-        }
-      };
-
       if (lead) {
         mainEl.dataset.waiting = "";
         type(lead, options.delay, () => {
@@ -1516,7 +1510,6 @@ const config = {
               delete prevEl.dataset.hidden;
               type(question, INTRO_PAUSE_MS, () => {
                 delete mainEl.dataset.waiting;
-                focusAnswer();
               });
               liftToPrev(lead, leadBox);
             },
@@ -1542,7 +1535,9 @@ const config = {
       if (!options.keepAside) setAside(state.step === "confirm" ? copy.prompt.review : "");
       renderChips();
       renderRecap();
-      renderField(lead ? false : (options.focus ?? true));
+      // Focus tout de suite, même si Arthur parle encore : iOS n'ouvre le clavier que pendant le
+      // toucher. Jamais redonné ensuite : si la personne est partie ailleurs, on ne la ramène pas.
+      renderField(options.focus ?? true);
       renderNav();
     };
 
@@ -1767,6 +1762,19 @@ const config = {
         },
         { signal },
       ),
+    );
+
+    // Téléphone : faire défiler la page (hors du champ) ferme le clavier.
+    const DISMISS_PX = 30;
+    let touchY = 0;
+    document.addEventListener("touchstart", (event) => (touchY = event.touches[0].clientY), { signal, passive: true });
+    document.addEventListener(
+      "touchmove",
+      (event) => {
+        if (!phone.matches || document.activeElement !== input || event.target === input) return;
+        if (Math.abs(event.touches[0].clientY - touchY) > DISMISS_PX) input.blur();
+      },
+      { signal, passive: true },
     );
 
     input.addEventListener(
