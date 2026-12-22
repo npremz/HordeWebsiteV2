@@ -829,7 +829,18 @@ const config = {
     opacity: 0.5;
   }
 
-  /* Pas de bouton retour à la première étape ni après l'envoi. */
+  /* Première étape : une puce suffit pour avancer, Retour / Next arrivent avec le premier champ. */
+  .ct[data-step="intent"] .ct__nav {
+    visibility: hidden;
+  }
+
+  /* Arthur parle : Retour / Next attendent, comme la réponse (opacity : le focus est gardé). */
+  .ct:has(.ct__main[data-waiting]) .ct__nav {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Pas de bouton retour après l'envoi. */
   .ct[data-step="done"] .ct__nav--back {
     visibility: hidden;
   }
@@ -958,6 +969,40 @@ const config = {
     }
   }
 
+  /* Téléphone, dès la première réponse : Arthur, sa question et le champ tiennent en haut de la
+     page, au-dessus du clavier. Hauteur fixe (3 lignes de texte) : le champ ne bouge pas d'une
+     question à l'autre. Même media query que `phone` dans le script. */
+  @media (max-width: 639px) and (hover: none) and (pointer: coarse) {
+    .ct:not([data-step="intent"], [data-step="done"]) {
+      & .ct__hero {
+        height: 14.5rem;
+        min-height: 0;
+        padding: 3.75rem 1rem calc(40px + 1rem);
+      }
+
+      & .ct__hero .ct__globe {
+        top: 4.75rem; /* centre de l'icône d'Arthur */
+      }
+
+      & .ct__name,
+      & .ct__prev {
+        display: none;
+      }
+
+      & .ct__arthur {
+        margin-bottom: 0;
+      }
+
+      & .ct__question {
+        margin-top: 0;
+      }
+
+      & .ct__panel {
+        padding-top: 0.5rem;
+      }
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .ct__field::after,
     .ct__nav::after {
@@ -1031,6 +1076,8 @@ const config = {
     const { signal } = controller;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    // Téléphone : mise en page compacte (même media query que le CSS).
+    const phone = window.matchMedia("(max-width: 639px) and (hover: none) and (pointer: coarse)");
     let typingFrame = 0;
 
     type ServiceContextKey = keyof ContactCopy["contexts"]["services"];
@@ -1488,6 +1535,11 @@ const config = {
 
     /** Garde la question et la zone de réponse à l'écran. */
     const reveal = () => {
+      // Téléphone : tout tient en haut de la page, la position est la même à chaque étape.
+      if (phone.matches) {
+        if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
+        return;
+      }
       // Tactile, champ actif : le navigateur place lui-même le champ au-dessus du clavier. Un
       // défilement animé en plus se bat avec le sien (page qui saute sur iPhone).
       if (!finePointer && document.activeElement === input) return;
@@ -1639,6 +1691,17 @@ const config = {
       { signal },
     );
 
+    // Tactile : toucher Retour / Next ne retire pas le focus du champ (le clavier reste ouvert).
+    [backButton, submitButton].forEach((button) =>
+      button.addEventListener(
+        "mousedown",
+        (event) => {
+          if (!finePointer && document.activeElement === input) event.preventDefault();
+        },
+        { signal },
+      ),
+    );
+
     input.addEventListener(
       "keydown",
       (event) => {
@@ -1720,6 +1783,12 @@ const config = {
     const alignArthur = () => {
       const globe = heroEl.querySelector<HTMLElement>(".ct__globe");
       if (!globe || !iconEl) return;
+      if (phone.matches && state.step !== "intent" && state.step !== "done") {
+        // Mise en page compacte : c'est le globe qui se cale sur Arthur (CSS).
+        shift = 0;
+        arthurEl.style.transform = "";
+        return;
+      }
       const g = globe.getBoundingClientRect();
       const i = iconEl.getBoundingClientRect();
       // Centre du viseur : (20 ; 16) dans le viewBox 40 × 32, soit le milieu de l'icône.
