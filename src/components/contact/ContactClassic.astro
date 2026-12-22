@@ -25,6 +25,7 @@ const translations = {
   objectifLabel: classic.messageLabel,
   objectifPlaceholder: classic.messagePlaceholder,
   namePlaceholder: classic.namePlaceholder,
+  companyPlaceholder: copy.prompt.placeholders.societe,
   options: {
     auditOffert: `${classic.needs["audit-offert"]} ${copy.free}`,
     creationEcommerce: classic.needs["creation-ecommerce"],
@@ -264,7 +265,7 @@ const translations = {
     }
   }
 
-  /* Mobile : libellés (« J'ai besoin de », nom, email…) en 13 px ; champs et choix de besoin en 15 px. */
+  /* Mobile : libellés (« J'ai besoin de », nom, email…) en 13 px ; choix de besoin en 15 px, champs en 16 px. */
   @media (max-width: 639px) {
     /* 20 px entre chaque bloc (besoin, nom, email, société, message, bouton). */
     .contact-classic__form :global(form) {
@@ -288,9 +289,13 @@ const translations = {
       line-height: 1;
     }
 
-    .contact-classic__form :global(.form-control),
     .contact-classic__form :global(fieldset label:not([for])) {
       font-size: 15px;
+    }
+
+    /* 16 px : en dessous, Safari iOS zoome sur le champ au focus. */
+    .contact-classic__form :global(.form-control) {
+      font-size: 16px;
     }
 
     /* 15 px entre le libellé et le champ, puis entre le champ et la ligne du bas. */

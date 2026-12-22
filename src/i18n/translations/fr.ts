@@ -321,7 +321,7 @@ export const fr = {
     namePlaceholder: "Un autographe, s'il vous plaît",
     emailLabel: 'Email',
     companyLabel: 'Société',
-    companyPlaceholder: 'Nom de la compagnie',
+    companyPlaceholder: 'Nom de société',
     submit: 'Transmettre',
     submitting: 'Envoi en cours...',
     successMessage: 'Message envoyé avec succès !',
