@@ -209,5 +209,6 @@ Journal des retours de Nicolas sur les propositions et les articles. À relire a
 - Demandée par Nicolas. Verdict : 5.6 pour le travail générique, Neon de plus en plus pour le technique et le sensible ; confiance en baisse après les derniers choix d'Anthropic sur les garde-fous (UX donc peu d'impact, mais codebases plus surveillées qu'avec 5.5) ; Helium très agréable et peu cher, mais toujours dans agy ; Astra 6.3 en fait à sa tête, difficile à croire en prod.
 - Vérifié : 5.6 sorti le 21/12, même prix ; garde-fous et limites d'entraînement (annonces Anthropic des 18 et 21/12) ; Opus 5.6 hors ZDR par défaut ; Helium sorti le 18/12, 1,50/7,50 $ ; pilote Ultra dans les harnais tiers jusqu'au 09/01/2027, Pro exclu.
 - « Sensible » écrit « code où une erreur coûte cher » : les conditions d'Antigravity déconseillent les informations confidentielles sur un compte personnel.
-- « Opus 5.5 le plus fiable et constant » retiré du texte et de la citation Astra. Citation signée sur 5.6 reconstruite : à valider.
+- « Opus 5.5 le plus fiable et constant » retiré du texte et de la citation Astra. Citation signée sur 5.6 reconstruite.
 - Relecteur Mistral : une passe ; intertitre 5.6, phrase Astra et précision sur agy repris par l'agent.
+- Validé le 22 décembre 2026 (« push 2. oui »), citation acceptée. `claude-code-avis` mis à jour dans le même push (Opus 5.6, effort medium toujours par défaut).

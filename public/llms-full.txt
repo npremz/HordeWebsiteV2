@@ -445,7 +445,7 @@ Projet d'application web en cours de realisation. Le projet est liste dans le po
 ### En 2027, Claude Code accelere le travail. Il ne remplace pas la competence.
 
 - URL: https://hordeagence.com/fr/blog/claude-code-avis/
-- Publication: 2026-12-07 | Categorie: strategie | 9 min
+- Publication: 2026-12-07 | Modification: 2026-12-22 | Categorie: strategie | 9 min
 - Resume: prix de Claude Code verifies en Belgique (Pro, Max, Ultra, Team, TVAC et HTVA), usage reel chez Horde (implementation front depuis une maquette, relecture des PR, tests sur appareils, reglages Opus et effort), defauts de design, et le brief Loma confie a Claude Code.
 
 ### En 2027, Gemini est un excellent modele. L'offre autour l'est moins.
