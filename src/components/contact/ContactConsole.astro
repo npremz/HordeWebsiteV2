@@ -848,24 +848,6 @@ const config = {
     visibility: hidden;
   }
 
-  /* Téléphone, puce puis question écrite : le champ suivant a déjà le focus (clavier ouvert), invisible
-     par-dessus les puces grisées, jusqu'à ce qu'Arthur ait fini. */
-  .ct[data-early] .ct__main {
-    position: relative;
-  }
-
-  .ct[data-early] .ct__main[data-held] > .ct__field {
-    position: absolute;
-    inset: 0 0 auto;
-    opacity: 0;
-    caret-color: transparent;
-    transition: none;
-  }
-
-  .ct[data-early="intent"] .ct__nav {
-    visibility: hidden;
-  }
-
   /* Arthur parle : Retour / Next sont grisés avec la réponse, et s'effacent une fois le message envoyé. */
   .ct:has(.ct__main[data-held]) .ct__nav {
     opacity: 0.25;
@@ -1522,11 +1504,12 @@ const config = {
      * `lead` : Arthur dit d'abord cette phrase, la laisse lire, la fait remonter (floutée) puis pose
      * la question. Pendant ce temps la réponse donnée reste affichée, grisée, et rien ne bouge ;
      * l'étape suivante la remplace d'un coup à la fin. `intro` : pas de réplique précédente avant.
+     * `early` : la réponse suivante s'affiche tout de suite, utilisable pendant qu'Arthur parle.
      */
     const render = (options: RenderOptions = {}) => {
       const question = questionFor(state.step);
       const { lead } = options;
-      const hold = Boolean(lead) && !options.intro;
+      const hold = Boolean(lead) && !options.intro && !options.early;
       const applyStep = () => {
         root.dataset.step = state.step;
         root.dataset.mode = modeOf(state.step);
@@ -1542,9 +1525,7 @@ const config = {
       window.clearTimeout(introTimer);
       delete mainEl.dataset.waiting;
       delete mainEl.dataset.held;
-      delete root.dataset.early;
-      if (options.early) root.dataset.early = root.dataset.step;
-      if (!hold || options.early) applyStep();
+      if (!hold) applyStep();
       // La question affichée remonte seulement si elle devient la réplique précédente.
       const lifting =
         !options.intro &&
@@ -1555,7 +1536,7 @@ const config = {
       delete prevEl.dataset.hidden;
 
       if (lead) {
-        mainEl.dataset[hold ? "held" : "waiting"] = "";
+        if (!options.early) mainEl.dataset[hold ? "held" : "waiting"] = "";
         type(lead, options.delay, () => {
           introTimer = window.setTimeout(
             () => {
@@ -1573,7 +1554,6 @@ const config = {
                 const focus = finePointer ? active === document.body || root.contains(active) : active === input;
                 morph(() => {
                   delete mainEl.dataset.held;
-                  delete root.dataset.early;
                   applyStep();
                   renderAnswer(!away && focus && (options.focus ?? true));
                   if (!away) reveal();
@@ -1603,7 +1583,6 @@ const config = {
 
       // Focus pendant le toucher : iOS n'ouvre le clavier qu'à ce moment-là.
       if (!hold) renderAnswer(options.focus ?? true);
-      else if (options.early) renderField(true);
     };
 
     /** Garde la question et la zone de réponse à l'écran. */
@@ -1709,7 +1688,7 @@ const config = {
       state.step = step;
       if (step === "societe") state.societeSeen = true;
       // Téléphone, puce puis question écrite : iOS n'ouvre le clavier que pendant le toucher, donc
-      // on passe en compact et on prend le focus tout de suite ; les puces restent, grisées.
+      // le champ apparaît en même temps que lui, sans attendre la fin de la phrase d'Arthur.
       const early = Boolean(options.lead) && phone.matches && (options.focus ?? true) && isTextStep(step) && fieldEl.hidden;
       if (options.lead && !early) {
         // Rien ne bouge pendant qu'il parle, sauf si sa phrase est au-dessus de l'écran.
