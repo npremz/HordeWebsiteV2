@@ -6,7 +6,7 @@ Résultat : Lovable produit une base correcte, mais invente une partie des infor
 
 ## Le test : un brief de designer, trois générateurs
 
-Le projet est la landing page de Loma, un bar à cocktails d’Ixelles que nous concevons en ce moment. Nous avons écrit un seul prompt et l’avons donné tel quel aux trois outils :
+Le projet est la landing page de Loma, un bar à cocktails fictif que nous avons imaginé à Ixelles et dont nous avons conçu le site. Nous avons écrit un seul prompt et l’avons donné tel quel aux trois outils :
 
 ```prompt
 Landing page one-page pour LOMA, bar à cocktails & club fondé en 1978 à Ixelles (Bruxelles), signé par son fondateur Patrick Lomastein. Style magazine éditorial rétro-chic : fond sable #E5DDD2, texte brun-noir #241608, accent orange corail #F26746, grain de film. Titres géants en serif ultra-fin (PP Editorial New Thin) en capitales condensées, petits textes en monospace capitales 11 px, signature manuscrite. Filets de 1 px, puces rondes, beaucoup de vide, aucune ombre ni arrondi. Photos de cocktails en studio sur fonds saturés unis (bleu électrique, rouge, vert canard, bordeaux), lumière dure. Sections : hero « THE ORIGINAL & UNTOUCHED » avec photos qui suivent le curseur, « DISCOVER / OUR / SELECTION » sur un tampon orange « 1978 » géant en parallaxe, remerciements « 30 years together », origine « Designed locally, Brussels », cocktails mis en avant en composition éclatée avec curseurs de goût LEVEL/SWEET/SOUR, carte numérotée en accordéon, footer taupe « BAR COCKTAIL & CLUB » avec newsletter et monogramme ovale géant.
@@ -28,7 +28,7 @@ Le problème est ailleurs : le prompt ne donnait ni adresse, ni horaires, ni pri
 
 ![Trois extraits de la version Lovable de Loma, annotés : adresse et horaires dans le premier écran, lettre du fondateur, section sur l’origine.](/src/assets/images/blog/website-ai-builder-or-agency/lovable.png "Version Lovable, novembre 2026. 1. Une adresse, « Rue du Bailli 78 », absente du brief. 2. Des horaires, du mardi au samedi de 18 h à 3 h. 3. Des membres de l’équipe, Marcel et Annick, inventés. 4. Des affirmations sur l’origine des verres et des spiritueux. Cliquez pour agrandir.")
 
-Une adresse (1), des horaires (2), neuf cocktails avec leurs prix, des membres de l’équipe, comme Marcel, « derrière le bar depuis 1996 » (3), des verres « taillés en Wallonie » (4), et même la mention « prix TVA et service compris ». Tout est plausible, bien écrit et cohérent avec l’univers. Rien ne vient du client.
+Une adresse (1), des horaires (2), neuf cocktails avec leurs prix, des membres de l’équipe, comme Marcel, « derrière le bar depuis 1996 » (3), des verres « taillés en Wallonie » (4), et même la mention « prix TVA et service compris ». Tout est plausible, bien écrit et cohérent avec l’univers. Rien ne vient du brief.
 
 C’est le défaut le plus dangereux des trois, justement parce qu’il ne se voit pas. Un site publié tel quel enverrait des clients à une mauvaise adresse, à de mauvaises heures, avec de mauvais prix.
 
@@ -71,7 +71,7 @@ La carte s’appelle littéralement « Carte accordéon » : le nom du composant
 
 Sur mobile, la hiérarchie suit le même ordre : Lovable reste lisible, Framer superpose ses photos au titre, Wix réduit le premier écran à une bannière.
 
-![Premiers écrans de la landing Loma sur mobile : versions Horde, Lovable, Framer AI et Wix AI.](/src/assets/images/blog/website-ai-builder-or-agency/mobile.png "Les quatre premiers écrans à 390 px, novembre 2026. Notre version et celle de Lovable placent l’adresse et les horaires dès le premier écran. Celles de Lovable n’existent pas. Cliquez pour agrandir.")
+![Premiers écrans de la landing Loma sur mobile : versions Horde, Lovable, Framer AI et Wix AI.](/src/assets/images/blog/website-ai-builder-or-agency/mobile.png "Les quatre premiers écrans à 390 px, novembre 2026. Notre version et celle de Lovable placent l’adresse et les horaires dès le premier écran. Celles de Lovable ne viennent pas du brief. Cliquez pour agrandir.")
 
 ## Pourquoi Lovable s’en sort mieux
 
@@ -88,7 +88,7 @@ Les trois versions ont été produites en quelques minutes. Ce qui manque à cha
 - **La vérification.** Contrastes, cibles tactiles, lecture sur mobile, navigation au clavier, balisage des titres : il faut parcourir la page, comme dans [notre méthode d’audit](/fr/blog/audit-ux-ui-site-web/).
 - **La suite.** Qui modifie la carte quand un cocktail change ? Peut-on emporter le site si l’on quitte l’outil ? Nous détaillons ces coûts dans [notre article sur le prix d’un site en 2027](/fr/blog/prix-site-internet/).
 
-Notre propre version de Loma est encore en développement : nous ne la présentons pas comme un modèle fini. Sa différence n’est pas d’abord visuelle. Chaque contenu y vient du client, et chaque section a été décidée avant d’écrire le moindre prompt.
+Notre propre version de Loma est encore en développement : nous ne la présentons pas comme un modèle fini. Sa différence n’est pas d’abord visuelle. Chaque contenu et chaque section y ont été décidés avant d’écrire le moindre prompt.
 
 ## IA, builder ou agence : quand chaque option suffit
 
@@ -123,7 +123,7 @@ Nous ne savons pas à quelle vitesse ces outils vont progresser. Voici ce que no
 ## Sources
 
 - Versions générées à partir du même prompt, offres gratuites, consultées en novembre 2026 : [Lovable](https://loma-brussels-cocktail-club.lovable.app/), [Framer AI](https://biggest-trust-162472.framer.app/), [Wix AI](https://nico77305.wixsite.com/loma).
-- Version Horde de la landing Loma : version de développement, non publiée, contenus en cours de validation.
+- Version Horde de la landing Loma : bar fictif, site en version de développement non publiée au moment du test, contenus provisoires.
 - Parcours dans Chromium 158 à 1440 × 900 et 390 × 844 pixels ; contrôles d’accessibilité avec [axe-core 4.14](https://github.com/dequelabs/axe-core), règles WCAG 2.2 niveaux A et AA. Les ouvertures de carte, le suivi du curseur et le parallaxe ont été vérifiés en interaction réelle.
 - [Lovable, FAQ](https://docs.lovable.dev/introduction/faq) : génération du code et propriété du projet.
 - [Directive (UE) 2019/882 relative aux exigences en matière d’accessibilité des produits et services](https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX%3A32019L0882).
