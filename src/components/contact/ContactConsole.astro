@@ -984,9 +984,21 @@ const config = {
         top: 4.75rem; /* centre de l'icône d'Arthur */
       }
 
+      /* Hors du flux mais à la même place : ils s'effacent sans sauter. */
       & .ct__name,
       & .ct__prev {
-        display: none;
+        position: absolute;
+        opacity: 0;
+        transition: opacity 0.12s ease;
+      }
+
+      & .ct__name {
+        bottom: calc(100% + 1.1rem);
+      }
+
+      & .ct__prev {
+        inset-inline: 0;
+        bottom: calc(100% + 25px);
       }
 
       & .ct__arthur {
@@ -1078,6 +1090,7 @@ const config = {
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     // Téléphone : mise en page compacte (même media query que le CSS).
     const phone = window.matchMedia("(max-width: 639px) and (hover: none) and (pointer: coarse)");
+    const isCompact = () => phone.matches && state.step !== "intent" && state.step !== "done";
     let typingFrame = 0;
 
     type ServiceContextKey = keyof ContactCopy["contexts"]["services"];
@@ -1449,7 +1462,7 @@ const config = {
     const LIFT_MS = 550;
     const liftToPrev = (text: string, from: DOMRect) => {
       prevEl.textContent = text;
-      if (reducedMotion || !text || from.height === 0) return;
+      if (reducedMotion || !text || from.height === 0 || isCompact()) return;
       const to = prevEl.getBoundingClientRect();
       if (to.height === 0) return;
       const dy = from.top + from.height / 2 - (to.top + to.height / 2);
@@ -1558,13 +1571,67 @@ const config = {
       else window.scrollBy({ top: delta, behavior });
     };
 
-    const goTo = (step: StepId, options: RenderOptions = {}) => {
-      if (step !== state.step) state.lastQuestion = questionFor(state.step);
-      state.step = step;
-      if (step === "societe") state.societeSeen = true;
-      render(options);
-      reveal();
+    /** Téléphone : passage entre la mise en page normale et la compacte. On mesure avant / après
+     *  (défilement compris), puis le hero, Arthur et le globe glissent de l'une à l'autre. */
+    const MORPH_MS = 350;
+    let morphs: Animation[] = [];
+    const morph = (change: () => void) => {
+      const globeEl = $(".ct__globe");
+      const measure = () => {
+        const center = (el: Element) => {
+          const box = el.getBoundingClientRect();
+          return box.top + box.height / 2;
+        };
+        const hero = heroEl.getBoundingClientRect();
+        return { top: hero.top, bottom: hero.bottom, height: hero.height, icon: center(iconEl!), globe: center(globeEl) };
+      };
+      const wasCompact = isCompact();
+      const before = measure();
+      change();
+      const compact = isCompact();
+      if (compact === wasCompact || !phone.matches || reducedMotion || !iconEl) return;
+      morphs.forEach((animation) => animation.cancel());
+      morphs = [];
+      alignArthur();
+      const after = measure();
+      const startHeight = Math.max(before.bottom - after.top, 0);
+      // Hors compact, le globe est à 50 % du hero : sa place de départ dépend de la hauteur animée.
+      const globeStart = compact ? after.globe : after.globe + (startHeight - after.height) / 2;
+      const timing = { duration: MORPH_MS, easing: "cubic-bezier(0.45, 0, 0.2, 1)" };
+      const running = [
+        heroEl.animate(
+          [
+            { height: `${startHeight}px`, minHeight: "0px" },
+            { height: `${after.height}px`, minHeight: "0px" },
+          ],
+          timing,
+        ),
+        arthurEl.animate(
+          [{ transform: `translateY(${shift + before.icon - after.icon}px)` }, { transform: `translateY(${shift}px)` }],
+          timing,
+        ),
+        globeEl.animate(
+          [{ transform: `translate(-50%, calc(-50% + ${before.globe - globeStart}px))` }, { transform: "translate(-50%, -50%)" }],
+          timing,
+        ),
+      ];
+      morphs = running;
+      running[0].onfinish = () => {
+        if (morphs !== running) return;
+        morphs = [];
+        alignArthur();
+        reveal();
+      };
     };
+
+    const goTo = (step: StepId, options: RenderOptions = {}) =>
+      morph(() => {
+        if (step !== state.step) state.lastQuestion = questionFor(state.step);
+        state.step = step;
+        if (step === "societe") state.societeSeen = true;
+        render(options);
+        reveal();
+      });
 
     const advance = (options: RenderOptions = {}) => goTo(nextOpenStep(), options);
 
@@ -1782,8 +1849,8 @@ const config = {
     let shift = 0;
     const alignArthur = () => {
       const globe = heroEl.querySelector<HTMLElement>(".ct__globe");
-      if (!globe || !iconEl) return;
-      if (phone.matches && state.step !== "intent" && state.step !== "done") {
+      if (!globe || !iconEl || morphs.length) return;
+      if (isCompact()) {
         // Mise en page compacte : c'est le globe qui se cale sur Arthur (CSS).
         shift = 0;
         arthurEl.style.transform = "";
