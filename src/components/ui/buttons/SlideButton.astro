@@ -3,6 +3,8 @@
  * Bouton blanc de la refonte 2027 (« Commencer » du hero, « Notre culture »…) : au survol, le fond
  * noir monte du bas, le texte part vers le haut et sa copie blanche arrive par le bas.
  * Desktop : texte 18 px, padding 20 / 30 px, rayon 20 px.
+ * Styles dans slide-button.css : le bouton « Transmettre » du formulaire Plan B (ContactForm.tsx,
+ * React) reprend les mêmes classes sur un <button>.
  */
 interface Props {
   href: string;
@@ -15,6 +17,8 @@ interface Props {
   onDark?: boolean;
 }
 
+import "./slide-button.css";
+
 const { href, label, class: className, external = false, newTabLabel, onDark = false } = Astro.props;
 ---
 
@@ -25,98 +29,3 @@ const { href, label, class: className, external = false, newTabLabel, onDark = f
   </span>
   {external && newTabLabel && <span class="sr-only"> {newTabLabel}</span>}
 </a>
-
-<style>
-  .slide-button {
-    --slide-ease: cubic-bezier(0.77, 0, 0.18, 1);
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    height: 2.1875rem; /* 35 px en mobile */
-    padding: 0 1.1rem;
-    overflow: hidden;
-    border-radius: 0.6rem;
-    background: #fff;
-    color: var(--color-black);
-    font-size: 0.9375rem;
-    letter-spacing: -0.02em;
-    isolation: isolate;
-  }
-
-  .slide-button::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--color-black);
-    transform: translateY(101%);
-    transition: transform 0.22s var(--slide-ease);
-  }
-
-  /* Sur fond noir, le fond noir du survol se confond avec la page : contour blanc de 1 px. */
-  .slide-button--on-dark::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border: 1px solid #fff;
-    border-radius: inherit;
-    opacity: 0;
-    transition: opacity 0.22s var(--slide-ease);
-    pointer-events: none;
-  }
-
-  .slide-button--on-dark:hover::after,
-  .slide-button--on-dark:focus-visible::after {
-    opacity: 1;
-  }
-
-  .slide-button__label {
-    position: relative;
-    display: block;
-    overflow: hidden;
-  }
-
-  .slide-button__text {
-    display: block;
-    transition: transform 0.22s var(--slide-ease);
-  }
-
-  .slide-button__text--hover {
-    position: absolute;
-    inset: 0;
-    color: var(--color-white);
-    transform: translateY(110%);
-  }
-
-  .slide-button:hover::before,
-  .slide-button:focus-visible::before {
-    transform: translateY(0);
-  }
-
-  .slide-button:hover .slide-button__text,
-  .slide-button:focus-visible .slide-button__text {
-    transform: translateY(-110%);
-  }
-
-  .slide-button:hover .slide-button__text--hover,
-  .slide-button:focus-visible .slide-button__text--hover {
-    transform: translateY(0);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .slide-button::before,
-    .slide-button__text {
-      transition-duration: 0.01s;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .slide-button {
-      height: auto;
-      padding: 1.25rem 1.875rem;
-      border-radius: 1.25rem;
-      font-size: 1.125rem;
-      line-height: 1;
-    }
-  }
-</style>

@@ -18,9 +18,13 @@ interface Props {
    * L'agence, la face avant va de droite à gauche ; on la fait tourner en glissant à l'horizontale).
    */
   axis?: "horizontal" | "vertical";
+  /** Sens inverse : axe horizontal, la face avant descend (page contact). Défaut : false. */
+  reverse?: boolean;
+  /** Globe fixe, vu de face : ni rotation, ni défilement, ni glisser (page contact). Défaut : false. */
+  still?: boolean;
 }
 
-const { class: className, highlights = true, fill, axis = "horizontal" } = Astro.props;
+const { class: className, highlights = true, fill, axis = "horizontal", reverse = false, still = false } = Astro.props;
 ---
 
 <canvas
@@ -29,6 +33,8 @@ const { class: className, highlights = true, fill, axis = "horizontal" } = Astro
   data-globe-spin
   data-highlights={highlights ? undefined : "false"}
   data-axis={axis}
+  data-reverse={reverse ? "true" : undefined}
+  data-still={still ? "true" : undefined}
   style={fill ? `--globe-fill: ${fill}` : undefined}
 ></canvas>
 
@@ -93,7 +99,9 @@ const { class: className, highlights = true, fill, axis = "horizontal" } = Astro
     const context = canvas.getContext("2d");
     if (!context) return;
     const ctx: CanvasRenderingContext2D = context;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Globe fixe : même traitement que les mouvements réduits (une seule image, pas de glisser).
+    const reduce =
+      placeholder.dataset.still === "true" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const vertical = placeholder.dataset.axis === "vertical";
     const params: GlobeParams = {
       full: 1,
@@ -115,7 +123,8 @@ const { class: className, highlights = true, fill, axis = "horizontal" } = Astro
     let frame = 0;
     // Défilement : accélère la rotation et lui donne son sens (vers le bas = la face avant monte,
     // vers le haut = elle descend). L'élan retombe ensuite vers la vitesse de croisière.
-    let direction = 1;
+    const sense = placeholder.dataset.reverse === "true" ? -1 : 1;
+    let direction = sense;
     let boost = 0;
     let velocity = SPEED;
     let lastScroll = window.scrollY;
@@ -383,8 +392,8 @@ const { class: className, highlights = true, fill, axis = "horizontal" } = Astro
         const delta = y - lastScroll;
         lastScroll = y;
         if (!delta || reduce) return;
-        direction = delta > 0 ? 1 : -1;
-        boost = Math.max(-1.2, Math.min(1.2, boost + delta * 0.003));
+        direction = (delta > 0 ? 1 : -1) * sense;
+        boost = Math.max(-1.2, Math.min(1.2, boost + delta * 0.003 * sense));
       },
       { passive: true },
     );

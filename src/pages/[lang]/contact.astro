@@ -18,13 +18,13 @@ const { lang } = Astro.params as { lang: Locale };
 const t = useTranslations(lang);
 ---
 
-<Layout lang={lang} title={t.contact.title} description={t.contact.description} headerVariant="dark" bare>
+<Layout lang={lang} title={t.contact.title} description={t.contact.description} headerVariant="light" bare>
 	<div class="contact-page relative">
 		<ContactConsole lang={lang} />
 		<ContactClassic lang={lang} />
 	</div>
 	<div slot="footer" class="contact-page__footer">
-		<Footer lang={lang} />
+		<Footer lang={lang} variant="dark" />
 	</div>
 </Layout>
 
