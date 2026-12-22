@@ -29,12 +29,12 @@ interface Props {
   class?: string;
 }
 
-const { items, variant = "venn", labels, class: className } = Astro.props;
+const { lang, items, variant = "venn", labels, class: className } = Astro.props;
 const priceOf = (item: ServiceCardItem) => {
   if (!item.pricing) return "";
   if (item.pricing.from === 0) return labels.free;
-  if (item.pricing.unit === "day") return `${formatEuro(item.pricing.from)} / ${labels.perDay}`;
-  return `${labels.from} ${formatEuro(item.pricing.from)}`;
+  if (item.pricing.unit === "day") return `${formatEuro(item.pricing.from, lang)} / ${labels.perDay}`;
+  return `${labels.from} ${formatEuro(item.pricing.from, lang)}`;
 };
 ---
 

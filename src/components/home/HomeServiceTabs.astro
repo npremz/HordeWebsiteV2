@@ -91,8 +91,8 @@ const cards = copy.cards.map((card) => {
   const price = free
     ? copy.free
     : pricing.unit === "day"
-      ? `${formatEuro(pricing.from)} / ${copy.perDay}`
-      : `${copy.from} ${formatEuro(pricing.from)}`;
+      ? `${formatEuro(pricing.from, lang)} / ${copy.perDay}`
+      : `${copy.from} ${formatEuro(pricing.from, lang)}`;
   return {
     ...card,
     url: service.url,

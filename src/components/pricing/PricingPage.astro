@@ -30,7 +30,7 @@ const labels: TotalLabels = copy.price;
 const FAQ_ARROW =
   "M4.7886 8L10.8456 1.90681L11.0594 7.77061L12 7.74194L11.715 0.286738L4.30404 0L4.27553 0.946237L10.1045 1.16129L4.71734 6.58065L0.669834 2.50896L0 3.1828L4.7886 8Z";
 const isDefault = (row: (typeof rows)[number]) => row.pricing.from === 0;
-const initialTotal = formatTotal(rows.filter(isDefault).map((row) => row.pricing), labels, true);
+const initialTotal = formatTotal(rows.filter(isDefault).map((row) => row.pricing), labels, lang, true);
 const home = getHomeCopy(lang);
 // FAQ : `{slug|texte}` devient un lien vers la page du service (maillage interne).
 const serviceUrls = new Map((await getServiceSummaries(lang)).map((service) => [service.slug, service.url]));
@@ -52,7 +52,7 @@ const faq = {
 ---
 
 <!-- 1. Hero : titre, puis carte noire (compteur, cadran, fourchette totale). -->
-<section class="pr-hero" data-header-theme="light" data-pricing data-labels={JSON.stringify(labels)}>
+<section class="pr-hero" data-header-theme="light" data-pricing data-lang={lang} data-labels={JSON.stringify(labels)}>
   <PageCrumbs items={[{ label: home.nav.home, href: `/${lang}/` }, { label: home.nav.pricing }]} />
 
   <div class="pr-hero__head">
@@ -356,7 +356,8 @@ const faq = {
     align-self: end;
     position: relative;
     z-index: 2;
-    margin-bottom: calc(1.375rem + 10px);
+    /* Au-dessus d'un total sur deux lignes (« Dès 17 k€ + 200 € / jour »). */
+    margin-bottom: calc(2 * 1.375rem + 10px);
   }
 
   /* Bouton ⓘ : icône fournie (25 × 25), « i » en blanc. */
@@ -507,7 +508,7 @@ const faq = {
     outline-offset: 1px;
   }
 
-  /* Mobile : prix sans plafond en version courte (« dès €2,000 ») ; la version masquée
+  /* Mobile : prix sans plafond en version courte (« dès 2 000 € ») ; la version masquée
      (display: none) n'est pas lue non plus par les lecteurs d'écran. */
   .pr-price-long {
     display: none;
@@ -704,7 +705,7 @@ const faq = {
       margin: 0;
     }
 
-    /* Un total long (« Dès €17k + €200 / jour ») passe sur deux lignes sans sortir de la carte. */
+    /* Un total long (« Dès 17 k€ + 200 € / jour ») passe sur deux lignes sans sortir de la carte. */
     .pr-card__price {
       position: absolute;
       left: 75.5%;
@@ -805,6 +806,7 @@ const faq = {
     root.dataset.pricingReady = "";
 
     const labels = JSON.parse(root.dataset.labels ?? "{}") as TotalLabels;
+    const lang = root.dataset.lang === "en" ? "en" : "fr";
     const inputs = [...document.querySelectorAll<HTMLInputElement>('input[name="pricing-offer"]')];
 
     const update = (animate: boolean) => {
@@ -815,7 +817,7 @@ const faq = {
         unit: input.dataset.unit === "day" ? "day" : undefined,
       }));
       count.textContent = `(${String(checked.length).padStart(2, "0")})`;
-      const text = formatTotal(items, labels, true);
+      const text = formatTotal(items, labels, lang, true);
       if (text === total.dataset.value) return;
       total.dataset.value = text;
       if (totalSr) totalSr.textContent = text;

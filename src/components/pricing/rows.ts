@@ -7,9 +7,9 @@ export interface PricingRow {
   /** « 01 », « 02 »… (affiché dans la fourchette du hero). */
   index: string;
   name: string;
-  /** Prix lisible : « €2,000 à €4,000 », « €200 / jour », « Gratuit »… */
+  /** Prix lisible : « 2 000 € à 4 000 € », « 200 € / jour », « Gratuit »… */
   priceText: string;
-  /** Version courte pour mobile (« dès €2,000 ») ; sinon identique à priceText. */
+  /** Version courte pour mobile (« dès 2 000 € ») ; sinon identique à priceText. */
   priceShort: string;
   /** Page du service lié. */
   url: string;
@@ -32,7 +32,7 @@ export async function getPricingRows(lang: Locale): Promise<PricingRow[]> {
     if (!service || !base) throw new Error(`[pricing] prix manquant pour ${row.priceFrom ?? row.service}`);
 
     const pricing = { from: base.from, to: row.to ?? base.to, unit: base.unit };
-    const euro = formatEuro;
+    const euro = (value: number) => formatEuro(value, lang);
     const priceText =
       pricing.from === 0
         ? copy.price.free
