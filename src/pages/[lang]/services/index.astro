@@ -48,9 +48,8 @@ const servicesSchema = {
 };
 ---
 
-<script is:inline type="application/ld+json" set:html={JSON.stringify(servicesSchema)} />
-
 <Layout lang={lang} title={pageCopy.title} description={pageCopy.description} headerVariant="dark" bare>
+  <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(servicesSchema)} />
   <script is:inline>document.documentElement.classList.add("home-js");</script>
   <article id="page-content" class="home-page relative">
     <ServicesHub2027 lang={lang} />

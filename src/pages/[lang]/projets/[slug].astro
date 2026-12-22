@@ -232,8 +232,6 @@ const projectSchema = {
 };
 ---
 
-<script is:inline type="application/ld+json" set:html={JSON.stringify(projectSchema)} />
-
 {isLomaCaseStudy && pageContent.kind === 'project' ? (
 <Layout
   lang={lang}
@@ -245,6 +243,7 @@ const projectSchema = {
   headerVariant="dark"
   bare
 >
+  <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(projectSchema)} />
   <LomaCaseStudy
     lang={lang}
     breadcrumbItems={pageContent.breadcrumbItems}
@@ -267,6 +266,7 @@ const projectSchema = {
   headerVariant="dark"
   showContainerLines={pageContent.kind !== 'service'}
 >
+  <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(projectSchema)} />
   {(pageContent.kind === 'service' || pageContent.kind === 'project') && (
     <div class="fixed inset-0 -z-10 bg-black" aria-hidden="true"></div>
   )}

@@ -52,9 +52,8 @@ const catalog = {
 };
 ---
 
-<script is:inline type="application/ld+json" set:html={JSON.stringify(catalog)} />
-
 <Layout lang={lang} title={copy.seoTitle} description={copy.seoDescription} alternateUrl={alternateUrl} headerVariant="light" bare>
+  <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(catalog)} />
   <article class="home-page pricing-page relative">
     <PricingPage lang={lang} />
   </article>

@@ -127,8 +127,6 @@ const serviceSchema = {
 };
 ---
 
-<script is:inline type="application/ld+json" set:html={JSON.stringify(serviceSchema)} />
-
 {auditCopy || v2Copy ? (
   <Layout
     lang={lang}
@@ -139,6 +137,7 @@ const serviceSchema = {
     headerVariant="dark"
     bare
   >
+    <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(serviceSchema)} />
     <script is:inline>document.documentElement.classList.add("home-js");</script>
     <article class="home-page relative" data-service-slug={localizedService.data.slug}>
       {auditCopy ? (
@@ -161,6 +160,7 @@ const serviceSchema = {
     headerVariant="dark"
     containerClass="landing-column"
   >
+    <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(serviceSchema)} />
     <div class="fixed inset-0 bg-bg -z-10" aria-hidden="true"></div>
     <article data-service-slug={localizedService.data.slug}>
       <ServiceHero service={localizedService.data} />
