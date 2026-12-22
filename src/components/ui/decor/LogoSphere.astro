@@ -58,6 +58,7 @@ const LOGO_Y = 110.5 - (45 * LOGO_SCALE) / 2;
 </style>
 
 <script>
+  import { isPagePaused } from "../../../lib/page-pause";
   type Vec = [number, number, number];
 
   // Les quatre cercles de la maquette (rayons projetés 75,5 et 29,5 sur 110,5) : deux méridiens
@@ -169,6 +170,11 @@ const LOGO_Y = 110.5 - (45 * LOGO_SCALE) / 2;
     const tick = (now: number) => {
       frame = 0;
       if (!visible) return;
+      if (isPagePaused()) {
+        last = 0;
+        frame = requestAnimationFrame(tick);
+        return;
+      }
       const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
       last = now;
       angle += dt * SPEED;

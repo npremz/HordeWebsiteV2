@@ -4,6 +4,7 @@
  * Ce module ne dépend pas de three.js : la scène 3D (./body) est chargée à la
  * demande, et le visage 2D sert de repli si WebGL ou le modèle échouent.
  */
+import { isPagePaused } from '../page-pause';
 import {
   EXPRESSIONS,
   EXPRESSION_BODY,
@@ -438,8 +439,8 @@ export class Arthur {
 
   private frame = (now: number): void => {
     this.raf = requestAnimationFrame(this.frame);
-    // Défilement en cours (option pauseOnScroll) : rien à dessiner, la page reste fluide.
-    if (now < this.scrollPausedUntil) {
+    // Défilement en cours (option pauseOnScroll) ou menu mobile ouvert : rien à dessiner.
+    if (now < this.scrollPausedUntil || isPagePaused()) {
       this.last = 0;
       return;
     }

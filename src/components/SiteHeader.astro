@@ -157,6 +157,7 @@ const languages = [
     </button>
   </div>
 
+  <div class="home-header__panel-bg md:hidden" data-home-menu-bg aria-hidden="true" hidden></div>
   <div id="home-mobile-menu" class="home-header__panel md:hidden" data-home-menu hidden>
     <nav aria-label={copy.nav.menu} class="home-menu">
       <ul class="home-menu__main">
@@ -358,63 +359,87 @@ const languages = [
   }
 
   /* Menu mobile : carte noire (rayon 10 px) posée sous la barre, 5 px des bords, qui s'ouvre
-     depuis son centre et s'y referme. */
-  .home-header__panel {
+     depuis son centre et s'y referme. Le fond est un élément à part, agrandi par `transform` :
+     un `clip-path` animé sur la carte la repeignait entière à chaque image. */
+  .home-header__panel,
+  .home-header__panel-bg {
     position: fixed;
     inset: 1.75rem 5px 0.75rem;
+    border-radius: 10px;
+  }
+
+  .home-header__panel-bg {
+    z-index: 0;
+    background: var(--color-black);
+    will-change: transform;
+  }
+
+  .home-header__panel {
     z-index: 1;
     /* Espace du bas réservé aux barres du navigateur (Safari iOS, navigateurs intégrés) quand
        elles flottent sur la page ; 0 ailleurs. */
     --menu-bars: 0px;
     overflow-y: auto;
     overscroll-behavior: contain;
-    border-radius: 10px;
-    background: var(--color-black);
     color: var(--color-white);
   }
 
-  .home-header__panel:not([hidden]) {
+  .home-header__panel-bg:not([hidden]) {
     animation: home-menu-in 0.5s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .home-header__panel[data-closing] {
+  .home-header__panel-bg[data-closing] {
     animation: home-menu-out 0.3s cubic-bezier(0.7, 0, 0.84, 0) forwards;
   }
 
-  /* Arrondi de 40 px au départ qui se resserre à 10 px en s'ouvrant (et inversement). */
+  /* Fermeture : le contenu s'efface avant que le fond ne se resserre. */
+  .home-header__panel[data-closing] {
+    opacity: 0;
+    transition: opacity 0.12s linear;
+  }
+
+  /* Cadran et dégradé : ils ne démarrent qu'une fois le menu ouvert (recalcul à chaque image). */
+  .home-header__panel:is([data-opening], [data-closing]) :global(:is(.brand-flow, .services-dial *)) {
+    animation-play-state: paused;
+  }
+
   /* Navigateurs mobiles à barres flottantes (Safari iOS 26, navigateurs intégrés) : un élément
      fixe s'arrête au-dessus de la barre du bas, et la page restait visible dessous. La carte
      descend jusqu'en bas de l'écran (grande hauteur d'écran, lvh), sous la barre ; son contenu
      garde la place de la barre en marge basse, pour rester lisible et cliquable. */
   @supports (height: 100lvh) {
-    .home-header__panel {
+    .home-header__panel,
+    .home-header__panel-bg {
       bottom: auto;
       height: calc(100lvh - 1.75rem - 0.75rem);
+    }
+
+    .home-header__panel {
       --menu-bars: max(0px, 100lvh - 100dvh);
     }
   }
 
   @keyframes home-menu-in {
     from {
-      clip-path: inset(50% 50% round 40px);
+      transform: scale(0);
     }
     to {
-      clip-path: inset(0 round 10px);
+      transform: none;
     }
   }
 
   @keyframes home-menu-out {
     from {
-      clip-path: inset(0 round 10px);
+      transform: none;
     }
     to {
-      clip-path: inset(50% 50% round 40px);
+      transform: scale(0);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .home-header__panel:not([hidden]),
-    .home-header__panel[data-closing] {
+    .home-header__panel-bg:not([hidden]),
+    .home-header__panel-bg[data-closing] {
       animation-duration: 0.01s;
     }
 
@@ -746,25 +771,46 @@ const languages = [
 </style>
 
 <script>
+  import { pausePage, resumePage } from "../lib/page-pause";
+
+  /** Fin de la dernière apparition du menu (retard + durée des liens), marge comprise. */
+  const MENU_OPEN_MS = 1100;
+
   function initHomeMenu() {
     const toggle = document.querySelector<HTMLButtonElement>("[data-home-menu-toggle]");
     const panel = document.querySelector<HTMLElement>("[data-home-menu]");
-    if (!toggle || !panel || toggle.dataset.ready === "true") return;
+    const bg = document.querySelector<HTMLElement>("[data-home-menu-bg]");
+    if (!toggle || !panel || !bg || toggle.dataset.ready === "true") return;
     toggle.dataset.ready = "true";
 
+    let openTimer = 0;
+    const hide = () => {
+      delete panel.dataset.closing;
+      delete bg.dataset.closing;
+      panel.hidden = true;
+      bg.hidden = true;
+      resumePage();
+    };
+
     const setOpen = (open: boolean) => {
+      window.clearTimeout(openTimer);
+      delete panel.dataset.opening;
       if (open) {
+        pausePage(panel);
         delete panel.dataset.closing;
+        delete bg.dataset.closing;
+        panel.dataset.opening = "";
         panel.hidden = false;
+        bg.hidden = false;
+        openTimer = window.setTimeout(() => delete panel.dataset.opening, MENU_OPEN_MS);
       } else if (!panel.hidden && !panel.dataset.closing) {
         // Se referme vers son centre, puis disparaît.
         panel.dataset.closing = "";
-        panel.addEventListener(
+        bg.dataset.closing = "";
+        bg.addEventListener(
           "animationend",
           () => {
-            if (panel.dataset.closing === undefined) return;
-            delete panel.dataset.closing;
-            panel.hidden = true;
+            if (panel.dataset.closing !== undefined) hide();
           },
           { once: true },
         );
@@ -788,8 +834,7 @@ const languages = [
       "astro:before-swap",
       () => {
         setOpen(false);
-        delete panel.dataset.closing;
-        panel.hidden = true;
+        hide();
       },
       { once: true },
     );

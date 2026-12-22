@@ -54,6 +54,7 @@ const { class: className, highlights = true, fill, axis = "horizontal", reverse 
 </style>
 
 <script>
+  import { isPagePaused } from "../../../lib/page-pause";
   import { drawGlobe, type GlobeParams } from "../../../lib/globe-draw";
 
   const SPEED = 0.12; // radians par seconde (un tour ≈ 52 s)
@@ -277,6 +278,11 @@ const { class: className, highlights = true, fill, axis = "horizontal", reverse 
     const tick = (now: number) => {
       frame = 0;
       if (!visible) return;
+      if (isPagePaused()) {
+        last = 0;
+        frame = requestAnimationFrame(tick);
+        return;
+      }
       const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
       if (last && measured < 45) {
         measureTotal += now - last;

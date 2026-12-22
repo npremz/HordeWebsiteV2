@@ -29,6 +29,7 @@ const { class: className } = Astro.props;
 </style>
 
 <script>
+  import { isPagePaused } from "../../../lib/page-pause";
   type Three = typeof import("three");
 
   // Déforme une icosphère unitaire en tête (z vers l'observateur, y vers le haut).
@@ -131,6 +132,11 @@ const { class: className } = Astro.props;
     const tick = (now: number) => {
       frame = 0;
       if (!visible) return;
+      if (isPagePaused()) {
+        last = 0;
+        frame = requestAnimationFrame(tick);
+        return;
+      }
       const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
       last = now;
       group.rotation.y += dt * 0.5; // un tour ≈ 12,5 s
