@@ -411,12 +411,26 @@ const config = {
     animation: none;
   }
 
-  /* Le champ reste focalisable (opacity, pas visibility) : sinon il perd le focus et le clavier
-     du téléphone se ferme puis se rouvre à chaque réplique. */
-  .ct__main[data-waiting] > .ct__field {
-    visibility: visible;
-    opacity: 0;
+  /* Arthur réagit à une réponse : elle reste en place, grisée, jusqu'à ce qu'il ait fini. */
+  .ct__chip,
+  .ct__field,
+  .ct__recap {
+    transition: opacity 0.25s ease;
+  }
+
+  .ct__main[data-held] {
     pointer-events: none;
+  }
+
+  .ct__main[data-held] .ct__chip {
+    animation: none;
+    opacity: 0.25;
+  }
+
+  .ct__main[data-held] .ct__chip[aria-pressed="true"],
+  .ct__main[data-held] > :is(.ct__field, .ct__recap) {
+    animation: none;
+    opacity: 0.5;
   }
 
   /* Cases à cocher (besoins spéciaux) : même rond que « J'ai besoin » de la page services. */
@@ -834,10 +848,14 @@ const config = {
     visibility: hidden;
   }
 
-  /* Arthur parle : Retour / Next attendent, comme la réponse (opacity : le focus est gardé). */
-  .ct:has(.ct__main[data-waiting]) .ct__nav {
-    opacity: 0;
+  /* Arthur parle : Retour / Next sont grisés avec la réponse, et s'effacent une fois le message envoyé. */
+  .ct:has(.ct__main[data-held]) .ct__nav {
+    opacity: 0.25;
     pointer-events: none;
+  }
+
+  .ct[data-status="done"]:has(.ct__main[data-held]) .ct__nav {
+    opacity: 0;
   }
 
   /* Pas de bouton retour après l'envoi. */
@@ -1090,7 +1108,9 @@ const config = {
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     // Téléphone : mise en page compacte (même media query que le CSS).
     const phone = window.matchMedia("(max-width: 639px) and (hover: none) and (pointer: coarse)");
-    const isCompact = () => phone.matches && state.step !== "intent" && state.step !== "done";
+    // Selon l'étape affichée (pas `state.step`, en avance quand Arthur parle encore).
+    const isCompact = () => phone.matches && root.dataset.step !== "intent" && root.dataset.step !== "done";
+    const isHeld = () => mainEl.dataset.held !== undefined;
     let typingFrame = 0;
 
     type ServiceContextKey = keyof ContactCopy["contexts"]["services"];
@@ -1478,20 +1498,33 @@ const config = {
 
     const mainEl = $(".ct__main");
 
-    type RenderOptions = { focus?: boolean; keepAside?: boolean; delay?: number; intro?: boolean; lead?: string };
+    type RenderOptions = { focus?: boolean; keepAside?: boolean; delay?: number; intro?: boolean; lead?: string; onShown?: () => void };
 
     /**
      * `lead` : Arthur dit d'abord cette phrase, la laisse lire, la fait remonter (floutée) puis pose
-     * la question ; la réponse n'apparaît qu'ensuite. `intro` : pas de réplique précédente avant.
+     * la question. Pendant ce temps la réponse donnée reste affichée, grisée, et rien ne bouge ;
+     * l'étape suivante la remplace d'un coup à la fin. `intro` : pas de réplique précédente avant.
      */
     const render = (options: RenderOptions = {}) => {
       const question = questionFor(state.step);
       const { lead } = options;
-      root.dataset.step = state.step;
-      root.dataset.mode = modeOf(state.step);
+      const hold = Boolean(lead) && !options.intro;
+      const applyStep = () => {
+        root.dataset.step = state.step;
+        root.dataset.mode = modeOf(state.step);
+      };
+      const renderAnswer = (focus: boolean) => {
+        if (!options.keepAside) setAside(state.step === "confirm" ? copy.prompt.review : "");
+        renderChips();
+        renderRecap();
+        renderField(focus);
+        renderNav();
+      };
       root.dataset.status = state.status;
       window.clearTimeout(introTimer);
       delete mainEl.dataset.waiting;
+      delete mainEl.dataset.held;
+      if (!hold) applyStep();
       // La question affichée remonte seulement si elle devient la réplique précédente.
       const lifting =
         !options.intro &&
@@ -1502,14 +1535,29 @@ const config = {
       delete prevEl.dataset.hidden;
 
       if (lead) {
-        mainEl.dataset.waiting = "";
+        mainEl.dataset[hold ? "held" : "waiting"] = "";
         type(lead, options.delay, () => {
           introTimer = window.setTimeout(
             () => {
               const leadBox = questionBox.getBoundingClientRect();
               delete prevEl.dataset.hidden;
               type(question, INTRO_PAUSE_MS, () => {
-                delete mainEl.dataset.waiting;
+                if (!hold) {
+                  delete mainEl.dataset.waiting;
+                  return;
+                }
+                // Partie voir plus bas pendant qu'Arthur parlait : on ne la ramène pas.
+                const away = questionBox.getBoundingClientRect().bottom < 0;
+                const active = document.activeElement;
+                // Tactile : sans toucher, iOS n'ouvre pas le clavier ; on le garde seulement s'il est ouvert.
+                const focus = finePointer ? active === document.body || root.contains(active) : active === input;
+                morph(() => {
+                  delete mainEl.dataset.held;
+                  applyStep();
+                  renderAnswer(!away && focus && (options.focus ?? true));
+                  if (!away) reveal();
+                }, away);
+                if (!away) options.onShown?.();
               });
               liftToPrev(lead, leadBox);
             },
@@ -1532,19 +1580,14 @@ const config = {
         prevEl.textContent = state.lastQuestion;
       }
 
-      if (!options.keepAside) setAside(state.step === "confirm" ? copy.prompt.review : "");
-      renderChips();
-      renderRecap();
-      // Focus tout de suite, même si Arthur parle encore : iOS n'ouvre le clavier que pendant le
-      // toucher. Jamais redonné ensuite : si la personne est partie ailleurs, on ne la ramène pas.
-      renderField(options.focus ?? true);
-      renderNav();
+      // Focus pendant le toucher : iOS n'ouvre le clavier qu'à ce moment-là.
+      if (!hold) renderAnswer(options.focus ?? true);
     };
 
     /** Garde la question et la zone de réponse à l'écran. */
     const reveal = () => {
       // Téléphone : tout tient en haut de la page, la position est la même à chaque étape.
-      if (phone.matches) {
+      if (isCompact() || (phone.matches && root.dataset.step === "done")) {
         if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
         return;
       }
@@ -1570,7 +1613,14 @@ const config = {
      *  (défilement compris), puis le hero, Arthur et le globe glissent de l'une à l'autre. */
     const MORPH_MS = 350;
     let morphs: Animation[] = [];
-    const morph = (change: () => void) => {
+    const morph = (change: () => void, away = false) => {
+      if (away) {
+        // La console est au-dessus de l'écran : elle change sans déplacer ce qui est lu.
+        const bottom = root.getBoundingClientRect().bottom;
+        change();
+        window.scrollBy({ top: root.getBoundingClientRect().bottom - bottom, behavior: "instant" });
+        return;
+      }
       const globeEl = $(".ct__globe");
       const measure = () => {
         const center = (el: Element) => {
@@ -1578,13 +1628,13 @@ const config = {
           return box.top + box.height / 2;
         };
         const hero = heroEl.getBoundingClientRect();
-        return { top: hero.top, bottom: hero.bottom, height: hero.height, icon: center(iconEl!), globe: center(globeEl) };
+        return { top: hero.top, bottom: hero.bottom, height: hero.height, panel: form.offsetHeight, icon: center(iconEl!), globe: center(globeEl) };
       };
       const wasCompact = isCompact();
       const before = measure();
       change();
       const compact = isCompact();
-      if (compact === wasCompact || !phone.matches || reducedMotion || !iconEl) return;
+      if (!phone.matches || reducedMotion || !iconEl) return;
       morphs.forEach((animation) => animation.cancel());
       morphs = [];
       alignArthur();
@@ -1593,7 +1643,19 @@ const config = {
       // Hors compact, le globe est à 50 % du hero : sa place de départ dépend de la hauteur animée.
       const globeStart = compact ? after.globe : after.globe + (startHeight - after.height) / 2;
       const timing = { duration: MORPH_MS, easing: "cubic-bezier(0.45, 0, 0.2, 1)" };
-      const running = [
+      const running: Animation[] = [];
+      if (Math.abs(before.panel - after.panel) > 1) {
+        running.push(
+          form.animate(
+            [
+              { height: `${before.panel}px`, overflow: "clip" },
+              { height: `${after.panel}px`, overflow: "clip" },
+            ],
+            timing,
+          ),
+        );
+      }
+      if (compact !== wasCompact) running.push(
         heroEl.animate(
           [
             { height: `${startHeight}px`, minHeight: "0px" },
@@ -1609,24 +1671,32 @@ const config = {
           [{ transform: `translate(-50%, calc(-50% + ${before.globe - globeStart}px))` }, { transform: "translate(-50%, -50%)" }],
           timing,
         ),
-      ];
+      );
+      if (!running.length) return;
       morphs = running;
       running[0].onfinish = () => {
         if (morphs !== running) return;
         morphs = [];
         alignArthur();
-        reveal();
+        if (document.activeElement === input) reveal();
       };
     };
 
-    const goTo = (step: StepId, options: RenderOptions = {}) =>
+    const goTo = (step: StepId, options: RenderOptions = {}) => {
+      if (step !== state.step) state.lastQuestion = questionFor(state.step);
+      state.step = step;
+      if (step === "societe") state.societeSeen = true;
+      if (options.lead) {
+        // Rien ne bouge pendant qu'il parle, sauf si sa phrase est au-dessus de l'écran.
+        render(options);
+        if (questionBox.getBoundingClientRect().top < 0) questionBox.scrollIntoView({ block: "center", behavior: reducedMotion ? "auto" : "smooth" });
+        return;
+      }
       morph(() => {
-        if (step !== state.step) state.lastQuestion = questionFor(state.step);
-        state.step = step;
-        if (step === "societe") state.societeSeen = true;
         render(options);
         reveal();
       });
+    };
 
     const advance = (options: RenderOptions = {}) => goTo(nextOpenStep(), options);
 
@@ -1691,8 +1761,7 @@ const config = {
       if (ok) {
         state.status = "done";
         // « Envoyé avec succès », puis le mot de la fin d'Arthur.
-        goTo("done", { focus: false, lead: copy.leads.sent });
-        submitButton.focus({ preventScroll: true });
+        goTo("done", { focus: false, lead: copy.leads.sent, onShown: () => submitButton.focus({ preventScroll: true }) });
         return;
       }
       state.status = "error";
@@ -1716,8 +1785,7 @@ const config = {
     const submit = () => {
       const { step } = state;
       if (state.status === "sending") return;
-      // Arthur parle encore et rien n'est tapé : Entrée ne déclenche pas « champ requis ».
-      if (mainEl.dataset.waiting !== undefined && isTextStep(step) && !input.value.trim()) return;
+      if (isHeld()) return;
       if (step === "done") return restart();
       if (step === "confirm") return void send();
       if (isTextStep(step)) return submitText(step);
@@ -1788,6 +1856,9 @@ const config = {
       { signal },
     );
 
+    // Réponse grisée : le champ garde le focus (clavier ouvert) mais ne change plus.
+    input.addEventListener("beforeinput", (event) => isHeld() && event.preventDefault(), { signal });
+
     input.addEventListener(
       "input",
       () => {
@@ -1805,7 +1876,7 @@ const config = {
       "click",
       (event) => {
         const target = (event.target as Element).closest<HTMLElement>("[data-cc-intent],[data-cc-need],[data-cc-edit],[data-cc-back]");
-        if (!target || state.status === "sending") return;
+        if (!target || state.status === "sending" || isHeld()) return;
         const { ccIntent, ccNeed, ccEdit } = target.dataset;
         if (ccIntent === "culture") {
           window.location.assign(config.cultureHref);
