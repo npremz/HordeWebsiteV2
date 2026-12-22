@@ -47,35 +47,35 @@ Horde Agence accompagne les startups, les entreprises en ligne et les organisate
 - URL FR: https://hordeagence.com/fr/services/refonte-site-web-bruxelles/
 - URL EN: https://hordeagence.com/en/services/website-redesign-brussels/
 - Objectif: reprendre un site existant (ou fait avec l'IA) sans tout jeter, pour repenser les parcours, le design, les textes et les finitions (RGPD, anti-spam, redirections SEO).
-- Prix et delai: a partir de 999 EUR HTVA (vitrine jusqu'a 2 999 EUR, e-commerce jusqu'a 3 999 EUR), 1 a 4 semaines.
+- Prix et delai: a partir de 1 000 EUR HTVA (vitrine jusqu'a 3 000 EUR, e-commerce jusqu'a 4 000 EUR), 1 a 4 semaines.
 
 ### Creation site e-commerce
 
 - URL FR: https://hordeagence.com/fr/services/creation-ecommerce/
 - URL EN: https://hordeagence.com/en/services/ecommerce-website-brussels/
 - Objectif: concevoir une boutique en ligne soignee, sur Shopify ou sur mesure, avec des tunnels de vente fluides penses pour le mobile.
-- Prix et delai: a partir de 2 999 EUR HTVA (2 999 a 6 000 EUR), 1 a 2 mois.
+- Prix et delai: a partir de 3 000 EUR HTVA (3 000 a 6 000 EUR), 1 a 2 mois.
 
 ### Creation landing page
 
 - URL FR: https://hordeagence.com/fr/services/creation-landing-page/
 - URL EN: https://hordeagence.com/en/services/landing-page-design-brussels/
 - Objectif: concevoir une page dediee a un produit, une offre ou une campagne : direction artistique, copywriting, developpement sur mesure, tracking et mise en ligne.
-- Prix et delai: a partir de 1 999 EUR HTVA (1 999 a 4 000 EUR), 1 a 4 semaines selon vos assets.
+- Prix et delai: a partir de 2 000 EUR HTVA (2 000 a 4 000 EUR), 1 a 4 semaines selon vos assets.
 
 ### Creation MVP SaaS
 
 - URL FR: https://hordeagence.com/fr/services/developpement-mvp-bruxelles/
 - URL EN: https://hordeagence.com/en/services/mvp-development-brussels/
 - Objectif: construire un MVP par iterations rapides avec tests utilisateurs reels jusqu'a un produit pret pour la production et les investisseurs.
-- Prix et delai: a partir de 3 999 EUR HTVA (3 999 a 8 000 EUR), 2 mois en moyenne.
+- Prix et delai: a partir de 4 000 EUR HTVA (4 000 a 8 000 EUR), 2 mois en moyenne.
 
 ### Applications evenementielles
 
 - URL FR: https://hordeagence.com/fr/services/applications-evenementielles/
 - URL EN: https://hordeagence.com/en/services/event-web-apps/
 - Objectif: faire participer le public d'un workshop, d'un salon, d'une conference ou d'une pleniere via QR code dans le navigateur, sans application a installer.
-- Prix et delai: a partir de 1 999 EUR HTVA puis sur devis, 3 semaines du brief au jour J.
+- Prix et delai: a partir de 2 000 EUR HTVA puis sur devis, 3 semaines du brief au jour J.
 - Exemples: Code Relay et Rocket Mission pour 42 Belgium (https://hordeagence.com/fr/blog/vibe-coding/ et https://hordeagence.com/fr/blog/webapp-evenementielle-ia/).
 
 ### Optimisation site web
@@ -83,19 +83,19 @@ Horde Agence accompagne les startups, les entreprises en ligne et les organisate
 - URL FR: https://hordeagence.com/fr/services/optimisation-site-web/
 - URL EN: https://hordeagence.com/en/services/website-optimization-brussels/
 - Objectif: corriger sans refonte les points qui bloquent les visiteurs, Google, le RGPD ou la securite (formulaires, affichage mobile, vitesse, titres, liens casses, conformite).
-- Prix et delai: 199 EUR HTVA par jour, generalement 1 jour, apres un audit offert.
+- Prix et delai: 200 EUR HTVA par jour, generalement 1 jour, apres un audit offert.
 
 ## Prix
 
 Tous les prix sont HTVA. Le bas de la fourchette est le cas le plus frequent ; le plafond n'est atteint que pour un perimetre large. Page dediee avec calculateur de fourchette totale : https://hordeagence.com/fr/prix-site-web/ (EN: https://hordeagence.com/en/website-prices/).
 
 - Audit UX/UI offert: gratuit (retour sous 24 h)
-- Optimisation: 199 EUR par jour (generalement 1 jour)
-- Refonte: a partir de 999 EUR (site vitrine jusqu'a 2 999 EUR, e-commerce jusqu'a 3 999 EUR, SaaS au prix d'un MVP), 1 a 4 semaines
-- Landing page: 1 999 a 4 000 EUR, 1 a 4 semaines
-- Applications evenementielles: a partir de 1 999 EUR puis sur devis, 3 semaines
-- Site e-commerce: 2 999 a 6 000 EUR, 1 a 2 mois
-- Developpement MVP: 3 999 a 8 000 EUR, 2 mois en moyenne
+- Optimisation: 200 EUR par jour (generalement 1 jour)
+- Refonte: a partir de 1 000 EUR (site vitrine jusqu'a 3 000 EUR, e-commerce jusqu'a 4 000 EUR, SaaS au prix d'un MVP), 1 a 4 semaines
+- Landing page: 2 000 a 4 000 EUR, 1 a 4 semaines
+- Applications evenementielles: a partir de 2 000 EUR puis sur devis, 3 semaines
+- Site e-commerce: 3 000 a 6 000 EUR, 1 a 2 mois
+- Developpement MVP: 4 000 a 8 000 EUR, 2 mois en moyenne
 
 ## Methode
 

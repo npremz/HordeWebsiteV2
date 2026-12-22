@@ -7,9 +7,9 @@ export interface PricingRow {
   /** « 01 », « 02 »… (affiché dans la fourchette du hero). */
   index: string;
   name: string;
-  /** Prix lisible : « €1,999 à €4,000 », « €199 / jour », « Gratuit »… */
+  /** Prix lisible : « €2,000 à €4,000 », « €200 / jour », « Gratuit »… */
   priceText: string;
-  /** Version courte pour mobile (« dès €1,999 ») ; sinon identique à priceText. */
+  /** Version courte pour mobile (« dès €2,000 ») ; sinon identique à priceText. */
   priceShort: string;
   /** Page du service lié. */
   url: string;

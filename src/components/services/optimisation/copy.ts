@@ -4,7 +4,7 @@ import type { ServicePageCopy } from '../v2/types';
 /**
  * Page service « Optimisation de site web » (refonte v2).
  * Pitch (le site ne fonctionne pas / ne donne aucun résultat : on regarde les détails qui coincent
- * et on les résout), 199 € HTVA par jour, jours estimés après l'audit offert, « généralement 1 jour
+ * et on les résout), 200 € HTVA par jour, jours estimés après l'audit offert, « généralement 1 jour
  * suffit » : Nicolas, 27/11/2026. Pas de jargon ; UX d'abord, Google, RGPD et sécurité ensuite.
  * Pas de projet client montré (aucune preuve validée) : section projets absente.
  * GSC : garder « optimisation site internet bruxelles » (position ~10).
@@ -15,7 +15,7 @@ const fr: ServicePageCopy = {
     titleLines: ['Votre site coince ?', 'On corrige.', 'Souvent en un jour.'],
     lead:
       'Votre site ne fonctionne pas comme il devrait, ou ne vous rapporte rien. On repère les détails qui coincent et on les corrige. Pas de refonte, pas de chantier de plusieurs semaines : la plupart du temps, une journée suffit.',
-    facts: ['199 € HTVA par jour', 'Généralement 1 jour', 'Après un audit offert'],
+    facts: ['200 € HTVA par jour', 'Généralement 1 jour', 'Après un audit offert'],
     cta: 'Demander l’audit offert',
     ctaHref: '/fr/services/audit-ux-ui-bruxelles/',
     secondary: 'Voir ce qu’on corrige',
@@ -96,7 +96,7 @@ const fr: ServicePageCopy = {
   },
   price: {
     label: 'Le prix',
-    title: '199 € HTVA par jour,',
+    title: '200 € HTVA par jour,',
     titleRest: 'souvent un seul.',
     intro: 'Le nombre de jours est estimé après [l’audit offert](/fr/services/audit-ux-ui-bruxelles/).',
     factors: [
@@ -106,7 +106,7 @@ const fr: ServicePageCopy = {
       },
       {
         title: 'Si ça ne suffit pas',
-        text: 'Si l’audit montre qu’il faut repenser les parcours ou le design, on vous le dit : c’est une [refonte](/fr/services/refonte-site-web-bruxelles/), à partir de 999 € HTVA.',
+        text: 'Si l’audit montre qu’il faut repenser les parcours ou le design, on vous le dit : c’est une [refonte](/fr/services/refonte-site-web-bruxelles/), à partir de 1 000 € HTVA.',
       },
     ],
     note: 'Et si votre site n’a besoin de rien, on vous le dit aussi.',
@@ -154,7 +154,7 @@ const en: ServicePageCopy = {
     titleLines: ['Site not working?', 'We fix it.', 'Often in one day.'],
     lead:
       'Your website doesn’t work the way it should, or brings you nothing. We find the details that are off and fix them. No redesign, no weeks-long project: most of the time, one day is enough.',
-    facts: ['€199 excl. VAT per day', 'Usually 1 day', 'After a free audit'],
+    facts: ['€200 excl. VAT per day', 'Usually 1 day', 'After a free audit'],
     cta: 'Request the free audit',
     ctaHref: '/en/services/ux-ui-audit-brussels/',
     secondary: 'See what we fix',
@@ -235,7 +235,7 @@ const en: ServicePageCopy = {
   },
   price: {
     label: 'Pricing',
-    title: '€199 excl. VAT per day,',
+    title: '€200 excl. VAT per day,',
     titleRest: 'often just one.',
     intro: 'The number of days is estimated after [the free audit](/en/services/ux-ui-audit-brussels/).',
     factors: [
@@ -245,7 +245,7 @@ const en: ServicePageCopy = {
       },
       {
         title: 'If that isn’t enough',
-        text: 'If the audit shows the journeys or the design need rethinking, we tell you: that is a [redesign](/en/services/website-redesign-brussels/), from €999 excl. VAT.',
+        text: 'If the audit shows the journeys or the design need rethinking, we tell you: that is a [redesign](/en/services/website-redesign-brussels/), from €1,000 excl. VAT.',
       },
     ],
     note: 'And if your site needs nothing, we tell you that too.',

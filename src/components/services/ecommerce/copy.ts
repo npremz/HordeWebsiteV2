@@ -4,8 +4,8 @@ import type { ServicePageCopy } from '../v2/types';
 /**
  * Page service « Création de site e-commerce » (refonte v2).
  * Pitch, plateformes (Shopify ou sur mesure, le sur mesure coûte plus cher), facteurs de prix
- * (volume, fonctionnalités/plugins, landings additionnelles), « à partir de 2 999 € » et preuve
- * Fysu : Nicolas, nov. 2026. Prix plancher 2 999 € confirmé par Nicolas le 27/11/2026.
+ * (volume, fonctionnalités/plugins, landings additionnelles), « à partir de 3 000 € » et preuve
+ * Fysu : Nicolas, nov. 2026. Prix plancher 3 000 € confirmé par Nicolas le 27/11/2026.
  * Délai : 1 à 2 mois (Nicolas, 27/11/2026).
  * SEO (GSC) : garder « agence e-commerce », « boutique en ligne », « e-shop », « Belgique ».
  */
@@ -15,7 +15,7 @@ const fr: ServicePageCopy = {
     titleLines: ['Votre boutique', 'passe au niveau', 'supérieur.'],
     lead:
       'Vous avez une marque en ligne et vous voulez que votre e-shop suive. On conçoit et on développe un site soigné, sur Shopify ou sur mesure, avec des tunnels de vente fluides, de la fiche produit au paiement.',
-    facts: ['À partir de 2 999 € HTVA', '1 à 2 mois', 'Shopify ou sur mesure'],
+    facts: ['À partir de 3 000 € HTVA', '1 à 2 mois', 'Shopify ou sur mesure'],
     cta: 'Parlez-nous de votre boutique',
     secondary: 'Voir notre travail',
   },
@@ -122,7 +122,7 @@ const fr: ServicePageCopy = {
   },
   price: {
     label: 'Le prix',
-    title: 'À partir de 2 999 € HTVA,',
+    title: 'À partir de 3 000 € HTVA,',
     titleRest: 'selon votre boutique.',
     intro: 'Trois choses font varier le prix.',
     factors: [
@@ -183,7 +183,7 @@ const en: ServicePageCopy = {
     titleLines: ['Take your store', 'to the next', 'level.'],
     lead:
       'You have an online brand and you want your e-shop to keep up. We design and build a polished store, on Shopify or custom, with smooth sales funnels from product page to checkout.',
-    facts: ['From €2,999 excl. VAT', '1 to 2 months', 'Shopify or custom'],
+    facts: ['From €3,000 excl. VAT', '1 to 2 months', 'Shopify or custom'],
     cta: 'Tell us about your store',
     secondary: 'See our work',
   },
@@ -290,7 +290,7 @@ const en: ServicePageCopy = {
   },
   price: {
     label: 'Pricing',
-    title: 'From €2,999 excl. VAT,',
+    title: 'From €3,000 excl. VAT,',
     titleRest: 'depending on your store.',
     intro: 'Three things change the price.',
     factors: [

@@ -12,17 +12,17 @@ export interface PriceSpec {
 export interface TotalLabels {
   /** « Gratuit » : seule l'offre à 0 € est choisie. */
   free: string;
-  /** « jour » dans « €199 / jour ». */
+  /** « jour » dans « €200 / jour ». */
   perDay: string;
-  /** « à » dans « €1,999 à €4,000 ». */
+  /** « à » dans « €2,000 à €4,000 ». */
   range: string;
   /** « dès » : au moins une offre sans plafond. */
   fromShort: string;
 }
 
 /**
- * 1999 → « €1,999 » : format de la maquette (symbole devant, sans espace), dans les deux langues.
- * Seul l'affichage de la page prix l'utilise ; les textes des services gardent « 1 999 € ».
+ * 2000 → « €2,000 » : format de la maquette (symbole devant, sans espace), dans les deux langues.
+ * Seul l'affichage de la page prix l'utilise ; les textes des services gardent « 2 000 € ».
  */
 export function formatEuro(value: number): string {
   return new Intl.NumberFormat('en-IE', {
@@ -34,7 +34,7 @@ export function formatEuro(value: number): string {
 
 /**
  * Version courte du total (maquette 2027 : « €4k à €12k ») : milliers arrondis au dixième,
- * montants sous 1 000 € gardés tels quels (« €999 », « €199 »).
+ * montants sous 1 000 € gardés tels quels (« €200 »).
  */
 export function formatEuroCompact(value: number): string {
   if (value < 1000) return formatEuro(value);
@@ -44,7 +44,7 @@ export function formatEuroCompact(value: number): string {
 
 /**
  * Fourchette totale des offres choisies : bas et hauts de fourchette additionnés ; une offre
- * sans plafond donne « Dès … » ; les tarifs à la journée s'ajoutent à part (« + €199 / jour »).
+ * sans plafond donne « Dès … » ; les tarifs à la journée s'ajoutent à part (« + €200 / jour »).
  */
 export function formatTotal(items: PriceSpec[], labels: TotalLabels, compact = false): string {
   const euro = compact ? formatEuroCompact : formatEuro;

@@ -68,7 +68,7 @@ Deroule:
 
 - le prospect saisit directement l'URL de son site, son email et le format souhaite sur la page (appel de 20 minutes par defaut, ou video par email)
 - Horde parcourt le site sur telephone et ordinateur et classe ce qui freine les visiteurs par priorite
-- restitution en appel de 20 minutes ou en video ; le client decide librement de la suite (corriger lui-meme, confier une optimisation a 199 EUR HTVA/jour ou une refonte des 999 EUR HTVA)
+- restitution en appel de 20 minutes ou en video ; le client decide librement de la suite (corriger lui-meme, confier une optimisation a 200 EUR HTVA/jour ou une refonte des 1 000 EUR HTVA)
 - Methode detaillee: https://hordeagence.com/fr/blog/audit-ux-ui-site-web/
 
 ### Refonte site web
@@ -80,7 +80,7 @@ Deroule:
 - Objectif: reprendre un site existant sans repartir de zero et repenser ce qui coince pour les visiteurs (parcours, design, textes, finitions).
 - Angle: les sites et apps prototypes avec l'IA (Lovable, Bolt, v0...) ont l'air corrects ; Horde les reprend et les rend pros, penses pour des humains, avec une vraie reflexion UX.
 - Cibles: sites en place avec des soucis connus, prototypes faits avec l'IA a rendre pros, entreprises qui veulent ameliorer leur site sans tout jeter.
-- Prix: a partir de 999 EUR HTVA ; selon le perimetre, jusqu'a 2 999 EUR HTVA pour un site vitrine, 3 999 EUR HTVA pour un e-commerce ; une app ou un SaaS se chiffre comme un developpement complet.
+- Prix: a partir de 1 000 EUR HTVA ; selon le perimetre, jusqu'a 3 000 EUR HTVA pour un site vitrine, 4 000 EUR HTVA pour un e-commerce ; une app ou un SaaS se chiffre comme un developpement complet.
 - Delai: 1 a 4 semaines selon le chantier (seulement l'UX, ou aussi des visuels et des fonctionnalites a refaire).
 
 Process:
@@ -102,7 +102,7 @@ Exemples: corrections UX humaines de Rocket Mission, app ecrite par l'IA (https:
 - SEO title FR: Creation de site e-commerce a Bruxelles
 - Objectif: faire passer la boutique d'une marque en ligne au niveau superieur : un site soigne, sur Shopify ou sur mesure, avec des tunnels de vente fluides de la fiche produit au paiement.
 - Cibles: marques qui vendent deja ou vont vendre en ligne et dont la boutique ne leur ressemble pas.
-- Prix: a partir de 2 999 EUR HTVA (2 999 a 6 000 EUR), selon la plateforme (le sur mesure est plus cher que Shopify), le volume (produits, variantes, collections) et les fonctionnalites (plugins, apps, landings additionnelles).
+- Prix: a partir de 3 000 EUR HTVA (3 000 a 6 000 EUR), selon la plateforme (le sur mesure est plus cher que Shopify), le volume (produits, variantes, collections) et les fonctionnalites (plugins, apps, landings additionnelles).
 - Delai: 1 a 2 mois du cadrage a l'ouverture.
 
 Prestations:
@@ -123,7 +123,7 @@ Exemple: proposition de boutique pour une marque de mode dans le cadre d'un appe
 - SEO title FR: Creation de landing page a Bruxelles
 - Objectif: concevoir la page qui convainc pour une marque ou un produit a presenter ou a vendre, par son design comme par son message (direction artistique, textes, developpement, mise en ligne).
 - Cibles: startups et marques qui lancent un produit, une offre ou une collection ; campagnes Google Ads et Meta Ads.
-- Prix: a partir de 1 999 EUR HTVA (1 999 a 4 000 EUR), selon les assets existants (branding, photos, textes) et la page (sections, animations, video, integrations CRM ou paiement).
+- Prix: a partir de 2 000 EUR HTVA (2 000 a 4 000 EUR), selon les assets existants (branding, photos, textes) et la page (sections, animations, video, integrations CRM ou paiement).
 - Delai: 1 a 4 semaines selon les assets et le branding deja existants.
 
 Process:
@@ -143,7 +143,7 @@ Exemples: proposition pour une marque de mode dans le cadre d'un appel d'offres 
 - SEO title FR: Developpement MVP et application web a Bruxelles
 - Objectif: construire un MVP par iterations rapides (on livre, on teste avec de vrais utilisateurs, on corrige) jusqu'a un produit pret pour le marche et les investisseurs, pour des porteurs d'idee sans bagage technique.
 - Cibles: fondateurs sans equipe technique, porteurs de projet qui preparent une levee de fonds, entreprises qui veulent tester une idee de produit.
-- Prix: a partir de 3 999 EUR HTVA (3 999 a 8 000 EUR), selon la complexite des fonctionnalites (ex. une architecture multi-clients pour un SaaS demande plus d'infrastructure et de securite).
+- Prix: a partir de 4 000 EUR HTVA (4 000 a 8 000 EUR), selon la complexite des fonctionnalites (ex. une architecture multi-clients pour un SaaS demande plus d'infrastructure et de securite).
 - Delai: en moyenne 2 mois jusqu'a un MVP pret pour la production, avancement visible tout du long.
 
 Process:
@@ -164,7 +164,7 @@ Projets: Rocket Mission (premier jeu jouable en 1 jour, teste avec de vrais part
 - SEO title FR: Creation d'applications evenementielles a Bruxelles
 - Objectif: faire participer le public d'un workshop, d'un salon, d'une conference ou d'une pleniere avec une application web sur mesure (telephones, ecrans, regie).
 - Cibles: organisateurs d'evenements, agences de communication, equipes marketing, animateurs de workshops et equipes produit.
-- Prix: a partir de 1 999 EUR HTVA, puis sur devis (public, infrastructure, responsabilites).
+- Prix: a partir de 2 000 EUR HTVA, puis sur devis (public, infrastructure, responsabilites).
 
 Formats:
 
@@ -199,7 +199,7 @@ Projets realises pour 42 Belgium:
 - SEO title FR: Optimisation de site web a Bruxelles
 - Objectif: corriger les details qui coincent sur un site existant (visiteurs bloques, Google, RGPD, securite) sans refonte.
 - Cibles: sites globalement bons mais bloques quelque part (formulaire, affichage mobile, Google), sites faits avec l'IA presque prets.
-- Prix: 199 EUR HTVA par jour, nombre de jours estime apres l'audit offert ; generalement une journee suffit.
+- Prix: 200 EUR HTVA par jour, nombre de jours estime apres l'audit offert ; generalement une journee suffit.
 
 Ce qu'on corrige:
 
@@ -208,19 +208,19 @@ Ce qu'on corrige:
 - RGPD : banniere cookies, consentement, politique de confidentialite
 - securite : protections manquantes, acces trop ouverts
 
-Si l'audit montre qu'il faut repenser les parcours ou le design, c'est une refonte (a partir de 999 EUR HTVA).
+Si l'audit montre qu'il faut repenser les parcours ou le design, c'est une refonte (a partir de 1 000 EUR HTVA).
 
 ## Prix et delais
 
 Tous les prix sont HTVA. Le bas de la fourchette est le cas le plus frequent ; le plafond n'est atteint que pour un perimetre large. Page dediee avec calculateur de fourchette totale : https://hordeagence.com/fr/prix-site-web/ (EN: https://hordeagence.com/en/website-prices/).
 
 - Audit UX/UI offert: gratuit, retour sous 24 h
-- Optimisation: 199 EUR par jour d'intervention (generalement 1 jour)
-- Refonte: a partir de 999 EUR (site vitrine jusqu'a 2 999 EUR, e-commerce jusqu'a 3 999 EUR, SaaS au prix d'un developpement MVP), 1 a 4 semaines
-- Landing page: 1 999 a 4 000 EUR, 1 a 4 semaines selon vos assets
-- Applications evenementielles: a partir de 1 999 EUR puis sur devis, 3 semaines
-- Site e-commerce: 2 999 a 6 000 EUR, 1 a 2 mois
-- Developpement MVP: 3 999 a 8 000 EUR, 2 mois en moyenne
+- Optimisation: 200 EUR par jour d'intervention (generalement 1 jour)
+- Refonte: a partir de 1 000 EUR (site vitrine jusqu'a 3 000 EUR, e-commerce jusqu'a 4 000 EUR, SaaS au prix d'un developpement MVP), 1 a 4 semaines
+- Landing page: 2 000 a 4 000 EUR, 1 a 4 semaines selon vos assets
+- Applications evenementielles: a partir de 2 000 EUR puis sur devis, 3 semaines
+- Site e-commerce: 3 000 a 6 000 EUR, 1 a 2 mois
+- Developpement MVP: 4 000 a 8 000 EUR, 2 mois en moyenne
 
 ## Methode
 
@@ -343,8 +343,8 @@ Projet d'application web en cours de realisation. Le projet est liste dans le po
 ### Combien coute une refonte de site web en Belgique en 2027 ?
 
 - URL: https://hordeagence.com/fr/blog/combien-coute-refonte-site-web/
-- Publication: 2026-03-03 | Modification: 2026-12-15 | Categorie: strategie | 9 min
-- Resume: prix d'une refonte web en Belgique en 2027 (des 999 EUR HTVA), fourchettes vitrine, e-commerce et SaaS, couts caches et exemples de budgets.
+- Publication: 2026-03-03 | Modification: 2026-12-22 | Categorie: strategie | 9 min
+- Resume: prix d'une refonte web en Belgique en 2027 (des 1 000 EUR HTVA), fourchettes vitrine, e-commerce et SaaS, couts caches et exemples de budgets.
 
 ### L'IA au service du commun, pas seulement du capital
 
@@ -415,7 +415,7 @@ Projet d'application web en cours de realisation. Le projet est liste dans le po
 ### Prix d'un site internet en 2027 : ce qu'il doit faire a votre place
 
 - URL: https://hordeagence.com/fr/blog/prix-site-internet/
-- Publication: 2026-11-18 | Modification: 2026-12-15 | Categorie: strategie | 10 min
+- Publication: 2026-11-18 | Modification: 2026-12-22 | Categorie: strategie | 10 min
 - Resume: prix d'un site internet en Belgique en 2027 : Wix, Framer, Webflow et Lovable compares sur 24 mois, couts caches et tarifs Horde HTVA.
 
 ### En 2027, l'IA livre un site en dix minutes. Le reste prend toujours du temps.

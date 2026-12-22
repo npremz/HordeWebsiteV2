@@ -12,7 +12,7 @@ const fr: ServicePageCopy = {
     titleLines: ['Votre public ne regarde', 'plus l’écran.', 'Il joue dessus.'],
     lead:
       'Jeux d’équipe, défis en direct, écrans qui se remplissent depuis les téléphones de la salle : on conçoit et on développe [l’application qui fait participer votre public](/fr/blog/webapp-evenementielle-ia/), du QR code d’accueil au classement final.',
-    facts: ['À partir de 1 999 € HTVA', '3 semaines du brief au jour J', 'Rien à installer pour les participants'],
+    facts: ['À partir de 2 000 € HTVA', '3 semaines du brief au jour J', 'Rien à installer pour les participants'],
     cta: 'Parlez-nous de votre événement',
     secondary: 'Voir nos projets',
   },
@@ -141,7 +141,7 @@ const fr: ServicePageCopy = {
   },
   price: {
     label: 'Le prix',
-    title: 'À partir de 1 999 € HTVA,',
+    title: 'À partir de 2 000 € HTVA,',
     titleRest: 'puis sur devis.',
     intro: 'Le prix dépend de deux choses.',
     factors: [
@@ -202,7 +202,7 @@ const en: ServicePageCopy = {
     titleLines: ['Your audience stops', 'watching the screen.', 'They play on it.'],
     lead:
       'Team games, live challenges, screens that fill up from the phones in the room: we design and build [the app that gets your audience taking part](/en/blog/ai-assisted-event-web-apps/), from the welcome QR code to the final leaderboard.',
-    facts: ['From €1,999 excl. VAT', '3 weeks from brief to event day', 'Nothing for attendees to install'],
+    facts: ['From €2,000 excl. VAT', '3 weeks from brief to event day', 'Nothing for attendees to install'],
     cta: 'Tell us about your event',
     secondary: 'See our projects',
   },
@@ -331,7 +331,7 @@ const en: ServicePageCopy = {
   },
   price: {
     label: 'Pricing',
-    title: 'From €1,999 excl. VAT,',
+    title: 'From €2,000 excl. VAT,',
     titleRest: 'then on quote.',
     intro: 'The price depends on two things.',
     factors: [

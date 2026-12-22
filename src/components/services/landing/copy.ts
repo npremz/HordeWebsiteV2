@@ -14,7 +14,7 @@ const fr: ServicePageCopy = {
     titleLines: ['Votre produit mérite', 'une page pensée', 'pour convaincre.'],
     lead:
       'Vous avez une marque ou un produit à présenter ou à vendre. On conçoit la page qui convainc, par son design comme par son message : direction artistique, textes, développement et mise en ligne.',
-    facts: ['À partir de 1 999 € HTVA', '1 à 4 semaines selon vos assets', 'Design et développement sur mesure'],
+    facts: ['À partir de 2 000 € HTVA', '1 à 4 semaines selon vos assets', 'Design et développement sur mesure'],
     cta: 'Parlez-nous de votre projet',
     secondary: 'Voir nos pages',
   },
@@ -133,7 +133,7 @@ const fr: ServicePageCopy = {
   },
   price: {
     label: 'Le prix',
-    title: 'À partir de 1 999 € HTVA,',
+    title: 'À partir de 2 000 € HTVA,',
     titleRest: 'selon votre page.',
     intro: 'Le prix dépend de deux choses.',
     factors: [
@@ -194,7 +194,7 @@ const en: ServicePageCopy = {
     titleLines: ['Your product deserves', 'a page built', 'to convince.'],
     lead:
       'You have a brand or a product to present or sell. We design the page that convinces, through its design as much as its message: art direction, copy, development and launch.',
-    facts: ['From €1,999 excl. VAT', '1 to 4 weeks depending on your assets', 'Custom design and development'],
+    facts: ['From €2,000 excl. VAT', '1 to 4 weeks depending on your assets', 'Custom design and development'],
     cta: 'Tell us about your project',
     secondary: 'See our pages',
   },
@@ -313,7 +313,7 @@ const en: ServicePageCopy = {
   },
   price: {
     label: 'Pricing',
-    title: 'From €1,999 excl. VAT,',
+    title: 'From €2,000 excl. VAT,',
     titleRest: 'depending on your page.',
     intro: 'The price depends on two things.',
     factors: [

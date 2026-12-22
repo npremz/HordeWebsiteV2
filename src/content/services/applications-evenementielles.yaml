@@ -10,7 +10,7 @@ seoSecondaryKeywords:
 seoTitle: Création d’applications événementielles à Bruxelles
 seoDescription: >-
   Applications web pour workshops, salons et plénières à Bruxelles : jeux
-  d’équipe, défis en direct, écrans synchronisés. À partir de 1 999 € HTVA.
+  d’équipe, défis en direct, écrans synchronisés. À partir de 2 000 € HTVA.
 seoRobots: index, follow
 seoInternalLinks:
   - /fr/blog/webapp-evenementielle-ia/
@@ -22,7 +22,7 @@ shortName: Applications événementielles
 footerTitle: Applications événementielles
 footerOrder: 5
 pricing:
-  from: 1999
+  from: 2000
 translations:
   en:
     seoUrl: /en/services/event-web-apps/
@@ -36,7 +36,7 @@ translations:
     seoTitle: Event web app development in Brussels
     seoDescription: >-
       Web apps for workshops, trade shows and plenaries in Brussels: team games,
-      live challenges, synchronised screens. From €1,999 excl. VAT.
+      live challenges, synchronised screens. From €2,000 excl. VAT.
     seoInternalLinks:
       - /en/blog/ai-assisted-event-web-apps/
       - /en/services/mvp-development-brussels/
@@ -125,7 +125,7 @@ translations:
     faqItems:
       - question: How much does an event web app cost?
         answer: >-
-          From €1,999 excl. VAT, then on quote. The budget depends on the
+          From €2,000 excl. VAT, then on quote. The budget depends on the
           audience (number of participants, languages, setting), the
           infrastructure (venue network, screens, hosting) and the
           responsibilities we take on, up to on-site support on the day. We
@@ -264,7 +264,7 @@ faqTitle: Avant votre événement
 faqItems:
   - question: Combien coûte une application événementielle ?
     answer: >-
-      À partir de 1 999 € HTVA, puis sur devis. Le budget dépend du public
+      À partir de 2 000 € HTVA, puis sur devis. Le budget dépend du public
       (nombre de participants, langues, contexte), de l'infrastructure (réseau
       du lieu, écrans, hébergement) et des responsabilités prises en charge,
       jusqu'à l'assistance le jour J. On chiffre un périmètre convenu après

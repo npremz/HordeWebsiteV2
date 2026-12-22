@@ -10,7 +10,7 @@ seoSecondaryKeywords:
 seoTitle: Développement de MVP SaaS à Bruxelles
 seoDescription: >-
   Développement de MVP à Bruxelles : itérations rapides, tests avec de vrais
-  utilisateurs, un produit prêt pour vos investisseurs. Dès 3 999 € HTVA.
+  utilisateurs, un produit prêt pour vos investisseurs. Dès 4 000 € HTVA.
 seoRobots: index, follow
 seoInternalLinks:
   - /fr/services/audit-ux-ui-bruxelles/
@@ -22,7 +22,7 @@ shortName: Développement MVP
 footerTitle: MVP / Application web
 footerOrder: 4
 pricing:
-  from: 3999
+  from: 4000
   to: 8000
 translations:
   en:
@@ -37,7 +37,7 @@ translations:
     seoTitle: MVP development in Brussels
     seoDescription: >-
       MVP development in Brussels: fast iterations, testing with real users, a
-      product ready for your investors. From €3,999 excl. VAT.
+      product ready for your investors. From €4,000 excl. VAT.
     seoInternalLinks:
       - /en/services/ux-ui-audit-brussels/
       - /en/services/landing-page-design-brussels/
@@ -118,7 +118,7 @@ translations:
     faqItems:
       - question: How much does SaaS MVP development in Brussels cost?
         answer: >-
-          From €3,999 excl. VAT. Depending on scope, the price can go up to
+          From €4,000 excl. VAT. Depending on scope, the price can go up to
           €8,000 excl. VAT. It depends on business logic, the number of user
           roles, integrations (payments, third-party APIs) and the level of
           polish. We quote after scoping, not before.
@@ -249,7 +249,7 @@ faqTitle: Nos réponses aux questions fréquentes
 faqItems:
   - question: Combien coûte le développement d'un MVP SaaS à Bruxelles ?
     answer: >-
-      À partir de 3 999 € HTVA. Selon le périmètre, le prix peut monter jusqu'à
+      À partir de 4 000 € HTVA. Selon le périmètre, le prix peut monter jusqu'à
       8 000 € HTVA. Il dépend de la logique métier, du nombre de rôles, des
       intégrations (paiement, API tierces) et du niveau de finition. On chiffre
       après le cadrage, pas avant.

@@ -130,7 +130,7 @@ const fr: AuditPageCopy = {
       },
       {
         q: 'Je suis obligé de travailler avec vous ensuite ?',
-        a: 'Non. L’audit vous appartient. Si vous voulez qu’on corrige ensuite, une [optimisation](/fr/services/optimisation-site-web/) commence à 199 € HTVA/jour et une [refonte](/fr/services/refonte-site-web-bruxelles/) à 999 € HTVA, sans aucune obligation.',
+        a: 'Non. L’audit vous appartient. Si vous voulez qu’on corrige ensuite, une [optimisation](/fr/services/optimisation-site-web/) commence à 200 € HTVA/jour et une [refonte](/fr/services/refonte-site-web-bruxelles/) à 1 000 € HTVA, sans aucune obligation.',
       },
     ],
   },
@@ -221,7 +221,7 @@ const en: AuditPageCopy = {
       },
       {
         q: 'Do I have to work with you afterwards?',
-        a: 'No. The audit is yours to keep. If you want us to fix things afterwards, [optimisation](/en/services/website-optimization-brussels/) starts at €199 excl. VAT/day and a [redesign](/en/services/website-redesign-brussels/) from €999 excl. VAT, with zero obligation.',
+        a: 'No. The audit is yours to keep. If you want us to fix things afterwards, [optimisation](/en/services/website-optimization-brussels/) starts at €200 excl. VAT/day and a [redesign](/en/services/website-redesign-brussels/) from €1,000 excl. VAT, with zero obligation.',
       },
     ],
   },

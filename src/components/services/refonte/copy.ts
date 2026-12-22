@@ -6,7 +6,7 @@ import type { ServicePageCopy } from '../v2/types';
  * Pitch (site en place, soucis connus, on retravaille l'existant sans repartir de 0) et angle IA
  * (on reprend un prototype fait avec l'IA et on le rend pro, pensé pour des humains, avec une
  * vraie réflexion UX) : Nicolas, 27/11/2026. Pas de jargon.
- * Prix : grille 2026-11 (dès 999 €, vitrine jusqu'à 2 999 €, e-commerce jusqu'à 3 999 €, SaaS
+ * Prix : grille 2026-11 (dès 1 000 €, vitrine jusqu'à 3 000 €, e-commerce jusqu'à 4 000 €, SaaS
  * chiffré comme un développement complet). Délai : 1 à 4 semaines selon le chantier (Nicolas, 27/11/2026).
  * Preuves : corrections UX de Rocket Mission (article vibe-coding), test Lovable (article lovable-avis).
  * GSC : aucune impression sur la page en 6 mois, rien à préserver.
@@ -17,7 +17,7 @@ const fr: ServicePageCopy = {
     titleLines: ['Votre site existe.', 'On le rend bon', 'pour les humains.'],
     lead:
       'Votre site est en place, mais vous savez qu’il coince quelque part. Ou il a été [fait avec l’IA](/fr/blog/vibe-coding/), il a l’air correct, et pourtant personne ne va au bout. On reprend l’existant, sans repartir de zéro, et on repense ce qui doit l’être pour vos visiteurs.',
-    facts: ['À partir de 999 € HTVA', '1 à 4 semaines', 'Sites faits avec l’IA bienvenus'],
+    facts: ['À partir de 1 000 € HTVA', '1 à 4 semaines', 'Sites faits avec l’IA bienvenus'],
     cta: 'Parlez-nous de votre site',
     secondary: 'Voir comment on travaille',
     secondaryHref: '#process',
@@ -50,7 +50,7 @@ const fr: ServicePageCopy = {
       [
         'seuls quelques détails coincent : une ',
         { label: 'optimisation', href: '/fr/services/optimisation-site-web/' },
-        ', à 199 € HTVA par jour, suffira.',
+        ', à 200 € HTVA par jour, suffira.',
       ],
     ],
   },
@@ -146,13 +146,13 @@ const fr: ServicePageCopy = {
   },
   price: {
     label: 'Le prix',
-    title: 'À partir de 999 € HTVA,',
+    title: 'À partir de 1 000 € HTVA,',
     titleRest: 'selon votre site.',
     intro: 'Le prix dépend de deux choses.',
     factors: [
       {
         title: 'Le type de site',
-        text: 'Selon le périmètre, une [refonte de site vitrine](/fr/blog/combien-coute-refonte-site-web/) peut monter jusqu’à 2 999 € HTVA, une refonte d’e-commerce jusqu’à 3 999 € HTVA. Une app ou un SaaS se chiffre comme un [développement complet](/fr/services/developpement-mvp-bruxelles/).',
+        text: 'Selon le périmètre, une [refonte de site vitrine](/fr/blog/combien-coute-refonte-site-web/) peut monter jusqu’à 3 000 € HTVA, une refonte d’e-commerce jusqu’à 4 000 € HTVA. Une app ou un SaaS se chiffre comme un [développement complet](/fr/services/developpement-mvp-bruxelles/).',
       },
       {
         title: 'Ce qu’on garde',
@@ -203,7 +203,7 @@ const en: ServicePageCopy = {
     titleLines: ['Your site exists.', 'We make it work', 'for humans.'],
     lead:
       'Your site is live, but you know something is off. Or it was [made with AI](/en/blog/vibe-coding-explained/), it looks fine, and yet nobody goes all the way. We take what exists, without starting from scratch, and rethink what needs rethinking for your visitors.',
-    facts: ['From €999 excl. VAT', '1 to 4 weeks', 'AI-built sites welcome'],
+    facts: ['From €1,000 excl. VAT', '1 to 4 weeks', 'AI-built sites welcome'],
     cta: 'Tell us about your site',
     secondary: 'See how we work',
     secondaryHref: '#process',
@@ -236,7 +236,7 @@ const en: ServicePageCopy = {
       [
         'only a few details are off: an ',
         { label: 'optimisation', href: '/en/services/website-optimization-brussels/' },
-        ', at €199 excl. VAT per day, will do.',
+        ', at €200 excl. VAT per day, will do.',
       ],
     ],
   },
@@ -332,13 +332,13 @@ const en: ServicePageCopy = {
   },
   price: {
     label: 'Pricing',
-    title: 'From €999 excl. VAT,',
+    title: 'From €1,000 excl. VAT,',
     titleRest: 'depending on your site.',
     intro: 'The price depends on two things.',
     factors: [
       {
         title: 'The type of site',
-        text: 'Depending on scope, a [showcase site redesign](/en/blog/how-much-does-a-website-redesign-cost/) can go up to €2,999 excl. VAT, an e-commerce redesign up to €3,999 excl. VAT. An app or a SaaS is priced as a [full development](/en/services/mvp-development-brussels/).',
+        text: 'Depending on scope, a [showcase site redesign](/en/blog/how-much-does-a-website-redesign-cost/) can go up to €3,000 excl. VAT, an e-commerce redesign up to €4,000 excl. VAT. An app or a SaaS is priced as a [full development](/en/services/mvp-development-brussels/).',
       },
       {
         title: 'What we keep',

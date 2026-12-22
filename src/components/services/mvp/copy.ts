@@ -18,7 +18,7 @@ const fr: ServicePageCopy = {
     titleLines: ['Votre idée,', 'testée vite.', 'Corrigée vite.'],
     lead:
       'Vous avez une idée à tester, mais pas de bagage technique. On construit votre MVP par itérations rapides : on livre, on teste avec de vrais utilisateurs, on corrige. Jusqu’à un produit prêt pour le marché, et pour vos investisseurs.',
-    facts: ['À partir de 3 999 € HTVA', 'En moyenne 2 mois jusqu’à la production', 'Avancement visible tout du long'],
+    facts: ['À partir de 4 000 € HTVA', 'En moyenne 2 mois jusqu’à la production', 'Avancement visible tout du long'],
     cta: 'Parlez-nous de votre idée',
     secondary: 'Voir ce qu’on a livré',
   },
@@ -150,7 +150,7 @@ const fr: ServicePageCopy = {
   },
   price: {
     label: 'Le prix',
-    title: 'À partir de 3 999 € HTVA,',
+    title: 'À partir de 4 000 € HTVA,',
     titleRest: 'selon la complexité.',
     intro: 'Ce qui fait varier le prix, c’est la complexité des fonctionnalités.',
     factors: [
@@ -207,7 +207,7 @@ const en: ServicePageCopy = {
     titleLines: ['Your idea,', 'tested fast.', 'Fixed fast.'],
     lead:
       'You have an idea to test, but no technical background. We build your MVP in fast iterations: we ship, we test with real users, we fix. All the way to a product ready for the market, and for your investors.',
-    facts: ['From €3,999 excl. VAT', 'About 2 months to production on average', 'Progress visible throughout'],
+    facts: ['From €4,000 excl. VAT', 'About 2 months to production on average', 'Progress visible throughout'],
     cta: 'Tell us about your idea',
     secondary: 'See what we shipped',
   },
@@ -339,7 +339,7 @@ const en: ServicePageCopy = {
   },
   price: {
     label: 'Pricing',
-    title: 'From €3,999 excl. VAT,',
+    title: 'From €4,000 excl. VAT,',
     titleRest: 'depending on complexity.',
     intro: 'What changes the price is how complex the features are.',
     factors: [

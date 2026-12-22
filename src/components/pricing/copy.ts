@@ -20,7 +20,7 @@ export interface PricingRowCopy {
   name: string;
   /** Lit le prix d'un autre service (ex. refonte SaaS = prix d'un MVP). */
   priceFrom?: OfferSlug;
-  /** Plafond propre à la ligne (ex. refonte vitrine jusqu'à 2 999 €). */
+  /** Plafond propre à la ligne (ex. refonte vitrine jusqu'à 3 000 €). */
   to?: number;
 }
 
@@ -28,7 +28,7 @@ const fr = {
   slug: 'prix-site-web',
   seoTitle: 'Prix d’un site web en 2027 : nos fourchettes HTVA',
   seoDescription:
-    'Prix d’un site web en 2027 chez Horde : audit offert, refonte dès 999 €, landing page, e-commerce et MVP. Fourchettes indicatives HTVA, sans surprise.',
+    'Prix d’un site web en 2027 chez Horde : audit offert, refonte dès 1 000 €, landing page, e-commerce et MVP. Fourchettes indicatives HTVA, sans surprise.',
   hero: {
     titleLines: ['Prix d’un site', 'web en 2027'],
     lead: 'Nos fourchettes indicatives, pour chaque type de projet que nous proposons dans notre agence',
@@ -58,8 +58,8 @@ const fr = {
     { service: 'creation-ecommerce', name: 'Site e-commerce' },
     { service: 'creation-mvp-saas', name: 'Développement MVP' },
     { service: 'refonte-site-web', name: 'Refonte SaaS', priceFrom: 'creation-mvp-saas' },
-    { service: 'refonte-site-web', name: 'Refonte e-commerce', to: 3999 },
-    { service: 'refonte-site-web', name: 'Refonte site vitrine', to: 2999 },
+    { service: 'refonte-site-web', name: 'Refonte e-commerce', to: 4000 },
+    { service: 'refonte-site-web', name: 'Refonte site vitrine', to: 3000 },
     { service: 'optimisation-site-web', name: 'Optimisation de site web' },
     { service: 'audit-offert', name: 'Audit' },
   ] as PricingRowCopy[],
@@ -108,7 +108,7 @@ const en: typeof fr = {
   slug: 'website-prices',
   seoTitle: 'Website prices in 2027: our ranges excl. VAT',
   seoDescription:
-    'Website prices in 2027 at Horde: free audit, redesign from €999, landing page, e-commerce and MVP. Indicative ranges excl. VAT, no surprises.',
+    'Website prices in 2027 at Horde: free audit, redesign from €1,000, landing page, e-commerce and MVP. Indicative ranges excl. VAT, no surprises.',
   hero: {
     titleLines: ['Website prices', 'in 2027'],
     lead: 'Our indicative ranges, for each type of project our agency offers',
@@ -136,8 +136,8 @@ const en: typeof fr = {
     { service: 'creation-ecommerce', name: 'E-commerce website' },
     { service: 'creation-mvp-saas', name: 'MVP development' },
     { service: 'refonte-site-web', name: 'SaaS redesign', priceFrom: 'creation-mvp-saas' },
-    { service: 'refonte-site-web', name: 'E-commerce redesign', to: 3999 },
-    { service: 'refonte-site-web', name: 'Showcase site redesign', to: 2999 },
+    { service: 'refonte-site-web', name: 'E-commerce redesign', to: 4000 },
+    { service: 'refonte-site-web', name: 'Showcase site redesign', to: 3000 },
     { service: 'optimisation-site-web', name: 'Website optimization' },
     { service: 'audit-offert', name: 'Audit' },
   ],
