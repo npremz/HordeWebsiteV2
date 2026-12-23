@@ -337,9 +337,9 @@ const { class: className, highlights = true, fill, axis = "horizontal", reverse 
     };
 
     // ---- Glisser à la souris (haut / bas) : fait tourner le globe, avec de l'élan au lâcher ----
-    // Le canvas est derrière le contenu : on écoute le hero entier, en ignorant les textes et
-    // les liens (on peut toujours sélectionner le texte et cliquer).
-    const area = placeholder.parentElement;
+    // Le canvas est derrière le contenu : on écoute le hero entier, textes compris. Seuls les
+    // éléments cliquables gardent leur geste.
+    const area = placeholder.closest<HTMLElement>("section") ?? placeholder.parentElement;
     let dragId: number | null = null;
     let dragY = 0;
     let dragX = 0;
@@ -349,7 +349,7 @@ const { class: className, highlights = true, fill, axis = "horizontal", reverse 
       area.style.cursor = "grab";
       area.addEventListener("pointerdown", (event) => {
         if (event.pointerType === "touch" || event.button !== 0) return;
-        if ((event.target as Element).closest("a, button, p, h1, h2, h3, span, input")) return;
+        if ((event.target as Element).closest("a, button, input, textarea, select, label")) return;
         dragId = event.pointerId;
         dragY = event.clientY;
         dragX = event.clientX;
@@ -358,6 +358,10 @@ const { class: className, highlights = true, fill, axis = "horizontal", reverse 
         area.setPointerCapture(event.pointerId);
         area.style.cursor = "grabbing";
         event.preventDefault();
+      });
+      // Glisser à travers un texte ne le sélectionne pas.
+      area.addEventListener("mousedown", (event) => {
+        if (dragId !== null) event.preventDefault();
       });
       area.addEventListener("pointermove", (event) => {
         if (event.pointerId !== dragId) return;
