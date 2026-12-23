@@ -2,23 +2,18 @@ slug: website-cost
 slug_fr: prix-site-internet
 title_fr: 'Prix d’un site internet en 2027 : ce qu’il doit faire à votre place'
 title_en: 'Website prices in 2027: what the site has to do for you'
-seoTitle_fr: 'Combien coûte un site internet en 2027 ? Les prix en Belgique'
-seoTitle_en: 'How much does a website cost in 2027? Prices in Belgium'
-excerpt_fr: >-
-  Combien coûte un site internet en 2027 ? Tout dépend de ce qu’il doit faire à
-  votre place. IA, builder ou agence : le vrai coût sur deux ans, chiffres sourcés.
+seoTitle_fr: 'Prix d’un site internet en Belgique en 2027 : vitrine, e-commerce'
+seoTitle_en: 'Website prices in Belgium in 2027: showcase sites and e-commerce'
+excerpt_fr: 'Combien coûte un site internet en 2027 ? Builder, IA ou agence : prix publics de huit agences belges, prix d’un e-commerce et coût annuel (domaine, hébergement, maintenance), HTVA et TVAC.'
 excerpt_en: >-
-  How much does a website cost in 2027? It depends on what it has to do for you.
-  AI, builder or agency: the real cost over two years, with sourced figures.
-seoDescription_fr: >-
-  Prix d’un site internet en 2027 en Belgique : Wix, Framer, Webflow et Lovable
-  comparés sur 24 mois, coûts cachés, freelance ou agence, et nos prix HTVA.
+  How much does a website cost in 2027? Builder, AI or agency: public prices from
+  eight Belgian agencies, the cost of an online shop and the yearly cost (domain,
+  hosting, maintenance), excl. and incl. VAT.
+seoDescription_fr: 'Prix d’un site internet en Belgique en 2027 : prix publics de huit agences, e-commerce, domaine .be, hébergement et maintenance, builders et nos prix HTVA.'
 seoDescription_en: >-
-  Website prices in 2027 in Belgium: Wix, Framer, Webflow and Lovable compared
-  over 24 months, hidden costs, freelancer or agency, and our prices excl. VAT.
-featuredImageAlt_fr: >-
-  Une étiquette de prix cobalt reliée par un fil noir à trois blocs d’interface
-  ivoire de plus en plus grands, le dernier marqué d’un anneau vert acide.
+  Website prices in Belgium in 2027: public prices from eight agencies, online
+  shops, .be domain, hosting and maintenance, builders and our prices excl. VAT.
+featuredImageAlt_fr: 'Une étiquette de prix cobalt reliée par un fil noir à trois blocs d’interface ivoire de plus en plus grands, le dernier marqué d’un anneau vert acide.'
 featuredImageAlt_en: >-
   A cobalt price tag tied by a black string to three ivory interface blocks of
   increasing size, the last one marked with an acid-green ring.
@@ -26,15 +21,17 @@ featuredImage: /src/assets/images/blog/website-cost/featuredImage.png
 author: nicolas-premont
 category: strategie
 publishedDate: 2026-11-18
-modifiedDate: 2026-12-22
-readingTime: 10
+modifiedDate: 2026-12-23
+readingTime: 14
 keyTakeaways_fr:
-  - En 2027, le prix d’un site dépend de ce qu’il doit faire seul (présenter, vendre, tester un produit), pas de son nombre de pages.
-  - Un builder ou un générateur IA coûte entre 240 € et 504 € d’abonnement sur deux ans en formule d’entrée, hors taxes, plus votre temps et le coût de sortie.
-  - Le prix d’un site généré par IA monte surtout au moment de le reprendre ; chez Horde, la refonte démarre à 1 000 € HTVA et l’optimisation coûte 200 € HTVA par jour.
-keyTakeaways_en:
+  - 'En 2027, le prix d’un site dépend de ce qu’il doit faire seul (présenter, vendre, tester un produit), pas de son nombre de pages.'
+  - 'Les agences belges qui publient leurs prix affichent des prix d’appel de 489 € à 1 800 € HTVA pour un site vitrine et de 1 990 € à 4 950 € HTVA pour une boutique, souvent sans les textes ni les photos.'
+  - 'Après la mise en ligne, un site vitrine coûte environ 80 € à 121 € HTVA par an (domaine .be et hébergement), plus 660 € à 1 176 € HTVA si vous prenez une maintenance.'
+  - 'Le prix d’un site généré par IA monte surtout au moment de le reprendre ; chez Horde, la refonte démarre à 1 000 € HTVA et l’optimisation coûte 200 € HTVA par jour.'
+keyTakeaways_en: 
   - In 2027, a website’s price depends on what it must do on its own (present, sell, test a product), not on its page count.
-  - A builder or AI generator costs €240 to €504 in subscriptions over two years on the entry plan, excl. tax, plus your time and the cost of leaving.
+  - 'Belgian agencies that publish their prices show entry prices of €489 to €1,800 excl. VAT for a showcase site and €1,990 to €4,950 excl. VAT for an online shop, often without the copy or photos.'
+  - 'After launch, a showcase site costs about €80 to €121 excl. VAT a year (.be domain and hosting), plus €660 to €1,176 excl. VAT if you take a maintenance plan.'
   - The price of an AI-generated site rises mostly when it needs reworking; at Horde, a redesign starts at €1,000 excl. VAT and optimization costs €200 excl. VAT per day.
 featured: false
 draft: false

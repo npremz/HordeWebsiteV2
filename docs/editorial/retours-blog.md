@@ -212,3 +212,9 @@ Journal des retours de Nicolas sur les propositions et les articles. À relire a
 - « Opus 5.5 le plus fiable et constant » retiré du texte et de la citation Astra. Citation signée sur 5.6 reconstruite.
 - Relecteur Mistral : une passe ; intertitre 5.6, phrase Astra et précision sur agy repris par l'agent.
 - Validé le 22 décembre 2026 (« push 2. oui »), citation acceptée. `claude-code-avis` mis à jour dans le même push (Opus 5.6, effort medium toujours par défaut).
+
+## 2026-12-23 — Mise à jour `prix-site-internet` (en prévisualisation)
+- Cron du 23/12 accepté (« je valide »). Projets donnés par Nicolas : Rocket Mission facturé 3 000 € (petits groupes, pas de grosse responsabilité, événement FTI festival) ; marque de mode (appel d'offres, non nommée, pas abouti faute de financement) devisée 5 000 €. Montants supposés HTVA, à confirmer.
+- Ajouts : relevé du 23/12 de huit agences belges (prix publics), section e-commerce (Shopify, commissions Bancontact/cartes), coût annuel HTVA/TVAC (domaine .be, hébergement, maintenance), section projets Horde.
+- Relecteur Mistral : une passe ; deux reprises par l'agent (« le bas de chaque fourchette est le cas le plus fréquent », raisons de Nicolas pour Rocket Mission).
+- Bloquant : le devis de 5 000 € dépasse le plafond landing affiché (4 000 €), placeholder à compléter.
